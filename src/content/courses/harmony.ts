@@ -7,6 +7,8 @@ import {
   type LineLength,
 } from '@/exercises/harmony/items';
 import type { CadenceType } from '@/exercises/harmony/items';
+import { chromaticItem } from '@/exercises/harmony/chromatic';
+import { modulationItem, type ModulationTarget } from '@/exercises/harmony/modulation';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
 
 const maj = (token: string) => chordDegreeItem('major', token);
@@ -15,10 +17,14 @@ const cad = (type: CadenceType) => cadenceTypeItem('major', type);
 const bass = (set: ChordSetId, n: LineLength) => lineItem('hbass', set, n);
 const top = (set: ChordSetId, n: LineLength) => lineItem('htop', set, n);
 const dict = (set: ChordSetId, n: LineLength) => lineItem('hdict', set, n);
+const chr = (token: string) => chromaticItem('major', token);
+const chrMin = (token: string) => chromaticItem('minor', token);
+const modMaj = (target: ModulationTarget) => modulationItem('major', target);
+const modMin = (target: ModulationTarget) => modulationItem('minor', target);
 
 /**
- * Kurs „Harmonik und Akkordfolgen“ (KURSE.md 3.8). Phase 6b: Einheiten 1–15, 19 und 20.
- * Chromatik, Modulation und die langen Diktate (16–18, 21–27) folgen mit Phase 6c.
+ * Kurs „Harmonik und Akkordfolgen“ (KURSE.md 3.8): alle 27 Einheiten. Einheiten 1–15, 19 und 20
+ * kamen mit Phase 6b, Chromatik, Modulation und die langen Diktate mit Phase 6c.
  */
 const UNITS: UnitDef[] = [
   // ── Abschnitt 2: Grundlagen ──────────────────────────────────────────────
@@ -360,6 +366,81 @@ const UNITS: UnitDef[] = [
     },
   },
   {
+    slug: 'doppeldominante',
+    title: 'Doppeldominante',
+    summary: 'V/V (DD) gegen ii und IV.',
+    section: 4,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chr('IV'), chr('ii'), chr('V/V'), chr('V7/V')],
+    booklet: {
+      intro: [
+        'Bisher kamen nur leitereigene Akkorde vor. Jetzt wird es chromatisch: Ein Akkord borgt sich einen Ton, der nicht in der Tonleiter steht. Das bekannteste Beispiel ist die Doppeldominante – die Dominante der Dominante.',
+        'In C-Dur ist G-Dur die Dominante. Deren Dominante ist D-Dur (V/V, in Funktionen DD), oft mit Septime als D⁷ (V⁷/V, DD⁷). Das Fis darin ist der Leitton zu G: Die Doppeldominante zieht deshalb stark zur Dominante hin.',
+        'Du hörst kurze Phrasen. An der genannten Stelle steht entweder die Doppeldominante oder ein leitereigener Akkord mit derselben Aufgabe: ii (Sp) oder IV (S).',
+      ],
+      examples: [
+        { item: chr('V/V'), note: 'in C-Dur: D-Dur vor G-Dur' },
+        { item: chr('ii'), note: 'zum Vergleich: d-Moll an derselben Stelle' },
+        { item: chr('V7/V'), note: 'mit Septime: D⁷' },
+      ],
+      tip: 'ii und V/V haben denselben Grundton. Klingt der Akkord hell (Dur), ist es die Doppeldominante; klingt er weich (Moll), ist es die ii.',
+      confusion:
+        'V/V und V⁷/V unterscheiden sich nur in der Septime. Mit Septime klingt der Akkord rauer und drängender.',
+    },
+  },
+  {
+    slug: 'zwischendominanten',
+    title: 'Alle Zwischendominanten',
+    summary: 'V⁷/ii, V⁷/iii, V⁷/IV, V⁷/vi.',
+    section: 4,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chr('V7/ii'), chr('V7/vi'), chr('V7/IV'), chr('V7/iii')],
+    pool: [chr('V7/V'), chr('V7/ii'), chr('V7/iii'), chr('V7/IV'), chr('V7/vi')],
+    booklet: {
+      intro: [
+        'Jeder Dur- und Moll-Akkord der Tonart (außer vii°) kann seine eigene Dominante bekommen. Diese Zwischendominanten sind Dominantseptakkorde, die sich eine Quinte abwärts auflösen. In Funktionen schreibt man (D⁷) und das Ziel in eckigen Klammern, z. B. (D⁷)[Sp].',
+        'In C-Dur führt A⁷ nach d-Moll (V⁷/ii), H⁷ nach e-Moll (V⁷/iii), C⁷ nach F-Dur (V⁷/IV), E⁷ nach a-Moll (V⁷/vi) und D⁷ nach G-Dur (V⁷/V).',
+        'Der Trick: Hör auf den Akkord danach. Wohin sich der Dominantseptakkord auflöst, verrät dir, welche Zwischendominante es war.',
+      ],
+      examples: [
+        { item: chr('V7/ii'), note: 'in C-Dur: A⁷ → d-Moll' },
+        { item: chr('V7/vi'), note: 'E⁷ → a-Moll' },
+        { item: chr('V7/IV'), note: 'C⁷ → F-Dur' },
+        { item: chr('V7/iii'), note: 'H⁷ → e-Moll' },
+      ],
+      tip: 'Bestimme zuerst den Zielakkord (ii, iii, IV, V oder vi). Die Zwischendominante davor ist V⁷ von diesem Ziel.',
+      confusion:
+        'V⁷/IV klingt wie die Tonika mit kleiner Septime, fast wie im Blues. Der Unterschied: Danach kommt die IV.',
+    },
+  },
+  {
+    slug: 'moll-farben',
+    title: 'Moll-Farben in Dur',
+    summary: 'iv, ♭VI, ♭VII (Modal Interchange).',
+    section: 4,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chr('iv'), chr('bVI'), chr('bVII')],
+    pool: [chr('IV'), chr('iv'), chr('bVI'), chr('bVII')],
+    booklet: {
+      intro: [
+        'Dur-Stücke leihen sich gern Akkorde aus dem gleichnamigen Moll. Das heißt Modal Interchange oder Moll-Eintrübung. Die drei häufigsten: die Moll-Subdominante iv (s), ♭VI (sP) und ♭VII (dP).',
+        'In C-Dur sind das f-Moll, As-Dur und B-Dur. Alle enthalten Töne aus c-Moll (As, Es oder B) und färben die helle Dur-Welt kurz dunkel ein – ein Klang aus unzähligen Pop-Songs und Filmmusiken.',
+        'I – IV – iv – I klingt nach Abschied, I – ♭VI – ♭VII – I nach Hymne, I – ♭VII – IV – I nach Rock.',
+      ],
+      examples: [
+        { item: chr('iv'), note: 'in C-Dur: f-Moll' },
+        { item: chr('bVI'), note: 'As-Dur' },
+        { item: chr('bVII'), note: 'B-Dur' },
+      ],
+      tip: 'IV und iv unterscheiden sich nur in der Terz (A oder As). Wird die Subdominante plötzlich traurig, ist es die iv.',
+      confusion:
+        '♭VI und ♭VII sind beide Dur-Akkorde aus dem Moll. ♭VII liegt einen Ganzton unter der Tonika und führt oft direkt zurück zur I, ♭VI liegt eine große Terz darunter und klingt weiter weg.',
+    },
+  },
+  {
     slug: 'blues',
     title: '12-Takt-Blues',
     summary: 'Form und Akkorde erkennen.',
@@ -418,13 +499,183 @@ const UNITS: UnitDef[] = [
       tip: 'Endet die Folge ruhig auf einem hellen maj⁷-Akkord (Dur) oder dunkel auf m⁷ (Moll)? Und endet sie überhaupt – oder auf der Dominante, die weiterwill (Turnaround)?',
     },
   },
+  {
+    slug: 'akkorddiktat-6',
+    title: 'Akkorddiktat: 6 Akkorde',
+    summary: 'Mit Umkehrungen und Zwischendominanten.',
+    section: 4,
+    exercise: 'harmony.dictation',
+    kind: 'standard',
+    newItems: [dict('inv', 6), dict('chroma', 6)],
+    booklet: {
+      intro: [
+        'Die Diktate werden länger: sechs Akkorde, mit Umkehrungen (I⁶, I⁶₄, V⁶) und Zwischendominanten (V⁷/V, V⁷/ii, V⁷/vi). In jeder Folge mit Zwischendominanten steckt mindestens eine.',
+        'Zwischendominanten erkennst du am tonartfremden Ton (in C-Dur zum Beispiel Fis, Cis oder Gis) und an ihrer Auflösung eine Quinte abwärts.',
+      ],
+      examples: [{ item: dict('inv', 6) }, { item: dict('chroma', 6) }],
+      tip: 'Erst den Bass mitschreiben, dann die Akkordfarbe. Ein Dur- oder Dominantseptakkord dort, wo in der Tonart Moll stehen müsste (über der 2, 3 oder 6), ist fast immer eine Zwischendominante.',
+      confusion:
+        'I⁶₄ vor V klingt wie eine Dominante, obwohl die Töne der Tonika erklingen: Im Bass liegt schon die 5.',
+    },
+  },
+
+  // ── Abschnitt 5: Prüfungsreife ───────────────────────────────────────────
+  {
+    slug: 'tritonus-substitution',
+    title: 'Tritonus-Substitution',
+    summary: '♭II⁷ statt V⁷.',
+    section: 5,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chr('V7'), chr('subV7')],
+    related: [],
+    pool: [chr('V7'), chr('subV7')],
+    booklet: {
+      intro: [
+        'Im Jazz wird die Dominante oft ersetzt: Statt G⁷ erklingt Des⁷, ein Dominantseptakkord einen Halbton über der Tonika (♭II⁷). Beide Akkorde teilen den Tritonus (H–F bzw. Ces–F), der zur Tonika drängt.',
+        'Der Bass läuft dann chromatisch abwärts: D – Des – C statt D – G – C. Das klingt weicher und eleganter als der Quintfall. Alle Akkorde klingen hier als Vierklänge wie im Jazz.',
+      ],
+      examples: [
+        { item: chr('subV7'), note: 'in C-Dur: Dm⁷ – Des⁷ – Cmaj⁷' },
+        { item: chr('V7'), note: 'zum Vergleich: Dm⁷ – G⁷ – Cmaj⁷' },
+      ],
+      tip: 'Hör auf den Bass: Springt er eine Quinte abwärts (oder Quarte aufwärts) in die Tonika, ist es V⁷; rutscht er einen Halbton abwärts, ist es ♭II⁷.',
+    },
+  },
+  {
+    slug: 'verminderte-durchgaenge',
+    title: 'Verminderte Durchgänge',
+    summary: '♯i°⁷ und ♯ii°⁷ zwischen leitereigenen Akkorden.',
+    section: 5,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chr('#i07'), chr('#ii07')],
+    related: [chr('V7/ii'), chr('V7/iii')],
+    pool: [chr('V7/ii'), chr('V7/iii'), chr('#i07'), chr('#ii07')],
+    booklet: {
+      intro: [
+        'Verminderte Septakkorde füllen die Lücke zwischen zwei Akkorden, deren Bass einen Ganzton auseinanderliegt. In C-Dur führt Cis°⁷ (♯i°⁷) von C-Dur nach d-Moll, Dis°⁷ (♯ii°⁷) nach C-Dur mit E im Bass (I⁶) oder nach e-Moll.',
+        'Der Bass steigt dabei chromatisch: C – Cis – D oder D – Dis – E. Funktional sind diese Akkorde verkürzte Zwischendominanten mit kleiner None (Đ⁹): Cis°⁷ klingt wie A⁷ ohne Grundton.',
+        'Zum Vergleich kommen die vollständigen Zwischendominanten V⁷/ii und V⁷/iii an dieselben Stellen.',
+      ],
+      examples: [
+        { item: chr('#i07'), note: 'in C-Dur: Cis°⁷ → d-Moll' },
+        { item: chr('V7/ii'), note: 'zum Vergleich: A⁷ → d-Moll' },
+        { item: chr('#ii07'), note: 'Dis°⁷ → C-Dur mit E im Bass' },
+      ],
+      tip: 'Ein verminderter Septakkord klingt symmetrisch und schwebend, ohne klaren Grundton. Eine Zwischendominante steht dagegen fest auf ihrem Grundton.',
+      confusion:
+        '♯i°⁷ und V⁷/ii führen beide zur ii. Der verminderte Akkord klingt enger und dunkler, die Zwischendominante voller.',
+    },
+  },
+  {
+    slug: 'neapolitaner-uebermaessig',
+    title: 'Neapolitaner und übermäßiger Sextakkord',
+    summary: 'sN und It⁺⁶ – die Klassiker in Moll.',
+    section: 5,
+    exercise: 'harmony.chromatic',
+    kind: 'standard',
+    newItems: [chrMin('iv'), chrMin('ii0.1'), chrMin('bII.1'), chrMin('It6'), chrMin('V7/V')],
+    related: [],
+    pool: [chrMin('iv'), chrMin('ii0.1'), chrMin('bII.1'), chrMin('It6'), chrMin('V7/V')],
+    booklet: {
+      intro: [
+        'Zwei Klassiker der Harmonik in Moll. Der Neapolitaner (N⁶, in Funktionen sN) ist ein Dur-Akkord auf der tiefen zweiten Stufe, meist als Sextakkord: in a-Moll B-Dur mit D im Bass. Er ersetzt die Subdominante und klingt dramatisch.',
+        'Der übermäßige Sextakkord (It⁺⁶) steht auf der tiefen sechsten Stufe: in a-Moll F – A – Dis. Die übermäßige Sexte F–Dis öffnet sich nach außen zur Oktave E–E, direkt in die Dominante hinein.',
+        'Daneben stehen die übrigen Wege zur Dominante: iv (s), ii°⁶ (s⁶) und die Doppeldominante V⁷/V (DD⁷). Alle Phrasen stehen in Moll.',
+      ],
+      examples: [
+        { item: chrMin('bII.1'), note: 'in a-Moll: B-Dur mit D im Bass' },
+        { item: chrMin('It6'), note: 'F – A – Dis, dann E-Dur' },
+        { item: chrMin('iv'), note: 'zum Vergleich: d-Moll' },
+      ],
+      tip: 'Neapolitaner: ein Dur-Akkord, der trotzdem fremd und dunkel wirkt. Übermäßiger Sextakkord: Bass und Oberstimme laufen in Gegenbewegung nach außen auf die Dominante.',
+      confusion:
+        'Der übermäßige Sextakkord klingt wie ein Dominantseptakkord auf F. Er löst sich aber nicht nach B auf, sondern nach E – in die Dominante.',
+    },
+  },
+  {
+    slug: 'modulation-wohin',
+    title: 'Modulation: wohin?',
+    summary: 'Zur Dominante, Subdominante, Parallele.',
+    section: 5,
+    exercise: 'harmony.modulation',
+    kind: 'standard',
+    newItems: [modMaj('dominant'), modMaj('subdominant'), modMaj('relative')],
+    booklet: {
+      intro: [
+        'Eine Modulation führt von einer Tonart in eine andere. Zuerst festigt eine Kadenz die Ausgangstonart. Dann kommt ein Umdeutungsakkord, der in beiden Tonarten zu Hause ist, und danach eine Kadenz in der neuen Tonart.',
+        'Die drei nächsten Ziele: die Dominante (eine Quinte höher, C-Dur → G-Dur), die Subdominante (eine Quinte tiefer, C-Dur → F-Dur) und die Paralleltonart (C-Dur → a-Moll).',
+      ],
+      examples: [
+        { item: modMaj('dominant'), note: 'C-Dur → G-Dur' },
+        { item: modMaj('subdominant'), note: 'C-Dur → F-Dur' },
+        { item: modMaj('relative'), note: 'C-Dur → a-Moll' },
+      ],
+      tip: 'Merk dir den alten Grundton und sing ihn am Ende. Klingt er jetzt wie die 4, bist du in der Dominante; wie die 5, in der Subdominante. Endet die Folge in Moll, ist es die Paralleltonart.',
+      confusion:
+        'Dominante und Subdominante enden beide in Dur. Achte auf den neuen Ton: Fis (Dominante) klingt heller, B (Subdominante) weicher.',
+    },
+  },
+  {
+    slug: 'modulation-erkennen',
+    title: 'Modulation erkennen',
+    summary: 'Alle nahen Zieltonarten, aus Dur und Moll.',
+    section: 5,
+    exercise: 'harmony.modulation',
+    kind: 'standard',
+    newItems: [
+      modMaj('supertonic'),
+      modMaj('mediant'),
+      modMaj('parallel'),
+      modMin('relative'),
+      modMin('dominant'),
+      modMin('subdominant'),
+    ],
+    introGroups: [
+      [modMaj('supertonic'), modMaj('mediant'), modMaj('parallel')],
+      [modMin('relative'), modMin('dominant'), modMin('subdominant')],
+    ],
+    booklet: {
+      intro: [
+        'Jetzt kommen alle nahen Ziele dazu. Aus Dur: die Subdominantparallele (ii, C-Dur → d-Moll), die Dominantparallele (iii, C-Dur → e-Moll) und die Variante, das gleichnamige Moll (C-Dur → c-Moll).',
+        'Und aus Moll: zur Paralleltonart (a-Moll → C-Dur), zur Moll-Dominante (a-Moll → e-Moll) und zur Moll-Subdominante (a-Moll → d-Moll).',
+      ],
+      examples: [
+        { item: modMaj('supertonic'), note: 'C-Dur → d-Moll' },
+        { item: modMaj('mediant'), note: 'C-Dur → e-Moll' },
+        { item: modMaj('parallel'), note: 'C-Dur → c-Moll' },
+        { item: modMin('relative'), note: 'a-Moll → C-Dur' },
+      ],
+      tip: 'Erst das Tongeschlecht am Schluss (Dur oder Moll), dann der Abstand des neuen Grundtons zum alten. Bei der Variante bleibt der Grundton gleich – nur das Licht geht aus.',
+      confusion:
+        'Subdominantparallele und Dominantparallele enden beide in Moll. Der neue Grundton liegt einen Ganzton (ii) oder eine große Terz (iii) über dem alten.',
+    },
+  },
+  {
+    slug: 'akkorddiktat-8',
+    title: 'Akkorddiktat: 8 Akkorde',
+    summary: 'Chromatisch, Prüfungsniveau.',
+    section: 5,
+    exercise: 'harmony.dictation',
+    kind: 'standard',
+    newItems: [dict('chroma', 8), dict('exam', 8)],
+    booklet: {
+      intro: [
+        'Prüfungsniveau: acht Akkorde mit Umkehrungen, Zwischendominanten, Moll-Subdominante und ♭VI. In den chromatischen Folgen stecken mindestens zwei tonartfremde Akkorde.',
+        'Arbeite in Durchgängen: erst den Bass, dann die Akkordfarben (Dur, Moll, Dominantseptakkord), zuletzt Stufen und Funktionen.',
+      ],
+      examples: [{ item: dict('chroma', 8) }, { item: dict('exam', 8) }],
+      tip: 'Chromatische Akkorde verraten sich durch einen tonartfremden Ton. Steigt dieser Ton einen Halbton (Fis → G), ist es meist eine Zwischendominante; fällt er einen Halbton (As → G), ist es eine Moll-Farbe wie iv oder ♭VI.',
+    },
+  },
 ];
 
 export const harmonyCourse: CourseDef = {
   id: 'harmony',
   title: 'Harmonik',
   description:
-    'Akkorde in der Tonart hören: Stufen und Funktionen, Schlüsse, Pop- und Jazz-Folgen, Basslinie, Oberstimme und Akkorddiktat.',
+    'Akkorde in der Tonart hören: Stufen und Funktionen, Schlüsse, Pop- und Jazz-Folgen, Basslinie, Oberstimme, Chromatik, Modulation und Akkorddiktat bis Prüfungsniveau.',
   core: true,
   units: UNITS,
 };

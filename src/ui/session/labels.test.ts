@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { harmonyCadenceType } from '@/exercises/harmony/cadence-type';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
+import { harmonyChromatic } from '@/exercises/harmony/chromatic';
+import { harmonyModulation } from '@/exercises/harmony/modulation';
 import { harmonyBassline, harmonyDictation } from '@/exercises/harmony/lines';
 import { harmonyProgression } from '@/exercises/harmony/progression';
 import {
@@ -68,5 +70,33 @@ describe('Harmonik-Beschriftungen', () => {
     const d = harmonyDictation.example('hdict:diatonic:4');
     expect(roman.answer('harmony.dictation', d, ['I', 'vi', 'V', 'I'])).toBe('I – vi – V – I');
     expect(functions.answer('harmony.dictation', d, ['I', 'vi', 'V', 'I'])).toBe('T – Tp – D – T');
+  });
+
+  it('Chromatik und Modulation', () => {
+    expect(roman.item('hchrom:major:V7/ii')).toBe('V⁷/ii in Dur');
+    expect(functions.item('hchrom:major:V7/ii')).toBe('(D⁷)[Sp] (V⁷/ii) in Dur');
+    expect(roman.item('hchrom:minor:bII.1')).toBe('N⁶ in Moll');
+    const c = harmonyChromatic.example('hchrom:major:V7/V');
+    expect(roman.choice('harmony.chromatic', 'V7/V', c)).toBe('V⁷/V');
+    expect(functions.choice('harmony.chromatic', 'V7/V', c)).toBe('DD⁷');
+    expect(functions.choice('harmony.chromatic', 'ii', c)).toBe('Sp');
+    expect(roman.prompt('harmony.chromatic', c)).toBe(
+      `Welcher Akkord erklingt an ${String(c.target + 1)}. Stelle (von ${String(c.tokens.length)})?`,
+    );
+    expect(roman.solution('harmony.chromatic', c)).toMatch(
+      /^V⁷\/V an \d\. Stelle: I – .*V⁷\/V.* in C-Dur$/,
+    );
+
+    expect(roman.item('hmod:major:dominant')).toBe('Modulation zur Dominante (V) aus Dur');
+    expect(functions.item('hmod:minor:relative')).toBe(
+      'Modulation zur Paralleltonart (tP) aus Moll',
+    );
+    const m = harmonyModulation.example('hmod:major:relative');
+    expect(roman.choice('harmony.modulation', 'relative', m)).toBe('Paralleltonart (vi)');
+    expect(functions.choice('harmony.modulation', 'mediant', m)).toBe('Dominantparallele (Dp)');
+    expect(roman.prompt('harmony.modulation', m)).toBe('Wohin moduliert die Folge?');
+    expect(roman.solution('harmony.modulation', m)).toMatch(
+      /^Paralleltonart \(vi\): C-Dur → a-Moll\. In C-Dur: I – .* – I, dann in a-Moll: .*V⁷ – i$/,
+    );
   });
 });

@@ -5,6 +5,8 @@ import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicin
 import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { degreeSequence } from '@/exercises/degrees/sequence';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
+import { harmonyChromatic } from '@/exercises/harmony/chromatic';
+import { harmonyModulation } from '@/exercises/harmony/modulation';
 import { harmonyBassline } from '@/exercises/harmony/lines';
 import { harmonyProgression } from '@/exercises/harmony/progression';
 import { degreeSingle } from '@/exercises/degrees/single';
@@ -413,5 +415,28 @@ describe('Harmonik (Phase 6b)', () => {
     const buffer = await renderOffline(plan.duration + 1, playPlan(plan));
     expect(hasNaN(buffer)).toBe(false);
     expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+  });
+});
+
+describe('Harmonik (Phase 6c)', () => {
+  it('Chromatik (Jazz und Moll) und Modulation bleiben sauber (Klavier, mit Samples)', async () => {
+    const rng = createRng(12);
+    const config = (items: string[]) => ({
+      items,
+      voices: ['piano' as const],
+      register: 'normal' as const,
+    });
+    const musicals = [
+      harmonyChromatic.playback(harmonyChromatic.generate(config(['hchrom:major:subV7']), rng)),
+      harmonyChromatic.playback(harmonyChromatic.generate(config(['hchrom:minor:It6']), rng)),
+      harmonyModulation.playback(harmonyModulation.generate(config(['hmod:major:parallel']), rng)),
+    ];
+    for (const playback of musicals) {
+      const plan = render(playback.main, { tempo: playback.tempo, voice: 'piano' });
+      const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+    }
   });
 });

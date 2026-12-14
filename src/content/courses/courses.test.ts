@@ -256,25 +256,29 @@ describe('Kurs aus Phase 6: Tonstufen', () => {
   });
 });
 
-describe('Kurs aus Phase 6b: Harmonik', () => {
+describe('Kurs aus Phase 6b/6c: Harmonik', () => {
   const harmony = COURSES.find((c) => c.id === 'harmony');
   const units = harmony?.units ?? [];
 
-  it('17 Einheiten (Chromatik und Modulation folgen in 6c), Abschnitte 2 bis 4', () => {
-    expect(units).toHaveLength(17);
+  it('alle 27 Einheiten aus KURSE.md 3.8, Abschnitte 2 bis 5', () => {
+    expect(units).toHaveLength(27);
     expect(units.map((u) => u.section)).toEqual([
-      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
+      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5,
     ]);
-    expect(new Set(units.map((u) => u.exercise))).toEqual(
-      new Set([
-        'harmony.chordDegree',
-        'harmony.cadenceType',
-        'harmony.progression',
-        'harmony.bassline',
-        'harmony.topline',
-        'harmony.dictation',
-      ]),
-    );
+    expect(units.map((u) => u.exercise).slice(15, 27)).toEqual([
+      'harmony.chromatic',
+      'harmony.chromatic',
+      'harmony.chromatic',
+      'harmony.progression',
+      'harmony.progression',
+      'harmony.dictation',
+      'harmony.chromatic',
+      'harmony.chromatic',
+      'harmony.chromatic',
+      'harmony.modulation',
+      'harmony.modulation',
+      'harmony.dictation',
+    ]);
     expect(units[0]?.requires).toEqual([{ course: 'degrees', unit: 'dreiklangstoene' }]);
   });
 
@@ -283,6 +287,28 @@ describe('Kurs aus Phase 6b: Harmonik', () => {
       const index = units.findIndex((u) => u.slug === slug);
       const lessons = buildLessons(units, index, exerciseLogic);
       for (const lesson of lessons) expect(lesson.items.length).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('Chromatik in Moll und im Jazz bleibt unter sich', () => {
+    for (const slug of ['tritonus-substitution', 'neapolitaner-uebermaessig']) {
+      const index = units.findIndex((u) => u.slug === slug);
+      const own = new Set(units[index]?.newItems);
+      for (const lesson of buildLessons(units, index, exerciseLogic)) {
+        for (const item of lesson.items) expect(own.has(item), `${slug}: ${item}`).toBe(true);
+      }
+    }
+  });
+
+  it('jede Chromatik-Lektion hat mindestens zwei Antworten in jeder Tonart', () => {
+    for (const [index, unit] of units.entries()) {
+      if (unit.exercise !== 'harmony.chromatic' && unit.exercise !== 'harmony.modulation') continue;
+      for (const lesson of buildLessons(units, index, exerciseLogic)) {
+        for (const mode of ['major', 'minor']) {
+          const inMode = lesson.items.filter((i) => i.split(':')[1] === mode);
+          if (inMode.length > 0) expect(inMode.length, `${unit.slug} ${mode}`).toBeGreaterThan(1);
+        }
+      }
     }
   });
 

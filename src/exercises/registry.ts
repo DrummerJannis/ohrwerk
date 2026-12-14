@@ -18,6 +18,8 @@ import { degreeSingle } from './degrees/single';
 import { degreeSequence } from './degrees/sequence';
 import { harmonyCadenceType } from './harmony/cadence-type';
 import { harmonyChordDegree } from './harmony/chord-degree';
+import { harmonyChromatic } from './harmony/chromatic';
+import { harmonyModulation } from './harmony/modulation';
 import { harmonyBassline, harmonyDictation, harmonyTopline } from './harmony/lines';
 import { harmonyProgression } from './harmony/progression';
 import { theoryKeys } from './theory/keys';
@@ -50,6 +52,8 @@ const EXERCISES: readonly AnyExercise[] = [
   harmonyBassline,
   harmonyTopline,
   harmonyDictation,
+  harmonyChromatic,
+  harmonyModulation,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

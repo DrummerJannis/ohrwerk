@@ -164,6 +164,27 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Harmonik: Springen-Test bis zur Modulation, Lernheft Doppeldominante', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(180_000);
+    await page.goto('./#/lernen/harmony');
+    const unit26 = page.locator('li', { has: page.getByText('Einheit 26 ·') }).first();
+    await unit26.locator('summary').click();
+    await unit26.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    await answerAllCorrectly(page);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    await page.goto('./#/lernen/harmony/doppeldominante');
+    await expect(page.getByRole('heading', { level: 1, name: 'Doppeldominante' })).toBeVisible();
+    await expect(page.getByText('in C-Dur: D-Dur vor G-Dur')).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [

@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { tokenBassSemitones, tokenChord, progressionTemplate } from '@/generators/progression';
+import {
+  canFollow,
+  tokenBassSemitones,
+  tokenChord,
+  progressionTemplate,
+} from '@/generators/progression';
 import { createRng } from '@/generators/rng';
 import { chordPitchClasses } from '@/theory/chords';
 import { chromaOf, midiOf } from '@/theory/pitch';
@@ -20,6 +25,20 @@ import {
 } from './items';
 import { harmonyBassline, harmonyDictation, harmonyTopline, lineChoices } from './lines';
 import { harmonyProgression } from './progression';
+import {
+  CHROMATIC_PHRASES,
+  chromaticItem,
+  harmonyChromatic,
+  parseChromaticItem,
+} from './chromatic';
+import {
+  MODULATIONS,
+  harmonyModulation,
+  modulationItem,
+  modulationTargets,
+  parseModulationItem,
+  targetKey,
+} from './modulation';
 
 const config = (items: string[]): ExerciseConfig => ({
   items,
@@ -234,5 +253,143 @@ describe('Basslinie, Oberstimme, Akkorddiktat', () => {
     expect(
       harmonyBassline.answerPlayback(harmonyBassline.example('hbass:tsd:3'), ['1', '5'])?.notes,
     ).toHaveLength(2);
+  });
+});
+
+describe('harmony.chromatic', () => {
+  it('liest Karten und kennt nur Bausteine mit Phrasen', () => {
+    expect(parseChromaticItem(chromaticItem('major', 'V7/ii'))).toEqual({
+      mode: 'major',
+      token: 'V7/ii',
+    });
+    expect(parseChromaticItem('hchrom:minor:bII.1')).toEqual({ mode: 'minor', token: 'bII.1' });
+    expect(parseChromaticItem('hchrom:major:bII.1')).toBeNull();
+    expect(parseChromaticItem('hchrom:major:V7/ii:x')).toBeNull();
+  });
+
+  it('jede Phrase folgt der Grammatik und markiert genau einen Akkord', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (const [token, entry] of Object.entries(CHROMATIC_PHRASES[mode])) {
+        for (const phrase of entry.phrases) {
+          const marked = phrase.filter((t) => t.startsWith('*'));
+          expect(marked, `${mode} ${token}`).toEqual([`*${token}`]);
+          const plain = phrase.map((t) => t.replace(/^\*/, ''));
+          plain.forEach((t, i) => {
+            const prev = plain[i - 1];
+            if (prev !== undefined)
+              expect(canFollow(mode, prev, t), `${prev} → ${t} in ${phrase.join(' ')}`).toBe(true);
+          });
+        }
+      }
+    }
+  });
+
+  it('der gefragte Akkord klingt an der gefragten Stelle', () => {
+    const items = harmonyChromatic.allItems();
+    for (let seed = 1; seed <= 200; seed++) {
+      const rng = createRng(seed);
+      const q = harmonyChromatic.generate(config(items), rng);
+      expect(q.tokens[q.target]).toBe(q.token);
+      expect(q.chords).toHaveLength(q.tokens.length);
+      const chord = tokenChord(keyOf(q), q.token);
+      const expected = new Set(chordPitchClasses(chord.root, chord.type).map(chromaOf));
+      const heard = new Set((q.chords[q.target]?.pitches ?? []).map((p) => mod12(p)));
+      for (const pc of heard) expect(expected.has(pc)).toBe(true);
+      // Der Bass trägt den richtigen Ton (Grundton oder Umkehrung).
+      const bass = Math.min(...(q.chords[q.target]?.pitches ?? [0]));
+      expect(mod12(bass - midiOf(q.tonic))).toBe(tokenBassSemitones(q.mode, q.token));
+    }
+  });
+
+  it('bietet Gegenstücke derselben Tonart an und spielt die Antwort in derselben Phrase', () => {
+    const cfg = config([
+      'hchrom:major:ii',
+      'hchrom:major:IV',
+      'hchrom:major:V/V',
+      'hchrom:major:V7/V',
+    ]);
+    const q = harmonyChromatic.example('hchrom:major:V7/V');
+    expect(harmonyChromatic.choices(cfg, q)).toEqual(['IV', 'ii', 'V/V', 'V7/V']);
+    const swapped = harmonyChromatic.answerPlayback(q, 'ii');
+    expect(swapped?.notes.length).toBeGreaterThan(0);
+    expect(harmonyChromatic.similarity('hchrom:major:ii', 'hchrom:major:V/V')).toBeGreaterThan(
+      harmonyChromatic.similarity('hchrom:major:IV', 'hchrom:major:V/V'),
+    );
+  });
+});
+
+describe('harmony.modulation', () => {
+  const SCALE = {
+    major: [0, 2, 4, 5, 7, 9, 11],
+    // Natürliches und harmonisches Moll.
+    minor: [0, 2, 3, 5, 7, 8, 10, 11],
+  };
+
+  it('liest Karten', () => {
+    expect(parseModulationItem(modulationItem('major', 'mediant'))).toEqual({
+      mode: 'major',
+      target: 'mediant',
+    });
+    expect(parseModulationItem('hmod:minor:mediant')).toBeNull();
+    expect(modulationTargets('minor')).toEqual(['dominant', 'subdominant', 'relative']);
+  });
+
+  it('findet die Zieltonart', () => {
+    const C = { tonic: 'C', mode: 'major' } as const;
+    const a = { tonic: 'A', mode: 'minor' } as const;
+    expect(modulationTargets('major').map((t) => targetKey(C, t))).toEqual([
+      { tonic: 'G', mode: 'major' },
+      { tonic: 'F', mode: 'major' },
+      { tonic: 'A', mode: 'minor' },
+      { tonic: 'D', mode: 'minor' },
+      { tonic: 'E', mode: 'minor' },
+      { tonic: 'C', mode: 'minor' },
+    ]);
+    expect(modulationTargets('minor').map((t) => targetKey(a, t))).toEqual([
+      { tonic: 'E', mode: 'minor' },
+      { tonic: 'D', mode: 'minor' },
+      { tonic: 'C', mode: 'major' },
+    ]);
+  });
+
+  it('Fortsetzungen folgen der Grammatik, der Umdeutungsakkord gehört zu beiden Tonarten', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      const from = { tonic: 'C', mode };
+      for (const target of modulationTargets(mode)) {
+        const def = MODULATIONS[mode][target];
+        const to = targetKey(from, target);
+        for (const tokens of def?.continuations ?? []) {
+          tokens.forEach((t, i) => {
+            const prev = tokens[i - 1];
+            if (prev !== undefined) expect(canFollow(to.mode, prev, t)).toBe(true);
+          });
+          const pivot = tokenChord(to, tokens[0] ?? '');
+          const pcs = chordPitchClasses(pivot.root, pivot.type).map(chromaOf);
+          // Die Variante kommt über die Moll-Eintrübung, alle anderen über einen gemeinsamen Akkord.
+          if (target !== 'parallel')
+            for (const pc of pcs) expect(SCALE[mode], `${mode} → ${target}`).toContain(pc);
+        }
+      }
+    }
+  });
+
+  it('spielt erst die Ausgangstonart, dann die Zieltonart', () => {
+    const items = harmonyModulation.allItems();
+    for (let seed = 1; seed <= 100; seed++) {
+      const q = harmonyModulation.generate(config(items), createRng(seed));
+      expect(q.chords).toHaveLength(q.tokens.length);
+      expect(q.pivot).toBeGreaterThanOrEqual(4);
+      // Der letzte Akkord ist die Tonika der Zieltonart, der Bass liegt auf ihrem Grundton.
+      const last = q.chords.at(-1)?.pitches ?? [];
+      expect(mod12(Math.min(...last))).toBe(chromaOf(q.to.tonic));
+      expect(q.to).toEqual(targetKey(keyOf(q), q.target));
+    }
+  });
+
+  it('bietet nur Ziele aus derselben Ausgangstonart an', () => {
+    const cfg = config(['hmod:major:dominant', 'hmod:major:relative', 'hmod:minor:relative']);
+    const q = harmonyModulation.example('hmod:major:dominant');
+    expect(harmonyModulation.choices(cfg, q)).toEqual(['dominant', 'relative']);
+    expect(harmonyModulation.answerPlayback(q, 'relative')?.notes.length).toBeGreaterThan(0);
   });
 });

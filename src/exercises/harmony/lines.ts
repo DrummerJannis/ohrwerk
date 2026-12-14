@@ -16,6 +16,7 @@ import {
   chordSet,
   exampleKey,
   lineItem,
+  lineAllowed,
   parseLineItem,
   pickHarmonyKey,
   toContextChords,
@@ -53,6 +54,7 @@ function build(
     length,
     style: def.grammar,
     endOnTonic: def.endOnTonic,
+    minChromatic: def.minChromatic ?? 0,
   });
   const voiced = voiceInKey(rng, key, tokens, 'classic', beats);
   const tonicMidi = midiOf(key.tonic);
@@ -120,7 +122,7 @@ function makeLineExercise(
 
     allItems: () =>
       (Object.keys(CHORD_SETS) as ChordSetId[]).flatMap((set) =>
-        LINE_LENGTHS.map((n) => lineItem(kind, set, n)),
+        LINE_LENGTHS.filter((n) => lineAllowed(kind, set, n)).map((n) => lineItem(kind, set, n)),
       ),
     isItem: (item) => parseLineItem(item, kind) !== null,
 

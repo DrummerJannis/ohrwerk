@@ -82,6 +82,12 @@ export interface ChordSet {
   grammar: ProgressionStyle;
   /** Endet auf der Tonika (sonst frei). */
   endOnTonic: boolean;
+  /** Mindestens so viele chromatische Akkorde je Folge. */
+  minChromatic?: number;
+  /** Nur fürs Akkorddiktat (Bass- und Oberstimme wären chromatisch, nicht als Stufe benennbar). */
+  dictationOnly?: boolean;
+  /** Kürzeste sinnvolle Folge. */
+  minLength?: number;
 }
 
 export const CHORD_SETS = {
@@ -94,6 +100,24 @@ export const CHORD_SETS = {
     tokens: ['I', 'I.1', 'I.2', 'ii.1', 'IV', 'V', 'V.1', 'V7', 'vi'],
     grammar: 'classic',
     endOnTonic: true,
+  },
+  chroma: {
+    mode: 'major',
+    tokens: ['I', 'I.1', 'I.2', 'ii', 'IV', 'V', 'V7', 'vi', 'V7/V', 'V7/ii', 'V7/vi'],
+    grammar: 'classic',
+    endOnTonic: true,
+    minChromatic: 1,
+    dictationOnly: true,
+    minLength: 4,
+  },
+  exam: {
+    mode: 'major',
+    tokens: ['I', 'I.1', 'I.2', 'ii', 'IV', 'iv', 'V7', 'vi', 'V7/V', 'V7/ii', 'V7/IV', 'bVI'],
+    grammar: 'classic',
+    endOnTonic: true,
+    minChromatic: 2,
+    dictationOnly: true,
+    minLength: 6,
   },
 } as const satisfies Record<string, ChordSet>;
 
@@ -124,9 +148,15 @@ export function parseLineItem(
   const [k, set, raw, rest] = item.split(':');
   if (k !== kind || rest !== undefined || !isChordSetId(set)) return null;
   const length = Number(raw);
-  return (LINE_LENGTHS as readonly number[]).includes(length)
-    ? { set, length: length as LineLength }
-    : null;
+  return lineAllowed(kind, set, length) ? { set, length: length as LineLength } : null;
+}
+
+/** Gibt es diese Folge? Chromatische Vorräte nur im Diktat und erst ab ihrer Mindestlänge. */
+export function lineAllowed(kind: LineKind, set: ChordSetId, length: number): boolean {
+  const def: ChordSet = CHORD_SETS[set];
+  if (def.dictationOnly === true && kind !== 'hdict') return false;
+  if (length < (def.minLength ?? 0)) return false;
+  return (LINE_LENGTHS as readonly number[]).includes(length);
 }
 
 // ── Tonart und Satz ──────────────────────────────────────────────────────────

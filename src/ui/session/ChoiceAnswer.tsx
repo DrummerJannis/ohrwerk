@@ -19,6 +19,14 @@ export interface ChoiceAnswerProps {
   wide?: boolean;
 }
 
+/** Längstes Wort der Beschriftungen: lange Wörter („Subdominantparallele“) brauchen breitere Knöpfe. */
+function longestWord(choices: readonly Choice[]): number {
+  return Math.max(0, ...choices.flatMap((c) => c.label.split(/\s+/).map((w) => w.length)));
+}
+
+/** Ab dieser Wortlänge wird das Raster gröber, damit Wörter nicht mitten im Wort umbrechen. */
+const LONG_WORD = 12;
+
 /** Antwortraster: Knöpfe mit Tastenkürzeln (1–0, Q–P). */
 export function ChoiceAnswer({
   label,
@@ -29,13 +37,18 @@ export function ChoiceAnswer({
   wide = false,
 }: ChoiceAnswerProps) {
   const answered = marks !== null;
+  const long = !wide && longestWord(choices) >= LONG_WORD;
   return (
     <div
       role="group"
       aria-label={label}
       className={cx(
         'grid gap-2',
-        wide ? 'grid-cols-2' : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6',
+        wide
+          ? 'grid-cols-2'
+          : long
+            ? 'grid-cols-2 sm:grid-cols-3'
+            : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6',
       )}
     >
       {choices.map((choice, index) => {

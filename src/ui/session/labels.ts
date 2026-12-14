@@ -48,7 +48,15 @@ import {
   type ChordSetId,
   type LineKind,
 } from '@/exercises/harmony/items';
+import { parseChromaticItem, type ChromaticQuestion } from '@/exercises/harmony/chromatic';
 import type { LineQuestion } from '@/exercises/harmony/lines';
+import {
+  MODULATION_TARGETS,
+  modulationDef,
+  parseModulationItem,
+  type ModulationQuestion,
+  type ModulationTarget,
+} from '@/exercises/harmony/modulation';
 import type { ProgressionQuestion } from '@/exercises/harmony/progression';
 import { parseKeysItem, type KeysQuestion } from '@/exercises/theory/keys';
 import {
@@ -56,9 +64,10 @@ import {
   parseToken,
   progressionTemplate,
   tokenChord,
+  tokenLabel,
   type ProgressionTemplateId,
 } from '@/generators/progression';
-import { harmonyLabel, romanNumeral, type HarmonySystem } from '@/theory/harmony';
+import type { HarmonySystem } from '@/theory/harmony';
 import type { KeyRef, Mode } from '@/theory/keys';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { chordType, inversionName, isChordTypeId, type ChordTypeId } from '@/theory/chords';
@@ -187,16 +196,22 @@ export function createLabeler(
   /** Akkord als Stufe oder Funktion, z. B. „vi“ / „Tp“, „V⁶₅“ / „D⁶₅“. */
   const chordName = (mode: Mode, token: string) => {
     if (!parseToken(mode, token)) return token;
-    const key = REFERENCE_KEY[mode];
-    return harmonyLabel(key, tokenChord(key, token), display.harmony);
+    return tokenLabel(REFERENCE_KEY[mode], token, display.harmony);
   };
   /** Mit Stufe in Klammern, wenn Funktionen gezeigt werden. */
   const chordFull = (mode: Mode, token: string) => {
     const name = chordName(mode, token);
     if (display.harmony === 'roman' || !parseToken(mode, token)) return name;
-    const key = REFERENCE_KEY[mode];
-    const roman = romanNumeral(key, tokenChord(key, token));
+    const roman = tokenLabel(REFERENCE_KEY[mode], token, 'roman');
     return roman === name ? name : `${name} (${roman})`;
+  };
+  const isModulationTarget = (value: string): value is ModulationTarget =>
+    (MODULATION_TARGETS as readonly string[]).includes(value);
+  /** Zieltonart einer Modulation, z. B. „Dominante (V)“ oder „Paralleltonart (Tp)“. */
+  const modulationName = (mode: Mode, target: ModulationTarget) => {
+    const def = modulationDef(mode, target);
+    const symbol = display.harmony === 'functions' ? def.functions : def.roman;
+    return `${t(`session.modulationTargets.${target}`)} (${symbol})`;
   };
   const chordList = (mode: Mode, tokens: readonly string[]) =>
     tokens.map((tk) => chordName(mode, tk)).join(' – ');
@@ -222,6 +237,18 @@ export function createLabeler(
       return t('session.items.cadenceType', {
         type: t(`session.cadenceTypes.${cad.type}`),
         mode: contextName(cad.mode),
+      });
+    const chrom = parseChromaticItem(key);
+    if (chrom)
+      return t('session.items.chromatic', {
+        chord: chordFull(chrom.mode, chrom.token),
+        mode: contextName(chrom.mode),
+      });
+    const mod = parseModulationItem(key);
+    if (mod)
+      return t('session.items.modulation', {
+        target: modulationName(mod.mode, mod.target),
+        mode: contextName(mod.mode),
       });
     const prog = parseProgressionItem(key);
     if (prog) {
@@ -346,7 +373,10 @@ export function createLabeler(
     switch (exercise) {
       case 'harmony.chordDegree':
       case 'harmony.dictation':
+      case 'harmony.chromatic':
         return chordName(modeOf(q), value);
+      case 'harmony.modulation':
+        return isModulationTarget(value) ? modulationName(modeOf(q), value) : value;
       case 'harmony.cadenceType':
         return isCadenceType(value) ? t(`session.cadenceTypes.${value}`) : value;
       case 'harmony.progression':
@@ -601,6 +631,27 @@ export function createLabeler(
           key: keyContextLabel(dq),
         });
       }
+      case 'harmony.chromatic': {
+        const cq = q as ChromaticQuestion;
+        return t('session.chromaticSolution', {
+          chord: chordFull(cq.mode, cq.token),
+          position: cq.target + 1,
+          chords: chordList(cq.mode, cq.tokens),
+          key: keyContextLabel(cq),
+        });
+      }
+      case 'harmony.modulation': {
+        const mq = q as ModulationQuestion;
+        const before = mq.tokens.slice(0, mq.pivot);
+        const after = mq.tokens.slice(mq.pivot);
+        return t('session.modulationSolution', {
+          target: modulationName(mq.mode, mq.target),
+          from: keyContextLabel(mq),
+          to: names.key(mq.to),
+          before: chordList(mq.mode, before),
+          after: chordList(mq.to.mode, after),
+        });
+      }
       default:
         return q.item;
     }
@@ -711,6 +762,15 @@ export function createLabeler(
         return t('session.prompts.topline');
       case 'harmony.dictation':
         return t('session.prompts.dictation');
+      case 'harmony.chromatic': {
+        const cq = q as ChromaticQuestion;
+        return t('session.prompts.chromatic', {
+          position: cq.target + 1,
+          count: cq.tokens.length,
+        });
+      }
+      case 'harmony.modulation':
+        return t('session.prompts.modulation');
       default:
         return '';
     }

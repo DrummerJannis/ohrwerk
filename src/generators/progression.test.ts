@@ -5,6 +5,7 @@ import {
   midiOf,
   pitchClassOf,
   romanNumeral,
+  type KeyRef,
   type Mode,
 } from '@/theory';
 import { chordVoices } from './cadence';
@@ -12,7 +13,9 @@ import {
   DIATONIC_TRIADS,
   PROGRESSION_TEMPLATES,
   canFollow,
+  chromaticTokenBases,
   generateProgression,
+  isChromaticToken,
   isTemplateId,
   parseToken,
   progressionTemplate,
@@ -20,6 +23,7 @@ import {
   tokenBassSemitones,
   tokenChord,
   tokenFunction,
+  tokenLabel,
   voiceTokens,
 } from './progression';
 import { createRng } from './rng';
@@ -210,5 +214,106 @@ describe('Vorlagen und Satz', () => {
     const a = voiceTokens(createRng(5), key, ['I', 'vi', 'ii', 'V7', 'I']);
     const b = voiceTokens(createRng(5), key, ['I', 'vi', 'ii', 'V7', 'I']);
     expect(a).toEqual(b);
+  });
+});
+
+describe('Chromatische Bausteine', () => {
+  const C: KeyRef = { tonic: 'C', mode: 'major' };
+  const a: KeyRef = { tonic: 'A', mode: 'minor' };
+
+  it('stehen nicht unter den leitereigenen Bausteinen', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (const token of chromaticTokenBases(mode)) {
+        expect(tokenBases(mode)).not.toContain(token);
+        expect(isChromaticToken(mode, token)).toBe(true);
+      }
+    }
+    expect(isChromaticToken('minor', 'bII.1')).toBe(true);
+    expect(isChromaticToken('major', 'V7')).toBe(false);
+  });
+
+  it('buchstabiert Grundtöne richtig', () => {
+    const roots = (key: KeyRef, tokens: string[]) =>
+      tokens.map((t) => {
+        const chord = tokenChord(key, t);
+        return `${chord.root}${chord.type}`;
+      });
+    expect(
+      roots(C, ['V7/V', 'V7/ii', 'V7/iii', 'V7/IV', 'V7/vi', 'iv', 'bVI', 'bVII', 'subV7']),
+    ).toEqual(['Ddom7', 'Adom7', 'Bdom7', 'Cdom7', 'Edom7', 'Fmoll', 'Abdur', 'Bbdur', 'Dbdom7']);
+    expect(roots(C, ['#i07', '#ii07'])).toEqual(['C#dim7', 'D#dim7']);
+    expect(roots(a, ['bII', 'It6', 'V7/V'])).toEqual(['Bbdur', 'Fdom7', 'Bdom7']);
+    expect(roots({ tonic: 'Eb', mode: 'major' }, ['V7/vi', 'bVI'])).toEqual(['Gdom7', 'Cbdur']);
+  });
+
+  it('heißt als Stufe und als Funktion richtig', () => {
+    const roman = (key: KeyRef, t: string) => tokenLabel(key, t, 'roman');
+    const fn = (key: KeyRef, t: string) => tokenLabel(key, t, 'functions');
+    expect(
+      ['V/V', 'V7/V', 'V7/ii', 'V7/vi', 'iv', 'bVI', 'bVII', 'subV7'].map((t) => roman(C, t)),
+    ).toEqual(['V/V', 'V⁷/V', 'V⁷/ii', 'V⁷/vi', 'iv', '♭VI', '♭VII', '♭II⁷']);
+    expect(['#i07', '#ii07'].map((t) => roman(C, t))).toEqual(['♯i°⁷', '♯ii°⁷']);
+    expect(['bII.1', 'bII', 'It6', 'ii0.1'].map((t) => roman(a, t))).toEqual([
+      'N⁶',
+      'N',
+      'It⁺⁶',
+      'ii°⁶',
+    ]);
+    expect(['V/V', 'V7/V', 'V7/ii', 'V7/iii', 'V7/IV', 'V7/vi'].map((t) => fn(C, t))).toEqual([
+      'DD',
+      'DD⁷',
+      '(D⁷)[Sp]',
+      '(D⁷)[Dp]',
+      '(D⁷)[S]',
+      '(D⁷)[Tp]',
+    ]);
+    expect(['iv', 'bVI', 'bVII', '#i07'].map((t) => fn(C, t))).toEqual([
+      's',
+      'sP',
+      'dP',
+      '(Đ⁹)[Sp]',
+    ]);
+    expect(['bII.1', 'It6'].map((t) => fn(a, t))).toEqual(['sN', 'ĐD⁷₅>']);
+    // Leitereigene Bausteine wie bisher.
+    expect(fn(C, 'V7')).toBe('D⁷');
+    expect(roman(C, 'V7.1')).toBe('V⁶₅');
+  });
+
+  it('löst sich nur in ihr Ziel auf und folgt nur auf T oder S', () => {
+    expect(canFollow('major', 'V7/ii', 'ii')).toBe(true);
+    expect(canFollow('major', 'V7/ii', 'V')).toBe(false);
+    expect(canFollow('major', 'V7/V', 'I.2')).toBe(true);
+    expect(canFollow('major', 'I', 'V7/IV')).toBe(true);
+    expect(canFollow('major', 'ii', 'V7/V')).toBe(true);
+    expect(canFollow('major', 'V', 'V7/vi')).toBe(false);
+    expect(canFollow('major', 'subV7', 'Imaj7')).toBe(true);
+    expect(canFollow('major', '#ii07', 'I.1')).toBe(true);
+    expect(canFollow('minor', 'VI', 'It6')).toBe(true);
+    expect(canFollow('minor', 'bII.1', 'V')).toBe(true);
+    expect(canFollow('minor', 'bII.1', 'i')).toBe(false);
+    // Moll-Färbung der Subdominante.
+    expect(canFollow('major', 'IV', 'iv')).toBe(true);
+    expect(canFollow('major', 'iv', 'IV')).toBe(false);
+    expect(canFollow('major', 'bVII', 'I')).toBe(true);
+    expect(canFollow('major', 'bVI', 'bVII')).toBe(true);
+  });
+
+  it('erzeugt Folgen mit der verlangten Zahl chromatischer Akkorde', () => {
+    const pool = ['I', 'I.1', 'I.2', 'ii', 'IV', 'iv', 'V7', 'vi', 'V7/V', 'V7/ii', 'V7/IV', 'bVI'];
+    const seen = new Set<string>();
+    for (let seed = 1; seed <= 300; seed++) {
+      const tokens = generateProgression(createRng(seed), 'major', pool, {
+        length: 8,
+        minChromatic: 2,
+      });
+      seen.add(tokens.join(' '));
+      expect(tokens.filter((t) => isChromaticToken('major', t)).length).toBeGreaterThanOrEqual(2);
+      tokens.forEach((t, i) => {
+        if (i > 0) expect(canFollow('major', tokens[i - 1] ?? '', t)).toBe(true);
+      });
+      // Die Folge lässt sich in jeder Tonart setzen.
+      expect(voiceTokens(createRng(seed), C, tokens)).toHaveLength(8);
+    }
+    expect(seen.size).toBeGreaterThan(100);
   });
 });

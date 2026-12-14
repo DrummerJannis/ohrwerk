@@ -528,6 +528,8 @@ export const de = {
       chordDegree: 'Welcher Akkord der Tonart erklingt nach der Kadenz?',
       cadenceType: 'Wie endet die Akkordfolge?',
       progression: 'Welche Akkordfolge hörst du?',
+      chromatic: 'Welcher Akkord erklingt an {position}. Stelle (von {count})?',
+      modulation: 'Wohin moduliert die Folge?',
       bassline: 'Welche Stufen spielt der Bass? Der erste Akkord ist die Tonika.',
       topline: 'Welche Stufen hat die Oberstimme? Der erste Akkord ist die Tonika.',
       dictation: 'Schreib die Akkordfolge auf. Der erste Akkord ist die Tonika.',
@@ -588,6 +590,8 @@ export const de = {
       bassline: 'Basslinie: {count} Akkorde, {set}',
       topline: 'Oberstimme: {count} Akkorde, {set}',
       dictation: 'Akkorddiktat: {count} Akkorde, {set}',
+      chromatic: '{chord} in {mode}',
+      modulation: 'Modulation zur {target} aus {mode}',
     },
     cadenceTypes: {
       authentic: 'Ganzschluss',
@@ -601,6 +605,16 @@ export const de = {
       diatonic: 'alle Stufen in Dur',
       minor: 'alle Stufen in Moll',
       inv: 'mit Umkehrungen',
+      chroma: 'mit Zwischendominanten',
+      exam: 'chromatisch',
+    },
+    modulationTargets: {
+      dominant: 'Dominante',
+      subdominant: 'Subdominante',
+      relative: 'Paralleltonart',
+      supertonic: 'Subdominantparallele',
+      mediant: 'Dominantparallele',
+      parallel: 'Variante',
     },
     templates: {
       axis: 'Pop-Folge',
@@ -661,6 +675,8 @@ export const de = {
     progressionSolution: '{name} in {key}: {chords}',
     lineSolution: '{degrees} ({notes}) zu {chords} in {key}',
     dictationSolution: '{chords} in {key}',
+    chromaticSolution: '{chord} an {position}. Stelle: {chords} in {key}',
+    modulationSolution: '{target}: {from} → {to}. In {from}: {before}, dann in {to}: {after}',
     degreeContexts: {
       major: 'Dur',
       minor: 'Moll',
