@@ -1,0 +1,16 @@
+export interface LicenseEntry {
+  name: string;
+  license: string;
+  url: string;
+}
+
+/** Bibliotheken, die im ausgelieferten Code stecken. Wird mit jeder Phase ergänzt. */
+export const LICENSES: readonly LicenseEntry[] = [
+  { name: 'React', license: 'MIT', url: 'https://react.dev' },
+  { name: 'React Router', license: 'MIT', url: 'https://reactrouter.com' },
+  { name: 'Zustand', license: 'MIT', url: 'https://github.com/pmndrs/zustand' },
+  { name: 'Lucide', license: 'ISC', url: 'https://lucide.dev' },
+  { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com' },
+  { name: 'Workbox', license: 'MIT', url: 'https://developer.chrome.com/docs/workbox' },
+  { name: 'Vite', license: 'MIT', url: 'https://vite.dev' },
+];

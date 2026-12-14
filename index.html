@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Gehörbildung vom ersten Ton bis zur Aufnahmeprüfung. Läuft komplett im Browser, auch offline."
+    />
+    <meta name="theme-color" content="#0f0f15" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Ohrwerk" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" href="./favicon.ico" sizes="48x48" />
+    <link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <title>Ohrwerk</title>
+    <script>
+      // Darstellung vor dem ersten Zeichnen setzen (kein Aufblitzen). Spiegelt src/ui/theme/appearance.ts.
+      (function () {
+        var s = {};
+        try {
+          s = (JSON.parse(localStorage.getItem('ohrwerk.settings') || '{}') || {}).state || {};
+        } catch (e) {}
+        var mq = function (q) {
+          return window.matchMedia && window.matchMedia(q).matches;
+        };
+        var pref = s.theme === 'light' || s.theme === 'system' ? s.theme : 'dark';
+        var theme =
+          pref === 'system' ? (mq('(prefers-color-scheme: dark)') ? 'dark' : 'light') : pref;
+        var root = document.documentElement;
+        root.setAttribute('data-theme', theme);
+        root.setAttribute(
+          'data-motion',
+          s.reduceMotion === true || mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full',
+        );
+        if (typeof s.fontScale === 'number' && s.fontScale >= 1 && s.fontScale <= 1.5) {
+          root.style.setProperty('--font-scale', String(s.fontScale));
+        }
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f6f9' : '#0f0f15');
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Ohrwerk braucht JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,1 +1,85 @@
-# ohrwerk
+# Ohrwerk
+
+Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zum Niveau einer Aufnahmeprüfung an der Musikhochschule. Läuft als installierbare Web-App (PWA) auf Mac und iPhone, komplett lokal und nach dem ersten Laden auch offline. Kein Server, kein Konto, kein Tracking.
+
+> **Stand:** Phase 1 von 13 (Grundgerüst). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+
+## Was schon geht
+
+- App-Gerüst mit Seitenleiste (Mac) und Tab-Leiste (iPhone), Safe Areas für Notch und Home-Indikator
+- Einstellungen: Farbschema (dunkel, hell, System), Textgröße, Bewegung reduzieren
+- Installierbar und offline nutzbar
+- Bedienung komplett per Tastatur (`?` zeigt die Tastenkürzel), geprüft mit axe nach WCAG 2.2 AA
+
+## Lokal starten
+
+Voraussetzung: [Node.js](https://nodejs.org) 22 oder neuer.
+
+```bash
+npm ci          # Abhängigkeiten installieren
+npm run dev     # Entwicklungsserver, dann http://localhost:5173 öffnen
+```
+
+### Skripte
+
+| Befehl | Zweck |
+|---|---|
+| `npm run dev` | Entwicklungsserver mit Hot Reload |
+| `npm run build` | Produktions-Build nach `dist/` |
+| `npm run preview` | Build lokal ansehen (inkl. Service Worker) |
+| `npm run typecheck` | TypeScript prüfen |
+| `npm run lint` | ESLint |
+| `npm run format` | Code mit Prettier formatieren |
+| `npm test` | Unit-Tests (Vitest) |
+| `npm run e2e` | End-to-End-Tests (Playwright, Desktop und 390 px) |
+| `npm run check` | alles außer E2E in einem Rutsch |
+| `npm run icons` | App-Symbole aus `public/logo.svg` neu erzeugen |
+
+Für die E2E-Tests braucht Playwright einmalig einen Browser: `npx playwright install chromium`.
+
+## Auf GitHub Pages veröffentlichen
+
+Die GitHub Action in [`.github/workflows/ci.yml`](.github/workflows/ci.yml) prüft jeden Push und veröffentlicht `main` automatisch.
+
+1. Auf GitHub ein neues, leeres Repository `ohrwerk` anlegen (ohne README).
+   GitHub Pages ist im kostenlosen Tarif nur für **öffentliche** Repositories verfügbar. Für ein privates Repository brauchst du GitHub Pro.
+2. Code hochladen:
+   ```bash
+   git remote add origin https://github.com/<dein-name>/ohrwerk.git
+   git push -u origin main
+   ```
+3. Im Repository: **Settings → Pages → Build and deployment → Source: „GitHub Actions“** wählen.
+4. Unter **Actions** läuft jetzt „CI und Deploy“. Wenn alles grün ist, ist die App unter `https://<dein-name>.github.io/ohrwerk/` erreichbar.
+
+Der Pfad (`/ohrwerk/`) wird automatisch aus dem Repository-Namen gesetzt (`BASE_PATH` in `vite.config.ts`).
+
+## Auf dem iPhone installieren
+
+1. Die Pages-Adresse in **Safari** öffnen.
+2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
+3. Ohrwerk vom Home-Bildschirm starten. Ab jetzt läuft die App auch ohne Netz.
+
+Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung.
+
+## Aufbau
+
+```
+src/
+  content/   alle Texte (strings.de.ts), Lizenzliste
+  state/     Zustand-Stores (Einstellungen)
+  ui/        Komponenten, Layout, Hooks, Theme
+  pages/     Seiten (Start, Einstellungen, Über, Gestaltung)
+e2e/         Playwright-Tests
+docs/        Plan und Entscheidungen
+public/      App-Symbole (später auch Klavier-Samples)
+```
+
+Die vollständige Zielstruktur (Audio-Engine, Theorie, Generatoren, Lernsystem, Datenbank) steht in [`docs/PLAN.md`](docs/PLAN.md#32-ordnerstruktur).
+
+## Datenschutz
+
+Alle Daten bleiben auf deinem Gerät (localStorage, später IndexedDB). Es gibt keine Server-Aufrufe, keine Analyse-Tools und keine Schriften oder Skripte von fremden Servern.
+
+## Lizenzen
+
+Verwendete Bibliotheken und Medien mit Quelle und Lizenz: siehe [`ASSETS.md`](ASSETS.md) und die Seite „Über“ in der App.

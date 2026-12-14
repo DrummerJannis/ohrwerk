@@ -1,0 +1,78 @@
+import { CircleCheck, Info, TriangleAlert, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { t } from '@/content/i18n';
+import { cx } from '../cx';
+import { Button } from './Button';
+import { IconButton } from './IconButton';
+import { useToasts, type Toast, type ToastTone } from './toast-store';
+
+const DEFAULT_DURATION = 6000;
+
+const icons: Record<ToastTone, typeof Info> = {
+  info: Info,
+  success: CircleCheck,
+  warning: TriangleAlert,
+};
+
+const iconColors: Record<ToastTone, string> = {
+  info: 'text-accent',
+  success: 'text-success',
+  warning: 'text-warning',
+};
+
+function ToastItem({ toast }: { toast: Toast }) {
+  const dismiss = useToasts((s) => s.dismiss);
+  const tone = toast.tone ?? 'info';
+  const Icon = icons[tone];
+  const duration = toast.duration === undefined ? DEFAULT_DURATION : toast.duration;
+
+  useEffect(() => {
+    if (duration === null) return;
+    const timer = window.setTimeout(() => dismiss(toast.id), duration);
+    return () => window.clearTimeout(timer);
+  }, [dismiss, duration, toast.id]);
+
+  return (
+    <li className="ohrwerk-toast pointer-events-auto flex w-full items-center gap-3 rounded-control border border-border bg-surface-2 py-2 pr-2 pl-4 shadow-card">
+      <Icon aria-hidden="true" className={cx('size-5 shrink-0', iconColors[tone])} />
+      <p className="min-w-0 flex-1 py-1.5 text-sm">{toast.message}</p>
+      {toast.action ? (
+        <Button
+          size="sm"
+          variant="primary"
+          onClick={() => {
+            toast.action?.onAction();
+            dismiss(toast.id);
+          }}
+        >
+          {toast.action.label}
+        </Button>
+      ) : null}
+      <IconButton
+        label={t('common.dismiss')}
+        icon={<X />}
+        size="sm"
+        onClick={() => dismiss(toast.id)}
+      />
+    </li>
+  );
+}
+
+/** Ausgabebereich für Hinweise. Einmal im Layout einbinden. */
+export function Toaster() {
+  const toasts = useToasts((s) => s.toasts);
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-label={t('common.notifications')}
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 flex justify-center px-4 lg:inset-x-auto lg:right-6 lg:bottom-6 lg:px-0"
+    >
+      <ul className="flex w-full max-w-md flex-col gap-2">
+        {toasts.map((item) => (
+          <ToastItem key={item.id} toast={item} />
+        ))}
+      </ul>
+    </div>
+  );
+}

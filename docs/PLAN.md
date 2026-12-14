@@ -1,0 +1,659 @@
+# Ohrwerk – Projektplan
+
+> Arbeitstitel „Ohrwerk“. Gehörbildungs-PWA vom ersten „Höher oder tiefer?“ bis zur Aufnahmeprüfung.
+> Dieses Dokument ist die verbindliche Arbeitsgrundlage. Es wird nach jeder Phase aktualisiert.
+> Begründete Einzelentscheidungen stehen in [`DECISIONS.md`](./DECISIONS.md).
+
+**Status:** Phase 1 abgeschlossen (14.12.2026).
+**Nächste Phase:** 2 – Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check.
+**Projekt:** eigenes Repository `ohrwerk`, Entwicklung auf `main`, veröffentlicht unter `/ohrwerk/` auf GitHub Pages (D-001).
+
+---
+
+## Inhalt
+
+1. [Leitprinzipien](#1-leitprinzipien)
+2. [Tech-Stack](#2-tech-stack)
+3. [Architektur](#3-architektur)
+4. [Audio-Engine](#4-audio-engine)
+5. [Theorie-Kern](#5-theorie-kern)
+6. [Generatoren](#6-generatoren)
+7. [Lernsystem](#7-lernsystem)
+8. [Datenhaltung](#8-datenhaltung)
+9. [Lernpfad (20 Kapitel)](#9-lernpfad-20-kapitel)
+10. [Übungskatalog](#10-übungskatalog)
+11. [UI/UX](#11-uiux)
+12. [Qualitätssicherung](#12-qualitätssicherung)
+13. [Deployment und Offline](#13-deployment-und-offline)
+14. [Phasenplan mit Checklisten](#14-phasenplan-mit-checklisten)
+15. [Definition of Done](#15-definition-of-done)
+16. [Risiken und Gegenmaßnahmen](#16-risiken-und-gegenmaßnahmen)
+17. [Geklärte Fragen](#17-geklärte-fragen)
+
+---
+
+## 1. Leitprinzipien
+
+**Didaktisch**
+
+- **Kontext vor Einzelton.** Tonstufen, Akkorde und Melodien werden fast immer in einer Tonart gehört (Kadenz oder Drone vorab). Das ist die Fähigkeit, die man zum Spielen nach Gehör braucht.
+- **Hören, dann abfragen.** Jede neue Kategorie beginnt mit einer Hörphase (Beispiele mit eingeblendetem Namen), danach ein Mini-Quiz. Hörphasen kehren später in Wiederholungen zurück.
+- **Kontrast statt Liste.** Neues kommt immer paarweise mit dem ähnlichsten Bekannten (Quarte ↔ Quinte, Dur ↔ Moll, maj7 ↔ 7). Häufige Verwechslungen erzeugen automatisch eigene Kontrastübungen.
+- **Gemeistert heißt schnell UND richtig.** Reaktionszeit wird immer gemessen und fließt in Meisterung und Wiederholungsplanung ein.
+- **Verteilt und gemischt üben.** FSRS plant Wiederholungen pro Karte. Der Tagesmix mischt Module in kurzen Blöcken (Interleaving).
+- **Kein Schummeln über absolute Tonhöhe.** Zufälliger Grundton, zufälliges Register und wechselnde Kadenz-Voicings bei jeder Frage.
+- **Auflösen, nicht nur bewerten.** Nach einer Tonstufen-Antwort wird die Auflösung zum Grundton vorgespielt. Feedback zeigt immer „Richtig war …“, lässt Antwort und Lösung nacheinander hören und gibt eine kurze Merkhilfe.
+- **Transfer zum Instrument.** Singen und Nachspielen auf der Klaviatur sind feste Bestandteile, nicht nur Klick-Quiz.
+- **Rhythmus darf früh schwer werden.** Du bist Schlagzeuger: Rhythmus-Kapitel lassen sich per Einstufungstest überspringen.
+
+**Technisch**
+
+- Alles läuft lokal im Browser. Kein Backend, keine Keys, kein Tracking, keine CDN-Abhängigkeit zur Laufzeit.
+- Reine Logik (Theorie, Generatoren, Auswertung, Lernsystem) kennt weder Audio noch DOM und ist vollständig unit-getestet.
+- Timing ausschließlich über die Uhr des AudioContext (Lookahead-Scheduling), nie über `setTimeout`.
+- Neue Übungen kommen nur durch Registrieren eines `ExerciseDefinition`-Objekts dazu.
+- Jede abgeschlossene Phase ist spielbar, getestet und ohne Platzhalter.
+
+---
+
+## 2. Tech-Stack
+
+Versionen Stand 14.12.2026, beim Setup gepinnt (`package-lock.json`).
+
+| Bereich | Wahl | Version | Hinweis |
+|---|---|---|---|
+| Build | Vite | 8.x | Rolldown-basiert |
+| UI | React | 19.x | |
+| Sprache | TypeScript (strict) | **6.0.x** | nicht 7.x, siehe D-002 |
+| Styling | Tailwind CSS | 4.x | CSS-first, Design-Tokens als CSS-Variablen |
+| Routing | React Router | 8.x | Hash-Routing, siehe D-003 |
+| State | Zustand | 5.x | |
+| Datenbank | Dexie (IndexedDB) | 4.x | versioniertes Schema |
+| Theorie | tonal | 6.x | hinter eigenen Wrappern |
+| Audio | Web Audio API + Tone.js | 15.x | Transport, Sampler, Effekte |
+| Tonhöhe | pitchy | 4.x | McLeod Pitch Method |
+| Notation | VexFlow | 5.x | lazy geladen |
+| Spaced Repetition | ts-fsrs | 6.x | |
+| Charts | Recharts | 3.x | lazy geladen |
+| Animation | `motion` (Nachfolger von Framer Motion) | 15.x | gleiche API, siehe D-005 |
+| Icons | lucide-react | aktuell | SVG, tree-shakebar, keine Emojis |
+| Tests | Vitest + Testing Library, Vitest-Browsermodus für Audio | 5.x | |
+| E2E | Playwright | 1.63 | an den vorinstallierten Browser angepasst, siehe D-006 |
+| PWA | vite-plugin-pwa (Workbox) | 2.x | Samples werden precached |
+| Lint/Format | ESLint (flat config, typescript-eslint strictTypeChecked, react-hooks, jsx-a11y) + Prettier | 9.x / 3.x | ESLint 9 statt 10, siehe D-021 |
+| CI/CD | GitHub Actions → GitHub Pages | | |
+
+---
+
+## 3. Architektur
+
+### 3.1 Schichten und Abhängigkeitsregeln
+
+```
+pages  ──►  ui  ──►  exercises  ──►  learning  ──►  generators  ──►  theory
+  │          │          │              │
+  └──────────┴──────────┴──► state (Zustand) ──► data (Dexie)
+                         └──► audio (Engine, nur über Interface)
+content (Texte, Karten, Eselsbrücken) wird von ui, exercises und learning gelesen
+```
+
+- `theory`, `generators`, `learning` (Algorithmen) und die `evaluate`/`generate`-Teile der Übungen importieren **nie** `audio`, React oder DOM-APIs. Eine ESLint-Regel (`no-restricted-imports`) erzwingt das.
+- Übungen sprechen die Audio-Engine nur über das Interface `AudioEngine` an. In Tests wird ein Fake-Engine verwendet.
+
+### 3.2 Ordnerstruktur
+
+```
+src/
+  audio/          engine.ts, unlock.ts, buses.ts, scheduler.ts (PlaybackPlan → Audio),
+                  instruments/ (piano, sine, epiano, organ, pad, bass, drums, noise),
+                  metronome.ts, drone.ts, cadence-player.ts, tuning.ts, latency.ts,
+                  pitch/ (Mikrofon, pitchy, Segmentierung), midi/ (Web MIDI), fx/ (EQ, Hall, Kompressor, A/B)
+  theory/         notes.ts, names-de.ts, octave.ts, intervals.ts, chords.ts, chord-symbols.ts,
+                  scales.ts, keys.ts, solfege.ts, roman.ts, functions.ts (Funktionstheorie), rhythm.ts
+  generators/     rng.ts (mulberry32), register.ts, melody/, rhythm/, progression/, voicing/, cadence/
+  exercises/      types.ts, registry.ts, runner/ (Session-Ablauf), shared/,
+                  pitch-compare/, intervals-identify/, intervals-compare/, … (ein Ordner pro Übungstyp)
+  learning/       fsrs.ts, rating.ts, daily-mix.ts, mastery.ts, confusion.ts, contrast.ts,
+                  hearing-phase.ts, staircase.ts, path/ (Kapitel-Definitionen, Freischaltung), exam/
+  data/           db.ts (Dexie-Schema + Migrationen), repos/, backup.ts (JSON), csv.ts
+  state/          settings-store.ts, session-store.ts, audio-store.ts, midi-store.ts
+  ui/             components/ (Button, Card, Keyboard, Staff, AnswerGrid, PlayButton, FeedbackPanel,
+                  TapPad, PitchMeter, Segmented, Slider, Sheet, Toast, Kbd …), layout/, hooks/, charts/
+  pages/          Start, Training, Ueben, Lernpfad, Pruefung, Statistik, Einstellungen, SoundCheck, Ueber
+  content/        strings.de.ts (alle Texte), cards/ (Theorie-Karten), mnemonics.ts (nur Titel),
+                  folk-songs.ts (gemeinfreie Melodien als Notendaten), path.ts (Kapiteltexte)
+public/
+  samples/piano/  Salamander-Auswahl (mp3)
+docs/             PLAN.md, DECISIONS.md
+e2e/              Playwright-Smoke-Tests
+```
+
+### 3.3 Übungs-Plugin-Interface
+
+```ts
+export interface ExerciseDefinition<C extends BaseConfig, Q extends BaseQuestion, A> {
+  id: ExerciseId;                       // z. B. 'interval.identify'
+  module: ModuleId;                     // z. B. 'intervals'
+  kind: 'categorical' | 'measurement';  // Messübungen (Staircase, Timing) liefern Messwerte statt Karten
+  meta: { titleKey: StringKey; descriptionKey: StringKey; icon: IconName };
+
+  defaultConfig: C;
+  levels: LevelPreset<C>[];             // Schwierigkeitsstufen als Teil-Configs
+  ConfigForm: ComponentType<ConfigFormProps<C>>;   // für freies Üben und eigene Übungen
+
+  items(config: C): ItemKey[];          // alle Karten, die diese Config abfragen kann
+  generate(config: C, rng: Rng, ctx: GenContext): Q;  // ctx.target erzwingt eine bestimmte Karte
+  itemKey(q: Q): ItemKey;               // z. B. 'interval:k6:ab:mel'
+  solution(q: Q): A;                    // richtige Antwort (Feedback, Vertragstests)
+
+  play(engine: AudioEngine, q: Q, opts: PlayOptions): PlaybackHandle;
+  //   opts: { slower?, arpeggiate?, referenceOnly?, repeatIndex }
+  playAnswer?(engine: AudioEngine, q: Q, a: A): PlaybackHandle;  // „Deine Antwort“ hörbar machen
+
+  AnswerInput: ComponentType<AnswerInputProps<Q, A>>;
+  evaluate(q: Q, a: A): Evaluation;     // { score: 0..1, correct, parts?, confusion?: { expected, given } }
+  explain(q: Q, a: A, ev: Evaluation): Explanation;  // „Richtig war …“, Merkhilfe, typische Verwechslung
+
+  label(item: ItemKey, display: DisplaySettings): string;  // Hörphase, Statistik, Heatmap
+  similarity?(a: ItemKey, b: ItemKey): number;            // 0..1, für Kontrast-Einführung
+  rtThresholdMs: number;                // „schnell genug“ für Meisterung
+}
+```
+
+- `GenContext` enthält: Zielkarte (optional), erlaubte Antwortmenge (für Kontrastübungen), Register- und Stimmumfang, Einstellungen.
+- Jede Übung wird beim Start automatisch durch einen **Vertragstest** geschickt (siehe 12.1).
+
+### 3.4 Session-Ablauf (Runner)
+
+Zustandsautomat: `intro → (hearing-phase) → ready → playing → answering → feedback → next | summary`.
+
+- **Reaktionszeit** = Zeitpunkt der Antwort minus **Ende des ersten Abspielens** (sonst wären lange Melodien benachteiligt).
+- **Nochmal, Langsamer, Arpeggiert, Nur Referenz** werden pro Frage gezählt und fließen in die Bewertung ein. Im Prüfungsmodus ist „Nochmal“ begrenzt.
+- **Falsch beantwortete Fragen** kommen in derselben Session 3–5 Fragen später nochmal (neue Transposition, gleiche Karte).
+- **Automatisch weiter** ist einstellbar. Sonst: Enter = weiter.
+- Bildschirm bleibt während einer Session an (Screen Wake Lock, falls verfügbar).
+
+---
+
+## 4. Audio-Engine
+
+### 4.1 Start und Entsperren (iOS-Pflicht)
+
+- Ein Start-Overlay („Tippe zum Starten“) erscheint, sobald eine Seite Audio braucht. Ein Tipp entsperrt Audio für die ganze Sitzung. Statistik und Einstellungen funktionieren ohne Entsperren.
+- Im Tipp-Handler wird **synchron** ein nativer `AudioContext` erzeugt, `resume()` aufgerufen und ein stiller Puffer gespielt. Tone.js wird danach mit diesem Kontext verbunden (`Tone.setContext`). Tone.js selbst wird schon nach dem ersten Rendern im Leerlauf vorgeladen, damit der Tipp nicht auf einen Download wartet.
+- `navigator.audioSession.type = 'playback'` (Safari 17+), damit der Stummschalter den Ton nicht abschaltet. Ist die API nicht da, erscheint ein einmaliger Hinweis zum Stummschalter.
+- Unterbrechungen (Anruf, App im Hintergrund, `state === 'interrupted'`) werden erkannt. Dann kommt ein kleines „Tippe zum Fortsetzen“.
+- Bei Mikrofon-Übungen wird die Audio-Session auf `play-and-record` umgeschaltet und danach zurück.
+
+### 4.2 Signalfluss
+
+```
+Instrumente ───────► Bus „Musik“ ─────┐
+Metronom, Klick ───► Bus „Metronom“ ──┼──► Master-Gain ──► Kompressor (sanft) ──► Limiter (−1 dBFS) ──► Ausgang
+Feedback-Klänge ───► Bus „Feedback“ ──┘
+Mikrofon ──► Analyser (nie mit dem Ausgang verbunden, keine Rückkopplung)
+Tontechnik-Übungen: Quelle ─► Pfad A (neutral) ─┐
+                          └─► Pfad B (EQ/Hall/…) ┴► Crossfader (10 ms) ─► Bus „Musik“
+```
+
+- Getrennte Lautstärken für Musik, Metronom und Feedback (Einstellungen).
+- Feedback-Klänge sind kurz und **ohne Tonhöhe** (leises Holz-/Rauschgeräusch), damit sie das Tonartgefühl nicht stören.
+
+### 4.3 Scheduling
+
+- Alles, was erklingt, wird zuerst als reine Datenstruktur beschrieben und dann geplant:
+
+```ts
+type PlaybackPlan = {
+  events: { at: number; dur: number; pitch: number; vel: number; voice: InstrumentId; bus?: BusId; tag?: string }[];
+  // at/dur in Sekunden relativ zum Start; pitch als MIDI-Zahl, Nachkommastellen = Cent-Verstimmung
+  duration: number;
+  markers?: { at: number; id: string }[];   // UI-Hervorhebung (z. B. Taste aufleuchten lassen)
+};
+```
+
+- `render(musical, { tempo, slower, arpeggiate, strum })` wandelt musikalische Daten (Noten in Schlägen) in einen `PlaybackPlan`. Das ist rein und getestet.
+- Die Engine plant einen Plan mit kleinem Vorlauf (`ctx.currentTime + 0.06 s`) direkt auf der Audio-Uhr. Metronom, Rhythmus und Loops laufen über `Tone.Transport` mit Lookahead.
+- `PlaybackHandle` liefert `finished` (Promise), `endTime`, `cancel()`. Abbrechen blendet in 25 ms aus, statt hart zu stoppen.
+- UI-Synchronisation (z. B. Tasten-Highlight) über `Tone.Draw` bzw. `requestAnimationFrame` mit Vergleich zur Audio-Uhr.
+
+### 4.4 Instrumente und Register
+
+| Instrument | Umsetzung | Register (sinnvolle Grenzen) |
+|---|---|---|
+| Klavier | Salamander Grand Piano, jede 3. Taste (A0–C8, ca. 30 mp3, ca. 2 MB), `Tone.Sampler` interpoliert | A0–C8, Übungen meist E2–C6 |
+| Sinus | `Tone.Synth` (sine), weiche Hüllkurve | C2–C7 |
+| E-Piano | FM-Synthese (2 Operatoren, glockiger Anschlag) | E1–C7 |
+| Orgel | additive Synthese (Zugriegel-ähnliche Teiltöne) | C2–C7 |
+| Pad | detunte Sägezähne, Tiefpass, langsamer Attack | C2–C6 |
+| Bass | Mono-Synth mit Filterhüllkurve | E1–G3 |
+| Synth-Drums | Kick, Snare, HiHat, Klick, Woodblock (Tone-Synths) | – |
+| Rauschen | rosa und weiß | – |
+
+- **Fallback:** Fehlen Samples oder schlägt das Laden fehl, spielt automatisch ein Synth-Klavier. Das wird dezent angezeigt.
+- **Laden mit Fortschritt:** Klavier-Samples werden einzeln geladen und dekodiert (Zähler „12/30“), erst beim ersten Bedarf.
+- **Zufälliger Grundton und Register:** Der Generator wählt pro Frage eine Tonart und eine Lage innerhalb der Instrumentengrenzen und des eingestellten Tonumfangs (bei Gesang: Stimmumfang).
+
+### 4.5 Lautheit, Clipping, Knackser
+
+- Pro Instrument ein fester Trim-Wert, einmalig per Offline-Rendering gemessen, damit alle Klangfarben gleich laut wirken.
+- Akkorde: Anschlagstärke pro Ton skaliert mit 1/√n. Dazu Limiter bei −1 dBFS. Ein Test rendert 6- bis 8-stimmige Akkorde auf jedem Instrument und prüft den Spitzenpegel.
+- Gegen Knackser: Attack mindestens 3–5 ms, Release mindestens 30 ms, kein `disconnect()` während ein Ton klingt, Stopps nur über Rampen. Ein Test sucht im gerenderten Signal nach Sprüngen (Klick-Detektor).
+
+### 4.6 Stimmung
+
+- A4 einstellbar von 415 bis 466 Hz (Standard 440). Gleichstufige Stimmung.
+- Verstimmung in Cent pro Ton (für Intonationsübungen). Frequenz = A4 · 2^((pitch − 69)/12). Der Sampler spielt beliebige Frequenzen.
+
+### 4.7 Latenz
+
+- `outputLatency` bzw. `baseLatency` werden ausgelesen und berücksichtigt.
+- Tap-Zeitpunkte werden über `event.timeStamp` und `audioContext.getOutputTimestamp()` exakt auf die Audio-Uhr umgerechnet.
+- Latenz-Assistent (Phase 7): 8–16 Klicks mittappen, Median der Abweichung speichern (pro Gerät und Eingabeart: Tastatur, Touch, MIDI).
+
+### 4.8 Mikrofon und Tonhöhenerkennung (Phase 9)
+
+- `getUserMedia` mit `echoCancellation`, `noiseSuppression`, `autoGainControl` = false. Kopfhörer werden empfohlen.
+- Analyser-Fenster 2048 Samples, Auswertung ca. 60-mal pro Sekunde mit pitchy, Klarheitsschwelle, Medianfilter.
+- Reine, getestete Funktionen: Hz → Ton + Cent, Segmentierung der Tonhöhenkurve in Noten, Abgleich mit der Zielmelodie (Tonhöhe in Cent, Timing in ms), Oktavfehler wahlweise tolerieren, Toleranz ±25 oder ±50 Cent.
+- Eigene Aufnahme anhören über `MediaRecorder` (nur in der Sitzung, wird nicht gespeichert).
+
+### 4.9 Web MIDI (Phase 10)
+
+- Nur anzeigen, wenn `navigator.requestMIDIAccess` existiert (Chrome/Edge am Mac). In Safari und auf dem iPhone wird alles rund um MIDI sauber ausgeblendet.
+- Geräteauswahl, Note-On/Off auf die Bildschirmklaviatur gespiegelt. Akkorde: alle Töne, die innerhalb von 60 ms angeschlagen werden, bilden einen Akkord.
+
+---
+
+## 5. Theorie-Kern
+
+- **Notennamen (Standard deutsch):** C D E F G A H, B = Hb. Erhöhungen mit -is (Cis, Fis, His), Erniedrigungen mit -es (Des, Es, As, Ges, Ces, Fes), Doppelvorzeichen Cisis, Eses, Asas, Heses. Umschaltbar auf international (C D E F G A B mit ♯/♭) und Solmisation.
+- **Enharmonik:** Töne werden immer über Tonart und Intervall gebildet, nie aus Halbtonzahlen geraten. Fis-Dur hat Eis, Ges-Dur hat Ces. Tonartenwahl beschränkt sich auf gebräuchliche Tonarten (bis 6 Vorzeichen, je nach Stufe).
+- **Oktavschreibweise:** deutsch (C, c, c¹, c²) als Standard, umschaltbar auf wissenschaftlich (C4 = c¹).
+- **Intervalle:** Prime bis Oktave (13), zusammengesetzt bis Doppeloktave. Namen lang („kleine Sexte“) oder kurz („k6“, „r4“, „TT“). Richtung auf, ab, harmonisch.
+- **Akkorde:** Formeln, Symbole (C, Cm, C°, C+, Csus4, Cmaj7, C7, Cm7, Cm7b5 bzw. Cø, C°7, CmMaj7, C7sus4, Cmaj7#5, C6, Cm6, Cadd9, C9, Cm9, C11, C13, C7b9, C7#9, C7#11, C7b13, C7alt), Umkehrungen, Voicings.
+- **Skalen und Modi:** alle in 5.4 der Spezifikation genannten, inklusive Moll-Varianten, Pentatonik, Blues, Ganzton, HTGT/GTHT, alteriert, lydisch b7, Phrygisch-Dur, Bebop, chromatisch.
+- **Stufen und Solmisation:** relative Solmisation (do re mi fa sol la ti) mit chromatischen Silben di/ra/ri/me/fi/se/si/le/li/te. Moll do-basiert (passt zu Stufenzahlen 1, b3, b6, b7), umschaltbar auf la-basiert.
+- **Harmonik:** Stufen (I, ii, iii, IV, V, vi, vii°) oder Funktionstheorie (T, S, D, Tp, Sp, Dp, D⁷, DD, (D), tP, sP …), umschaltbar.
+- Alles läuft über eigene Wrapper um `tonal`, damit Namen, Enharmonik und Darstellung an einer Stelle liegen.
+
+---
+
+## 6. Generatoren
+
+Alle Generatoren bekommen einen seedbaren Zufallsgenerator (mulberry32). Gleicher Seed = gleiche Frage. Jede Regel hat einen Test, der viele Seeds durchläuft.
+
+- **Kadenz:** Dur: I–IV–V–I, I–ii⁶–V⁷–I, I–IV–I⁶₄–V–I, I–vi–IV–V–I. Moll: i–iv–V–i, i–ii°⁶–V⁷–i, i–VI–iv–V–i. Zufälliges enges Voicing mit glatter Stimmführung, wechselnde Oberstimmen-Lage (Terz-, Quint-, Oktavlage).
+- **Voicing:** eng, weit, Drop-2, Shell (1-3-7 / 1-7-3), rootless (A-/B-Form) innerhalb der Registergrenzen. „Low interval limits“: keine engen Terzen unterhalb von ca. c, damit tiefe Akkorde nicht matschen.
+- **Progression:** gewichtete Funktionsgrammatik (T → S → D → T) mit Stilen „klassisch“ und „Pop/Jazz“, Vorlagen (I–V–vi–IV, ii–V–I, I–vi–IV–V, 12-Takt-Blues, andalusische Kadenz, Kanon), Schlussarten, Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde, Modulation. Stimmführung nach dem Prinzip „nächster Ton“, im klassischen Stil ohne Quint- und Oktavparallelen.
+- **Melodie:** siehe 7.4 der Spezifikation, konkret:
+  - Erst ein Harmonie-Gerüst (z. B. T–S–D–T), auf betonten Zählzeiten bevorzugt Akkordtöne, auf unbetonten Durchgangs- und Wechselnoten.
+  - Beginnt auf 1, 3 oder 5, endet auf 1 (Ganzschluss) oder bei Vordersätzen auf 2/5 (Halbschluss).
+  - Schrittanteil je nach Stufe 85 % → 55 %. Sprünge ab Quarte werden gegenläufig schrittweise aufgelöst. Kein Tritonus-Sprung in leichten Stufen.
+  - Leitton geht zur Tonika (außer in absteigenden Tonleiterlinien), 4 tendiert zu 3.
+  - Phrasen von 2–4 Takten, Form a–a′ oder a–b–a′, rhythmische Motive werden wiederholt und variiert, letzte Note lang.
+  - Begrenzter Umfang (Quinte → Oktave → Dezime), Chromatik erst in hohen Stufen (Wechselnoten, Zwischendominanten).
+  - Bewertung jeder erzeugten Melodie mit einer Qualitätsfunktion, schlechte Kandidaten werden verworfen.
+- **Rhythmus:** Vokabular aus Zählzeit-Bausteinen je Taktart und Stufe (Viertel, Achtel, Sechzehntel, Punktierungen, Synkopen, Triolen, Quintolen, Septolen, Pausen, Überbindungen). Takte werden exakt gefüllt, Motive wiederholt, ungerade Takte als Gruppen (7/8 = 2+2+3 usw.).
+- **Register:** wählt Lage und Grundton pro Frage aus Instrumentengrenzen ∩ Tonumfang-Einstellung ∩ Stimmumfang (bei Gesang).
+
+---
+
+## 7. Lernsystem
+
+### 7.1 Karten
+
+Jede Kombination ist eine Karte, z. B. `interval:k6:ab:mel`, `chord:m7b5:inv0:close`, `degree:dur:b6`, `rhythm:cell:synk-8-16`. Karten werden erst angelegt, wenn sie eingeführt werden.
+
+### 7.2 FSRS-Bewertung
+
+| Ergebnis | FSRS-Rating |
+|---|---|
+| falsch | Again |
+| richtig, aber langsamer als Schwelle oder mit 3+ Hilfen (Nochmal/Langsamer/Arpeggiert/Referenz) | Hard |
+| richtig im normalen Tempo | Good |
+| richtig, schneller als halbe Schwelle, ohne Wiederholung | Easy |
+
+Nur die **erste Abfrage einer Karte pro Tag** geht in FSRS ein (sie misst echtes Behalten). Weitere Abfragen am selben Tag sind Übung und zählen für Statistik, Verwechslungen und Meisterung (D-010).
+
+### 7.3 Tagesmix
+
+1. Budget: Minuten × 60 / durchschnittliche Sekunden pro Frage (wird pro Übungstyp gelernt, Start 12 s).
+2. **70 % fällige Karten**, geringste Abrufwahrscheinlichkeit zuerst.
+3. **20 % Schwachstellen:** niedrigste geglättete Trefferquote der letzten 20 Versuche plus Kontrastübungen aus der Verwechslungsmatrix.
+4. **10 % Neues:** nächste Karten im aktuellen Lernpfad-Kapitel, immer als Kontrastpaar mit kurzer Hörphase.
+5. Fehlt etwas, wird mit Schwachstellen und dann mit Festigung aufgefüllt.
+6. Fragen werden zu Blöcken von 4–8 Fragen pro Übungstyp gruppiert und die Blöcke gemischt. So bleibt der Tonartkontext stabil, und trotzdem wird abgewechselt.
+
+### 7.4 Verwechslungsmatrix und Kontrastübungen
+
+- Pro Übungstyp eine Matrix „richtig → gegeben“ mit zeitlichem Abklingen (Halbwertszeit 14 Tage).
+- Paare mit hohem Wert (beide Richtungen addiert) erzeugen automatisch einen **Kontrast-Drill**: Hörphase A, B, A, B mit Namen, dann 6–10 Fragen mit nur diesen beiden Antworten.
+- Kontrast-Einführung neuer Karten nutzt kuratierte Paare (Quarte ↔ Quinte, k3 ↔ gr3, gr6 ↔ k7, Dur ↔ Moll, maj7 ↔ 7, m7 ↔ m7b5, Dorisch ↔ Äolisch …) und sonst die `similarity`-Funktion der Übung.
+
+### 7.5 Meisterung
+
+- **Karte gemeistert:** FSRS-Stabilität ≥ 7 Tage, ≥ 90 % der letzten 10 Versuche richtig, Median-Reaktionszeit unter der Schwelle der Übung.
+- **Kapitel gemeistert:** ≥ 90 % der letzten 30 Fragen des Kapitels richtig UND Median-Reaktionszeit unter der Schwelle UND jede Kernkarte mindestens zweimal richtig.
+- Gemeisterte Kapitel schalten das nächste frei. Alles bleibt trotzdem jederzeit frei übbar.
+
+### 7.6 Staircase (Tonhöhenschwelle)
+
+- 2-down-1-up (konvergiert auf ca. 71 % richtig), Start bei 100 Cent, Schrittfaktor 2 bis zur ersten Umkehr, dann √2, nach 4 Umkehrungen ⁴√2. Ende nach 12 Umkehrungen oder 80 Durchgängen. Schwelle = geometrisches Mittel der letzten 6 Umkehrpunkte. Untergrenze 1 Cent.
+- Der Verlauf der Schwelle wird gespeichert und in der Statistik gezeigt.
+
+---
+
+## 8. Datenhaltung
+
+Dexie mit versioniertem Schema. Jede Schema-Änderung bekommt eine neue Version mit Migrationsfunktion und einen Migrationstest.
+
+Einstellungen liegen nicht in Dexie, sondern in `localStorage` (Schlüssel `ohrwerk.settings`, versioniert, mit Bereinigung ungültiger Werte), weil Farbschema und Textgröße schon vor dem ersten Rendern gebraucht werden (D-020). Sie sind Teil des Backups.
+
+| Tabelle | Inhalt | ab Phase |
+|---|---|---|
+| `attempts` | jeder Versuch: Zeit, Session, Übung, Karte, Frage (serialisiert), Antwort, Score, richtig, Reaktionszeit, Hilfen, Verwechslung | 3 |
+| `sessions` | Typ, Start, Ende, Dauer, Ergebnis | 3 |
+| `daily` | Tagesstatistik (Minuten, Fragen, richtig) für Streak und Tagesziel | 3 |
+| `mnemonics` | Eselsbrücken (Intervall, Richtung, Titel, Notiz, vorinstalliert ja/nein) | 3 |
+| `cards` | FSRS-Zustand pro Karte, eingeführt am, pausiert | 4 |
+| `measurements` | Tonhöhenschwelle, Timing-Präzision, Tempo-Gedächtnis, Stimmumfang | 4 |
+| `pathProgress` | Kapitel: freigeschaltet, gemeistert, eingeführte Karten | 4 |
+| `customExercises` | gespeicherte eigene Übungen (Übungstyp + Config) | 12 |
+| `calibration` | Latenz pro Eingabeart, Mikrofon-Pegel, MIDI-Gerät | 7 |
+
+- **Backup:** JSON mit Formatkennung und Schema-Version (`ohrwerk-backup`, v1). Import mit Prüfung, Migration und Wahl „ersetzen“ oder „zusammenführen“. CSV-Export aller Versuche.
+- `navigator.storage.persist()` wird angefragt. Hinweis: Safari löscht Website-Daten nach 7 Tagen ohne Nutzung, für installierte Home-Bildschirm-Apps gilt das nicht. Deshalb: App installieren und ab und zu ein Backup exportieren (D-015).
+
+---
+
+## 9. Lernpfad (20 Kapitel)
+
+Jedes Kapitel mischt Module, startet mit Theorie-Karte und Hörphase, führt Neues im Kontrast ein und endet mit einer Meisterungsprüfung.
+
+Ein Kapitel besteht aus **Lektionen** (je eine Übung mit fester Config). Weil der Phasenplan manche Module später baut, als sie didaktisch gebraucht werden (z. B. Tonstufen erst in Phase 6), wächst der Pfad mit: Lektionen, deren Übung noch nicht gebaut ist, sind ausgeblendet, und ein Kapitel erscheint, sobald seine erste Lektion spielbar ist. Es gibt keine leeren oder halbfertigen Lektionen (D-016). In Phase 12 werden Reihenfolge und Inhalte final abgestimmt.
+
+| # | Kapitel | Inhalte |
+|---|---|---|
+| 1 | Höher oder tiefer? | Tonhöhenvergleich (Schwellenmessung), höher/tiefer/gleich, Kontur von 3 Tönen, Puls mittappen |
+| 2 | Der Grundton | Kadenz hören, Stufe 1 ↔ 5 in Dur; Oktave ↔ Quinte aufwärts |
+| 3 | Dur oder Moll? | Dur- ↔ Molldreiklang; gr3 ↔ k3 aufwärts; Stufen 1-3-5 in Dur |
+| 4 | Quarte, Quinte, Oktave | r4 ↔ r5 auf- und abwärts; Taktart 2/4 ↔ 3/4; Ton auf der Klaviatur finden |
+| 5 | Der Fünftonraum | Stufen 1–5 in Dur; gr2 ↔ k2; Rhythmusdiktat Viertel/Achtel/Halbe; Ton nachsingen |
+| 6 | Die Durtonleiter | alle 7 Stufen in Dur mit Auflösung; Dur ↔ natürliches Moll; Stufenfolgen aus 2–3 Tönen; Intonation sauber/verstimmt |
+| 7 | Sexten und Septimen | gr6 ↔ k6, k7 ↔ gr7; alle Intervalle aufwärts; Terzen, Quarten, Quinten abwärts |
+| 8 | Die Hauptfunktionen | I–IV–V (T–S–D); Ganzschluss ↔ Halbschluss; Basslinie 1-4-5; erstes Melodiediktat (4–6 Töne, Schritte) |
+| 9 | Moll | Stufen in Moll; natürlich/harmonisch/melodisch Moll; i–iv–V–i; Tritonus ↔ r4/r5; Sechzehntel, punktierte Achtel |
+| 10 | Dreiklangsfamilie | vermindert, übermäßig, sus2, sus4; Umkehrungen; alle Intervalle harmonisch; 6/8 ↔ 3/4 |
+| 11 | Pop-Harmonik | ii, iii, vi (Sp, Dp, Tp); I–V–vi–IV, I–vi–IV–V, Kanon; Plagal- und Trugschluss; Akkorddiktat 4 Akkorde |
+| 12 | Synkopen und Triolen | Synkopen, Pausen, Überbindungen, Offbeats, Triolen; Tempo schätzen; Timing-Analyse beim Mittappen |
+| 13 | Septakkorde | maj7 ↔ 7, m7 ↔ m7b5, dim7; V⁷ und ii–V–I; Bass- und Oberstimme heraushören |
+| 14 | Melodien aufschreiben | Melodiediktat 2–4 Takte mit Dreiklangssprüngen; Intervallketten; einfaches Vom-Blatt-Singen; Melodie nach Gehör nachspielen |
+| 15 | Modi und Farben | Kirchentonarten über Drone, Pentatonik, Blues-Skala; 12-Takt-Blues; Swing-Anteil |
+| 16 | Chromatik | chromatische Stufen (b2, #4, b7 …) mit di/ra/ri …; Zwischendominanten; Modal Interchange (bVI, bVII, iv) |
+| 17 | Vierklänge und Voicings | alle Vierklänge inkl. Umkehrungen; eng/weit/Drop-2/Shell; Anzahl Töne, Stimmbewegung, Mittelstimme |
+| 18 | Ungerade Takte und Polyrhythmen | 5/4, 7/8, 9/8, 11/8, 12/8; Quintolen, Septolen; 3:2, 4:3, 5:4, 5:3, 7:4; Tempo-Gedächtnis |
+| 19 | Jazz-Harmonik | 9/11/13, b9/#9/#11/b13/alt, rootless; Tritonus-Substitution, verminderte Durchgangsakkorde; Modulation erkennen; Intervalle bis Doppeloktave |
+| 20 | Prüfungsreife | chromatisches Melodiediktat 4–8 Takte, zweistimmiges Diktat, Akkorddiktat 8 Akkorde, Unterstimme singen, Prüfungssimulation |
+
+**Neben dem Hauptpfad:** Absolutes Gehör (Tonhöhengedächtnis), Tontechnisches Hören, Einstufungstests (Rhythmus, allgemein).
+
+---
+
+## 10. Übungskatalog
+
+| Modul | Übungstypen (IDs) | Phase |
+|---|---|---|
+| 5.1 Tonhöhe | `pitch.compare` (Schwellenmessung, Training höher/tiefer/gleich, Kontur von 3–4 Tönen), `pitch.intonation`, `pitch.findNote`, `pitch.absolute` | 4 (D-009) |
+| 5.2 Intervalle | `interval.identify` (auf/ab/harm./gemischt, bis Doppeloktave), `interval.compare`, `interval.play`, `interval.chain` | 3 |
+| | `interval.sing` | 9 |
+| 5.3 Akkorde | `chord.quality`, `chord.inversion`, `chord.outerVoice` (Bass/Oberstimme), `chord.play` | 5 |
+| | `chord.singTones` | 9 |
+| 5.4 Skalen | `scale.identify`, `scale.modeOverDrone`, `scale.wrongNote` (falsch/fehlt) | 5 |
+| 5.5 Funktional | `degree.single`, `degree.sequence` (2–8 Töne), Dur/Moll/modal, Kadenz oder Drone | 6 |
+| 5.6 Harmonik | `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic`, `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde) | 6 |
+| 5.8 Rhythmus | `rhythm.dictation` (Bausteine/Tappen), `rhythm.meter`, `rhythm.tempo`, `rhythm.tempoMemory`, `rhythm.subdivision`, `rhythm.swing`, `rhythm.polyrhythm`, `rhythm.timing` | 7 |
+| 5.7 Melodiediktat | `melody.dictation` (Tonhöhe/Rhythmus/beides/Bass/zweistimmig) | 8 |
+| 5.9 Singen | `sing.match`, `sing.interval`, `sing.scaleTriad`, `sing.sightReading`, `sing.lowerVoice`, Stimmumfang-Assistent | 9 |
+| 5.12 Nach Gehör | `byEar.melody`, `byEar.bass`, `byEar.chords` | 10 |
+| 5.10 Mehrstimmig | `poly.count`, `poly.whichVoice`, `poly.motion`, `poly.middleVoice` | 11 |
+| 5.11 Tontechnik | `eng.eq` (Oktav-/Terzbänder), `eng.level`, `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion` | 11 |
+| 5.13 Theorie | Theorie-Karten zu allen Themen | 12 |
+
+**Prüfungsmodus (Phase 12):** begrenzte Wiederholungen, Zeitlimit, Note 1,0–5,0 nach Punkteschlüssel (bestanden ab 50 %). Zwei Profile, siehe Frage 3 in Abschnitt 17.
+
+---
+
+## 11. UI/UX
+
+- **Layout:** Mobile-first. Ab 1024 px Breite eine Sidebar links, auf schmaleren Bildschirmen eine Tab-Leiste unten in Daumenreichweite. Safe Areas über `env(safe-area-inset-*)`.
+- **Design:** dunkles Theme als Standard (hell und System umschaltbar), eine Akzentfarbe, Systemschrift (auf Apple-Geräten SF Pro), Tabellenziffern für Zahlen, ruhige Flächen, keine Emojis als UI-Elemente. Richtig/falsch mit farbenblind-tauglichem Paar plus Icon plus Text.
+- **Übungsscreen:**
+
+```
+┌──────────────────────────────────────┐
+│ Intervalle · 7/20  ▓▓▓▓▓░░░░░  02:41 │  Session-Fortschritt
+├──────────────────────────────────────┤
+│                                      │
+│              ( ▶ )                   │  großer Abspielen-Button (Leertaste)
+│   Nochmal · Langsamer · Arpeggiert   │
+│           · Nur Referenz             │
+│                                      │
+│  [Feedback: Icon + „Richtig war …“]  │  aria-live
+├──────────────────────────────────────┤
+│  k2   gr2   k3   gr3   r4   TT       │  Antworten (Tasten 1–0, Q–P)
+│  r5   k6    gr6  k7    gr7  r8       │
+│              [ Weiter ⏎ ]            │
+└──────────────────────────────────────┘
+```
+
+- **Tastatur:** Leertaste = abspielen, Enter = weiter, Ziffern/Buchstaben = Antworten, L = langsamer, A = arpeggiert, G = Grundton/Referenz, ? = Kürzel-Übersicht. Komplett per Tastatur bedienbar, sichtbarer Fokus.
+- **Bildschirmklaviatur:** 2–4 Oktaven, horizontal scrollbar, Pointer Events (Touch, Maus, Multi-Touch für Akkorde), Tonnamen ein-/ausblendbar, Hervorhebung von außen steuerbar, per Tastatur mit Pfeiltasten bedienbar.
+- **Barrierefreiheit:** ARIA-Labels, Kontrast nach WCAG AA, `prefers-reduced-motion` und eigene Einstellung „reduzierte Bewegung“, große Schrift als Einstellung.
+- **Texte:** alle in `src/content/strings.de.ts`, Zugriff über `t('schluessel')`, typisiert, damit fehlende Texte beim Kompilieren auffallen.
+- **Motivation:** Streak, Tagesziel, Wochenrückblick, Meilensteine. Alles leise auf Start- und Statistikseite, keine Pop-ups.
+
+---
+
+## 12. Qualitätssicherung
+
+### 12.1 Tests
+
+- **Unit (Vitest):** Theorie (Enharmonik je Tonart, deutsche Namen inkl. H/B und Heses, Intervalle über Oktaven, Akkordsymbole), Generatoren (Regeln über 1000 Seeds), Auswertung (Diktat-Alignment, Quantisierung, Tonhöhen-Segmentierung), Lernsystem (Rating, Tagesmix-Anteile, Meisterung, Staircase, Verwechslungen), Daten (Migrationen, Backup-Roundtrip mit `fake-indexeddb`).
+- **Vertragstests für jede registrierte Übung:** 200 Seeds → `generate` liefert gültige Frage, `itemKey` ist stabil und in `items(config)` enthalten, `generate` mit Zielkarte trifft die Karte, `evaluate(solution)` = 1, eine falsche Antwort < 1, `explain` liefert Text, `label` existiert für alle Karten.
+- **Komponenten (Testing Library):** Klaviatur, Antwortraster, Feedback, Session-Ablauf mit Fake-Engine.
+- **Audio (Vitest-Browsermodus in Chromium, OfflineAudioContext):** Spitzenpegel ≤ −1 dBFS bei 6–8-stimmigen Akkorden auf jedem Instrument, kein NaN, Klick-Detektor, Lautheitsunterschied zwischen Instrumenten ≤ 3 dB.
+- **E2E (Playwright):** App starten, entsperren, jede Seite öffnen, pro Übungstyp eine Frage beantworten, keine Konsolenfehler, bei 390 × 844 und 1440 × 900. Barrierefreiheits-Check mit axe.
+- Abdeckungsziel für reine Logik: ≥ 90 % Zeilen.
+
+### 12.2 Was ich im Container nicht prüfen kann
+
+Echte Lautsprecher, iPhone-Safari, Mikrofon und MIDI-Hardware. Dafür bekommst du nach jeder Phase eine kurze Testanleitung. Audio-Qualität prüfe ich hier über Offline-Rendering und Signalanalyse.
+
+### 12.3 CI
+
+GitHub Actions bei jedem Push und PR: `npm ci` → Typecheck → Lint → Unit-Tests → Build → Playwright-Smoke. Auf `main` zusätzlich Deploy auf GitHub Pages.
+
+---
+
+## 13. Deployment und Offline
+
+- `vite.config.ts` setzt `base` aus der Umgebungsvariable `BASE_PATH` (im Workflow aus dem Repo-Namen), lokal `/`.
+- Hash-Routing, damit Deep Links auf GitHub Pages ohne Server-Regeln funktionieren (D-003).
+- `vite-plugin-pwa`: Manifest (Name, Icons, `display: standalone`, Theme-Farbe), Service Worker mit Precache für App-Code, CSS und Klavier-Samples. Update-Hinweis dezent („Neue Version verfügbar – neu laden“).
+- iOS: `apple-touch-icon`, `apple-mobile-web-app-capable`, Statusleiste, Safe Areas.
+- Performance-Budget: Start-JS ≤ 200 KB gzip (ohne Tone.js), Tone.js im Leerlauf nachgeladen, VexFlow, Recharts und pitchy nur in den Modulen, die sie brauchen. Start unter 2 Sekunden.
+- README mit Schritt-für-Schritt-Anleitung (lokal starten, testen, Pages einrichten, auf dem iPhone installieren).
+
+---
+
+## 14. Phasenplan mit Checklisten
+
+Nach jeder Phase: Definition of Done prüfen, Checkliste abhaken, Commit, Testanleitung für dich.
+Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionszeit-Schwellen und kurze Erklärtexte gleich mit.
+
+### Phase 1 – Setup und Grundgerüst ✔ (14.12.2026)
+
+- [x] Vite 8 + React 19 + TypeScript 6 (strict, `noUncheckedIndexedAccess`, `noImplicitOverride`, `erasableSyntaxOnly`)
+- [x] ESLint 9 (flat config, typescript-eslint strictTypeChecked, react-hooks, jsx-a11y, Import-Grenzen für reine Logik) + Prettier
+- [x] Tailwind 4 mit Design-Tokens für dunkel/hell (`src/styles/tokens.css`); Kontraste für 23 Farbpaare je Theme per Unit-Test nach WCAG AA geprüft
+- [x] Vitest + Testing Library + jsdom; Playwright-Smoke-Tests für Desktop (1440 px) und Mobil (390 px) mit axe-Prüfung, Konsolenfehler-Wächter und Offline-Test
+- [x] Hash-Routing, Layout mit Seitenleiste (ab 1024 px) und Tab-Leiste (schmal), Safe Areas, Skip-Link, Fokus auf Überschrift nach Seitenwechsel, Seiten per Code-Splitting
+- [x] Basis-Komponenten: Button, IconButton, Card, SegmentedControl, Switch (Toggle), Slider, Select, Dialog (Sheet auf schmalen Bildschirmen), Toast, Kbd, ProgressBar, VisuallyHidden, Notice; Übersicht unter „Über → Gestaltung“
+- [x] Zentrale Textdatei `strings.de.ts` mit typisiertem `t()` (Platzhalter, deutsche Zahlenformate)
+- [x] Einstellungen: Farbschema (dunkel/hell/System), Textgröße 100–150 %, Bewegung reduzieren; ohne Aufblitzen beim Start (Inline-Skript in `index.html`)
+- [x] PWA: Manifest, App-Symbole (eigenes Logo), Service Worker mit Precache, Hinweis „offline bereit“ und „neue Version“
+- [x] GitHub Actions: CI (Typecheck, Lint, Format, Unit, Build, E2E) + Deploy auf Pages von `main`
+- [x] README, ASSETS.md, Seite „Über“ (Datenschutz, Lizenzen, Version)
+
+**Abnahme:** 66 Unit-Tests, 16 E2E-Tests (je 8 auf Desktop und Mobil) grün; Start-JS 113 KB gzip; Build unter `/ohrwerk/` inklusive Offline-Start geprüft.
+
+### Phase 2 – Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check
+
+- [ ] Theorie: Noten, deutsche Namen, Oktavschreibweisen, Intervalle (inkl. zusammengesetzt), Akkorde und Symbole, Skalen/Modi, Tonarten mit korrekter Enharmonik, Solmisation, Stufen/Funktionen (Grundlagen) – mit Unit-Tests
+- [ ] Seedbarer Zufall (mulberry32) + Register-Wahl
+- [ ] Audio: Entsperren (iOS), Audio-Session, Unterbrechungen, Busse, Kompressor, Limiter
+- [ ] `PlaybackPlan` + `render()` (rein, getestet) + Scheduler auf der Audio-Uhr, Abbrechen ohne Knacksen
+- [ ] Instrumente: Klavier (Salamander, Fortschritt, Fallback), Sinus, E-Piano, Orgel, Pad, Bass, Synth-Drums, Rauschen; Lautheits-Trims
+- [ ] Einzelton, Intervall (auf/ab/harmonisch), Akkord (Voicing, arpeggiert, gestrummt), Melodie mit Rhythmus, Kadenzen (Varianten, zufällige Voicings), Drone, Metronom (Betonung, Unterteilungen, Swing)
+- [ ] Stimmung: A4 415–466 Hz, Cent-Verstimmung
+- [ ] Samples heruntergeladen, Lizenz in ASSETS.md, im Service Worker precached
+- [ ] Bildschirmklaviatur (2–4 Oktaven, scrollbar, Touch/Maus/Multi-Touch, Namen ein/aus, Tastaturbedienung)
+- [ ] Einstellungen: Notennamen (deutsch/international/Solmisation), Oktavschreibweise, Intervallnamen lang/kurz, A4, Lautstärken (Musik/Metronom/Feedback), Standard-Klangfarbe
+- [ ] Seite „Sound-Check“: alle Instrumente, Intervalle, Akkorde, Kadenzen, Metronom, Drone, Rauschen, Latenzanzeige, Pegelanzeige
+- [ ] Audio-Tests im Browsermodus (Pegel, Klicks, Lautheit)
+
+### Phase 3 – Übungs-Framework, Intervalle, Speicherung → erste nutzbare Version
+
+- [ ] `ExerciseDefinition`, Registry, Vertragstest-Harness
+- [ ] Session-Runner (Zustandsautomat, Reaktionszeit ab Ende des Abspielens, Hilfen zählen, Fehler kommen wieder, automatisch weiter)
+- [ ] Übungsscreen mit Abspielen, Nochmal/Langsamer/Arpeggiert/Nur Referenz, Antwortraster, Tastenkürzel
+- [ ] Feedback: Icon + Text, „Richtig war …“, „Deine Antwort vs. richtige Antwort“ nacheinander hören, Merkhilfe
+- [ ] Freies Üben mit Konfiguration (Intervallauswahl, Richtung, Stufen, Klangfarbe, Fragenanzahl)
+- [ ] `interval.identify` (auf/ab/harmonisch/gemischt, bis Doppeloktave), `interval.compare`, `interval.play` (Klaviatur), `interval.chain` (3–6 Töne)
+- [ ] Eselsbrücken: vorinstallierte Liste nur mit Songtiteln (geprüft), bearbeitbar und erweiterbar; gemeinfreie Volkslieder als Hörbeispiel
+- [ ] Dexie v1: settings, attempts, sessions, daily, mnemonics
+- [ ] Einfache Statistik: Übungszeit heute, Streak, Trefferquote je Intervall, letzte Sessions
+- [ ] Notfall-Backup: JSON exportieren und importieren (Basis, D-015)
+- [ ] Screen Wake Lock während Sessions
+- [ ] Deploy auf GitHub Pages, auf dem iPhone installierbar
+
+### Phase 4 – Lernsystem und Grundlagen-Modul
+
+- [ ] ts-fsrs, Tabelle `cards` (Migration v2), Rating-Abbildung, „erste Abfrage pro Tag zählt“
+- [ ] Tagesmix 70/20/10 mit Zeitbudget 10/15/20 Minuten und Block-Mischung
+- [ ] Verwechslungsmatrix (mit Abklingen) + automatische Kontrast-Drills
+- [ ] Hörphase + Mini-Quiz (generisch für alle Übungen), Kontrast-Einführung neuer Karten
+- [ ] Meisterung (Karte, Kapitel) inkl. Reaktionszeit
+- [ ] Modul 5.1: `pitch.compare` (Staircase + Verlauf), `pitch.intonation` (gegen Referenzton oder Drone), `pitch.findNote`, `pitch.absolute` (2–3 Tonklassen, neue ab ≥ 90 %, Störtöne zwischen den Fragen)
+- [ ] Lernpfad-Grundgerüst: Datenmodell (Kapitel → Lektionen), Seite, Freischaltung, alle 20 Kapitel als Daten; sichtbar sind die Lektionen aus Phase 3 und 4 (Kapitel 1–7 teilweise)
+- [ ] Seite „Tagestraining“ mit Streak und Tagesziel
+
+### Phase 5 – Akkorde, Skalen und Modi
+
+- [ ] Voicing-Generator (eng, weit, Drop-2, Shell, rootless) mit Tests
+- [ ] `chord.quality` (Dreiklänge, Vierklänge, Erweiterungen), `chord.inversion`, `chord.outerVoice`, `chord.play` (Multi-Touch-Eingabe)
+- [ ] `scale.identify` (auf/ab), `scale.modeOverDrone`, `scale.wrongNote` (falscher oder fehlender Ton)
+- [ ] Kontrastpaare und Schwellen für Akkorde/Skalen, neue Lernpfad-Lektionen
+
+### Phase 6 – Funktionales Hören, Harmonik und Akkordfolgen
+
+- [ ] Kadenz- und Drone-Kontext, Auflösung zum Grundton nach der Antwort
+- [ ] `degree.single`, `degree.sequence` (2–8 Töne), Dur/Moll/modal, diatonisch → chromatisch
+- [ ] Anzeige Zahlen/Solmisation/Tonnamen; Stufen/Funktionstheorie
+- [ ] Progressions-Generator (Stile, Vorlagen, Stimmführung) mit Tests
+- [ ] `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic` (Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde), `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde)
+
+### Phase 7 – Rhythmus komplett
+
+- [ ] Tap-Eingabe (Leertaste, große Touch-Fläche, später MIDI-Pad) mit exakter Audio-Zeit
+- [ ] Latenz-Assistent (8–16 Klicks), Speicherung pro Eingabeart
+- [ ] Rhythmus-Generator je Taktart/Stufe mit Tests; Quantisierung und Alignment mit Toleranzfenster (Tests)
+- [ ] Rhythmus-Notation mit VexFlow (einzeiliges System, lazy)
+- [ ] `rhythm.dictation` (Bausteine und Tappen), `rhythm.meter` (inkl. ohne Betonung), `rhythm.tempo` (±5 %), `rhythm.tempoMemory`, `rhythm.subdivision`, `rhythm.swing`, `rhythm.polyrhythm` (erkennen und mit zwei Tasten tappen), `rhythm.timing` (Mittelwert, Streuung, eilt/schleppt als Grafik)
+- [ ] Einstufungstest Rhythmus
+
+### Phase 8 – Melodiediktat
+
+- [ ] Melodie-Generator mit Harmonie-Gerüst und Regeln (Tests über viele Seeds)
+- [ ] Notationseingabe: Notenwert-Palette, Tonhöhe über Klaviatur oder Notenlinien, Vorzeichen, Punktierung, Pausen, Haltebögen, Rückgängig, Live-Vorschau mit VexFlow
+- [ ] Ablauf: Kadenz + Anfangston → Melodie (Wiederholungen einstellbar) → Eingabe → Auswertung
+- [ ] Auswertung Ton für Ton, Tonhöhe und Rhythmus getrennt, Alignment (gewichtete Levenshtein-Distanz) mit Tests
+- [ ] „Deine Version vs. Original“ nacheinander abspielbar
+- [ ] Varianten: nur Tonhöhe, nur Rhythmus, beides, Basslinie, zweistimmig
+
+### Phase 9 – Mikrofon und Singen
+
+- [ ] Mikrofonzugriff, Audio-Session-Umschaltung, Kopfhörer-Hinweis
+- [ ] Tonhöhenerkennung (pitchy), Live-Anzeige (Notenname, Cent, Kurve), Toleranz ±25/±50 Cent, Oktavfehler tolerieren
+- [ ] Segmentierung und Bewertung (Cent + Timing) mit Tests
+- [ ] Stimmumfang-Assistent beim ersten Start, Transposition aller Gesangsübungen
+- [ ] `sing.match`, `sing.interval`, `interval.sing`, `sing.scaleTriad`, `chord.singTones`, `sing.sightReading` (Noten, Kadenz, Metronom), `sing.lowerVoice`
+- [ ] Eigene Aufnahme anhören
+
+### Phase 10 – Web MIDI und Nach Gehör spielen
+
+- [ ] MIDI-Erkennung, Geräteauswahl, saubere Ausblendung ohne Web MIDI
+- [ ] MIDI als Eingabe für Antworten, Akkorde, Tonfolgen, Tap (Pad)
+- [ ] `byEar.melody`, `byEar.bass`, `byEar.chords` mit Feedback Ton für Ton, Loop, langsameres Tempo
+
+### Phase 11 – Mehrstimmiges und tontechnisches Hören
+
+- [ ] `poly.count` (2–6 Töne), `poly.whichVoice`, `poly.motion` (parallel, Gegen-, Seitenbewegung), `poly.middleVoice`
+- [ ] Effektkette: EQ (Oktav- und Terzbänder 63 Hz–16 kHz), Pegel, Panorama, Hall, Kompressor (lautheitsangeglichen), Verzerrung
+- [ ] Quellen: rosa Rauschen und generierter Loop (Drums + Bass + Akkorde)
+- [ ] A/B-Umschalter mit nahtlosem Crossfade
+- [ ] `eng.eq`, `eng.level` (6 → 1 dB), `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion`
+
+### Phase 12 – Prüfung, eigene Übungen, Theorie-Karten, Lernpfad, Statistik, Backup
+
+- [ ] Prüfungsmodus (Profile, Wiederholungslimit, Zeitlimit, Note am Ende)
+- [ ] Eigene Übungen erstellen, speichern, starten
+- [ ] Theorie-Karten zu allen Themen (max. ein Bildschirm, Hörbeispiele, Merkhilfen, Verwechslungen)
+- [ ] Kompletter Lernpfad (20 Kapitel) + Einstufungstest
+- [ ] Dashboard: Übungszeit, Streak, Genauigkeit je Modul, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine
+- [ ] Export/Import vollständig (ersetzen/zusammenführen, Validierung, Migration), CSV-Export
+
+### Phase 13 – Feinschliff
+
+- [ ] Offline-Test (Flugmodus nach erstem Laden)
+- [ ] iPhone-Checkliste (Safari, Home-Bildschirm, Stummschalter, Safe Area, Unterbrechungen)
+- [ ] Accessibility-Prüfung (axe, Tastatur, Screenreader-Stichprobe, Kontraste)
+- [ ] Performance (Lighthouse, Bundle-Analyse, Start < 2 s)
+- [ ] README final, ASSETS.md vollständig, Über-Seite
+
+---
+
+## 15. Definition of Done
+
+Für jede Phase:
+
+- [ ] Typecheck, Lint, Tests und Build sind grün. Neue Theorie-, Generator- und Auswertungslogik hat Unit-Tests.
+- [ ] Das Feature ist über die UI erreichbar und funktioniert am Desktop und bei 390 px Breite.
+- [ ] Keine Konsolenfehler, kein Knacksen im Audio (Offline-Render-Test grün).
+- [ ] Keine Platzhalter oder halbfertigen Stubs.
+- [ ] PLAN.md aktualisiert, DECISIONS.md ergänzt, Commit gemacht, Testanleitung an dich.
+
+---
+
+## 16. Risiken und Gegenmaßnahmen
+
+| Risiko | Gegenmaßnahme |
+|---|---|
+| iOS-Audio (Entsperren, Stummschalter, Unterbrechungen) | nativer Kontext im Tipp-Handler, `audioSession`, Zustandsüberwachung, Testanleitung für dein iPhone |
+| Safari löscht Daten nach 7 Tagen ohne Nutzung | Installation als Home-Bildschirm-App empfehlen, `storage.persist()`, Backup ab Phase 3 |
+| Knacksen bei vielen Stimmen | 1/√n-Skalierung, Limiter, Rampen, automatischer Klick-Detektor |
+| Mikrofon-Latenz und Bluetooth-Kopfhörer | Kalibrierung, Hinweis auf kabelgebundene Kopfhörer |
+| Web MIDI fehlt in Safari | Feature-Erkennung, Ausblenden, Klaviatur als vollwertige Alternative |
+| Bundle-Größe (Tone, VexFlow, Recharts) | Code-Splitting, lazy Imports, Budget im CI |
+| FSRS ist für Tage gedacht, Gehörbildung übt mehrfach pro Tag | erste Abfrage pro Tag zählt, Rest ist Übung (D-010) |
+| Generierte Melodien klingen beliebig | Harmonie-Gerüst, Regeln, Qualitätsfunktion, Hörprüfung durch dich |
+| TypeScript 7 und Tooling | TS 6.0 pinnen, bis typescript-eslint TS 7 unterstützt (D-002) |
+
+---
+
+## 17. Geklärte Fragen
+
+1. **Wo lebt Ohrwerk?** In einem eigenen Repository `ohrwerk`, nicht im Vereins-Repo (deine Antwort vom 14.12.2026). Details in D-001.
+2. **Deploy-Ablauf:** Ich entwickle direkt auf `main` des eigenen Repos. Jeder Push auf `main` wird geprüft und automatisch auf GitHub Pages veröffentlicht (D-001).
+3. **Prüfungsprofil:** beide Profile (Klassik und Jazz/Pop) wählbar, der Lernpfad legt den Schwerpunkt auf Pop/Jazz-Praxis mit klassischem Fundament (Annahme, nicht widersprochen).
