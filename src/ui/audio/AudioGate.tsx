@@ -1,0 +1,76 @@
+import { Volume2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { t } from '@/content/i18n';
+import { useAudio } from '@/state/audio-store';
+import { Button, Notice } from '@/ui/components';
+
+/**
+ * Hülle für Bereiche, die Ton brauchen. Solange Audio gesperrt oder unterbrochen ist,
+ * liegt darüber ein Hinweis mit großem Start-Knopf; der Inhalt darunter ist inaktiv.
+ */
+export function AudioGate({ children }: { children: ReactNode }) {
+  const status = useAudio((s) => s.status);
+  const unlock = useAudio((s) => s.unlock);
+  const resume = useAudio((s) => s.resume);
+
+  if (status === 'unsupported') {
+    return (
+      <>
+        <Notice tone="danger">{t('audio.unsupported')}</Notice>
+        <div inert className="mt-6 opacity-50">
+          {children}
+        </div>
+      </>
+    );
+  }
+
+  const blocked = status !== 'running';
+  const interrupted = status === 'interrupted';
+
+  return (
+    <div className="relative">
+      <div
+        inert={blocked}
+        className={blocked ? 'pointer-events-none opacity-40 blur-[1px] select-none' : undefined}
+      >
+        {children}
+      </div>
+      {blocked ? (
+        <div className="absolute inset-0 z-10 flex justify-center">
+          <div
+            role="dialog"
+            aria-labelledby="audio-gate-title"
+            className="sticky top-24 h-fit w-full max-w-md rounded-card border border-border bg-surface p-6 text-center shadow-lg sm:top-32"
+          >
+            <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
+              <Volume2 aria-hidden="true" />
+            </span>
+            <h2 id="audio-gate-title" className="text-xl font-semibold">
+              {interrupted ? t('audio.interruptedTitle') : t('audio.startTitle')}
+            </h2>
+            <p className="mt-2 text-muted">
+              {interrupted ? t('audio.interruptedText') : t('audio.startText')}
+            </p>
+            {status === 'error' ? (
+              <Notice tone="danger" className="mt-4 text-left">
+                {t('audio.error')}
+              </Notice>
+            ) : null}
+            <Button
+              variant="primary"
+              size="lg"
+              fullWidth
+              className="mt-5"
+              onClick={() => {
+                if (interrupted) resume();
+                else unlock();
+              }}
+            >
+              {interrupted ? t('audio.resume') : t('audio.start')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

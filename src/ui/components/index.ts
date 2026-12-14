@@ -1,3 +1,4 @@
+// Die Klaviatur wird direkt aus ./PianoKeyboard importiert, damit sie nicht im Start-Bundle landet.
 export { Button, type ButtonProps } from './Button';
 export { buttonClasses, type ButtonSize, type ButtonVariant } from './button-styles';
 export { Card, type CardProps } from './Card';

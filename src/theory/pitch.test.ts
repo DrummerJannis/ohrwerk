@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import {
+  isBlackKey,
+  midiToNote,
+  centsBetween,
+  chromaOf,
+  frequencyToMidi,
+  midiOf,
+  midiToFrequency,
+  nearestNote,
+  noteAtOrAbove,
+  parseNote,
+  semitonesBetween,
+  transpose,
+} from './pitch';
+
+describe('Tonhöhe', () => {
+  it('liest Töne', () => {
+    expect(parseNote('F#4')).toMatchObject({ letter: 'F', alt: 1, oct: 4, midi: 66, pc: 'F#' });
+    expect(midiOf('C4')).toBe(60);
+    expect(midiOf('B#3')).toBe(60);
+    expect(midiOf('Cb4')).toBe(59);
+    expect(chromaOf('Bbb')).toBe(9);
+  });
+
+  it('wirft bei Unsinn', () => {
+    expect(() => parseNote('X4')).toThrow();
+    expect(() => parseNote('C')).toThrow();
+  });
+
+  it('transponiert mit korrekter Schreibweise', () => {
+    expect(transpose('C4', '4A')).toBe('F#4');
+    expect(transpose('C4', '5d')).toBe('Gb4');
+    expect(transpose('E4', '-3m')).toBe('C#4');
+    expect(transpose('Bb3', '9M')).toBe('C5');
+  });
+
+  it('rechnet Frequenzen mit einstellbarem Kammerton', () => {
+    expect(midiToFrequency(69)).toBe(440);
+    expect(midiToFrequency(69, 415)).toBe(415);
+    expect(midiToFrequency(60)).toBeCloseTo(261.6256, 3);
+    expect(midiToFrequency(69.5)).toBeCloseTo(440 * Math.pow(2, 1 / 24), 6);
+    expect(frequencyToMidi(880)).toBeCloseTo(81, 10);
+    expect(centsBetween(440, 880)).toBeCloseTo(1200, 10);
+  });
+
+  it('findet die nächste Lage einer Tonklasse', () => {
+    expect(nearestNote('E', 60)).toBe('E4');
+    expect(nearestNote('A', 60)).toBe('A3');
+    expect(nearestNote('F#', 66)).toBe('F#4');
+    expect(noteAtOrAbove('C', 61)).toBe('C5');
+    expect(noteAtOrAbove('Eb', 63)).toBe('Eb4');
+  });
+
+  it('zählt Halbtöne über Oktaven hinweg', () => {
+    expect(semitonesBetween('C3', 'D5')).toBe(26);
+    expect(semitonesBetween('G4', 'G3')).toBe(-12);
+  });
+
+  it('benennt MIDI-Zahlen ohne Tonart', () => {
+    expect(midiToNote(60)).toBe('C4');
+    expect(midiToNote(61)).toBe('C#4');
+    expect(midiToNote(63)).toBe('Eb4');
+    expect(midiToNote(70)).toBe('Bb4');
+    expect(midiToNote(70, 'sharps')).toBe('A#4');
+    expect(midiToNote(66, 'flats')).toBe('Gb4');
+    expect(midiToNote(21)).toBe('A0');
+    expect(isBlackKey(61)).toBe(true);
+    expect(isBlackKey(64)).toBe(false);
+    expect(isBlackKey(-2)).toBe(true);
+  });
+});

@@ -117,7 +117,13 @@ test.describe('Bedienung', () => {
   });
 
   test('keine horizontale Scrollleiste', async ({ page }) => {
-    for (const path of ['./', './#/einstellungen', './#/ueber', './#/gestaltung']) {
+    for (const path of [
+      './',
+      './#/sound-check',
+      './#/einstellungen',
+      './#/ueber',
+      './#/gestaltung',
+    ]) {
       await page.goto(path);
       await page.getByRole('heading', { level: 1 }).waitFor();
       const overflow = await page.evaluate(

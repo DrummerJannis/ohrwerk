@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
+  clampA4Setting,
   clampFontScale,
+  clampVolume,
   DEFAULT_SETTINGS,
   sanitizeSettings,
   SETTINGS_STORAGE_KEY,
@@ -9,46 +11,93 @@ import {
 
 describe('Einstellungen', () => {
   beforeEach(() => {
-    useSettings.getState().resetAppearance();
+    useSettings.setState({ ...DEFAULT_SETTINGS });
   });
 
-  it('startet mit dunklem Theme', () => {
-    expect(useSettings.getState().theme).toBe('dark');
+  it('startet mit dunklem Theme und deutschen Namen', () => {
+    const s = useSettings.getState();
+    expect(s.theme).toBe('dark');
+    expect(s.noteNaming).toBe('de');
+    expect(s.octaveNotation).toBe('helmholtz');
+    expect(s.a4).toBe(440);
   });
 
   it('speichert Änderungen in localStorage', () => {
     useSettings.getState().setTheme('light');
     useSettings.getState().setFontScale(1.2);
+    useSettings.getState().setNoteNaming('intl');
+    useSettings.getState().setA4(443);
+    useSettings.getState().setVolume('metronome', 0.333);
     const stored = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) ?? '{}') as {
-      state: unknown;
+      state: Record<string, unknown>;
+      version: number;
     };
-    expect(stored.state).toEqual({ theme: 'light', fontScale: 1.2, reduceMotion: false });
+    expect(stored.version).toBe(2);
+    expect(stored.state).toMatchObject({
+      theme: 'light',
+      fontScale: 1.2,
+      reduceMotion: false,
+      noteNaming: 'intl',
+      a4: 443,
+      volumes: { music: 0.85, metronome: 0.33, feedback: 0.6 },
+    });
+    expect(Object.keys(stored.state).sort()).toEqual(Object.keys(DEFAULT_SETTINGS).sort());
   });
 
-  it('rastet die Textgröße ein und begrenzt sie', () => {
+  it('begrenzt Zahlenwerte', () => {
     expect(clampFontScale(1.234)).toBe(1.2);
     expect(clampFontScale(3)).toBe(1.5);
     expect(clampFontScale(0.2)).toBe(1);
     expect(clampFontScale(Number.NaN)).toBe(1);
+    expect(clampA4Setting(400)).toBe(415);
+    expect(clampA4Setting(500)).toBe(466);
+    expect(clampA4Setting(441.6)).toBe(442);
+    expect(clampA4Setting(Number.NaN)).toBe(440);
+    expect(clampVolume(1.5)).toBe(1);
+    expect(clampVolume(-1)).toBe(0);
+    expect(clampVolume(Number.POSITIVE_INFINITY)).toBe(0.8);
   });
 
   it('verwirft ungültige gespeicherte Werte', () => {
-    expect(sanitizeSettings({ theme: 'pink', fontScale: '2', reduceMotion: 1 })).toEqual(
-      DEFAULT_SETTINGS,
-    );
+    expect(
+      sanitizeSettings({
+        theme: 'pink',
+        fontScale: '2',
+        reduceMotion: 1,
+        noteNaming: 'klingonisch',
+        octaveNotation: 7,
+        intervalNames: null,
+        a4: 'hoch',
+        volumes: { music: 'laut', metronome: 2 },
+        defaultVoice: 'theremin',
+      }),
+    ).toEqual({ ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes, metronome: 1 } });
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('übernimmt alte Einstellungen (Version 1) und ergänzt neue Felder', () => {
     expect(sanitizeSettings({ theme: 'system', fontScale: 1.4, reduceMotion: true })).toEqual({
+      ...DEFAULT_SETTINGS,
       theme: 'system',
       fontScale: 1.4,
       reduceMotion: true,
     });
   });
 
-  it('setzt die Darstellung zurück', () => {
-    useSettings.getState().setTheme('system');
-    useSettings.getState().setReduceMotion(true);
+  it('setzt Darstellung und Klang getrennt zurück', () => {
+    const s = useSettings.getState();
+    s.setTheme('system');
+    s.setReduceMotion(true);
+    s.setNoteNaming('solfege');
+    s.setA4(415);
+    s.setDefaultVoice('organ');
     useSettings.getState().resetAppearance();
-    const { theme, fontScale, reduceMotion } = useSettings.getState();
-    expect({ theme, fontScale, reduceMotion }).toEqual(DEFAULT_SETTINGS);
+    expect(useSettings.getState().theme).toBe('dark');
+    expect(useSettings.getState().noteNaming).toBe('solfege');
+    expect(useSettings.getState().a4).toBe(415);
+    useSettings.getState().resetSound();
+    expect(useSettings.getState().a4).toBe(440);
+    expect(useSettings.getState().defaultVoice).toBe('piano');
+    expect(useSettings.getState().noteNaming).toBe('solfege');
   });
 });

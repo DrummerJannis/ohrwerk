@@ -70,7 +70,7 @@ Versionen Stand 14.12.2026, beim Setup gepinnt (`package-lock.json`).
 | State | Zustand | 5.x | |
 | Datenbank | Dexie (IndexedDB) | 4.x | versioniertes Schema |
 | Theorie | tonal | 6.x | hinter eigenen Wrappern |
-| Audio | Web Audio API + Tone.js | 15.x | Transport, Sampler, Effekte |
+| Audio | Web Audio API (eigene Engine) | – | statt Tone.js, siehe D-024 |
 | Tonhöhe | pitchy | 4.x | McLeod Pitch Method |
 | Notation | VexFlow | 5.x | lazy geladen |
 | Spaced Repetition | ts-fsrs | 6.x | |
@@ -180,7 +180,7 @@ Zustandsautomat: `intro → (hearing-phase) → ready → playing → answering 
 ### 4.1 Start und Entsperren (iOS-Pflicht)
 
 - Ein Start-Overlay („Tippe zum Starten“) erscheint, sobald eine Seite Audio braucht. Ein Tipp entsperrt Audio für die ganze Sitzung. Statistik und Einstellungen funktionieren ohne Entsperren.
-- Im Tipp-Handler wird **synchron** ein nativer `AudioContext` erzeugt, `resume()` aufgerufen und ein stiller Puffer gespielt. Tone.js wird danach mit diesem Kontext verbunden (`Tone.setContext`). Tone.js selbst wird schon nach dem ersten Rendern im Leerlauf vorgeladen, damit der Tipp nicht auf einen Download wartet.
+- Im Tipp-Handler wird **synchron** ein nativer `AudioContext` erzeugt, `resume()` aufgerufen und ein stiller Puffer gespielt. Die Engine (D-024) hängt sich danach an diesen Kontext, die Klavier-Samples laden im Hintergrund.
 - `navigator.audioSession.type = 'playback'` (Safari 17+), damit der Stummschalter den Ton nicht abschaltet. Ist die API nicht da, erscheint ein einmaliger Hinweis zum Stummschalter.
 - Unterbrechungen (Anruf, App im Hintergrund, `state === 'interrupted'`) werden erkannt. Dann kommt ein kleines „Tippe zum Fortsetzen“.
 - Bei Mikrofon-Übungen wird die Audio-Session auf `play-and-record` umgeschaltet und danach zurück.
@@ -189,7 +189,7 @@ Zustandsautomat: `intro → (hearing-phase) → ready → playing → answering 
 
 ```
 Instrumente ───────► Bus „Musik“ ─────┐
-Metronom, Klick ───► Bus „Metronom“ ──┼──► Master-Gain ──► Kompressor (sanft) ──► Limiter (−1 dBFS) ──► Ausgang
+Metronom, Klick ───► Bus „Metronom“ ──┼──► Master-Gain ──► Limiter ──► Soft-Clipper (−1 dBFS) ──► Pegelmesser ──► Ausgang
 Feedback-Klänge ───► Bus „Feedback“ ──┘
 Mikrofon ──► Analyser (nie mit dem Ausgang verbunden, keine Rückkopplung)
 Tontechnik-Übungen: Quelle ─► Pfad A (neutral) ─┐
@@ -197,6 +197,7 @@ Tontechnik-Übungen: Quelle ─► Pfad A (neutral) ─┐
 ```
 
 - Getrennte Lautstärken für Musik, Metronom und Feedback (Einstellungen).
+- Nur ein Kompressor-Knoten (als Limiter), weil jeder `DynamicsCompressorNode` 6 ms Verzögerung bringt (D-026).
 - Feedback-Klänge sind kurz und **ohne Tonhöhe** (leises Holz-/Rauschgeräusch), damit sie das Tonartgefühl nicht stören.
 
 ### 4.3 Scheduling
@@ -213,21 +214,21 @@ type PlaybackPlan = {
 ```
 
 - `render(musical, { tempo, slower, arpeggiate, strum })` wandelt musikalische Daten (Noten in Schlägen) in einen `PlaybackPlan`. Das ist rein und getestet.
-- Die Engine plant einen Plan mit kleinem Vorlauf (`ctx.currentTime + 0.06 s`) direkt auf der Audio-Uhr. Metronom, Rhythmus und Loops laufen über `Tone.Transport` mit Lookahead.
+- Die Engine plant einen Plan mit kleinem Vorlauf (`ctx.currentTime + 0.06 s`) direkt auf der Audio-Uhr. Metronom, Rhythmus und Loops laufen über einen eigenen Lookahead-Scheduler: ein Worker tickt alle 25 ms, geplant wird 120 ms voraus.
 - `PlaybackHandle` liefert `finished` (Promise), `endTime`, `cancel()`. Abbrechen blendet in 25 ms aus, statt hart zu stoppen.
-- UI-Synchronisation (z. B. Tasten-Highlight) über `Tone.Draw` bzw. `requestAnimationFrame` mit Vergleich zur Audio-Uhr.
+- UI-Synchronisation (z. B. Tasten-Highlight) über `requestAnimationFrame` mit Vergleich zur Audio-Uhr, abzüglich der Ausgabelatenz.
 
 ### 4.4 Instrumente und Register
 
 | Instrument | Umsetzung | Register (sinnvolle Grenzen) |
 |---|---|---|
-| Klavier | Salamander Grand Piano, jede 3. Taste (A0–C8, ca. 30 mp3, ca. 2 MB), `Tone.Sampler` interpoliert | A0–C8, Übungen meist E2–C6 |
-| Sinus | `Tone.Synth` (sine), weiche Hüllkurve | C2–C7 |
+| Klavier | Salamander Grand Piano, jede 3. Taste (A0–C8, 30 mp3, 2 MB), eigener Sampler: nächstes Sample, Abspielrate cent-genau, Stimmkorrektur pro Sample (D-025), anschlagabhängiger Tiefpass | A0–C8, Übungen meist E2–C6 |
+| Sinus | Oszillator (sine), weiche Hüllkurve | C2–C7 |
 | E-Piano | FM-Synthese (2 Operatoren, glockiger Anschlag) | E1–C7 |
 | Orgel | additive Synthese (Zugriegel-ähnliche Teiltöne) | C2–C7 |
 | Pad | detunte Sägezähne, Tiefpass, langsamer Attack | C2–C6 |
 | Bass | Mono-Synth mit Filterhüllkurve | E1–G3 |
-| Synth-Drums | Kick, Snare, HiHat, Klick, Woodblock (Tone-Synths) | – |
+| Synth-Drums | Kick, Snare, HiHat, Klick, Woodblock (eigene Synthese) | – |
 | Rauschen | rosa und weiß | – |
 
 - **Fallback:** Fehlen Samples oder schlägt das Laden fehl, spielt automatisch ein Synth-Klavier. Das wird dezent angezeigt.
@@ -472,7 +473,7 @@ Echte Lautsprecher, iPhone-Safari, Mikrofon und MIDI-Hardware. Dafür bekommst d
 
 ### 12.3 CI
 
-GitHub Actions bei jedem Push und PR: `npm ci` → Typecheck → Lint → Unit-Tests → Build → Playwright-Smoke. Auf `main` zusätzlich Deploy auf GitHub Pages.
+GitHub Actions bei jedem Push und PR: `npm ci` → Typecheck → Lint → Formatierung → Unit-Tests → Build → Audio-Tests im Browser → E2E (Playwright). Auf `main` zusätzlich Deploy auf GitHub Pages.
 
 ---
 
@@ -482,7 +483,7 @@ GitHub Actions bei jedem Push und PR: `npm ci` → Typecheck → Lint → Unit-T
 - Hash-Routing, damit Deep Links auf GitHub Pages ohne Server-Regeln funktionieren (D-003).
 - `vite-plugin-pwa`: Manifest (Name, Icons, `display: standalone`, Theme-Farbe), Service Worker mit Precache für App-Code, CSS und Klavier-Samples. Update-Hinweis dezent („Neue Version verfügbar – neu laden“).
 - iOS: `apple-touch-icon`, `apple-mobile-web-app-capable`, Statusleiste, Safe Areas.
-- Performance-Budget: Start-JS ≤ 200 KB gzip (ohne Tone.js), Tone.js im Leerlauf nachgeladen, VexFlow, Recharts und pitchy nur in den Modulen, die sie brauchen. Start unter 2 Sekunden.
+- Performance-Budget: Start-JS ≤ 200 KB gzip. Audio-Engine, VexFlow, Recharts und pitchy nur in den Modulen, die sie brauchen. Start unter 2 Sekunden.
 - README mit Schritt-für-Schritt-Anleitung (lokal starten, testen, Pages einrichten, auf dem iPhone installieren).
 
 ---
@@ -508,20 +509,22 @@ Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionsze
 
 **Abnahme:** 66 Unit-Tests, 16 E2E-Tests (je 8 auf Desktop und Mobil) grün; Start-JS 113 KB gzip; Build unter `/ohrwerk/` inklusive Offline-Start geprüft.
 
-### Phase 2 – Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check
+### Phase 2 – Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check ✔ (14.12.2026)
 
-- [ ] Theorie: Noten, deutsche Namen, Oktavschreibweisen, Intervalle (inkl. zusammengesetzt), Akkorde und Symbole, Skalen/Modi, Tonarten mit korrekter Enharmonik, Solmisation, Stufen/Funktionen (Grundlagen) – mit Unit-Tests
-- [ ] Seedbarer Zufall (mulberry32) + Register-Wahl
-- [ ] Audio: Entsperren (iOS), Audio-Session, Unterbrechungen, Busse, Kompressor, Limiter
-- [ ] `PlaybackPlan` + `render()` (rein, getestet) + Scheduler auf der Audio-Uhr, Abbrechen ohne Knacksen
-- [ ] Instrumente: Klavier (Salamander, Fortschritt, Fallback), Sinus, E-Piano, Orgel, Pad, Bass, Synth-Drums, Rauschen; Lautheits-Trims
-- [ ] Einzelton, Intervall (auf/ab/harmonisch), Akkord (Voicing, arpeggiert, gestrummt), Melodie mit Rhythmus, Kadenzen (Varianten, zufällige Voicings), Drone, Metronom (Betonung, Unterteilungen, Swing)
-- [ ] Stimmung: A4 415–466 Hz, Cent-Verstimmung
-- [ ] Samples heruntergeladen, Lizenz in ASSETS.md, im Service Worker precached
-- [ ] Bildschirmklaviatur (2–4 Oktaven, scrollbar, Touch/Maus/Multi-Touch, Namen ein/aus, Tastaturbedienung)
-- [ ] Einstellungen: Notennamen (deutsch/international/Solmisation), Oktavschreibweise, Intervallnamen lang/kurz, A4, Lautstärken (Musik/Metronom/Feedback), Standard-Klangfarbe
-- [ ] Seite „Sound-Check“: alle Instrumente, Intervalle, Akkorde, Kadenzen, Metronom, Drone, Rauschen, Latenzanzeige, Pegelanzeige
-- [ ] Audio-Tests im Browsermodus (Pegel, Klicks, Lautheit)
+- [x] Theorie: Noten, deutsche Namen (H/B, Heses), Oktavschreibweisen, Intervalle (inkl. zusammengesetzt bis Doppeloktave), 28 Akkordtypen mit Symbolen und Umkehrungen, 28 Skalen/Modi, Tonarten mit korrekter Enharmonik, Solmisation (do- und la-basiert), Stufen, Funktionstheorie (Grundlagen) – mit Unit-Tests
+- [x] Seedbarer Zufall (mulberry32) + Register-Wahl
+- [x] Audio: Entsperren (iOS), Audio-Session, Unterbrechungen, Busse, Limiter + Soft-Clipper (ein Kompressor statt zwei, D-026); eigene Engine statt Tone.js (D-024)
+- [x] `PlaybackPlan` + `render()` (rein, getestet) + Scheduler auf der Audio-Uhr, Abbrechen ohne Knacksen
+- [x] Instrumente: Klavier (Salamander, Fortschritt, Fallback, Stimmkorrektur D-025), Sinus, E-Piano, Orgel, Pad, Bass, Synth-Drums, Rauschen; Lautheits-Trims
+- [x] Einzelton, Intervall (auf/ab/harmonisch), Akkord (Voicing, arpeggiert, gestrummt), Melodie mit Rhythmus, Kadenzen (7 Varianten, zufällige Lagen, Stimmführung ohne Parallelen), Drone, Metronom (Betonung, Unterteilungen, Swing, ungerade Takte)
+- [x] Stimmung: A4 415–466 Hz, Cent-Verstimmung
+- [x] Samples heruntergeladen, Lizenz in ASSETS.md und auf der Über-Seite, im Service Worker precached
+- [x] Bildschirmklaviatur (3 Oktaven, verschiebbar, scrollbar, Touch/Maus/Multi-Touch/Glissando, Namen ein/aus, Tastaturbedienung)
+- [x] Einstellungen: Notennamen (deutsch/international/Solmisation), Oktavschreibweise, Intervallnamen lang/kurz, A4, Lautstärken (Musik/Metronom/Feedback), Standard-Klangfarbe
+- [x] Seite „Sound-Check“: alle Instrumente, Intervalle, Akkorde, Kadenzen mit Analyse, Metronom, Drone, Rauschen, Latenzanzeige, Pegelanzeige, „Alles stoppen“
+- [x] Audio-Tests im Browsermodus (Pegel, Klicks, Lautheit, Stimmung, Timing)
+
+**Abnahme:** 232 Unit-Tests, 39 Audio-Tests in Chromium (Spitzenpegel ≤ −1 dBFS bei 8-stimmigen Akkorden auf allen Klangfarben, keine Sprünge beim Loslassen und Abbrechen, Lautheit aller Klangfarben innerhalb 3 dB, Stimmung auf 2 Cent, Metronom auf 2 ms, Klavier-Einsatz unter 6 ms), 26 E2E-Tests (je 13 auf Desktop und Mobil, u. a. hörbarer Pegel nach Abspielen und Stille nach „Alles stoppen“); Start-JS 116 KB gzip (Theorie, Klaviatur und Engine laden erst mit der Seite, die sie braucht), Audio-Engine ca. 8 KB gzip, Precache 2,4 MB inkl. Samples.
 
 ### Phase 3 – Übungs-Framework, Intervalle, Speicherung → erste nutzbare Version
 
@@ -645,7 +648,7 @@ Für jede Phase:
 | Knacksen bei vielen Stimmen | 1/√n-Skalierung, Limiter, Rampen, automatischer Klick-Detektor |
 | Mikrofon-Latenz und Bluetooth-Kopfhörer | Kalibrierung, Hinweis auf kabelgebundene Kopfhörer |
 | Web MIDI fehlt in Safari | Feature-Erkennung, Ausblenden, Klaviatur als vollwertige Alternative |
-| Bundle-Größe (Tone, VexFlow, Recharts) | Code-Splitting, lazy Imports, Budget im CI |
+| Bundle-Größe (VexFlow, Recharts) | Code-Splitting, lazy Imports, Budget im CI |
 | FSRS ist für Tage gedacht, Gehörbildung übt mehrfach pro Tag | erste Abfrage pro Tag zählt, Rest ist Übung (D-010) |
 | Generierte Melodien klingen beliebig | Harmonie-Gerüst, Regeln, Qualitätsfunktion, Hörprüfung durch dich |
 | TypeScript 7 und Tooling | TS 6.0 pinnen, bis typescript-eslint TS 7 unterstützt (D-002) |

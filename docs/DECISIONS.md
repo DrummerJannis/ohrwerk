@@ -9,7 +9,7 @@ Format: Nummer, Datum, Entscheidung, Begründung. Neue Einträge kommen unten da
 
 **Entscheidung:** Ohrwerk ist ein eigenständiges Projekt im Repository `ohrwerk` (nicht im Vereins-Repo `mvmarbeck`). Entwickelt wird direkt auf `main`; jeder Push wird geprüft und automatisch auf GitHub Pages unter `/ohrwerk/` veröffentlicht.
 **Begründung:** Deine Vorgabe („eigenes Projekt, mach alles selber“). Ein Pull Request pro Phase wäre bei einem Ein-Personen-Projekt ohne Reviewer nur ein zusätzlicher Klick. Die CI auf `main` verhindert trotzdem, dass ein kaputter Stand live geht (Deploy nur nach grünem Prüf-Job).
-**Hinweis:** Das Repository konnte ich nicht selbst anlegen (GitHub verweigert das der Claude-Integration). Du legst es einmal leer an und gibst der Claude GitHub App Zugriff, danach übernehme ich Push und Deploy.
+**Hinweis:** Das Repository konnte ich nicht selbst anlegen (GitHub verweigert das der Claude-Integration). Du hast es unter deinem Konto **DrummerJannis** angelegt (`DrummerJannis/ohrwerk`) und der Claude GitHub App Zugriff gegeben. Seitdem übernehme ich Push und Deploy. Live: https://drummerjannis.github.io/ohrwerk/
 
 ### D-002 · 14.12.2026 · TypeScript 6.0 statt 7.x
 
@@ -73,8 +73,9 @@ Format: Nummer, Datum, Entscheidung, Begründung. Neue Einträge kommen unten da
 
 ### D-014 · 14.12.2026 · Audio entsperren mit nativem Kontext
 
-**Entscheidung:** Im Tipp-Handler wird synchron ein nativer `AudioContext` erzeugt und fortgesetzt, Tone.js wird danach daran gebunden. Tone.js wird nach dem ersten Rendern im Leerlauf vorgeladen.
-**Begründung:** iOS erlaubt Audio nur, wenn `resume()` direkt in der Nutzergeste passiert. Ein asynchroner Import im Handler würde das brechen. Vorladen hält gleichzeitig den Start klein.
+**Entscheidung:** Im Tipp-Handler wird synchron ein nativer `AudioContext` erzeugt und fortgesetzt (`latencyHint: 'interactive'`), dazu ein stiller Puffer und `navigator.audioSession.type = 'playback'`. Die Engine hängt sich danach an diesen Kontext.
+**Begründung:** iOS erlaubt Audio nur, wenn `resume()` direkt in der Nutzergeste passiert. Ein asynchroner Import im Handler würde das brechen.
+**Geändert in Phase 2:** Ursprünglich sollte Tone.js danach an den Kontext gebunden werden. Ohrwerk nutzt jetzt eine eigene Engine ohne Tone.js (D-024), das Vorladen entfällt.
 
 ### D-015 · 14.12.2026 · Notfall-Backup schon in Phase 3
 
@@ -120,3 +121,30 @@ Format: Nummer, Datum, Entscheidung, Begründung. Neue Einträge kommen unten da
 
 **Entscheidung:** Unter „Über → Gestaltung und Bedienelemente ansehen“ (`#/gestaltung`) zeigt eine Seite alle Bedienelemente und Farben.
 **Begründung:** Lebende Referenz für Gestaltung und Bedienung, wird in den E2E-Tests mit axe geprüft. So bleiben Komponenten, die erst in späteren Phasen gebraucht werden (z. B. Fortschrittsbalken), getestet statt ungenutzt.
+
+### D-024 · 14.12.2026 · Eigene Audio-Engine auf der Web Audio API statt Tone.js
+
+**Entscheidung:** Ohrwerk spielt alles über eine eigene, schlanke Engine direkt auf der Web Audio API (`src/audio/`). Tone.js wird nicht verwendet. Das weicht von der Vorgabe im Tech-Stack ab.
+**Begründung:**
+- **Kein Knacksen beim Abbrechen:** Jeder Ton bekommt einen eigenen Griff mit einem separaten Abbruch-Gain. Abbrechen ist eine 25-ms-Rampe auf diesem Gain und kommt der laufenden Hüllkurve nie in die Quere, egal in welcher Phase der Ton gerade ist.
+- **Stimmkorrektur pro Sample:** Die Abspielrate jedes Samples wird aus A4, Cent-Verstimmung und einem gemessenen Korrekturwert des Samples berechnet (D-025). Der Sampler von Tone.js bietet keine Korrektur pro Sample.
+- **Messbar testbar:** Dieselbe Engine läuft unverändert in einem `OfflineAudioContext`, ohne globalen Kontext- oder Transport-Wechsel. Die Audio-Tests rendern damit echte Ausgaben und prüfen Pegel, Klicks, Lautheit, Stimmung (auf 2 Cent) und Timing (auf 2 ms).
+- **Kein globaler Transport:** Metronom, Drone und Pläne laufen unabhängig nebeneinander (eigener Lookahead-Scheduler in einem Worker, 25 ms Takt, 120 ms Vorlauf). Später kommen Rhythmus-Übungen, Latenz-Assistent und Mikrofon dazu, ohne sich einen Transport zu teilen.
+- **Klein:** Die Engine samt Instrumenten ist ca. 8 KB gzip groß (gemessen) und lädt erst mit der ersten Seite, die Ton braucht. Das Vorladen im Leerlauf entfällt.
+
+Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist in `src/audio/instruments/` und `src/audio/engine.ts` umgesetzt und mit 39 Tests im Browser abgesichert. Effekte für die Tontechnik-Übungen (Phase 11) baue ich ebenfalls direkt mit Web-Audio-Knoten (BiquadFilter, Convolver, DynamicsCompressor).
+
+### D-025 · 14.12.2026 · Klavier: Stimmkorrektur pro Sample und leicht gestreckte Stimmung
+
+**Entscheidung:** Jedes der 30 Klavier-Samples bekommt einen gemessenen Korrekturwert in Cent (`SAMPLE_TUNING_CENTS`). Darauf liegt eine sanfte Streckung: von a bis c² (MIDI 57–72) exakt gleichstufig, darunter leicht tiefer, darüber leicht höher (0,012 Cent × Abstand²). Am Rand der üblichen Übungslage sind das −3,5 Cent (E) bzw. +1,7 Cent (c³), ganz außen (A₂ und c⁵) knapp 16 Cent.
+**Begründung:** Die Salamander-Aufnahmen sind wie ein echter Flügel gestreckt gestimmt, aber unregelmäßig: gemessen −28 Cent bei A₂, −13 Cent bei c, +60 Cent bei c⁵, mit Sprüngen von bis zu 11 Cent zwischen benachbarten Samples in der Mittellage (c → es) und 19 Cent ganz oben. Für Intonations- und Intervallübungen muss die Mittellage exakt stimmen. Ein Rest Streckung an den Rändern klingt aber natürlicher als ein „mathematisch“ gestimmtes Klavier. Gemessen wird der Grundton per Goertzel-Analyse. Ein Test prüft die Stimmung mehrerer Töne auf 2 Cent.
+
+### D-026 · 14.12.2026 · Ein Limiter statt Kompressor plus Limiter
+
+**Entscheidung:** Auf der Summe sitzt nur ein `DynamicsCompressorNode` als Limiter, gefolgt von einem Soft-Clipper (WaveShaper) mit Decke bei −1 dBFS. Der geplante sanfte Kompressor davor entfällt.
+**Begründung:** Jeder `DynamicsCompressorNode` verzögert das Signal in Chrome und Safari um 6 ms (fester Lookahead). Zwei davon ergaben 12 ms. Das war im Timing-Test messbar und ist für Rhythmus- und Tap-Übungen zu viel. Die Lautheit gleichen stattdessen feste Trims pro Klangfarbe aus (max. 3 dB Unterschied, per Test geprüft). Die verbleibenden 6 ms rechnet die Engine in die Latenz ein.
+
+### D-027 · 14.12.2026 · Intervallnamen standardmäßig ausgeschrieben
+
+**Entscheidung:** Intervalle heißen standardmäßig „kleine Terz“, umschaltbar auf „k3“.
+**Begründung:** Für Einsteiger sind die ausgeschriebenen Namen verständlicher. Wer schnell antworten will, stellt in den Einstellungen auf die Kurzform um.

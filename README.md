@@ -2,12 +2,17 @@
 
 Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zum Niveau einer Aufnahmeprüfung an der Musikhochschule. Läuft als installierbare Web-App (PWA) auf Mac und iPhone, komplett lokal und nach dem ersten Laden auch offline. Kein Server, kein Konto, kein Tracking.
 
-> **Stand:** Phase 1 von 13 (Grundgerüst). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Live:** https://drummerjannis.github.io/ohrwerk/
+>
+> **Stand:** Phase 2 von 13 (Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
 - App-Gerüst mit Seitenleiste (Mac) und Tab-Leiste (iPhone), Safe Areas für Notch und Home-Indikator
-- Einstellungen: Farbschema (dunkel, hell, System), Textgröße, Bewegung reduzieren
+- **Sound-Check:** Klavier (echte Flügel-Samples) und fünf weitere Klangfarben, Intervalle, Akkorde (zusammen, arpeggiert, gestrummt), Kadenzen mit Funktionsanalyse, Metronom (auch ungerade Takte, Swing), Drone, Rauschen, Pegel- und Latenzanzeige
+- **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar
+- Einstellungen: Farbschema (dunkel, hell, System), Textgröße, Bewegung reduzieren, Notennamen (deutsch, international, Solmisation), Oktavschreibweise (c¹ oder C4), Intervallnamen, Kammerton (415–466 Hz), Lautstärken, Standard-Klangfarbe
+- Audio auf dem iPhone: Start per Fingertipp, Wiedergabe als Medien-Audio (damit der Stummschalter nicht stummschaltet, wo Safari das unterstützt), erkennt Unterbrechungen durch Anrufe oder App-Wechsel
 - Installierbar und offline nutzbar
 - Bedienung komplett per Tastatur (`?` zeigt die Tastenkürzel), geprüft mit axe nach WCAG 2.2 AA
 
@@ -31,11 +36,12 @@ npm run dev     # Entwicklungsserver, dann http://localhost:5173 öffnen
 | `npm run lint` | ESLint |
 | `npm run format` | Code mit Prettier formatieren |
 | `npm test` | Unit-Tests (Vitest) |
+| `npm run test:audio` | Audio-Tests in echtem Chromium (Pegel, Knackser, Lautheit, Stimmung, Timing) |
 | `npm run e2e` | End-to-End-Tests (Playwright, Desktop und 390 px) |
-| `npm run check` | alles außer E2E in einem Rutsch |
+| `npm run check` | alles außer E2E in einem Rutsch (inkl. Audio-Tests) |
 | `npm run icons` | App-Symbole aus `public/logo.svg` neu erzeugen |
 
-Für die E2E-Tests braucht Playwright einmalig einen Browser: `npx playwright install chromium`.
+Für die Audio- und E2E-Tests braucht Playwright einmalig einen Browser: `npx playwright install chromium`.
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -65,13 +71,16 @@ Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft
 
 ```
 src/
-  content/   alle Texte (strings.de.ts), Lizenzliste
-  state/     Zustand-Stores (Einstellungen)
-  ui/        Komponenten, Layout, Hooks, Theme
-  pages/     Seiten (Start, Einstellungen, Über, Gestaltung)
-e2e/         Playwright-Tests
-docs/        Plan und Entscheidungen
-public/      App-Symbole (später auch Klavier-Samples)
+  theory/      Musiktheorie: Noten, Intervalle, Akkorde, Skalen, Tonarten, Funktionen (rein, getestet)
+  generators/  seedbarer Zufall, Lagenwahl, Kadenzen mit Stimmführung
+  audio/       eigene Engine auf der Web Audio API: Pläne, Instrumente, Metronom, Entsperren
+  content/     alle Texte (strings.de.ts), Lizenzliste
+  state/       Zustand-Stores (Einstellungen, Audio)
+  ui/          Komponenten, Layout, Hooks, Theme, Audio-Anbindung
+  pages/       Seiten (Start, Sound-Check, Einstellungen, Über, Gestaltung)
+e2e/           Playwright-Tests
+docs/          Plan und Entscheidungen
+public/        App-Symbole und Klavier-Samples
 ```
 
 Die vollständige Zielstruktur (Audio-Engine, Theorie, Generatoren, Lernsystem, Datenbank) steht in [`docs/PLAN.md`](docs/PLAN.md#32-ordnerstruktur).

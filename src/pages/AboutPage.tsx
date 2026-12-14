@@ -44,6 +44,8 @@ export function AboutPage() {
           <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
             <li>{t('about.assetsIcon')}</li>
             <li>{t('about.assetsIcons')}</li>
+            <li>{t('about.assetsPiano')}</li>
+            <li>{t('about.assetsSynths')}</li>
             <li>{t('about.assetsFonts')}</li>
           </ul>
         </Card>

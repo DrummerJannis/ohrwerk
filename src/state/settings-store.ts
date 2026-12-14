@@ -1,7 +1,16 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
+import type { IntervalNameStyle } from '@/theory/intervals';
+import type { NoteNaming, OctaveNotation } from '@/theory/names';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
+
+export interface VolumeSettings {
+  music: number;
+  metronome: number;
+  feedback: number;
+}
 
 /**
  * Einstellungen liegen in localStorage (nicht in IndexedDB), weil Farbschema und
@@ -13,24 +22,52 @@ export interface Settings {
   fontScale: number;
   /** Animationen abschalten. Wenn false, gilt die Systemvorgabe. */
   reduceMotion: boolean;
+  /** Tonnamen: deutsch (H/B), international oder Solmisation. */
+  noteNaming: NoteNaming;
+  /** Oktavschreibweise: deutsch (c¹) oder wissenschaftlich (C4). */
+  octaveNotation: OctaveNotation;
+  /** Intervallnamen lang („kleine Terz“) oder kurz („k3“). */
+  intervalNames: IntervalNameStyle;
+  /** Kammerton a¹ in Hz (415–466). */
+  a4: number;
+  /** Lautstärken 0–1 je Bereich. */
+  volumes: VolumeSettings;
+  /** Klangfarbe für Übungen, wenn nichts anderes eingestellt ist. */
+  defaultVoice: PitchedVoice;
 }
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 1;
+export const SETTINGS_VERSION = 2;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
+export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
+
+export const DEFAULT_VOLUMES: VolumeSettings = { music: 0.85, metronome: 0.75, feedback: 0.6 };
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark',
   fontScale: 1,
   reduceMotion: false,
+  noteNaming: 'de',
+  octaveNotation: 'helmholtz',
+  intervalNames: 'long',
+  a4: A4_RANGE.default,
+  volumes: DEFAULT_VOLUMES,
+  defaultVoice: 'piano',
 };
 
 interface SettingsActions {
   setTheme: (theme: ThemePreference) => void;
   setFontScale: (scale: number) => void;
   setReduceMotion: (reduce: boolean) => void;
+  setNoteNaming: (naming: NoteNaming) => void;
+  setOctaveNotation: (notation: OctaveNotation) => void;
+  setIntervalNames: (style: IntervalNameStyle) => void;
+  setA4: (hz: number) => void;
+  setVolume: (bus: keyof VolumeSettings, volume: number) => void;
+  setDefaultVoice: (voice: PitchedVoice) => void;
   resetAppearance: () => void;
+  resetSound: () => void;
 }
 
 export function clampFontScale(scale: number): number {
@@ -39,24 +76,70 @@ export function clampFontScale(scale: number): number {
   return Math.min(FONT_SCALE.max, Math.max(FONT_SCALE.min, Number(stepped.toFixed(2))));
 }
 
+export function clampA4Setting(hz: number): number {
+  if (!Number.isFinite(hz)) return A4_RANGE.default;
+  return Math.min(A4_RANGE.max, Math.max(A4_RANGE.min, Math.round(hz)));
+}
+
+export function clampVolume(volume: number): number {
+  if (!Number.isFinite(volume)) return 0.8;
+  return Math.min(1, Math.max(0, Math.round(volume * 100) / 100));
+}
+
+function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
+  return typeof value === 'string' && (allowed as readonly string[]).includes(value)
+    ? (value as T)
+    : fallback;
+}
+
+function sanitizeVolumes(raw: unknown): VolumeSettings {
+  const input =
+    typeof raw === 'object' && raw !== null
+      ? (raw as Partial<Record<keyof VolumeSettings, unknown>>)
+      : {};
+  const pick = (key: keyof VolumeSettings) =>
+    typeof input[key] === 'number' ? clampVolume(input[key]) : DEFAULT_VOLUMES[key];
+  return { music: pick('music'), metronome: pick('metronome'), feedback: pick('feedback') };
+}
+
 /** Übernimmt nur gültige Werte aus gespeicherten (evtl. älteren oder kaputten) Daten. */
 export function sanitizeSettings(raw: unknown): Settings {
   const input =
     typeof raw === 'object' && raw !== null
       ? (raw as Partial<Record<keyof Settings, unknown>>)
       : {};
-  const theme =
-    input.theme === 'dark' || input.theme === 'light' || input.theme === 'system'
-      ? input.theme
-      : DEFAULT_SETTINGS.theme;
   return {
-    theme,
+    theme: oneOf(input.theme, ['dark', 'light', 'system'], DEFAULT_SETTINGS.theme),
     fontScale:
       typeof input.fontScale === 'number'
         ? clampFontScale(input.fontScale)
         : DEFAULT_SETTINGS.fontScale,
     reduceMotion:
       typeof input.reduceMotion === 'boolean' ? input.reduceMotion : DEFAULT_SETTINGS.reduceMotion,
+    noteNaming: oneOf(input.noteNaming, ['de', 'intl', 'solfege'], DEFAULT_SETTINGS.noteNaming),
+    octaveNotation: oneOf(
+      input.octaveNotation,
+      ['helmholtz', 'scientific'],
+      DEFAULT_SETTINGS.octaveNotation,
+    ),
+    intervalNames: oneOf(input.intervalNames, ['long', 'short'], DEFAULT_SETTINGS.intervalNames),
+    a4: typeof input.a4 === 'number' ? clampA4Setting(input.a4) : DEFAULT_SETTINGS.a4,
+    volumes: sanitizeVolumes(input.volumes),
+    defaultVoice: oneOf(input.defaultVoice, PITCHED_VOICES, DEFAULT_SETTINGS.defaultVoice),
+  };
+}
+
+function persisted(state: Settings): Settings {
+  return {
+    theme: state.theme,
+    fontScale: state.fontScale,
+    reduceMotion: state.reduceMotion,
+    noteNaming: state.noteNaming,
+    octaveNotation: state.octaveNotation,
+    intervalNames: state.intervalNames,
+    a4: state.a4,
+    volumes: state.volumes,
+    defaultVoice: state.defaultVoice,
   };
 }
 
@@ -67,19 +150,33 @@ export const useSettings = create<Settings & SettingsActions>()(
       setTheme: (theme) => set({ theme }),
       setFontScale: (scale) => set({ fontScale: clampFontScale(scale) }),
       setReduceMotion: (reduceMotion) => set({ reduceMotion }),
-      resetAppearance: () => set({ ...DEFAULT_SETTINGS }),
+      setNoteNaming: (noteNaming) => set({ noteNaming }),
+      setOctaveNotation: (octaveNotation) => set({ octaveNotation }),
+      setIntervalNames: (intervalNames) => set({ intervalNames }),
+      setA4: (hz) => set({ a4: clampA4Setting(hz) }),
+      setVolume: (bus, volume) =>
+        set((s) => ({ volumes: { ...s.volumes, [bus]: clampVolume(volume) } })),
+      setDefaultVoice: (defaultVoice) => set({ defaultVoice }),
+      resetAppearance: () =>
+        set({
+          theme: DEFAULT_SETTINGS.theme,
+          fontScale: DEFAULT_SETTINGS.fontScale,
+          reduceMotion: DEFAULT_SETTINGS.reduceMotion,
+        }),
+      resetSound: () =>
+        set({
+          a4: DEFAULT_SETTINGS.a4,
+          volumes: DEFAULT_VOLUMES,
+          defaultVoice: DEFAULT_SETTINGS.defaultVoice,
+        }),
     }),
     {
       name: SETTINGS_STORAGE_KEY,
       version: SETTINGS_VERSION,
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ theme, fontScale, reduceMotion }): Settings => ({
-        theme,
-        fontScale,
-        reduceMotion,
-      }),
-      migrate: (persisted) => sanitizeSettings(persisted),
-      merge: (persisted, current) => ({ ...current, ...sanitizeSettings(persisted) }),
+      partialize: (state) => persisted(state),
+      migrate: (stored) => sanitizeSettings(stored),
+      merge: (stored, current) => ({ ...current, ...sanitizeSettings(stored) }),
     },
   ),
 );

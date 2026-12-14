@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   check:
-    name: Prüfen (Typen, Lint, Tests, Build, E2E)
+    name: Prüfen (Typen, Lint, Tests, Audio, Build, E2E)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -45,6 +45,9 @@ jobs:
 
       - name: Playwright-Browser installieren
         run: npx playwright install --with-deps chromium
+
+      - name: Audio-Tests im Browser
+        run: npm run test:audio
 
       - name: E2E-Tests
         run: npm run e2e

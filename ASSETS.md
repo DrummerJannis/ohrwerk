@@ -16,11 +16,13 @@ Keine. Ohrwerk nutzt die Systemschrift des Geräts (auf Mac und iPhone SF Pro).
 
 ## Klänge
 
-Noch keine. Ab Phase 2 kommen Klavier-Samples dazu:
-
 | Datei | Inhalt | Quelle | Lizenz |
 |---|---|---|---|
-| `public/samples/piano/*.mp3` (geplant) | Salamander Grand Piano, Auswahl jede 3. Taste | Alexander Holm, über das Repository `Tonejs/audio` | CC-BY 3.0 |
+| `public/samples/piano/*.mp3` (30 Dateien, 2 MB) | Salamander Grand Piano (Yamaha C5), Auswahl jede 3. Taste von A0 bis C8 | Alexander Holm, bezogen aus dem Repository [Tonejs/audio](https://github.com/Tonejs/audio) (Ordner `salamander`) | [CC-BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+Die Aufnahmen sind unverändert. Ohrwerk korrigiert beim Abspielen die Stimmung einzelner Samples (D-025). Die Namensnennung liegt zusätzlich als `public/samples/piano/LIZENZ.txt` bei den Dateien.
+
+Alle anderen Klänge (Sinus, E-Piano, Orgel, Pad, Bass, Schlagzeug, Klick, Rauschen und das Ersatz-Klavier) erzeugt Ohrwerk zur Laufzeit selbst mit der Web Audio API. Es gibt keine weiteren Audiodateien.
 
 ## Bibliotheken im ausgelieferten Code
 
@@ -29,6 +31,7 @@ Noch keine. Ab Phase 2 kommen Klavier-Samples dazu:
 | React, React DOM | MIT |
 | React Router | MIT |
 | Zustand | MIT |
+| tonal | MIT |
 | Lucide React | ISC |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |

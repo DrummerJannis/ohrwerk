@@ -1,0 +1,303 @@
+import { describe, expect, it } from 'vitest';
+import { createRng } from '@/generators/rng';
+import { generateCadence, chordVoices } from '@/generators/cadence';
+import { keysUpTo, midiOf } from '@/theory';
+import {
+  fundamentalNear,
+  hasNaN,
+  kWeightedLevel,
+  maxSlope,
+  onsets,
+  peak,
+  toDb,
+} from '@/test/audio-analysis';
+import { AudioEngine, CEILING, LIMITER_DELAY } from './engine';
+import { PIANO_SAMPLE_NAMES } from './instruments/piano';
+import { metronomeBar } from './metronome-pattern';
+import { chordMusical, progressionMusical, render, toneMusical, type PlaybackPlan } from './plan';
+import { PITCHED_VOICES, type PitchedVoice } from './types';
+
+const SR = 44100;
+
+async function fetchSample(name: string): Promise<ArrayBuffer> {
+  const res = await fetch(`/samples/piano/${name}.mp3`);
+  if (!res.ok) throw new Error(`${name}: ${String(res.status)}`);
+  return res.arrayBuffer();
+}
+
+/** Rendert offline; `build` plant Töne auf der Engine. */
+async function renderOffline(
+  seconds: number,
+  build: (engine: AudioEngine, ctx: OfflineAudioContext) => void | Promise<void>,
+  options: { a4?: number; piano?: boolean } = {},
+): Promise<AudioBuffer> {
+  const ctx = new OfflineAudioContext(2, Math.ceil(seconds * SR), SR);
+  const engine = new AudioEngine(ctx, {
+    a4: options.a4 ?? 440,
+    volumes: { music: 1, metronome: 1, feedback: 1 },
+  });
+  if (options.piano) await engine.loadPiano(fetchSample);
+  await build(engine, ctx);
+  return ctx.startRendering();
+}
+
+function playPlan(plan: PlaybackPlan, at = 0.05) {
+  return (engine: AudioEngine) => {
+    engine.play(plan, { at });
+  };
+}
+
+describe('Klavier-Samples', () => {
+  it('laden vollständig und haben kurzen Vorlauf', async () => {
+    const ctx = new OfflineAudioContext(1, SR, SR);
+    const engine = new AudioEngine(ctx);
+    const progress: number[] = [];
+    const state = await engine.loadPiano(fetchSample, (loaded) => progress.push(loaded));
+    expect(state).toBe('ready');
+    expect(engine.pianoSampleCount).toBe(PIANO_SAMPLE_NAMES.length);
+    expect(progress.at(-1)).toBe(PIANO_SAMPLE_NAMES.length);
+  });
+
+  it('fallen auf das Synth-Klavier zurück, wenn nichts lädt', async () => {
+    const ctx = new OfflineAudioContext(1, SR, SR);
+    const engine = new AudioEngine(ctx);
+    const state = await engine.loadPiano(() => Promise.reject(new Error('offline')));
+    expect(state).toBe('fallback');
+    const buffer = await renderOffline(1, playPlan(render(toneMusical(60, 1))));
+    expect(peak(buffer)).toBeGreaterThan(0.01);
+  });
+});
+
+describe('Pegel', () => {
+  for (const voice of PITCHED_VOICES) {
+    it(`${voice}: 8-stimmiger Akkord bleibt unter −1 dBFS und ohne NaN`, async () => {
+      const low = voice === 'bass' ? 28 : 40;
+      const pitches = [0, 4, 7, 11, 14, 17, 21, 24].map((x) => low + x);
+      const plan = render(chordMusical(pitches, 3), { voice, velocity: 1, tempo: 60 });
+      const buffer = await renderOffline(4.5, playPlan(plan), { piano: voice === 'piano' });
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(peak(buffer)).toBeGreaterThan(0.05);
+    });
+  }
+
+  it('Schlagzeug und Rauschen gleichzeitig bleiben unter −1 dBFS', async () => {
+    const plan: PlaybackPlan = {
+      duration: 1,
+      events: (
+        ['kick', 'snare', 'hihat', 'clickAccent', 'woodblock', 'noisePink', 'noiseWhite'] as const
+      ).map((voice) => ({
+        at: 0,
+        dur: 0.5,
+        pitch: 60,
+        vel: 1,
+        voice,
+      })),
+    };
+    const buffer = await renderOffline(1.5, playPlan(plan));
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+  });
+});
+
+describe('Knackser', () => {
+  /** Weich ausblenden heißt: die Steigung wächst beim Loslassen/Abbrechen nicht über die des Klangs davor. */
+  function assertSmooth(buffer: AudioBuffer, t: number, label: string) {
+    const before = maxSlope(buffer, t - 0.04, t - 0.002);
+    const after = maxSlope(buffer, t, t + 0.05);
+    expect(
+      after,
+      `${label}: Steigung ${after.toFixed(4)} nach ${t.toFixed(3)} s vs. ${before.toFixed(4)} davor`,
+    ).toBeLessThanOrEqual(before * 1.5 + 1e-4);
+  }
+
+  for (const voice of PITCHED_VOICES) {
+    it(`${voice}: Loslassen und Abbrechen ohne Sprung`, async () => {
+      const pitch = voice === 'bass' ? 40 : 45;
+      // Ton 1: normal loslassen nach 0,6 s
+      const released = await renderOffline(
+        2,
+        (engine) => {
+          engine.play(
+            { duration: 0.6, events: [{ at: 0, dur: 0.6, pitch, vel: 0.8, voice }] },
+            { at: 0.1 },
+          );
+        },
+        { piano: voice === 'piano' },
+      );
+      assertSmooth(released, 0.7, `${voice} Loslassen`);
+
+      // Ton 2: nach 0,5 s mitten im Klang abbrechen
+      const cancelled = await renderOffline(
+        2,
+        async (engine, ctx) => {
+          const handle = engine.play(
+            { duration: 1.5, events: [{ at: 0, dur: 1.5, pitch, vel: 0.8, voice }] },
+            { at: 0.1 },
+          );
+          void ctx.suspend(0.6).then(() => {
+            handle.cancel();
+            return ctx.resume();
+          });
+          await Promise.resolve();
+        },
+        { piano: voice === 'piano' },
+      );
+      assertSmooth(cancelled, 0.6, `${voice} Abbrechen`);
+      expect(peak(cancelled, 0.7, 2)).toBeLessThan(1e-3);
+    });
+  }
+
+  for (const voice of ['sine', 'organ', 'pad'] as const) {
+    it(`${voice}: Einsatz ohne Sprung`, async () => {
+      const buffer = await renderOffline(1, (engine) => {
+        engine.play(
+          { duration: 0.6, events: [{ at: 0, dur: 0.6, pitch: 45, vel: 0.8, voice }] },
+          { at: 0.1 },
+        );
+      });
+      const sustained = maxSlope(buffer, 0.4, 0.6);
+      expect(maxSlope(buffer, 0.095, 0.12)).toBeLessThanOrEqual(sustained * 1.5 + 1e-4);
+    });
+  }
+
+  for (const voice of PITCHED_VOICES) {
+    it(`${voice}: gehaltener Ton (Klaviatur) endet beim Loslassen ohne Sprung`, async () => {
+      const buffer = await renderOffline(
+        2,
+        async (engine, ctx) => {
+          const note = engine.noteOn(voice === 'bass' ? 40 : 57, voice);
+          void ctx.suspend(0.6).then(() => {
+            note.release();
+            note.release(); // doppelt loslassen schadet nicht
+            return ctx.resume();
+          });
+          await Promise.resolve();
+        },
+        { piano: voice === 'piano' },
+      );
+      expect(peak(buffer, 0.3, 0.6)).toBeGreaterThan(0.01);
+      assertSmooth(buffer, 0.6, `${voice} Loslassen`);
+      expect(peak(buffer, 1.25, 2)).toBeLessThan(1e-3);
+    });
+  }
+
+  it('„Alles stoppen“ beendet Pläne, gehaltene Töne und Drones sanft', async () => {
+    let listened = 0;
+    const buffer = await renderOffline(
+      2,
+      async (engine, ctx) => {
+        engine.onStopAll(() => {
+          listened += 1;
+        });
+        engine.play(render(chordMusical([60, 64, 67], 8), { voice: 'piano', tempo: 60 }), {
+          at: 0.05,
+        });
+        engine.noteOn(72, 'epiano');
+        engine.startDrone([48, 55], 'organ');
+        void ctx.suspend(0.8).then(() => {
+          engine.stopAll();
+          return ctx.resume();
+        });
+        await Promise.resolve();
+      },
+      { piano: true },
+    );
+    expect(listened).toBe(1);
+    expect(peak(buffer, 0.5, 0.8)).toBeGreaterThan(0.05);
+    assertSmooth(buffer, 0.8, 'Alles stoppen');
+    expect(peak(buffer, 1.2, 2)).toBeLessThan(1e-3);
+  });
+});
+
+describe('Lautheit', () => {
+  it('alle Klangfarben liegen innerhalb von 3 dB', async () => {
+    const levels: Record<string, number> = {};
+    for (const voice of PITCHED_VOICES) {
+      const pitch = voice === 'bass' ? 48 : 60;
+      const plan = render(toneMusical(pitch, 1.2), { voice, velocity: 0.8, tempo: 60 });
+      const buffer = await renderOffline(1.6, playPlan(plan, 0), { piano: voice === 'piano' });
+      levels[voice] = await kWeightedLevel(buffer, 0, 0.8);
+    }
+    const values = Object.values(levels);
+    const spread = Math.max(...values) - Math.min(...values);
+    expect(spread, JSON.stringify(levels)).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('Stimmung', () => {
+  const cases: [PitchedVoice, number, number, number][] = [
+    ['sine', 69, 440, 440],
+    ['sine', 69, 432, 432],
+    ['sine', 69.5, 440, 440 * Math.pow(2, 0.5 / 12)],
+    ['organ', 57, 440, 220],
+    ['piano', 69, 440, 440],
+    ['piano', 69, 415, 415],
+    ['piano', 60.25, 440, 440 * Math.pow(2, (60.25 - 69) / 12)],
+    ['piano', 64, 440, 440 * Math.pow(2, -5 / 12)],
+    ['piano', 50, 440, 440 * Math.pow(2, (50 - 69 - (0.012 * 49) / 100) / 12)],
+    ['epiano', 64, 440, 440 * Math.pow(2, -5 / 12)],
+  ];
+  for (const [voice, pitch, a4, expected] of cases) {
+    it(`${voice} ${String(pitch)} bei a¹ = ${String(a4)} Hz → ${expected.toFixed(2)} Hz`, async () => {
+      const plan = render(toneMusical(pitch, 1.5), { voice, tempo: 60 });
+      const buffer = await renderOffline(1.5, playPlan(plan, 0), { a4, piano: voice === 'piano' });
+      const hz = fundamentalNear(buffer, 0.2, expected, 0.8);
+      // höchstens 2 Cent Abweichung
+      expect(Math.abs(1200 * Math.log2(hz / expected))).toBeLessThan(2);
+    });
+  }
+});
+
+describe('Timing', () => {
+  it('Metronom-Klicks liegen auf die Millisekunde genau', async () => {
+    const bar = metronomeBar({ tempo: 120, beatsPerBar: 4, subdivision: 1, accent: true });
+    const plan: PlaybackPlan = {
+      duration: bar.duration,
+      events: bar.ticks.map((t) => ({
+        at: t.offset,
+        dur: 0.02,
+        pitch: 60,
+        vel: t.vel,
+        voice: t.voice,
+      })),
+    };
+    const buffer = await renderOffline(2.5, playPlan(plan, 0.1));
+    const found = onsets(buffer, 0.01);
+    expect(found).toHaveLength(4);
+    found.forEach((t, i) => {
+      expect(Math.abs(t - (0.1 + LIMITER_DELAY + i * 0.5))).toBeLessThan(0.002);
+    });
+  });
+
+  it('Klavier-Einsatz ohne MP3-Vorlauf', async () => {
+    const buffer = await renderOffline(
+      1,
+      playPlan(render(toneMusical(60, 0.5), { tempo: 60 }), 0.2),
+      { piano: true },
+    );
+    const first = (onsets(buffer, 0.005)[0] ?? 1) - LIMITER_DELAY;
+    expect(first - 0.2).toBeLessThan(0.006);
+    expect(first - 0.2).toBeGreaterThanOrEqual(-0.0005);
+  });
+});
+
+describe('Kadenzen', () => {
+  it('klingen in allen Tonarten sauber', async () => {
+    const keys = [...keysUpTo(6, 'major'), ...keysUpTo(6, 'minor')];
+    const rng = createRng(3);
+    for (let i = 0; i < 6; i++) {
+      const cadence = generateCadence(rng, rng.pick(keys));
+      const plan = render(
+        progressionMusical(
+          cadence.chords.map((c) => ({ pitches: chordVoices(c).map(midiOf), beats: c.beats })),
+        ),
+        { tempo: 100, velocity: 0.9 },
+      );
+      const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+    }
+  });
+});

@@ -1,0 +1,10 @@
+Salamander Grand Piano (Yamaha C5)
+Autor: Alexander Holm
+Lizenz: Creative Commons Namensnennung 3.0 (CC BY 3.0)
+https://creativecommons.org/licenses/by/3.0/
+
+Auswahl „jede 3. Taste“ als mp3, bezogen aus dem Repository Tonejs/audio auf GitHub
+(https://github.com/Tonejs/audio, Ordner salamander).
+
+Die Dateien sind unverändert. Ohrwerk korrigiert beim Abspielen die Stimmung einzelner
+Samples (siehe docs/DECISIONS.md, D-025).
