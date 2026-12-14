@@ -2,10 +2,10 @@
 
 > Arbeitstitel „Ohrwerk“. Gehörbildungs-PWA vom ersten „Höher oder tiefer?“ bis zur Aufnahmeprüfung.
 > Dieses Dokument ist die verbindliche Arbeitsgrundlage. Es wird nach jeder Phase aktualisiert.
-> Begründete Einzelentscheidungen stehen in [`DECISIONS.md`](./DECISIONS.md).
+> Begründete Einzelentscheidungen stehen in [`DECISIONS.md`](./DECISIONS.md), der vollständige Kurskatalog in [`KURSE.md`](./KURSE.md).
 
-**Status:** Phase 1 abgeschlossen (14.12.2026).
-**Nächste Phase:** 2 – Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check.
+**Status:** Phase 2 abgeschlossen (14.12.2026).
+**Nächste Phase:** 3 – Übungs-Framework, Kurs-System, Kurs „Intervalle“, Speicherung.
 **Projekt:** eigenes Repository `ohrwerk`, Entwicklung auf `main`, veröffentlicht unter `/ohrwerk/` auf GitHub Pages (D-001).
 
 ---
@@ -20,7 +20,7 @@
 6. [Generatoren](#6-generatoren)
 7. [Lernsystem](#7-lernsystem)
 8. [Datenhaltung](#8-datenhaltung)
-9. [Lernpfad (20 Kapitel)](#9-lernpfad-20-kapitel)
+9. [Kurse](#9-kurse)
 10. [Übungskatalog](#10-übungskatalog)
 11. [UI/UX](#11-uiux)
 12. [Qualitätssicherung](#12-qualitätssicherung)
@@ -44,7 +44,8 @@
 - **Kein Schummeln über absolute Tonhöhe.** Zufälliger Grundton, zufälliges Register und wechselnde Kadenz-Voicings bei jeder Frage.
 - **Auflösen, nicht nur bewerten.** Nach einer Tonstufen-Antwort wird die Auflösung zum Grundton vorgespielt. Feedback zeigt immer „Richtig war …“, lässt Antwort und Lösung nacheinander hören und gibt eine kurze Merkhilfe.
 - **Transfer zum Instrument.** Singen und Nachspielen auf der Klaviatur sind feste Bestandteile, nicht nur Klick-Quiz.
-- **Rhythmus darf früh schwer werden.** Du bist Schlagzeuger: Rhythmus-Kapitel lassen sich per Einstufungstest überspringen.
+- **Kleine Schritte, viele Lektionen.** Jeder Bereich hat einen eigenen Kurs mit kurzen Lektionen (3–5 Minuten). Weiter geht es erst, wenn eine Einheit sitzt; Gold gibt es erst, wenn sie auch nach Tagen noch sitzt (D-028, D-030).
+- **Rhythmus darf früh schwer werden.** Du bist Schlagzeuger: Rhythmus-Einheiten und ganze Abschnitte lassen sich per Springen-Test überspringen.
 
 **Technisch**
 
@@ -114,17 +115,19 @@ src/
   exercises/      types.ts, registry.ts, runner/ (Session-Ablauf), shared/,
                   pitch-compare/, intervals-identify/, intervals-compare/, … (ein Ordner pro Übungstyp)
   learning/       fsrs.ts, rating.ts, daily-mix.ts, mastery.ts, confusion.ts, contrast.ts,
-                  hearing-phase.ts, staircase.ts, path/ (Kapitel-Definitionen, Freischaltung), exam/
+                  hearing-phase.ts, staircase.ts, courses/ (Lektions-Baukasten, Freischaltung,
+                  Empfehlung „Weiter lernen“, Gold), exam/
   data/           db.ts (Dexie-Schema + Migrationen), repos/, backup.ts (JSON), csv.ts
   state/          settings-store.ts, session-store.ts, audio-store.ts, midi-store.ts
   ui/             components/ (Button, Card, Keyboard, Staff, AnswerGrid, PlayButton, FeedbackPanel,
                   TapPad, PitchMeter, Segmented, Slider, Sheet, Toast, Kbd …), layout/, hooks/, charts/
-  pages/          Start, Training, Ueben, Lernpfad, Pruefung, Statistik, Einstellungen, SoundCheck, Ueber
-  content/        strings.de.ts (alle Texte), cards/ (Theorie-Karten), mnemonics.ts (nur Titel),
-                  folk-songs.ts (gemeinfreie Melodien als Notendaten), path.ts (Kapiteltexte)
+  pages/          Start, Lernen (Kurse, Kurs-Pfad, Lektion), Tagestraining, Ueben, Pruefung, Statistik,
+                  Einstellungen, SoundCheck, Ueber
+  content/        strings.de.ts (alle Texte), courses/ (Kurse → Einheiten, Lernhefte), mnemonics.ts (nur Titel),
+                  folk-songs.ts (gemeinfreie Melodien als Notendaten)
 public/
   samples/piano/  Salamander-Auswahl (mp3)
-docs/             PLAN.md, DECISIONS.md
+docs/             PLAN.md, DECISIONS.md, KURSE.md
 e2e/              Playwright-Smoke-Tests
 ```
 
@@ -317,14 +320,15 @@ Jede Kombination ist eine Karte, z. B. `interval:k6:ab:mel`, `chord:m7b5:inv0:cl
 
 Nur die **erste Abfrage einer Karte pro Tag** geht in FSRS ein (sie misst echtes Behalten). Weitere Abfragen am selben Tag sind Übung und zählen für Statistik, Verwechslungen und Meisterung (D-010).
 
-### 7.3 Tagesmix
+### 7.3 Tagestraining
+
+Neues lernst du in den Lektionen der Kurse (Abschnitt 9). Das Tagestraining sorgt dafür, dass es bleibt:
 
 1. Budget: Minuten × 60 / durchschnittliche Sekunden pro Frage (wird pro Übungstyp gelernt, Start 12 s).
-2. **70 % fällige Karten**, geringste Abrufwahrscheinlichkeit zuerst.
-3. **20 % Schwachstellen:** niedrigste geglättete Trefferquote der letzten 20 Versuche plus Kontrastübungen aus der Verwechslungsmatrix.
-4. **10 % Neues:** nächste Karten im aktuellen Lernpfad-Kapitel, immer als Kontrastpaar mit kurzer Hörphase.
-5. Fehlt etwas, wird mit Schwachstellen und dann mit Festigung aufgefüllt.
-6. Fragen werden zu Blöcken von 4–8 Fragen pro Übungstyp gruppiert und die Blöcke gemischt. So bleibt der Tonartkontext stabil, und trotzdem wird abgewechselt.
+2. **75 % fällige Karten** aus allen Kursen, geringste Abrufwahrscheinlichkeit zuerst.
+3. **25 % Schwachstellen:** niedrigste geglättete Trefferquote der letzten 20 Versuche plus Kontrastübungen aus der Verwechslungsmatrix.
+4. Fehlt etwas, wird mit Festigung der zuletzt gelernten Einheiten aufgefüllt.
+5. Fragen werden zu Blöcken von 4–8 Fragen pro Übungstyp gruppiert und die Blöcke gemischt. So bleibt der Tonartkontext stabil, und trotzdem wird abgewechselt.
 
 ### 7.4 Verwechslungsmatrix und Kontrastübungen
 
@@ -335,8 +339,9 @@ Nur die **erste Abfrage einer Karte pro Tag** geht in FSRS ein (sie misst echtes
 ### 7.5 Meisterung
 
 - **Karte gemeistert:** FSRS-Stabilität ≥ 7 Tage, ≥ 90 % der letzten 10 Versuche richtig, Median-Reaktionszeit unter der Schwelle der Übung.
-- **Kapitel gemeistert:** ≥ 90 % der letzten 30 Fragen des Kapitels richtig UND Median-Reaktionszeit unter der Schwelle UND jede Kernkarte mindestens zweimal richtig.
-- Gemeisterte Kapitel schalten das nächste frei. Alles bleibt trotzdem jederzeit frei übbar.
+- **Einheit abgeschlossen:** alle Lektionen bestanden (≥ 80 %) und Meilenstein bestanden (≥ 85 %). Schaltet die nächste Einheit frei.
+- **Einheit Gold:** alle Karten der Einheit gemeistert (siehe oben). Das geht nur über verteilte Wiederholungen im Tagestraining, also frühestens nach etwa einer Woche (D-030).
+- Freies Üben ist unabhängig davon jederzeit für alles möglich.
 
 ### 7.6 Staircase (Tonhöhenschwelle)
 
@@ -355,11 +360,12 @@ Einstellungen liegen nicht in Dexie, sondern in `localStorage` (Schlüssel `ohrw
 |---|---|---|
 | `attempts` | jeder Versuch: Zeit, Session, Übung, Karte, Frage (serialisiert), Antwort, Score, richtig, Reaktionszeit, Hilfen, Verwechslung | 3 |
 | `sessions` | Typ, Start, Ende, Dauer, Ergebnis | 3 |
-| `daily` | Tagesstatistik (Minuten, Fragen, richtig) für Streak und Tagesziel | 3 |
+| `daily` | Tagesstatistik (Minuten, Fragen, Lektionen, richtig) für Streak und Tagesziel | 3 |
+| `lessonResults` | jede abgeschlossene Lektion: Einheit, Lektion, Datum, Trefferquote, Tempo, bestanden | 3 |
+| `unitProgress` | pro Einheit: freigeschaltet, Lektionen bestanden, abgeschlossen, übersprungen, Gold seit | 3 |
 | `mnemonics` | Eselsbrücken (Intervall, Richtung, Titel, Notiz, vorinstalliert ja/nein) | 3 |
 | `cards` | FSRS-Zustand pro Karte, eingeführt am, pausiert | 4 |
 | `measurements` | Tonhöhenschwelle, Timing-Präzision, Tempo-Gedächtnis, Stimmumfang | 4 |
-| `pathProgress` | Kapitel: freigeschaltet, gemeistert, eingeführte Karten | 4 |
 | `customExercises` | gespeicherte eigene Übungen (Übungstyp + Config) | 12 |
 | `calibration` | Latenz pro Eingabeart, Mikrofon-Pegel, MIDI-Gerät | 7 |
 
@@ -368,36 +374,31 @@ Einstellungen liegen nicht in Dexie, sondern in `localStorage` (Schlüssel `ohrw
 
 ---
 
-## 9. Lernpfad (20 Kapitel)
+## 9. Kurse
 
-Jedes Kapitel mischt Module, startet mit Theorie-Karte und Hörphase, führt Neues im Kontrast ein und endet mit einer Meisterungsprüfung.
+Für jeden Bereich gibt es einen eigenen Kurs, aufgebaut nach dem bekannten Prinzip kleiner Lektionen auf einem Lernpfad (D-028). **Der vollständige Katalog mit allen 264 Einheiten steht in [`KURSE.md`](./KURSE.md).**
 
-Ein Kapitel besteht aus **Lektionen** (je eine Übung mit fester Config). Weil der Phasenplan manche Module später baut, als sie didaktisch gebraucht werden (z. B. Tonstufen erst in Phase 6), wächst der Pfad mit: Lektionen, deren Übung noch nicht gebaut ist, sind ausgeblendet, und ein Kapitel erscheint, sobald seine erste Lektion spielbar ist. Es gibt keine leeren oder halbfertigen Lektionen (D-016). In Phase 12 werden Reihenfolge und Inhalte final abgestimmt.
+```
+Kurs → Abschnitt (1 Erste Schritte … 5 Prüfungsreife) → Einheit (ein Thema, mit Lernheft) → Lektion (3–5 min) + Meilenstein
+```
 
-| # | Kapitel | Inhalte |
-|---|---|---|
-| 1 | Höher oder tiefer? | Tonhöhenvergleich (Schwellenmessung), höher/tiefer/gleich, Kontur von 3 Tönen, Puls mittappen |
-| 2 | Der Grundton | Kadenz hören, Stufe 1 ↔ 5 in Dur; Oktave ↔ Quinte aufwärts |
-| 3 | Dur oder Moll? | Dur- ↔ Molldreiklang; gr3 ↔ k3 aufwärts; Stufen 1-3-5 in Dur |
-| 4 | Quarte, Quinte, Oktave | r4 ↔ r5 auf- und abwärts; Taktart 2/4 ↔ 3/4; Ton auf der Klaviatur finden |
-| 5 | Der Fünftonraum | Stufen 1–5 in Dur; gr2 ↔ k2; Rhythmusdiktat Viertel/Achtel/Halbe; Ton nachsingen |
-| 6 | Die Durtonleiter | alle 7 Stufen in Dur mit Auflösung; Dur ↔ natürliches Moll; Stufenfolgen aus 2–3 Tönen; Intonation sauber/verstimmt |
-| 7 | Sexten und Septimen | gr6 ↔ k6, k7 ↔ gr7; alle Intervalle aufwärts; Terzen, Quarten, Quinten abwärts |
-| 8 | Die Hauptfunktionen | I–IV–V (T–S–D); Ganzschluss ↔ Halbschluss; Basslinie 1-4-5; erstes Melodiediktat (4–6 Töne, Schritte) |
-| 9 | Moll | Stufen in Moll; natürlich/harmonisch/melodisch Moll; i–iv–V–i; Tritonus ↔ r4/r5; Sechzehntel, punktierte Achtel |
-| 10 | Dreiklangsfamilie | vermindert, übermäßig, sus2, sus4; Umkehrungen; alle Intervalle harmonisch; 6/8 ↔ 3/4 |
-| 11 | Pop-Harmonik | ii, iii, vi (Sp, Dp, Tp); I–V–vi–IV, I–vi–IV–V, Kanon; Plagal- und Trugschluss; Akkorddiktat 4 Akkorde |
-| 12 | Synkopen und Triolen | Synkopen, Pausen, Überbindungen, Offbeats, Triolen; Tempo schätzen; Timing-Analyse beim Mittappen |
-| 13 | Septakkorde | maj7 ↔ 7, m7 ↔ m7b5, dim7; V⁷ und ii–V–I; Bass- und Oberstimme heraushören |
-| 14 | Melodien aufschreiben | Melodiediktat 2–4 Takte mit Dreiklangssprüngen; Intervallketten; einfaches Vom-Blatt-Singen; Melodie nach Gehör nachspielen |
-| 15 | Modi und Farben | Kirchentonarten über Drone, Pentatonik, Blues-Skala; 12-Takt-Blues; Swing-Anteil |
-| 16 | Chromatik | chromatische Stufen (b2, #4, b7 …) mit di/ra/ri …; Zwischendominanten; Modal Interchange (bVI, bVII, iv) |
-| 17 | Vierklänge und Voicings | alle Vierklänge inkl. Umkehrungen; eng/weit/Drop-2/Shell; Anzahl Töne, Stimmbewegung, Mittelstimme |
-| 18 | Ungerade Takte und Polyrhythmen | 5/4, 7/8, 9/8, 11/8, 12/8; Quintolen, Septolen; 3:2, 4:3, 5:4, 5:3, 7:4; Tempo-Gedächtnis |
-| 19 | Jazz-Harmonik | 9/11/13, b9/#9/#11/b13/alt, rootless; Tritonus-Substitution, verminderte Durchgangsakkorde; Modulation erkennen; Intervalle bis Doppeloktave |
-| 20 | Prüfungsreife | chromatisches Melodiediktat 4–8 Takte, zweistimmiges Diktat, Akkorddiktat 8 Akkorde, Unterstimme singen, Prüfungssimulation |
+| Kurs | Einheiten | ab Phase | | Kurs | Einheiten | ab Phase |
+|---|---|---|---|---|---|---|
+| Intervalle | 28 | 3 | | Nach Gehör spielen | 14 | 6 |
+| Tonhöhe | 10 | 4 | | Rhythmus | 26 | 7 |
+| Absolutes Gehör (Zusatz) | 12 | 4 | | Melodiediktat | 16 | 8 |
+| Musiklehre | 22 | 4 | | Singen | 15 | 9 |
+| Akkorde | 27 | 5 | | Mehrstimmiges Hören (Zusatz) | 7 | 11 |
+| Tonleitern und Modi | 19 | 5 | | Tontechnisches Hören (Zusatz) | 10 | 11 |
+| Tonstufen | 21 | 6 | | Prüfungsvorbereitung | 10 | 12 |
+| Harmonik und Akkordfolgen | 27 | 6 | | | | |
 
-**Neben dem Hauptpfad:** Absolutes Gehör (Tonhöhengedächtnis), Tontechnisches Hören, Einstufungstests (Rhythmus, allgemein).
+- **Einheit:** Lernheft (ein Bildschirm, Hörbeispiele, Merkhilfe) + standardmäßig 5 Lektionen (Kennenlernen mit Hörphase, Üben, Variieren, Mischen, Tempo) + Meilenstein. Große Einheiten haben 2 Übungslektionen mehr. Zusammen rund 1.300 Lektionen.
+- **Bestehen:** Lektion ≥ 80 %, Meilenstein ≥ 85 %, sonst einfach wiederholen. Keine Herzen, keine Ranglisten, keine Punkte (D-029). Gold erst nach verteilten Wiederholungen (D-030).
+- **Freischaltung:** innerhalb eines Kurses der Reihe nach, dazu wenige Voraussetzungen über Kursgrenzen hinweg (z. B. Melodiediktat braucht Notenlesen). Springen-Tests für Einheiten und Abschnitte.
+- **Weiter lernen:** Die Startseite empfiehlt die nächste Lektion und holt Kernkurse nach vorn, die mehr als einen Abschnitt zurückliegen. So entsteht der früher geplante gemischte Lernpfad automatisch aus den Kursen.
+- **Wachsen mit den Phasen:** Einheiten erscheinen, sobald ihre Übung gebaut ist. Spätere Einheiten vor deiner Position sind als „neu“ markiert, dein Fortschritt bleibt (D-016).
+- **Kurse sind Daten** (`src/content/courses/`), die Lektionen baut ein reiner, getesteter Baukasten. Ein Kurs-Vertragstest prüft jede Einheit (Übung vorhanden, 200 gültige Fragen pro Lektion, Abschnitte aufsteigend, Voraussetzungen vorhanden, Lernheft vorhanden).
 
 ---
 
@@ -419,7 +420,10 @@ Ein Kapitel besteht aus **Lektionen** (je eine Übung mit fester Config). Weil d
 | 5.12 Nach Gehör | `byEar.melody`, `byEar.bass`, `byEar.chords` | 10 |
 | 5.10 Mehrstimmig | `poly.count`, `poly.whichVoice`, `poly.motion`, `poly.middleVoice` | 11 |
 | 5.11 Tontechnik | `eng.eq` (Oktav-/Terzbänder), `eng.level`, `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion` | 11 |
-| 5.13 Theorie | Theorie-Karten zu allen Themen | 12 |
+| 5.13 Musiklehre | `theory.keys` (Klaviatur: Tasten, Halb-/Ganztöne, Tonleiter-Bauplan) | 4 |
+| | `theory.rhythm`, `theory.staff` (Notenwerte, Takt, Violin- und Bassschlüssel) | 7 |
+| | `theory.interval`, `theory.key`, `theory.chord`, `theory.function`, `theory.scale` | 8 |
+| | Lernhefte zu jeder Einheit (statt getrennter Theorie-Karten) | ab 3 |
 
 **Prüfungsmodus (Phase 12):** begrenzte Wiederholungen, Zeitlimit, Note 1,0–5,0 nach Punkteschlüssel (bestanden ab 50 %). Zwei Profile, siehe Frage 3 in Abschnitt 17.
 
@@ -452,7 +456,30 @@ Ein Kapitel besteht aus **Lektionen** (je eine Übung mit fester Config). Weil d
 - **Bildschirmklaviatur:** 2–4 Oktaven, horizontal scrollbar, Pointer Events (Touch, Maus, Multi-Touch für Akkorde), Tonnamen ein-/ausblendbar, Hervorhebung von außen steuerbar, per Tastatur mit Pfeiltasten bedienbar.
 - **Barrierefreiheit:** ARIA-Labels, Kontrast nach WCAG AA, `prefers-reduced-motion` und eigene Einstellung „reduzierte Bewegung“, große Schrift als Einstellung.
 - **Texte:** alle in `src/content/strings.de.ts`, Zugriff über `t('schluessel')`, typisiert, damit fehlende Texte beim Kompilieren auffallen.
-- **Motivation:** Streak, Tagesziel, Wochenrückblick, Meilensteine. Alles leise auf Start- und Statistikseite, keine Pop-ups.
+- **Navigation:** Start · Lernen · Üben · Statistik · Einstellungen (Tab-Leiste auf dem iPhone, Seitenleiste am Mac). Sound-Check und Über sind aus den Einstellungen erreichbar.
+- **Lernen:** Kursübersicht (Karte pro Kurs mit Fortschritt und aktuellem Abschnitt), darunter je Kurs der Lernpfad:
+
+```
+┌──────────────────────────────────────┐
+│ ‹ Intervalle          Abschnitt 1/5  │
+├──────────────────────────────────────┤
+│  Erste Schritte                      │
+│  ┌ Einheit 3 · Quarte und Quinte ──┐ │  Banner mit Lernheft-Knopf
+│  │                      [Lernheft] │ │
+│  └─────────────────────────────────┘ │
+│          ●  Kennenlernen      ✓      │  bestanden
+│             ●  Üben           ✓      │
+│                ◉  Variieren  ▶ Start │  aktuelle Lektion
+│             ○  Mischen               │  gesperrt
+│          ○  Tempo                    │
+│       ◇  Meilenstein                 │
+│  ┌ Einheit 4 · Große und kleine Sekunde │
+│  …                [Springen]          │
+└──────────────────────────────────────┘
+```
+
+- **Lektionsende:** Trefferquote, Tempo, was neu ist, „Weiter“ zur nächsten Lektion. Kein Konfetti-Gewitter, eine kurze ruhige Animation (bei reduzierter Bewegung keine).
+- **Motivation:** Streak, Tagesziel (Lektionen oder Minuten), Gold-Einheiten, Wochenrückblick, Meilensteine. Alles leise auf Start-, Lern- und Statistikseite, keine Pop-ups.
 
 ---
 
@@ -491,7 +518,7 @@ GitHub Actions bei jedem Push und PR: `npm ci` → Typecheck → Lint → Format
 ## 14. Phasenplan mit Checklisten
 
 Nach jeder Phase: Definition of Done prüfen, Checkliste abhaken, Commit, Testanleitung für dich.
-Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionszeit-Schwellen und kurze Erklärtexte gleich mit.
+Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare und Zeitziele (Katalog in [`KURSE.md`](./KURSE.md)).
 
 ### Phase 1 – Setup und Grundgerüst ✔ (14.12.2026)
 
@@ -526,57 +553,61 @@ Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionsze
 
 **Abnahme:** 232 Unit-Tests, 39 Audio-Tests in Chromium (Spitzenpegel ≤ −1 dBFS bei 8-stimmigen Akkorden auf allen Klangfarben, keine Sprünge beim Loslassen und Abbrechen, Lautheit aller Klangfarben innerhalb 3 dB, Stimmung auf 2 Cent, Metronom auf 2 ms, Klavier-Einsatz unter 6 ms), 26 E2E-Tests (je 13 auf Desktop und Mobil, u. a. hörbarer Pegel nach Abspielen und Stille nach „Alles stoppen“); Start-JS 116 KB gzip (Theorie, Klaviatur und Engine laden erst mit der Seite, die sie braucht), Audio-Engine ca. 8 KB gzip, Precache 2,4 MB inkl. Samples.
 
-### Phase 3 – Übungs-Framework, Intervalle, Speicherung → erste nutzbare Version
+### Phase 3 – Übungs-Framework, Kurs-System, Kurs „Intervalle“, Speicherung → erste nutzbare Version
 
 - [ ] `ExerciseDefinition`, Registry, Vertragstest-Harness
-- [ ] Session-Runner (Zustandsautomat, Reaktionszeit ab Ende des Abspielens, Hilfen zählen, Fehler kommen wieder, automatisch weiter)
+- [ ] Session-Runner (Zustandsautomat, Hörphase, Reaktionszeit ab Ende des Abspielens, Hilfen zählen, Fehler kommen in derselben Lektion wieder, automatisch weiter)
 - [ ] Übungsscreen mit Abspielen, Nochmal/Langsamer/Arpeggiert/Nur Referenz, Antwortraster, Tastenkürzel
 - [ ] Feedback: Icon + Text, „Richtig war …“, „Deine Antwort vs. richtige Antwort“ nacheinander hören, Merkhilfe
-- [ ] Freies Üben mit Konfiguration (Intervallauswahl, Richtung, Stufen, Klangfarbe, Fragenanzahl)
-- [ ] `interval.identify` (auf/ab/harmonisch/gemischt, bis Doppeloktave), `interval.compare`, `interval.play` (Klaviatur), `interval.chain` (3–6 Töne)
+- [ ] Kurs-System: Datenmodell Kurs → Abschnitt → Einheit → Lektion, Lektions-Baukasten (Kennenlernen, Üben, Variieren, Mischen, Tempo, Meilenstein) mit Tests, Kurs-Vertragstest
+- [ ] Seite „Lernen“: Kursübersicht, Lernpfad pro Kurs, Lernheft, Lektionsende, Freischaltung, Springen-Test, Navigation neu (Start · Lernen · Üben · Statistik · Einstellungen)
+- [ ] Kurs „Intervalle“: Einheiten 1–22 und 24–28 mit Lernheften; `interval.identify` (auf/ab/harmonisch/gemischt, bis Doppeloktave), `interval.compare`, `interval.play` (Klaviatur), `interval.chain` (3–6 Töne)
+- [ ] Startseite: „Weiter lernen“ (Empfehlung), Streak, Tagesziel (Lektionen)
+- [ ] Freies Üben mit Konfiguration (Intervallauswahl, Richtung, Klangfarbe, Fragenanzahl)
 - [ ] Eselsbrücken: vorinstallierte Liste nur mit Songtiteln (geprüft), bearbeitbar und erweiterbar; gemeinfreie Volkslieder als Hörbeispiel
-- [ ] Dexie v1: settings, attempts, sessions, daily, mnemonics
-- [ ] Einfache Statistik: Übungszeit heute, Streak, Trefferquote je Intervall, letzte Sessions
+- [ ] Dexie v1: attempts, sessions, daily, mnemonics, lessonResults, unitProgress
+- [ ] Einfache Statistik: Übungszeit heute, Streak, Trefferquote je Intervall, letzte Lektionen
 - [ ] Notfall-Backup: JSON exportieren und importieren (Basis, D-015)
-- [ ] Screen Wake Lock während Sessions
-- [ ] Deploy auf GitHub Pages, auf dem iPhone installierbar
+- [ ] Screen Wake Lock während Lektionen
 
-### Phase 4 – Lernsystem und Grundlagen-Modul
+### Phase 4 – Lernsystem, Kurse „Tonhöhe“, „Absolutes Gehör“, Musiklehre-Einstieg
 
 - [ ] ts-fsrs, Tabelle `cards` (Migration v2), Rating-Abbildung, „erste Abfrage pro Tag zählt“
-- [ ] Tagesmix 70/20/10 mit Zeitbudget 10/15/20 Minuten und Block-Mischung
+- [ ] Tagestraining (75 % fällig, 25 % Schwachstellen) mit Zeitbudget 10/15/20 Minuten und Block-Mischung
 - [ ] Verwechslungsmatrix (mit Abklingen) + automatische Kontrast-Drills
-- [ ] Hörphase + Mini-Quiz (generisch für alle Übungen), Kontrast-Einführung neuer Karten
-- [ ] Meisterung (Karte, Kapitel) inkl. Reaktionszeit
-- [ ] Modul 5.1: `pitch.compare` (Staircase + Verlauf), `pitch.intonation` (gegen Referenzton oder Drone), `pitch.findNote`, `pitch.absolute` (2–3 Tonklassen, neue ab ≥ 90 %, Störtöne zwischen den Fragen)
-- [ ] Lernpfad-Grundgerüst: Datenmodell (Kapitel → Lektionen), Seite, Freischaltung, alle 20 Kapitel als Daten; sichtbar sind die Lektionen aus Phase 3 und 4 (Kapitel 1–7 teilweise)
-- [ ] Seite „Tagestraining“ mit Streak und Tagesziel
+- [ ] Meisterung pro Karte inkl. Reaktionszeit, Gold für Einheiten, Gold nachträglich für den Intervallkurs
+- [ ] `pitch.compare` (Training, Kontur, Staircase-Messung mit Verlauf), `pitch.intonation` (gegen Referenzton oder Drone), `pitch.findNote`, `pitch.absolute` (Störtöne zwischen den Fragen)
+- [ ] Kurs „Tonhöhe“ (10 Einheiten) und Zusatzkurs „Absolutes Gehör“ (12 Einheiten) mit Lernheften
+- [ ] `theory.keys` und Kurs „Musiklehre“ Einheiten 1–3 und 7 (Klaviatur, Ganz-/Halbtöne, Durtonleiter)
 
-### Phase 5 – Akkorde, Skalen und Modi
+### Phase 5 – Kurse „Akkorde“ und „Tonleitern und Modi“
 
 - [ ] Voicing-Generator (eng, weit, Drop-2, Shell, rootless) mit Tests
 - [ ] `chord.quality` (Dreiklänge, Vierklänge, Erweiterungen), `chord.inversion`, `chord.outerVoice`, `chord.play` (Multi-Touch-Eingabe)
 - [ ] `scale.identify` (auf/ab), `scale.modeOverDrone`, `scale.wrongNote` (falscher oder fehlender Ton)
-- [ ] Kontrastpaare und Schwellen für Akkorde/Skalen, neue Lernpfad-Lektionen
+- [ ] Kurs „Akkorde“ (26 Einheiten ohne Singen) und Kurs „Tonleitern und Modi“ (19 Einheiten) mit Lernheften, Kontrastpaaren und Zeitzielen
 
-### Phase 6 – Funktionales Hören, Harmonik und Akkordfolgen
+### Phase 6 – Kurse „Tonstufen“, „Harmonik“, Einstieg „Nach Gehör spielen“
 
 - [ ] Kadenz- und Drone-Kontext, Auflösung zum Grundton nach der Antwort
 - [ ] `degree.single`, `degree.sequence` (2–8 Töne), Dur/Moll/modal, diatonisch → chromatisch
 - [ ] Anzeige Zahlen/Solmisation/Tonnamen; Stufen/Funktionstheorie
 - [ ] Progressions-Generator (Stile, Vorlagen, Stimmführung) mit Tests
-- [ ] `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic` (Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde), `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde)
+- [ ] `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic` (Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde, Neapolitaner), `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde)
+- [ ] `byEar.melody` (Grundform: Motive auf der Klaviatur nachspielen, Feedback Ton für Ton)
+- [ ] Kurs „Tonstufen“ (20 Einheiten ohne Singen), Kurs „Harmonik“ (27 Einheiten), Kurs „Nach Gehör spielen“ Einheiten 1–3
 
-### Phase 7 – Rhythmus komplett
+### Phase 7 – Kurs „Rhythmus“, Notenschrift, Musiklehre-Notenlesen
 
 - [ ] Tap-Eingabe (Leertaste, große Touch-Fläche, später MIDI-Pad) mit exakter Audio-Zeit
 - [ ] Latenz-Assistent (8–16 Klicks), Speicherung pro Eingabeart
 - [ ] Rhythmus-Generator je Taktart/Stufe mit Tests; Quantisierung und Alignment mit Toleranzfenster (Tests)
-- [ ] Rhythmus-Notation mit VexFlow (einzeiliges System, lazy)
+- [ ] Notation mit VexFlow (lazy): Rhythmus einzeilig, Violin- und Bassschlüssel
 - [ ] `rhythm.dictation` (Bausteine und Tappen), `rhythm.meter` (inkl. ohne Betonung), `rhythm.tempo` (±5 %), `rhythm.tempoMemory`, `rhythm.subdivision`, `rhythm.swing`, `rhythm.polyrhythm` (erkennen und mit zwei Tasten tappen), `rhythm.timing` (Mittelwert, Streuung, eilt/schleppt als Grafik)
-- [ ] Einstufungstest Rhythmus
+- [ ] Kurs „Rhythmus“ (26 Einheiten) mit Springen-Tests für Einheiten und Abschnitte
+- [ ] `theory.rhythm`, `theory.staff` und Kurs „Musiklehre“ Einheiten 4–6, 8, 9
 
-### Phase 8 – Melodiediktat
+### Phase 8 – Kurs „Melodiediktat“, Musiklehre komplett
 
 - [ ] Melodie-Generator mit Harmonie-Gerüst und Regeln (Tests über viele Seeds)
 - [ ] Notationseingabe: Notenwert-Palette, Tonhöhe über Klaviatur oder Notenlinien, Vorzeichen, Punktierung, Pausen, Haltebögen, Rückgängig, Live-Vorschau mit VexFlow
@@ -584,21 +615,25 @@ Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionsze
 - [ ] Auswertung Ton für Ton, Tonhöhe und Rhythmus getrennt, Alignment (gewichtete Levenshtein-Distanz) mit Tests
 - [ ] „Deine Version vs. Original“ nacheinander abspielbar
 - [ ] Varianten: nur Tonhöhe, nur Rhythmus, beides, Basslinie, zweistimmig
+- [ ] Kurs „Melodiediktat“ (16 Einheiten)
+- [ ] `theory.interval`, `theory.key`, `theory.chord`, `theory.function`, `theory.scale` und Kurs „Musiklehre“ Einheiten 10–22
 
-### Phase 9 – Mikrofon und Singen
+### Phase 9 – Mikrofon und Kurs „Singen“
 
 - [ ] Mikrofonzugriff, Audio-Session-Umschaltung, Kopfhörer-Hinweis
 - [ ] Tonhöhenerkennung (pitchy), Live-Anzeige (Notenname, Cent, Kurve), Toleranz ±25/±50 Cent, Oktavfehler tolerieren
 - [ ] Segmentierung und Bewertung (Cent + Timing) mit Tests
-- [ ] Stimmumfang-Assistent beim ersten Start, Transposition aller Gesangsübungen
+- [ ] Stimmumfang-Assistent, Transposition aller Gesangsübungen
 - [ ] `sing.match`, `sing.interval`, `interval.sing`, `sing.scaleTriad`, `chord.singTones`, `sing.sightReading` (Noten, Kadenz, Metronom), `sing.lowerVoice`
 - [ ] Eigene Aufnahme anhören
+- [ ] Kurs „Singen“ (15 Einheiten) und die Sing-Einheiten in den Kursen Intervalle (23), Akkorde (16) und Tonstufen (14)
 
-### Phase 10 – Web MIDI und Nach Gehör spielen
+### Phase 10 – Web MIDI und Kurs „Nach Gehör spielen“ komplett
 
 - [ ] MIDI-Erkennung, Geräteauswahl, saubere Ausblendung ohne Web MIDI
 - [ ] MIDI als Eingabe für Antworten, Akkorde, Tonfolgen, Tap (Pad)
-- [ ] `byEar.melody`, `byEar.bass`, `byEar.chords` mit Feedback Ton für Ton, Loop, langsameres Tempo
+- [ ] `byEar.melody` (Volkslieder, Loop, langsameres Tempo, Transponieren), `byEar.bass`, `byEar.chords` mit Feedback Ton für Ton
+- [ ] Kurs „Nach Gehör spielen“ Einheiten 4–14
 
 ### Phase 11 – Mehrstimmiges und tontechnisches Hören
 
@@ -607,14 +642,16 @@ Ab Phase 4 bringt jede Phase ihre Lernpfad-Lektionen, Kontrastpaare, Reaktionsze
 - [ ] Quellen: rosa Rauschen und generierter Loop (Drums + Bass + Akkorde)
 - [ ] A/B-Umschalter mit nahtlosem Crossfade
 - [ ] `eng.eq`, `eng.level` (6 → 1 dB), `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion`
+- [ ] Zusatzkurse „Mehrstimmiges Hören“ (7 Einheiten) und „Tontechnisches Hören“ (10 Einheiten)
 
-### Phase 12 – Prüfung, eigene Übungen, Theorie-Karten, Lernpfad, Statistik, Backup
+### Phase 12 – Prüfungsvorbereitung, eigene Übungen, Statistik, Backup
 
-- [ ] Prüfungsmodus (Profile, Wiederholungslimit, Zeitlimit, Note am Ende)
+- [ ] Prüfungsmodus (Profile Klassik und Jazz/Pop, Wiederholungslimit, Zeitlimit, Note am Ende)
+- [ ] Kurs „Prüfungsvorbereitung“ (10 Einheiten)
+- [ ] Einstufungstest über alle Kurse (setzt Startpunkte in jedem Kurs)
 - [ ] Eigene Übungen erstellen, speichern, starten
-- [ ] Theorie-Karten zu allen Themen (max. ein Bildschirm, Hörbeispiele, Merkhilfen, Verwechslungen)
-- [ ] Kompletter Lernpfad (20 Kapitel) + Einstufungstest
-- [ ] Dashboard: Übungszeit, Streak, Genauigkeit je Modul, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine
+- [ ] Alle Kurse gegenlesen: Reihenfolge, Schwierigkeit, Zeitziele, Lernhefte
+- [ ] Dashboard: Übungszeit, Streak, Kursfortschritt, Genauigkeit je Kurs, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine
 - [ ] Export/Import vollständig (ersetzen/zusammenführen, Validierung, Migration), CSV-Export
 
 ### Phase 13 – Feinschliff
@@ -651,6 +688,7 @@ Für jede Phase:
 | Bundle-Größe (VexFlow, Recharts) | Code-Splitting, lazy Imports, Budget im CI |
 | FSRS ist für Tage gedacht, Gehörbildung übt mehrfach pro Tag | erste Abfrage pro Tag zählt, Rest ist Übung (D-010) |
 | Generierte Melodien klingen beliebig | Harmonie-Gerüst, Regeln, Qualitätsfunktion, Hörprüfung durch dich |
+| Rund 1.300 Lektionen sind viel Inhalt | Kurse als Daten, Lektionen aus Vorlagen, Kurs-Vertragstest für jede Einheit, Lernhefte pro Phase mitgeschrieben |
 | TypeScript 7 und Tooling | TS 6.0 pinnen, bis typescript-eslint TS 7 unterstützt (D-002) |
 
 ---
@@ -659,4 +697,5 @@ Für jede Phase:
 
 1. **Wo lebt Ohrwerk?** In einem eigenen Repository `ohrwerk`, nicht im Vereins-Repo (deine Antwort vom 14.12.2026). Details in D-001.
 2. **Deploy-Ablauf:** Ich entwickle direkt auf `main` des eigenen Repos. Jeder Push auf `main` wird geprüft und automatisch auf GitHub Pages veröffentlicht (D-001).
-3. **Prüfungsprofil:** beide Profile (Klassik und Jazz/Pop) wählbar, der Lernpfad legt den Schwerpunkt auf Pop/Jazz-Praxis mit klassischem Fundament (Annahme, nicht widersprochen).
+3. **Prüfungsprofil:** beide Profile (Klassik und Jazz/Pop) wählbar, die Kurse legen den Schwerpunkt auf Pop/Jazz-Praxis mit klassischem Fundament (Annahme, nicht widersprochen).
+4. **Kurse statt eines Lernpfads:** Für jeden Bereich ein eigener Kurs mit vielen kleinen Lektionen, von null bis abgeschlossen (deine Anfrage vom 14.12.2026). Details in [`KURSE.md`](./KURSE.md) und D-028 bis D-031.

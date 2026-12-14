@@ -50,6 +50,7 @@ Format: Nummer, Datum, Entscheidung, Begründung. Neue Einträge kommen unten da
 
 **Entscheidung:** Das Modul 5.1 ist im Phasenplan keiner Phase zugeordnet. Es kommt in Phase 4.
 **Begründung:** Kapitel 1 des Lernpfads („Höher oder tiefer?“) braucht es, und das Lernpfad-Grundgerüst entsteht in Phase 4. Die Staircase-Messung gehört inhaltlich zum Lernsystem.
+**Seit D-028:** Modul 5.1 ist jetzt der Kurs „Tonhöhe“ und kommt weiterhin in Phase 4.
 
 ### D-010 · 14.12.2026 · FSRS: erste Abfrage pro Karte und Tag zählt
 
@@ -86,6 +87,7 @@ Format: Nummer, Datum, Entscheidung, Begründung. Neue Einträge kommen unten da
 
 **Entscheidung:** Der Lernpfad ist als Daten definiert: Kapitel → Lektionen, jede Lektion ist eine Übung mit fester Config. Lektionen, deren Übung noch nicht gebaut ist, sind ausgeblendet. Ein Kapitel erscheint, sobald seine erste Lektion spielbar ist. Kommt später eine Lektion in ein schon gemeistertes Kapitel, bleibt es gemeistert und die Lektion wird als „neu“ markiert.
 **Begründung:** Der Phasenplan baut manche Module später, als sie didaktisch gebraucht werden (Tonstufen erst in Phase 6, Kapitel 2 braucht sie). Würde ein Kapitel erst mit allen Übungen erscheinen, gäbe es bis Phase 6 fast keinen Pfad. Ausgeblendete Lektionen sind keine Platzhalter: Sichtbar ist nur, was spielbar ist. Fortschritt hängt an Kapitel- und Lektions-IDs und bleibt beim Umsortieren erhalten.
+**Seit D-028:** Dasselbe Prinzip gilt für Kurse und Einheiten: Eine Einheit erscheint, sobald ihre Übung gebaut ist, ein Kurs, sobald seine erste Einheit spielbar ist. Erscheint später eine Einheit vor deiner Position, wird sie als „neu“ markiert, und die Einheiten dahinter bleiben frei.
 
 ### D-017 · 14.12.2026 · Audio-Tests im Vitest-Browsermodus
 
@@ -148,3 +150,23 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** Intervalle heißen standardmäßig „kleine Terz“, umschaltbar auf „k3“.
 **Begründung:** Für Einsteiger sind die ausgeschriebenen Namen verständlicher. Wer schnell antworten will, stellt in den Einstellungen auf die Kurzform um.
+
+### D-028 · 14.12.2026 · Ein Kurs pro Bereich statt eines gemischten Lernpfads
+
+**Entscheidung:** Statt eines Lernpfads mit 20 gemischten Kapiteln gibt es 15 Kurse (Intervalle, Akkorde, Rhythmus …), jeweils aufgebaut als Lernpfad: Abschnitte 1–5, Einheiten mit Lernheft, kurze Lektionen und ein Meilenstein pro Einheit. Insgesamt 264 Einheiten und rund 1.300 Lektionen, Katalog in `docs/KURSE.md`.
+**Begründung:** Deine Anfrage („Lernkurse wie bei Duolingo, für alle Bereiche einen eigenen Kurs, langsam aber sicher, viele Lektionen“). Eigene Kurse machen den Fortschritt pro Bereich sichtbar und erlauben, im eigenen Tempo zu wechseln (z. B. Rhythmus schneller als Harmonik). Damit die Vorteile des gemischten Pfads (Interleaving, ausgewogener Fortschritt) nicht verloren gehen, empfiehlt die Startseite die nächste Lektion kursübergreifend, und das Tagestraining wiederholt aus allen Kursen gemischt.
+
+### D-029 · 14.12.2026 · Keine Herzen, keine Ranglisten, keine Punkte
+
+**Entscheidung:** Fehler kosten nichts. Eine nicht bestandene Lektion wird einfach wiederholt. Es gibt keine Leben/Herzen, keine Ranglisten und keine Erfahrungspunkte. Motivation kommt über Streak, Tagesziel, den sichtbaren Lernpfad und Gold.
+**Begründung:** Beim Gehörtraining sind Fehler der Lernstoff: Die Verwechslungen steuern die Kontrastübungen. Ein Herz-System würde genau das bestrafen und zum Raten verleiten. Ranglisten bräuchten einen Server, und Punkte belohnen Menge statt Sicherheit.
+
+### D-030 · 14.12.2026 · Gold erst nach verteilten Wiederholungen
+
+**Entscheidung:** Eine Einheit ist nach dem Meilenstein „abgeschlossen“ und schaltet die nächste frei. „Gold“ wird sie erst, wenn alle ihre Elemente über das Tagestraining gemeistert sind (Stabilität ≥ 7 Tage, ≥ 90 % richtig, schnell genug).
+**Begründung:** „Langsam, aber sicher“: Wer eine Lektion direkt nach dem Lernen besteht, hat es noch nicht sicher im Ohr. Gold zeigt, was wirklich sitzt, ohne das Weiterlernen zu blockieren.
+
+### D-031 · 14.12.2026 · Kurs „Musiklehre“ ergänzt
+
+**Entscheidung:** Neben den Hörkursen gibt es einen Kurs „Musiklehre“ (22 Einheiten): Tasten, Notenwerte, Violin- und Bassschlüssel, Intervalle, Tonarten, Akkorde, Funktionen, Jazz-Symbole. Er ersetzt die getrennten Theorie-Karten aus Phase 12; zu jeder Einheit in allen Kursen gibt es stattdessen ein Lernheft.
+**Begründung:** Melodiediktat und Vom-Blatt-Singen setzen Notenlesen voraus, und für die Aufnahmeprüfung gehört Theorie dazu. Wer vom Schlagzeug kommt, kennt Rhythmusnotation, aber oft keine Notennamen auf der Klaviatur und keine Schlüssel. Lernhefte direkt in der Einheit erklären genau dann, wenn man es braucht.

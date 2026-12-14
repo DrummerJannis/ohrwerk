@@ -4,7 +4,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 2 von 13 (Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 2 von 13 (Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
