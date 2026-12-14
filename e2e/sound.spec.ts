@@ -111,6 +111,12 @@ test.describe('Einstellungen: Namen und Klang', () => {
     await degreeNames.getByRole('radio', { name: 'Tonnamen' }).click();
     await expect(degrees).toHaveText('Tonstufen: C D E F G A H · C D Es F G As B');
 
+    // Akkorde in Folgen: Stufen oder Funktionstheorie.
+    const chords = page.getByText(/^Akkorde: /);
+    await expect(chords).toHaveText('Akkorde: I ii iii IV V vi vii° · i ii° III iv V VI VII');
+    await page.getByRole('radio', { name: 'Funktionen' }).click();
+    await expect(chords).toHaveText('Akkorde: T Sp Dp S D Tp Đ⁷ · t s⁶ tP s D sP dP');
+
     await page.getByRole('radio', { name: 'International' }).click();
     await page.getByRole('radio', { name: 'Wissenschaftlich (C4)' }).click();
     await page.getByRole('radio', { name: 'Kurz' }).click();
@@ -131,6 +137,7 @@ test.describe('Einstellungen: Namen und Klang', () => {
     await page.reload();
     await expect(preview).toHaveText('Beispiel: F♯4, B♭3, B4, E♭5 · k6');
     await expect(degrees).toHaveText('Tonstufen: C D E F G A B · C D E♭ F G A♭ B♭');
+    await expect(chords).toHaveText('Akkorde: T Sp Dp S D Tp Đ⁷ · t s⁶ tP s D sP dP');
     await expect(a4).toHaveAttribute('aria-valuetext', '442 Hz');
     await expect(music).toHaveAttribute('aria-valuetext', '80 %');
 

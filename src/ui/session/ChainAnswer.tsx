@@ -15,7 +15,7 @@ export interface ChainAnswerProps {
   labelOf: (value: string) => string;
   debugNext?: string | null;
   /** Was ein Feld ist: ein Intervallschritt oder ein Ton (Tonstufen). */
-  unit?: 'step' | 'tone';
+  unit?: 'step' | 'tone' | 'chord';
 }
 
 /** Intervallketten: Schritt für Schritt benennen, mit Zurück. */
@@ -31,9 +31,18 @@ export function ChainAnswer({
   unit = 'step',
 }: ChainAnswerProps) {
   const full = values.length >= length;
-  const heading = unit === 'tone' ? t('session.toneSlots') : t('session.chainSlots');
+  const heading =
+    unit === 'tone'
+      ? t('session.toneSlots')
+      : unit === 'chord'
+        ? t('session.chordSlots')
+        : t('session.chainSlots');
   const slotName = (number: number) =>
-    unit === 'tone' ? t('session.toneEmpty', { number }) : t('session.chainEmpty', { number });
+    unit === 'tone'
+      ? t('session.toneEmpty', { number })
+      : unit === 'chord'
+        ? t('session.chordEmpty', { number })
+        : t('session.chainEmpty', { number });
   return (
     <div className="flex flex-col gap-4">
       <div>

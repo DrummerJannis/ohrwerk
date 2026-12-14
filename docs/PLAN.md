@@ -597,13 +597,15 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 - [x] Kadenz- und Drone-Kontext, Auflösung zum Grundton nach der Antwort
 - [x] `degree.single`, `degree.sequence` (2–8 Töne), Dur/Moll/modal, diatonisch → chromatisch
-- [ ] Anzeige Zahlen/Solmisation/Tonnamen (fertig, D-059); Stufen/Funktionstheorie
-- [ ] Progressions-Generator (Stile, Vorlagen, Stimmführung) mit Tests
-- [ ] `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic` (Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde, Neapolitaner), `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde)
+- [x] Anzeige Zahlen/Solmisation/Tonnamen (D-059); Stufen/Funktionstheorie (D-063)
+- [x] Progressions-Generator (Stile, Vorlagen, Stimmführung) mit Tests
+- [ ] `harmony.chordDegree`, `harmony.progression`, `harmony.cadenceType`, `harmony.chromatic` (Zwischendominanten, Modal Interchange, Tritonus-Substitution, verminderte Durchgangsakkorde, Neapolitaner), `harmony.modulation`, `harmony.bassline`, `harmony.topline`, `harmony.dictation` (4–8 Akkorde) – fertig bis auf `harmony.chromatic` und `harmony.modulation` (6c)
 - [ ] `byEar.melody` (Grundform: Motive auf der Klaviatur nachspielen, Feedback Ton für Ton)
-- [ ] Kurs „Tonstufen“ (20 Einheiten ohne Singen, fertig), Kurs „Harmonik“ (27 Einheiten), Kurs „Nach Gehör spielen“ Einheiten 1–3
+- [ ] Kurs „Tonstufen“ (20 Einheiten ohne Singen, fertig), Kurs „Harmonik“ (27 Einheiten; 17 fertig, Chromatik, Modulation und lange Diktate in 6c), Kurs „Nach Gehör spielen“ Einheiten 1–3
 
 **Zwischenstand 6a (14.12.2026):** Tonstufen komplett. 723 Unit-Tests (neu u. a. Auflösungswege in allen Tonarten, Schreibweise der Stufen, Silben do- und la-basiert, „Automatisch weiter“ wartet auf die Auflösung, Vertragstest für `degree.single` und `degree.sequence`, Kurs-Vertragstest), 43 Audio-Tests (neu: Kadenz, Ton und Auflösung mit Klavier-Samples, Tonfolge über dem Orgelpunkt), 68 E2E-Tests (je 34, neu: erste Tonstufen-Lektion, Springen-Test mit Tonfolgen, Tonstufen-Anzeige in den Einstellungen). Kurs „Tonstufen“: 20 Einheiten mit 118 Lektionen. Haupt-JS 127 KB gzip. Entscheidungen D-057 bis D-060.
+
+**Zwischenstand 6b (14.12.2026):** Harmonik, Teil 1. 821 Unit-Tests (neu u. a. Progressions-Generator mit Grammatik-Eigenschaftstest über sechs Vorräte und Satz-Test aller Vorlagen in allen Tonarten, Kadenz-Tests unverändert grün nach dem Umbau der Stimmführung, Vertragstest für sechs neue Übungen, Beschriftung als Stufen und Funktionen, Voraussetzung auf der ersten Einheit, Kurs-Vertragstest), 45 Audio-Tests (neu: Jazz-Vierklänge, Blues, Akkordstufe mit Auflösung, Basslinie mit hervorgehobenem Bass), 72 E2E-Tests (je 36, neu: Voraussetzung aus Tonstufen und erste Harmonik-Lektion, Springen-Test mit Akkorddiktat, Stufen/Funktionen in den Einstellungen). Kurs „Harmonik“: 17 von 27 Einheiten. Haupt-JS 128 KB gzip. Entscheidungen D-061 bis D-065.
 
 ### Phase 7 – Kurs „Rhythmus“, Notenschrift, Musiklehre-Notenlesen
 

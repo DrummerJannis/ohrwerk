@@ -25,6 +25,7 @@ import {
 import { requestPersistentStorage } from '@/data/repos';
 import type { KeyContext } from '@/exercises/degrees/context';
 import { DIATONIC, type DegreeId } from '@/exercises/degrees/items';
+import { DIATONIC_TRIADS } from '@/generators/progression';
 import type { BaseQuestion } from '@/exercises/types';
 import { DAILY_MINUTES } from '@/learning/daily';
 import { DAILY_GOALS } from '@/learning/streak';
@@ -138,12 +139,25 @@ function NamesCard() {
   const intervalNames = useSettings((s) => s.intervalNames);
   const degreeNames = useSettings((s) => s.degreeNames);
   const minorSolfege = useSettings((s) => s.minorSolfege);
-  const { setNoteNaming, setOctaveNotation, setIntervalNames, setDegreeNames, setMinorSolfege } =
-    useSettings.getState();
+  const harmonyNames = useSettings((s) => s.harmonyNames);
+  const {
+    setNoteNaming,
+    setOctaveNotation,
+    setIntervalNames,
+    setDegreeNames,
+    setMinorSolfege,
+    setHarmonyNames,
+  } = useSettings.getState();
   const names = useNoteNames();
   const labeler = useLabeler();
   const degreePreview = (q: PreviewKey, ids: readonly DegreeId[]) =>
     ids.map((id) => labeler.choice('degree.single', id, q)).join(' ');
+  const chordPreview = (mode: 'major' | 'minor') =>
+    DIATONIC_TRIADS[mode]
+      .map((token) =>
+        labeler.choice('harmony.chordDegree', token, { ...PREVIEW_MAJOR, mode } as BaseQuestion),
+      )
+      .join(' ');
 
   return (
     <Card title={t('settings.names')}>
@@ -214,6 +228,24 @@ function NamesCard() {
           {t('settings.degreePreview', {
             major: degreePreview(PREVIEW_MAJOR, DIATONIC.major),
             minor: degreePreview(PREVIEW_MINOR, DIATONIC.minor),
+          })}
+        </p>
+        <div>
+          <SegmentedControl
+            label={t('settings.harmonyNames.label')}
+            options={[
+              { value: 'roman', label: t('settings.harmonyNames.roman') },
+              { value: 'functions', label: t('settings.harmonyNames.functions') },
+            ]}
+            value={harmonyNames}
+            onChange={setHarmonyNames}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.harmonyNames.hint')}</p>
+        </div>
+        <p className="tabular rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
+          {t('settings.harmonyPreview', {
+            major: chordPreview('major'),
+            minor: chordPreview('minor'),
           })}
         </p>
       </div>

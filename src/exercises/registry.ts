@@ -16,6 +16,10 @@ import { scaleModeOverDrone } from './scales/mode-over-drone';
 import { scaleWrongNote } from './scales/wrong-note';
 import { degreeSingle } from './degrees/single';
 import { degreeSequence } from './degrees/sequence';
+import { harmonyCadenceType } from './harmony/cadence-type';
+import { harmonyChordDegree } from './harmony/chord-degree';
+import { harmonyBassline, harmonyDictation, harmonyTopline } from './harmony/lines';
+import { harmonyProgression } from './harmony/progression';
 import { theoryKeys } from './theory/keys';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 
@@ -40,6 +44,12 @@ const EXERCISES: readonly AnyExercise[] = [
   scaleWrongNote,
   degreeSingle,
   degreeSequence,
+  harmonyChordDegree,
+  harmonyCadenceType,
+  harmonyProgression,
+  harmonyBassline,
+  harmonyTopline,
+  harmonyDictation,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

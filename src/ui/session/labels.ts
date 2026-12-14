@@ -37,7 +37,29 @@ import {
 } from '@/exercises/degrees/items';
 import { parseDegreeSequenceItem, type DegreeSequenceQuestion } from '@/exercises/degrees/sequence';
 import type { DegreeQuestion } from '@/exercises/degrees/single';
+import type { CadenceTypeQuestion } from '@/exercises/harmony/cadence-type';
+import type { ChordDegreeQuestion } from '@/exercises/harmony/chord-degree';
+import {
+  isCadenceType,
+  parseCadenceTypeItem,
+  parseChordDegreeItem,
+  parseLineItem,
+  parseProgressionItem,
+  type ChordSetId,
+  type LineKind,
+} from '@/exercises/harmony/items';
+import type { LineQuestion } from '@/exercises/harmony/lines';
+import type { ProgressionQuestion } from '@/exercises/harmony/progression';
 import { parseKeysItem, type KeysQuestion } from '@/exercises/theory/keys';
+import {
+  isTemplateId,
+  parseToken,
+  progressionTemplate,
+  tokenChord,
+  type ProgressionTemplateId,
+} from '@/generators/progression';
+import { harmonyLabel, romanNumeral, type HarmonySystem } from '@/theory/harmony';
+import type { KeyRef, Mode } from '@/theory/keys';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { chordType, inversionName, isChordTypeId, type ChordTypeId } from '@/theory/chords';
 import { isIntervalId, type IntervalId } from '@/theory/intervals';
@@ -88,9 +110,32 @@ function isShape(value: string): value is (typeof SHAPES)[number] {
 export interface DegreeDisplay {
   degrees: DegreeNaming;
   minorSolfege: MinorSolfege;
+  /** Akkorde: Stufen (römische Ziffern) oder Funktionstheorie. */
+  harmony: HarmonySystem;
 }
 
-export const DEFAULT_DEGREE_DISPLAY: DegreeDisplay = { degrees: 'numbers', minorSolfege: 'do' };
+export const DEFAULT_DEGREE_DISPLAY: DegreeDisplay = {
+  degrees: 'numbers',
+  minorSolfege: 'do',
+  harmony: 'roman',
+};
+
+/** Bezugstonart für Akkordnamen: Stufen und Funktionen hängen nur vom Tongeschlecht ab. */
+const REFERENCE_KEY: Record<Mode, KeyRef> = {
+  major: { tonic: 'C', mode: 'major' },
+  minor: { tonic: 'A', mode: 'minor' },
+};
+
+const LINE_KINDS: readonly { kind: LineKind; key: 'bassline' | 'topline' | 'dictation' }[] = [
+  { kind: 'hbass', key: 'bassline' },
+  { kind: 'htop', key: 'topline' },
+  { kind: 'hdict', key: 'dictation' },
+];
+
+function modeOf(q: BaseQuestion | undefined): Mode {
+  const mode = (q as { mode?: unknown } | undefined)?.mode;
+  return mode === 'minor' ? 'minor' : 'major';
+}
 
 export function createLabeler(
   names: NoteNames,
@@ -139,8 +184,56 @@ export function createLabeler(
   const degreeFull = (id: DegreeId, q: KeyContext) =>
     display.degrees === 'numbers' ? degreeNumber(id) : `${degreeName(id, q)} (${degreeNumber(id)})`;
   const spelledList = (notes: readonly string[]) => notes.map((n) => names.note(n)).join(' ');
+  /** Akkord als Stufe oder Funktion, z. B. „vi“ / „Tp“, „V⁶₅“ / „D⁶₅“. */
+  const chordName = (mode: Mode, token: string) => {
+    if (!parseToken(mode, token)) return token;
+    const key = REFERENCE_KEY[mode];
+    return harmonyLabel(key, tokenChord(key, token), display.harmony);
+  };
+  /** Mit Stufe in Klammern, wenn Funktionen gezeigt werden. */
+  const chordFull = (mode: Mode, token: string) => {
+    const name = chordName(mode, token);
+    if (display.harmony === 'roman' || !parseToken(mode, token)) return name;
+    const key = REFERENCE_KEY[mode];
+    const roman = romanNumeral(key, tokenChord(key, token));
+    return roman === name ? name : `${name} (${roman})`;
+  };
+  const chordList = (mode: Mode, tokens: readonly string[]) =>
+    tokens.map((tk) => chordName(mode, tk)).join(' – ');
+  const templateName = (id: ProgressionTemplateId) => t(`session.templates.${id}`);
+  /** Kurze Folgen als Stufen, lange (Kanon, Blues) mit Namen. */
+  const templateLabel = (id: ProgressionTemplateId) => {
+    const template = progressionTemplate(id);
+    return template.tokens.length <= 4
+      ? chordList(template.mode, template.tokens)
+      : templateName(id);
+  };
+  const setName = (set: ChordSetId) => t(`session.chordSets.${set}`);
 
   const item = (key: ItemKey): string => {
+    const hdeg = parseChordDegreeItem(key);
+    if (hdeg)
+      return t('session.items.chordDegree', {
+        chord: chordFull(hdeg.mode, hdeg.token),
+        mode: contextName(hdeg.mode),
+      });
+    const cad = parseCadenceTypeItem(key);
+    if (cad)
+      return t('session.items.cadenceType', {
+        type: t(`session.cadenceTypes.${cad.type}`),
+        mode: contextName(cad.mode),
+      });
+    const prog = parseProgressionItem(key);
+    if (prog) {
+      const label = templateLabel(prog);
+      const name = templateName(prog);
+      return label === name ? name : `${name}: ${label}`;
+    }
+    for (const line of LINE_KINDS) {
+      const parsed = parseLineItem(key, line.kind);
+      if (parsed)
+        return t(`session.items.${line.key}`, { count: parsed.length, set: setName(parsed.set) });
+    }
     const interval = parseIntervalItem(key);
     if (interval)
       return `${names.intervalLong(interval.interval)} ${directionLabel(interval.direction)}`;
@@ -251,6 +344,16 @@ export function createLabeler(
 
   const choice = (exercise: ExerciseId, value: string, q?: BaseQuestion): string => {
     switch (exercise) {
+      case 'harmony.chordDegree':
+      case 'harmony.dictation':
+        return chordName(modeOf(q), value);
+      case 'harmony.cadenceType':
+        return isCadenceType(value) ? t(`session.cadenceTypes.${value}`) : value;
+      case 'harmony.progression':
+        return isTemplateId(value) ? templateLabel(value) : value;
+      case 'harmony.bassline':
+      case 'harmony.topline':
+        return isDegreeId(value) ? degreeName(value, q as KeyContext | undefined) : value;
       case 'degree.single':
       case 'degree.sequence':
         return isDegreeId(value) ? degreeName(value, q as KeyContext | undefined) : value;
@@ -456,6 +559,48 @@ export function createLabeler(
           notes: spelledList(sq.notes),
         });
       }
+      case 'harmony.chordDegree': {
+        const hq = q as ChordDegreeQuestion;
+        const chord = tokenChord(keyOf(hq), hq.token);
+        return t('session.chordDegreeSolution', {
+          chord: chordFull(hq.mode, hq.token),
+          key: keyContextLabel(hq),
+          name: names.chord(chord.root, chord.type),
+        });
+      }
+      case 'harmony.cadenceType': {
+        const cq = q as CadenceTypeQuestion;
+        return t('session.cadenceTypeSolution', {
+          type: t(`session.cadenceTypes.${cq.type}`),
+          chords: chordList(cq.mode, cq.tokens),
+          key: keyContextLabel(cq),
+        });
+      }
+      case 'harmony.progression': {
+        const pq = q as ProgressionQuestion;
+        return t('session.progressionSolution', {
+          name: templateName(pq.template),
+          chords: chordList(pq.mode, progressionTemplate(pq.template).tokens),
+          key: keyContextLabel(pq),
+        });
+      }
+      case 'harmony.bassline':
+      case 'harmony.topline': {
+        const lq = q as LineQuestion;
+        return t('session.lineSolution', {
+          degrees: lq.degrees.map((d) => degreeName(d, lq)).join(' – '),
+          notes: spelledList(lq.notes),
+          chords: chordList(lq.mode, lq.tokens),
+          key: keyContextLabel(lq),
+        });
+      }
+      case 'harmony.dictation': {
+        const dq = q as LineQuestion;
+        return t('session.dictationSolution', {
+          chords: chordList(dq.mode, dq.tokens),
+          key: keyContextLabel(dq),
+        });
+      }
       default:
         return q.item;
     }
@@ -468,9 +613,6 @@ export function createLabeler(
       const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
       return noteList(keys);
     }
-    if (exercise === 'degree.sequence' && Array.isArray(a)) {
-      return (a as string[]).map((id) => choice(exercise, id, q)).join(' – ');
-    }
     if (exercise === 'interval.chain') {
       const ch = q as ChainQuestion;
       return Array.isArray(a)
@@ -479,6 +621,7 @@ export function createLabeler(
             .join(' · ')
         : '';
     }
+    if (Array.isArray(a)) return (a as string[]).map((id) => choice(exercise, id, q)).join(' – ');
     return typeof a === 'string' ? choice(exercise, a, q) : '';
   };
 
@@ -556,6 +699,18 @@ export function createLabeler(
           : t('session.prompts.degreeCadence');
       case 'degree.sequence':
         return t('session.prompts.degreeSequence');
+      case 'harmony.chordDegree':
+        return t('session.prompts.chordDegree');
+      case 'harmony.cadenceType':
+        return t('session.prompts.cadenceType');
+      case 'harmony.progression':
+        return t('session.prompts.progression');
+      case 'harmony.bassline':
+        return t('session.prompts.bassline');
+      case 'harmony.topline':
+        return t('session.prompts.topline');
+      case 'harmony.dictation':
+        return t('session.prompts.dictation');
       default:
         return '';
     }
@@ -568,9 +723,10 @@ export function useLabeler(): Labeler {
   const names = useNoteNames();
   const degrees = useSettings((s) => s.degreeNames);
   const minorSolfege = useSettings((s) => s.minorSolfege);
+  const harmony = useSettings((s) => s.harmonyNames);
   return useMemo(
-    () => createLabeler(names, { degrees, minorSolfege }),
-    [names, degrees, minorSolfege],
+    () => createLabeler(names, { degrees, minorSolfege, harmony }),
+    [names, degrees, minorSolfege, harmony],
   );
 }
 

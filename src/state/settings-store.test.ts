@@ -33,7 +33,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(5);
+    expect(stored.version).toBe(6);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -74,6 +74,7 @@ describe('Einstellungen', () => {
         dailyMinutes: 7,
         degreeNames: 'hieroglyphen',
         minorSolfege: 'ti',
+        harmonyNames: 'tarot',
       }),
     ).toEqual({ ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes, metronome: 1 } });
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
@@ -98,6 +99,13 @@ describe('Einstellungen', () => {
       degreeNames: 'notes',
       minorSolfege: 'la',
     });
+  });
+
+  it('Harmonik-Anzeige: Standard Stufen, umschaltbar auf Funktionen', () => {
+    expect(useSettings.getState().harmonyNames).toBe('roman');
+    useSettings.getState().setHarmonyNames('functions');
+    expect(useSettings.getState().harmonyNames).toBe('functions');
+    expect(sanitizeSettings({ harmonyNames: 'functions' }).harmonyNames).toBe('functions');
   });
 
   it('setzt Darstellung und Klang getrennt zurück', () => {

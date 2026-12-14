@@ -255,3 +255,40 @@ describe('Kurs aus Phase 6: Tonstufen', () => {
     expect(lessons.at(-1)?.items).toHaveLength(21);
   });
 });
+
+describe('Kurs aus Phase 6b: Harmonik', () => {
+  const harmony = COURSES.find((c) => c.id === 'harmony');
+  const units = harmony?.units ?? [];
+
+  it('17 Einheiten (Chromatik und Modulation folgen in 6c), Abschnitte 2 bis 4', () => {
+    expect(units).toHaveLength(17);
+    expect(units.map((u) => u.section)).toEqual([
+      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4,
+    ]);
+    expect(new Set(units.map((u) => u.exercise))).toEqual(
+      new Set([
+        'harmony.chordDegree',
+        'harmony.cadenceType',
+        'harmony.progression',
+        'harmony.bassline',
+        'harmony.topline',
+        'harmony.dictation',
+      ]),
+    );
+    expect(units[0]?.requires).toEqual([{ course: 'degrees', unit: 'dreiklangstoene' }]);
+  });
+
+  it('Blues und ii–V–I mischen nur ihre eigenen Folgen', () => {
+    for (const slug of ['blues', 'ii-v-i']) {
+      const index = units.findIndex((u) => u.slug === slug);
+      const lessons = buildLessons(units, index, exerciseLogic);
+      for (const lesson of lessons) expect(lesson.items.length).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('Alle Akkorde in Dur: der Meilenstein mischt alle sieben Stufen', () => {
+    const index = units.findIndex((u) => u.slug === 'alle-dur');
+    const lessons = buildLessons(units, index, exerciseLogic);
+    expect(lessons.at(-1)?.items).toHaveLength(7);
+  });
+});

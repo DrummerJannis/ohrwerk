@@ -23,6 +23,13 @@ import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { JUMP_ID } from '@/learning/courses/jump';
 
+/** „Tonstufen › Dreiklangstöne“ für eine Voraussetzung aus einem anderen Kurs. */
+function requirementName(courseId: string, slug: string): string {
+  const course = courseById(courseId);
+  const unit = course?.units.find((u) => u.slug === slug);
+  return course && unit ? `${course.title} › ${unit.title}` : slug;
+}
+
 /** Versatz der Lektionen im Pfad (sanfter Zickzack wie ein Weg). */
 const PATH_OFFSET = [0, 1, 2, 1];
 
@@ -161,7 +168,18 @@ function UnitCard({
           <p className="text-muted">{unit.unit.summary}</p>
           {unit.missing.length > 0 ? (
             <Notice tone="info" className="mt-3">
-              {t('learn.requires', { what: unit.missing.map((m) => m.unit).join(', ') })}
+              {t('learn.requiresLead')}{' '}
+              {unit.missing.map((ref, i) => (
+                <span key={`${ref.course}.${ref.unit}`}>
+                  {i > 0 ? ', ' : null}
+                  <Link
+                    to={unitPath(ref.course, ref.unit)}
+                    className="font-medium underline underline-offset-2"
+                  >
+                    {requirementName(ref.course, ref.unit)}
+                  </Link>
+                </span>
+              ))}
             </Notice>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">

@@ -4,6 +4,9 @@ import { generateCadence, chordVoices } from '@/generators/cadence';
 import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicing';
 import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { degreeSequence } from '@/exercises/degrees/sequence';
+import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
+import { harmonyBassline } from '@/exercises/harmony/lines';
+import { harmonyProgression } from '@/exercises/harmony/progression';
 import { degreeSingle } from '@/exercises/degrees/single';
 import { keysUpTo, midiOf } from '@/theory';
 import {
@@ -369,6 +372,44 @@ describe('Tonstufen (Phase 6)', () => {
       createRng(4),
     );
     const plan = render(degreeSequence.playback(q).main, { tempo: 92, voice: 'epiano' });
+    const buffer = await renderOffline(plan.duration + 1, playPlan(plan));
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+  });
+});
+
+describe('Harmonik (Phase 6b)', () => {
+  it('Jazz-Vierklänge, Blues und Akkordstufe mit Auflösung bleiben sauber (Klavier, mit Samples)', async () => {
+    const rng = createRng(8);
+    const config = (items: string[]) => ({
+      items,
+      voices: ['piano' as const],
+      register: 'normal' as const,
+    });
+    const musicals = [
+      harmonyProgression.playback(harmonyProgression.generate(config(['prog:two-five-one']), rng)),
+      harmonyProgression.playback(harmonyProgression.generate(config(['prog:blues']), rng)),
+      harmonyChordDegree.playback(harmonyChordDegree.generate(config(['hdeg:major:ii']), rng)),
+    ];
+    for (const playback of musicals) {
+      for (const musical of [playback.main, playback.afterAnswer]) {
+        if (!musical) continue;
+        const plan = render(musical, { tempo: playback.tempo, voice: 'piano' });
+        const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+        expect(hasNaN(buffer)).toBe(false);
+        expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+        expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+      }
+    }
+  });
+
+  it('Basslinie mit hervorgehobenem Bass bleibt unter der Grenze', async () => {
+    const q = harmonyBassline.generate(
+      { items: ['hbass:inv:5'], voices: ['epiano'], register: 'normal' },
+      createRng(2),
+    );
+    const playback = harmonyBassline.playback(q);
+    const plan = render(playback.main, { tempo: playback.tempo, voice: 'epiano' });
     const buffer = await renderOffline(plan.duration + 1, playPlan(plan));
     expect(hasNaN(buffer)).toBe(false);
     expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);

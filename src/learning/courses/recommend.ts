@@ -32,7 +32,13 @@ function toRecommendation(
  * Zusatzkurse werden nie empfohlen.
  */
 export function recommend(snapshots: readonly CourseSnapshot[]): Recommendation | null {
-  const core = snapshots.filter((s) => s.state.course.core && s.state.current !== null);
+  // Nur Kurse, in denen gerade eine Lektion offen ist (nicht durch eine Voraussetzung gesperrt).
+  const core = snapshots.filter(
+    (s) =>
+      s.state.course.core &&
+      s.state.current !== null &&
+      s.state.units[s.state.current]?.nextLesson != null,
+  );
   if (core.length === 0) return null;
 
   const active = core

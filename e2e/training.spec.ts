@@ -108,6 +108,62 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Harmonik: Voraussetzung aus Tonstufen, dann erste Lektion', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(150_000);
+    // Einheit 1 braucht „Tonstufen › Dreiklangstöne“: Der Kurs ist gesperrt, aber nicht „abgeschlossen“.
+    await page.goto('./#/lernen/harmony');
+    await expect(page.getByText('Kurs abgeschlossen')).toHaveCount(0);
+    // Die aktuelle Einheit ist schon aufgeklappt.
+    const unit1 = page.locator('li', { has: page.getByText('Einheit 1 ·') }).first();
+    await expect(unit1.getByText(/Schließe zuerst diese Einheit ab/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await unit1.getByRole('link', { name: 'Tonstufen › Dreiklangstöne' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Dreiklangstöne' })).toBeVisible();
+
+    // Voraussetzung per Springen-Test erfüllen (Einheit 3 schließt 1 und 2 ab).
+    await page.goto('./#/lernen/degrees');
+    const unit3 = page.locator('li', { has: page.getByText('Einheit 3 ·') }).first();
+    await unit3.locator('summary').click();
+    await unit3.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await answerAllCorrectly(page);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    // Der Ton ist seit dem Springen-Test eingeschaltet.
+    await page.goto('./#/lernen/harmony');
+    await page
+      .getByRole('link', { name: /: Starten$/ })
+      .first()
+      .click();
+    await skipHearing(page);
+    await expect(
+      page.getByText('Welcher Akkord der Tonart erklingt nach der Kadenz?'),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nur Referenz' })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerWrong(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Harmonik: Springen-Test mit Akkorddiktat', async ({ page, consoleErrors }) => {
+    test.setTimeout(150_000);
+    await page.goto('./#/lernen/harmony');
+    const unit12 = page.locator('li', { has: page.getByText('Einheit 12 ·') }).first();
+    await unit12.locator('summary').click();
+    await unit12.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    const { sequences } = await answerAllCorrectly(page);
+    expect(sequences).toBeGreaterThan(0);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [
@@ -118,6 +174,7 @@ test.describe('Neue Kurse', () => {
       'Akkorde',
       'Tonleitern und Modi',
       'Tonstufen',
+      'Harmonik',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

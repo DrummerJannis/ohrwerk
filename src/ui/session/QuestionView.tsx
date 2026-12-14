@@ -446,7 +446,13 @@ export function QuestionView({
           onUndo={() => setChain((c) => c.slice(0, -1))}
           expected={result && Array.isArray(solution) ? (solution as string[]) : null}
           labelOf={(value) => labeler.choice(exercise, value, q)}
-          unit={exercise === 'interval.chain' ? 'step' : 'tone'}
+          unit={
+            exercise === 'interval.chain'
+              ? 'step'
+              : exercise === 'harmony.dictation'
+                ? 'chord'
+                : 'tone'
+          }
           debugNext={
             debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
           }

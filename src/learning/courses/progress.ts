@@ -70,13 +70,14 @@ export function courseState(
   const records = units.map((u) => progress.get(unitId(course.id, u.slug)));
   const completed = records.map((r) => r?.completedAt != null);
   const laterActivity = records.map((_, i) => records.slice(i + 1).some(hasActivity));
+  const reachableAt = (index: number) =>
+    index === 0 || completed[index - 1] === true || laterActivity[index] === true;
 
   const states: UnitState[] = units.map((unit, index) => {
     const record = records[index];
     const done = completed[index] === true;
     const missing = (unit.requires ?? []).filter((ref) => !isDone(ref));
-    const reachable = index === 0 || completed[index - 1] === true || laterActivity[index] === true;
-    const unlocked = done || (reachable && missing.length === 0);
+    const unlocked = done || (reachableAt(index) && missing.length === 0);
     const passed = new Set(record?.passed ?? []);
 
     let blocked = !unlocked;
@@ -109,8 +110,13 @@ export function courseState(
   });
 
   // Aktuell ist die erste offene Einheit, die nicht „neu“ ist; sonst die erste offene.
+  // Ist keine offen, aber eine nur durch eine Voraussetzung aus einem anderen Kurs gesperrt,
+  // ist sie die aktuelle: Der Kurs ist dann nicht „abgeschlossen“, und Springen bleibt möglich.
   const open = states.filter((s) => s.status === 'open');
-  const currentState = open.find((s) => !s.isNew) ?? open[0];
+  const waiting = states.find(
+    (s) => s.status === 'locked' && s.missing.length > 0 && reachableAt(s.index),
+  );
+  const currentState = open.find((s) => !s.isNew) ?? open[0] ?? waiting;
   const current = currentState ? currentState.index : null;
   const lastSection = units.at(-1)?.section ?? 1;
   return {

@@ -224,8 +224,21 @@ describe('Fortschritt und Freischaltung', () => {
     expect(state.units[1]).toMatchObject({
       status: 'locked',
       missing: [{ course: 'andere', unit: 'x' }],
+      nextLesson: null,
     });
-    expect(state.current).toBeNull();
+    // Die gesperrte Einheit ist die aktuelle: Der Kurs gilt nicht als abgeschlossen.
+    expect(state.current).toBe(1);
+  });
+
+  it('Voraussetzung auf der ersten Einheit: Kurs bleibt offen, nichts dahinter wird frei', () => {
+    const units = [
+      unit('erst', 1, { newItems: ['z'], requires: [{ course: 'andere', unit: 'x' }] }),
+      UNITS[1]!,
+    ];
+    const state = courseState(COURSE, units, new Map(), lessonsOf, () => false);
+    expect(state.current).toBe(0);
+    expect(state.units.map((u) => u.status)).toEqual(['locked', 'locked']);
+    expect(state.units[0]?.nextLesson).toBeNull();
   });
 
   it('überspringt per Springen-Test alles davor', () => {
@@ -298,6 +311,24 @@ describe('Weiter lernen', () => {
       courseId: 'vorn',
       reason: 'continue',
     });
+  });
+
+  it('überspringt Kurse, deren aktuelle Einheit eine Voraussetzung braucht', () => {
+    const units = [unit('a', 1, { newItems: ['a1'], requires: [{ course: 'andere', unit: 'x' }] })];
+    const course: CourseDef = { id: 'gesperrt', title: '', description: '', core: true, units };
+    const blocked: CourseSnapshot = {
+      state: courseState(
+        course,
+        units,
+        new Map(),
+        () => [],
+        () => false,
+      ),
+      lastActivity: 300,
+    };
+    expect(blocked.state.current).toBe(0);
+    expect(recommend([blocked, snapshot('frei', 1, 100)])).toMatchObject({ courseId: 'frei' });
+    expect(recommend([blocked])).toBeNull();
   });
 
   it('empfiehlt nie Zusatzkurse', () => {
