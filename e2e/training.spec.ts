@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
+  answerCurrent,
   answerWrong,
   skipHearing,
   summaryHeading,
@@ -223,6 +224,71 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Rhythmus: Diktat aus Bausteinen, Zurück und Lösung im Notenbild', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(150_000);
+    await page.goto('./#/lernen/rhythm');
+    await page
+      .getByRole('link', { name: /: Starten$/ })
+      .first()
+      .click();
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.getByText(/^Hör zu und bau den Rhythmus aus Bausteinen nach/)).toBeVisible();
+    const palette = page.getByRole('group', { name: 'Bausteine' });
+    await expect(palette.locator('svg').first()).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Einen falschen Baustein setzen, zurücknehmen, dann absichtlich falsch füllen.
+    const check = page.getByRole('button', { name: 'Prüfen' });
+    const undo = page.getByRole('button', { name: 'Zurück', exact: true });
+    const wrong = palette.locator('button[data-cell]:not([data-correct]):enabled').first();
+    await wrong.click();
+    await expect(undo).toBeEnabled();
+    await undo.click();
+    await expect(undo).toBeDisabled();
+    await expect(check).toBeDisabled();
+    await wrong.click();
+    const enabled = palette.locator('button[data-cell]:enabled');
+    for (let i = 0; i < 32 && (await check.isDisabled()); i++) await enabled.first().click();
+    await check.click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Leider falsch' })).toBeVisible();
+    await expect(
+      page.getByRole('img', { name: 'Lösung im Notenbild' }).locator('svg'),
+    ).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Deine Eingabe im Notenbild' })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Musiklehre: Noten lesen im Violin- und Bassschlüssel', async ({ page, consoleErrors }) => {
+    test.setTimeout(150_000);
+    await page.goto('./#/lernen/theory');
+    const unit = page.locator('li', { has: page.getByText('Einheit 9 ·') }).first();
+    await unit.locator('summary').click();
+    await unit.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    // Die ersten Fragen können noch Klaviatur-Fragen sein: bis zum ersten Notenbild beantworten.
+    const image = page.getByRole('img', { name: 'Notenbild zur Frage' });
+    for (let i = 0; i < 12; i++) {
+      await page.locator('[data-solution]').waitFor();
+      if (await image.isVisible()) break;
+      await answerCurrent(page);
+    }
+    await expect(image.locator('svg')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerAllCorrectly(page);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [
@@ -235,6 +301,7 @@ test.describe('Neue Kurse', () => {
       'Tonstufen',
       'Harmonik',
       'Nach Gehör spielen',
+      'Rhythmus',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

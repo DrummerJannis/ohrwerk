@@ -78,6 +78,7 @@ import { isScaleId, scaleDef, type ScaleId } from '@/theory/scales';
 import { useSettings, type DegreeNaming } from '@/state/settings-store';
 import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
+import { createRhythmLabels } from './labels-rhythm';
 
 /** Benennt Karten, Antworten und Lösungen für die Anzeige (nach den Einstellungen). */
 export interface Labeler {
@@ -226,7 +227,11 @@ export function createLabeler(
   };
   const setName = (set: ChordSetId) => t(`session.chordSets.${set}`);
 
+  const rhythm = createRhythmLabels(names);
+
   const item = (key: ItemKey): string => {
+    const rhythmItem = rhythm.item(key);
+    if (rhythmItem !== null) return rhythmItem;
     const hdeg = parseChordDegreeItem(key);
     if (hdeg)
       return t('session.items.chordDegree', {
@@ -373,6 +378,8 @@ export function createLabeler(
   };
 
   const choice = (exercise: ExerciseId, value: string, q?: BaseQuestion): string => {
+    const rhythmChoice = rhythm.choice(exercise, value, q);
+    if (rhythmChoice !== null) return rhythmChoice;
     switch (exercise) {
       case 'harmony.chordDegree':
       case 'harmony.dictation':
@@ -429,6 +436,8 @@ export function createLabeler(
   };
 
   const solution = (exercise: ExerciseId, q: BaseQuestion): string => {
+    const rhythmSolution = rhythm.solution(exercise, q);
+    if (rhythmSolution !== null) return rhythmSolution;
     switch (exercise) {
       case 'interval.identify': {
         const iq = q as IntervalQuestion;
@@ -669,6 +678,8 @@ export function createLabeler(
   };
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string => {
+    const rhythmAnswer = rhythm.answer(exercise, q, a);
+    if (rhythmAnswer !== null) return rhythmAnswer;
     if (typeof a === 'number') return names.midi(a);
     if (exercise === 'byEar.melody' && Array.isArray(a)) {
       return (a as number[]).map((m) => names.midi(m)).join(' – ');
@@ -691,6 +702,8 @@ export function createLabeler(
   };
 
   const prompt = (exercise: ExerciseId, q: BaseQuestion): string => {
+    const rhythmPrompt = rhythm.prompt(exercise, q);
+    if (rhythmPrompt !== null) return rhythmPrompt;
     switch (exercise) {
       case 'interval.identify':
         return t('session.prompts.identify');

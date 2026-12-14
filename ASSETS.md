@@ -12,7 +12,16 @@ Alle Medien in Ohrwerk sind entweder selbst erstellt oder stehen unter einer fre
 
 ## Schriften
 
-Keine. Ohrwerk nutzt die Systemschrift des Geräts (auf Mac und iPhone SF Pro).
+Für die Oberfläche keine: Ohrwerk nutzt die Systemschrift des Geräts (auf Mac und iPhone SF Pro).
+
+Für Notenbilder bringt VexFlow zwei Schriften mit. Sie stecken im nachgeladenen Notenteil und werden nur geladen, wenn ein Notenbild gebraucht wird:
+
+| Schrift | Wofür | Urheber | Lizenz |
+|---|---|---|---|
+| Bravura | Notenzeichen (SMuFL) | Steinberg Media Technologies GmbH | [SIL Open Font License 1.1](https://openfontlicense.org) |
+| Academico | Ziffern und Text im Notenbild (Taktangaben, N-tolen) | Steinberg Media Technologies GmbH | [SIL Open Font License 1.1](https://openfontlicense.org) |
+
+Die Lizenztexte liegen dem Paket bei (`node_modules/vexflow/licenses/`).
 
 ## Klänge
 
@@ -45,5 +54,6 @@ Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervalle
 | Lucide React | ISC |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |
+| VexFlow (Notensatz, nachgeladen) | MIT |
 
 Entwicklungswerkzeuge (Vite, TypeScript, ESLint, Prettier, Vitest, Playwright, axe-core) werden nicht mit ausgeliefert.

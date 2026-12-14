@@ -51,8 +51,40 @@ export async function answerWrong(page: Page) {
   await page.getByRole('button', { name: 'Weiter' }).click();
 }
 
+/** Art der zuletzt beantworteten Frage. */
+export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice';
+
+/** Beantwortet die aktuelle Frage richtig (Auswahl, Klaviatur, Akkord, Kette oder Bausteine). */
+export async function answerCurrent(page: Page): Promise<AnswerKind> {
+  const question = page.locator('[data-solution]');
+  const solution = JSON.parse((await question.getAttribute('data-solution')) ?? 'null') as unknown;
+  let kind: AnswerKind;
+  if (typeof solution === 'number') {
+    await page.locator(`[data-midi="${String(solution)}"]`).click();
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'key';
+  } else if (Array.isArray(solution) && solution.every((v) => typeof v === 'number')) {
+    // Akkord greifen: alle Akkordtöne antippen (der vorgegebene Grundton wird ignoriert).
+    for (const midi of solution) await page.locator(`[data-midi="${String(midi)}"]`).click();
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'chord';
+  } else if (Array.isArray(solution)) {
+    for (let left = solution.length; left > 0; left--) {
+      await page.locator('[data-correct="true"]').first().click();
+    }
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'sequence';
+  } else {
+    await page.locator('[data-correct="true"]').click();
+    kind = 'choice';
+  }
+  await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  return kind;
+}
+
 /**
- * Beantwortet alle Fragen richtig (Auswahl, Klaviatur, Akkord oder Kette) bis zur Zusammenfassung.
+ * Beantwortet alle Fragen richtig bis zur Zusammenfassung.
  * Gibt zurück, wie viele Akkorde gegriffen und wie viele Folgen benannt wurden.
  */
 export async function answerAllCorrectly(
@@ -62,33 +94,12 @@ export async function answerAllCorrectly(
   let chords = 0;
   let sequences = 0;
   for (let i = 0; i < max; i++) {
-    const next = page.getByRole('button', { name: 'Weiter' });
     const question = page.locator('[data-solution]');
     await expect(question.or(summaryHeading(page)).first()).toBeVisible();
     if (await summaryHeading(page).isVisible()) return { chords, sequences };
-
-    const solution = JSON.parse(
-      (await question.getAttribute('data-solution')) ?? 'null',
-    ) as unknown;
-    if (typeof solution === 'number') {
-      await page.locator(`[data-midi="${String(solution)}"]`).click();
-      await page.getByRole('button', { name: 'Prüfen' }).click();
-    } else if (Array.isArray(solution) && solution.every((v) => typeof v === 'number')) {
-      // Akkord greifen: alle Akkordtöne antippen (der vorgegebene Grundton wird ignoriert).
-      for (const midi of solution) await page.locator(`[data-midi="${String(midi)}"]`).click();
-      await page.getByRole('button', { name: 'Prüfen' }).click();
-      chords++;
-    } else if (Array.isArray(solution)) {
-      for (let left = solution.length; left > 0; left--) {
-        await page.locator('[data-correct="true"]').first().click();
-      }
-      await page.getByRole('button', { name: 'Prüfen' }).click();
-      sequences++;
-    } else {
-      await page.locator('[data-correct="true"]').click();
-    }
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
-    await next.click();
+    const kind = await answerCurrent(page);
+    if (kind === 'chord') chords++;
+    if (kind === 'sequence') sequences++;
   }
   await expect(summaryHeading(page)).toBeVisible();
   return { chords, sequences };

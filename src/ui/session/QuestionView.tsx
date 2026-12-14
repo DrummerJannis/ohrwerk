@@ -10,7 +10,13 @@ import {
   type Slot,
   type SlotResult,
 } from '@/exercises/runner/session';
+import {
+  answerRhythm,
+  cellFitsAt,
+  type RhythmDictationQuestion,
+} from '@/exercises/rhythm/dictation';
 import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
+import { nextSlot } from '@/theory/rhythm';
 import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
@@ -23,6 +29,8 @@ import { keyboardViewOf } from './keyboard-view';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
+import { RhythmBuilder } from './RhythmBuilder';
+import { Notation } from '@/ui/notation/Notation';
 
 /** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
 function answerKeys(answer: unknown): number[] {
@@ -85,6 +93,8 @@ export function QuestionView({
     [mode, logic, config, q, labeler, exercise],
   );
   const solution = useMemo(() => logic.solution(q), [logic, q]);
+  const questionScore = useMemo(() => logic.notation?.(q) ?? null, [logic, q]);
+  const rhythmQ = mode === 'rhythm' ? (q as RhythmDictationQuestion) : null;
   const [debug] = useState(isDebug);
 
   const [helps, setHelps] = useState<Helps>(NO_HELPS);
@@ -221,7 +231,9 @@ export function QuestionView({
           ? chain.length === chainLength
           : mode === 'melody'
             ? selectedKeys.length === melodyLength
-            : false;
+            : mode === 'rhythm' && rhythmQ
+              ? answerRhythm(rhythmQ, chain) !== null
+              : false;
 
   /**
    * Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt).
@@ -248,7 +260,20 @@ export function QuestionView({
     if (mode === 'chord' && chordKeys.length > 0) submit([...chordKeys].sort((a, b) => a - b));
     if (mode === 'sequence' && chain.length === chainLength) submit(chain);
     if (mode === 'melody' && selectedKeys.length === melodyLength) submit([...selectedKeys]);
-  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, submit]);
+    if (mode === 'rhythm' && rhythmQ && answerRhythm(rhythmQ, chain) !== null) submit([...chain]);
+  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, rhythmQ, submit]);
+
+  /** Rhythmus: Baustein anhängen, wenn er an die nächste Stelle passt. */
+  const addCell = useCallback(
+    (id: string) => {
+      if (!rhythmQ) return;
+      setChain((cells) => {
+        const next = nextSlot(rhythmQ.rhythm.meter, cells, rhythmQ.rhythm.bars.length);
+        return next && cellFitsAt(rhythmQ.rhythm.meter, next.index, id) ? [...cells, id] : cells;
+      });
+    },
+    [rhythmQ],
+  );
 
   // Tastenkürzel.
   useEffect(() => {
@@ -281,7 +306,7 @@ export function QuestionView({
         return;
       }
       if (answered) return;
-      if (event.key === 'Backspace' && mode === 'sequence') {
+      if (event.key === 'Backspace' && (mode === 'sequence' || mode === 'rhythm')) {
         event.preventDefault();
         setChain((c) => c.slice(0, -1));
         return;
@@ -296,6 +321,7 @@ export function QuestionView({
       if (!choice) return;
       event.preventDefault();
       if (mode === 'choice') submit(choice.value);
+      else if (mode === 'rhythm') addCell(choice.value);
       else if (mode === 'sequence') {
         setChain((c) => (c.length < chainLength ? [...c, choice.value] : c));
       }
@@ -303,6 +329,7 @@ export function QuestionView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    addCell,
     answered,
     check,
     chainLength,
@@ -333,6 +360,17 @@ export function QuestionView({
     >
       <div className="flex flex-col items-center gap-4 text-center">
         <p className="text-lg font-medium text-balance sm:text-xl">{labeler.prompt(exercise, q)}</p>
+        {questionScore ? (
+          <Notation
+            score={questionScore}
+            label={t('session.noteImage')}
+            className="w-full max-w-lg"
+            {...(questionScore.bars.reduce((n, b) => n + b.notes.length, 0) <= 1
+              ? // Einzelne Note groß, damit sie gut lesbar ist.
+                { width: questionScore.clef === 'rhythm' ? 150 : 250, scale: 1.4 }
+              : {})}
+          />
+        ) : null}
         {slot.retryOf !== null ? (
           <span className="rounded-full bg-warning-soft px-3 py-0.5 text-xs font-medium text-warning">
             {t('session.retry')}
@@ -463,6 +501,22 @@ export function QuestionView({
             result
               ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }
               : null
+          }
+        />
+      ) : null}
+
+      {mode === 'rhythm' && rhythmQ ? (
+        <RhythmBuilder
+          meter={rhythmQ.rhythm.meter}
+          bars={rhythmQ.rhythm.bars.length}
+          palette={rhythmQ.palette}
+          cells={chain}
+          onAdd={addCell}
+          onUndo={() => setChain((c) => c.slice(0, -1))}
+          labelOf={(id) => labeler.choice(exercise, id, q)}
+          review={result ? (logic.review?.(q, result.answer) ?? null) : null}
+          debugNext={
+            debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
           }
         />
       ) : null}

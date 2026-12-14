@@ -615,11 +615,15 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 - [ ] Tap-Eingabe (Leertaste, große Touch-Fläche, später MIDI-Pad) mit exakter Audio-Zeit
 - [ ] Latenz-Assistent (8–16 Klicks), Speicherung pro Eingabeart
-- [ ] Rhythmus-Generator je Taktart/Stufe mit Tests; Quantisierung und Alignment mit Toleranzfenster (Tests)
-- [ ] Notation mit VexFlow (lazy): Rhythmus einzeilig, Violin- und Bassschlüssel
-- [ ] `rhythm.dictation` (Bausteine und Tappen), `rhythm.meter` (inkl. ohne Betonung), `rhythm.tempo` (±5 %), `rhythm.tempoMemory`, `rhythm.subdivision`, `rhythm.swing`, `rhythm.polyrhythm` (erkennen und mit zwei Tasten tappen), `rhythm.timing` (Mittelwert, Streuung, eilt/schleppt als Grafik)
-- [ ] Kurs „Rhythmus“ (26 Einheiten) mit Springen-Tests für Einheiten und Abschnitte
-- [ ] `theory.rhythm`, `theory.staff` und Kurs „Musiklehre“ Einheiten 4–6, 8, 9
+- [x] Rhythmus-Generator je Taktart/Stufe mit Tests (D-070)
+- [ ] Quantisierung und Alignment mit Toleranzfenster (Tests)
+- [x] Notation mit VexFlow (lazy): Rhythmus einzeilig, Violin- und Bassschlüssel (D-069)
+- [x] `rhythm.dictation` mit Bausteinen
+- [ ] `rhythm.dictation` mit Tappen, `rhythm.meter` (inkl. ohne Betonung), `rhythm.tempo` (±5 %), `rhythm.tempoMemory`, `rhythm.subdivision`, `rhythm.swing`, `rhythm.polyrhythm` (erkennen und mit zwei Tasten tappen), `rhythm.timing` (Mittelwert, Streuung, eilt/schleppt als Grafik)
+- [ ] Kurs „Rhythmus“ (26 Einheiten) mit Springen-Tests für Einheiten und Abschnitte (13 von 26 nach 7a)
+- [x] `theory.rhythm`, `theory.staff` und Kurs „Musiklehre“ Einheiten 4–6, 8, 9 (D-071)
+
+**Zwischenstand 7a (14.12.2026):** Notenbild, Rhythmusdiktat mit Bausteinen, Notenlesen. 969 Unit-Tests (neu u. a. Ticks, Bausteine und Plätze aller 15 Taktarten, Bewertung nach dem Klang mit Haltebögen, Teilpunkte je Platz, Rhythmus-Generator mit Eigenschaftstests über 300 Seeds in einfachen, zusammengesetzten und ungeraden Takten, jede Diktatstufe mit ihren Bausteinen, Notenbild-Modell mit Balken, N-tolen und Haltebögen, Vertragstest für `rhythm.dictation`, `theory.rhythm` und `theory.staff`, Beschriftungen, Kurs-Vertragstest), 49 Audio-Tests (neu: Einzähler genau ein Takt, Pause bleibt still, Diktat mit Puls in 4/4, 3/4 und 6/8), 80 E2E-Tests (je 40, neu: Rhythmusdiktat mit Zurück, falscher Antwort und Lösung im Notenbild, Springen-Test Notenlesen im Violin- und Bassschlüssel). Kurse: „Rhythmus“ 13 von 26 Einheiten, „Musiklehre“ 9 von 22. Haupt-JS 129 KB gzip, Notenbild 476 KB gzip (nachgeladen). Entscheidungen D-069 bis D-071.
 
 ### Phase 8 – Kurs „Melodiediktat“, Musiklehre komplett
 

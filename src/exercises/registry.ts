@@ -24,6 +24,9 @@ import { harmonyBassline, harmonyDictation, harmonyTopline } from './harmony/lin
 import { harmonyProgression } from './harmony/progression';
 import { theoryKeys } from './theory/keys';
 import { byEarMelody } from './by-ear/melody';
+import { rhythmDictation } from './rhythm/dictation';
+import { theoryRhythm } from './theory/rhythm';
+import { theoryStaff } from './theory/staff';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 
 /** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
@@ -38,6 +41,8 @@ const EXERCISES: readonly AnyExercise[] = [
   pitchIntonation,
   pitchAbsolute,
   theoryKeys,
+  theoryRhythm,
+  theoryStaff,
   chordQuality,
   chordInversion,
   chordOuterVoice,
@@ -56,6 +61,7 @@ const EXERCISES: readonly AnyExercise[] = [
   harmonyChromatic,
   harmonyModulation,
   byEarMelody,
+  rhythmDictation,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

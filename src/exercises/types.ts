@@ -1,6 +1,7 @@
 import type { Musical } from '@/audio/plan';
 import type { PitchedVoice } from '@/audio/types';
 import type { Rng } from '@/generators/rng';
+import type { Score } from '@/theory/notation';
 
 /** Kennung eines Übungstyps, z. B. `interval.identify`. */
 export type ExerciseId = string;
@@ -76,9 +77,9 @@ export interface Evaluation {
 /**
  * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
  * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
- * `melody`: Tasten der Reihe nach (eine Melodie nachspielen).
+ * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen.
  */
-export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody';
+export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.
@@ -104,6 +105,10 @@ export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknow
   playback(q: Q): Playback;
   /** „Deine Antwort“ hörbar machen; null, wenn das nicht sinnvoll ist. */
   answerPlayback(q: Q, a: A): Musical | null;
+  /** Notenbild zur Frage (z. B. Notenlesen). */
+  notation?(q: Q): Score | null;
+  /** Nach der Antwort: Notenbild der Lösung und der Antwort (z. B. Rhythmusdiktat). */
+  review?(q: Q, a: unknown): { solution: Score; answer: Score | null } | null;
   /** Ähnlichkeit zweier Karten (0–1) für Kontrastpaare und „verwandte“ Karten. */
   similarity(a: ItemKey, b: ItemKey): number;
   /** Reaktionszeit in ms, unter der eine richtige Antwort als „schnell“ gilt. */

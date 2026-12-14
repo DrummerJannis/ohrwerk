@@ -67,5 +67,8 @@ export default defineConfig({
   build: {
     target: 'es2022',
     sourcemap: true,
+    // VexFlow samt eingebetteter Notenschrift (Bravura, Academico) ist ein eigener, nachgeladener
+    // Teil von gut 1 MB. Er wird nur geladen, wenn ein Notenbild gebraucht wird.
+    chunkSizeWarningLimit: 1100,
   },
 });

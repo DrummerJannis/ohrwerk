@@ -124,7 +124,7 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
 });
 
 describe('Kurse aus Phase 4', () => {
-  it('Tonhöhe, Absolutes Gehör und Musiklehre (Einheiten 1–3 und 7)', () => {
+  it('Tonhöhe, Absolutes Gehör und Musiklehre (Einheiten 1–9, Phase 4 und 7)', () => {
     const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
     expect(titles('pitch')).toHaveLength(10);
     expect(titles('absolute')).toHaveLength(12);
@@ -132,7 +132,12 @@ describe('Kurse aus Phase 4', () => {
       'Weiße Tasten',
       'Schwarze Tasten',
       'Ganz- und Halbtonschritte',
+      'Notenwerte und Pausen',
+      'Takt und Taktarten',
+      'Violinschlüssel',
       'Die Durtonleiter',
+      'Bassschlüssel',
+      'Hilfslinien und Oktaven',
     ]);
     expect(COURSES.find((c) => c.id === 'absolute')?.core).toBe(false);
   });

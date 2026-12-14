@@ -16,6 +16,27 @@ import {
   toast,
 } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { Notation } from '@/ui/notation/Notation';
+import { noteScore, rhythmScore } from '@/theory/notation';
+
+const SAMPLE_RHYTHM = rhythmScore({
+  meter: '4/4',
+  bars: [
+    ['q', '88', 't888', '81616'],
+    ['q.8', '8.16', '88~'],
+    ['q', 'q5', '16r161616', 'qr'],
+    ['8q8', 'h'],
+  ],
+});
+const SAMPLE_COMPOUND = rhythmScore({
+  meter: '6/8',
+  bars: [
+    ['c.q8', 'c.888'],
+    ['c.8.168', 'c.q.'],
+  ],
+});
+const SAMPLE_TREBLE = noteScore('treble', 84);
+const SAMPLE_BASS = noteScore('bass', 36);
 
 const SWATCHES = [
   ['canvas', 'bg-canvas'],
@@ -56,6 +77,17 @@ export function DesignPage() {
               </li>
             ))}
           </ul>
+        </Card>
+
+        <Card title={t('design.notation')}>
+          <div className="flex flex-col gap-4">
+            <Notation score={SAMPLE_RHYTHM} label={t('design.notationRhythm')} />
+            <Notation score={SAMPLE_COMPOUND} label={t('design.notationRhythm')} />
+            <div className="flex gap-4">
+              <Notation score={SAMPLE_TREBLE} label={t('design.notationTreble')} width={140} />
+              <Notation score={SAMPLE_BASS} label={t('design.notationBass')} width={140} />
+            </div>
+          </div>
         </Card>
 
         <Card title={t('design.buttons')}>

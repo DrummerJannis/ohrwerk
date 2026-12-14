@@ -5,6 +5,8 @@ import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicin
 import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { degreeSequence } from '@/exercises/degrees/sequence';
 import { byEarMelody, melodyWithChord } from '@/exercises/by-ear/melody';
+import { rhythmDictation } from '@/exercises/rhythm/dictation';
+import { rhythmMusical } from '@/exercises/rhythm/shared';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
@@ -452,5 +454,45 @@ describe('Harmonik (Phase 6c)', () => {
     expect(hasNaN(buffer)).toBe(false);
     expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
     expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+  });
+});
+
+describe('Rhythmus (Phase 7)', () => {
+  it('Einzähler genau ein Takt, Pause bleibt still, Einsätze auf den Punkt', async () => {
+    // 4/4 bei 120: Einzähler 0–2 s, dann Viertelpause, Viertel, zwei Achtel, Viertel.
+    const rhythm = { meter: '4/4', bars: [['qr', 'q', '88', 'q']] };
+    const plan = render(rhythmMusical(rhythm, { pulse: false }), { tempo: 120 });
+    const buffer = await renderOffline(plan.duration + 0.5, playPlan(plan, 0.1));
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+    // Der Plan selbst: Einsätze auf die Millisekunde (Einzähler 0–1,5 s, Rhythmus ab 2 s).
+    expect(plan.events.map((e) => e.at)).toEqual([0, 0.5, 1, 1.5, 2.5, 3, 3.25, 3.5]);
+    // Im Klang: vier Klicks, dann Stille während der Viertelpause, dann der erste Ton.
+    const found = onsets(buffer, 0.01).map((t) => t - 0.1 - LIMITER_DELAY);
+    [0, 0.5, 1, 1.5, 2.5].forEach((expected, i) => {
+      expect(Math.abs((found[i] ?? -1) - expected)).toBeLessThan(0.003);
+    });
+    const silent = peak(buffer, 0.1 + LIMITER_DELAY + 1.75, 0.1 + LIMITER_DELAY + 2.45);
+    expect(silent).toBeLessThan(0.002);
+  });
+
+  it('Diktat mit Puls und Einzähler bleibt sauber (alle Taktarten der Prüfungsstufe)', async () => {
+    for (const meter of ['4/4', '3/4', '6/8']) {
+      const q = rhythmDictation.generate(
+        {
+          items: ['rdict:exam'],
+          voices: ['piano'],
+          register: 'normal',
+          params: { meters: [meter], bars: 2 },
+        },
+        createRng(4),
+      );
+      const playback = rhythmDictation.playback(q);
+      const plan = render(playback.main, { tempo: playback.tempo });
+      const buffer = await renderOffline(plan.duration + 0.5, playPlan(plan));
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+    }
   });
 });

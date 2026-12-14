@@ -6,6 +6,9 @@ import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
 import { harmonyBassline, harmonyDictation } from '@/exercises/harmony/lines';
 import { harmonyProgression } from '@/exercises/harmony/progression';
+import { rhythmDictation } from '@/exercises/rhythm/dictation';
+import { theoryRhythm } from '@/exercises/theory/rhythm';
+import { theoryStaff } from '@/exercises/theory/staff';
 import {
   chordSymbol,
   intervalLabel,
@@ -113,5 +116,49 @@ describe('Harmonik-Beschriftungen', () => {
     );
     expect(roman.solution('byEar.melody', q)).toMatch(/^Stufen \d – \d – \d in C-Dur: c¹ – /);
     expect(roman.answer('byEar.melody', q, [62, 64])).toBe('d¹ – e¹');
+  });
+
+  it('Rhythmus, Notenwerte und Notenlesen', () => {
+    expect(roman.item('rdict:triplet')).toBe('Rhythmusdiktat: Achteltriolen');
+    expect(roman.item('trhy:value:q.')).toBe('Notenwert: Punktierte Viertel');
+    expect(roman.item('trhy:rest:8')).toBe('Pause: Achtelpause');
+    expect(roman.item('trhy:ratio:h:8')).toBe('Achtel in einer Halben');
+    expect(roman.item('trhy:meter:6/8')).toBe('Taktart 6/8');
+    expect(roman.item('trhy:missing:16')).toBe('Fehlender Wert: Sechzehntel');
+    expect(roman.item('staff:name:treble:60')).toBe('c¹ im Violinschlüssel');
+    expect(roman.item('staff:octave:bass:36')).toBe('C im Bassschlüssel, mit Oktave');
+
+    const d = rhythmDictation.example('rdict:eighth');
+    expect(roman.prompt('rhythm.dictation', d)).toMatch(
+      /^Hör zu und bau den Rhythmus aus Bausteinen nach \((2\/4|3\/4|4\/4), 2 Takte\)\.$/,
+    );
+    expect(roman.choice('rhythm.dictation', 't8r88', d)).toBe(
+      'Triole: Achtelpause, Achtel, Achtel',
+    );
+    expect(roman.choice('rhythm.dictation', '88~', d)).toBe('Achtel, Achtel (gebunden)');
+    expect(roman.choice('rhythm.dictation', '8t16', d)).toBe(
+      'Achtel, Triole: Sechzehntel, Sechzehntel, Sechzehntel',
+    );
+    expect(roman.answer('rhythm.dictation', d, ['q'])).toBe('');
+
+    const ratio = theoryRhythm.example('trhy:ratio:q.:8');
+    expect(roman.prompt('theory.rhythm', ratio)).toBe(
+      'Wie viele Achtel passen in eine punktierte Viertel?',
+    );
+    expect(roman.solution('theory.rhythm', ratio)).toBe(
+      '3 Achtel passen in eine punktierte Viertel.',
+    );
+    const rest = theoryRhythm.example('trhy:rest:h');
+    expect(roman.choice('theory.rhythm', 'h', rest)).toBe('Halbe Pause');
+    const meter = theoryRhythm.example('trhy:meter:6/8');
+    expect(roman.solution('theory.rhythm', meter)).toBe('6/8: zwei Gruppen aus je drei Achteln');
+
+    const staff = theoryStaff.example('staff:name:treble:71');
+    expect(roman.prompt('theory.staff', staff)).toBe('Wie heißt diese Note?');
+    expect(roman.choice('theory.staff', '11', staff)).toBe('H');
+    expect(roman.solution('theory.staff', staff)).toBe('h¹');
+    const octave = theoryStaff.example('staff:octave:treble:84');
+    expect(roman.choice('theory.staff', '72', octave)).toBe('c²');
+    expect(roman.answer('theory.staff', octave, '72')).toBe('c²');
   });
 });

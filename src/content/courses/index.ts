@@ -6,6 +6,7 @@ import { degreesCourse } from './degrees';
 import { harmonyCourse } from './harmony';
 import { intervalsCourse } from './intervals';
 import { pitchCourse } from './pitch';
+import { rhythmCourse } from './rhythm';
 import { scalesCourse } from './scales';
 import { theoryCourse } from './theory';
 
@@ -23,4 +24,5 @@ export const COURSES: readonly CourseDef[] = [
   degreesCourse,
   harmonyCourse,
   byEarCourse,
+  rhythmCourse,
 ];
