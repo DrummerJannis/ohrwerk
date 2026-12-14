@@ -60,22 +60,12 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  deploy:
-    name: Auf GitHub Pages veröffentlichen
+  pages-build:
+    name: Für GitHub Pages bauen
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    concurrency:
-      group: pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v5
 
@@ -91,11 +81,28 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
 
-      - uses: actions/configure-pages@v5
-
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
+
+  # Eigener Job, damit das hochgeladene Artefakt sicher sichtbar ist
+  # (im selben Job fand deploy-pages es gelegentlich noch nicht).
+  deploy:
+    name: Auf GitHub Pages veröffentlichen
+    needs: pages-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/configure-pages@v5
 
       - id: deployment
         uses: actions/deploy-pages@v4
