@@ -1,0 +1,94 @@
+import { Check, Delete, X } from 'lucide-react';
+import { t } from '@/content/i18n';
+import { Button } from '@/ui/components';
+import { cx } from '@/ui/cx';
+import { ChoiceAnswer, type Choice } from './ChoiceAnswer';
+
+export interface ChainAnswerProps {
+  choices: readonly Choice[];
+  length: number;
+  values: readonly string[];
+  onAdd: (value: string) => void;
+  onUndo: () => void;
+  /** Nach der Antwort: erwartete Schritte. */
+  expected: readonly string[] | null;
+  labelOf: (value: string) => string;
+  debugNext?: string | null;
+}
+
+/** Intervallketten: Schritt für Schritt benennen, mit Zurück. */
+export function ChainAnswer({
+  choices,
+  length,
+  values,
+  onAdd,
+  onUndo,
+  expected,
+  labelOf,
+  debugNext = null,
+}: ChainAnswerProps) {
+  const full = values.length >= length;
+  return (
+    <div className="flex flex-col gap-4">
+      <div>
+        <div className="mb-2 flex items-center justify-between gap-3">
+          <h3 className="text-sm font-medium text-muted">{t('session.chainSlots')}</h3>
+          {expected ? null : (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Delete />}
+              onClick={onUndo}
+              disabled={values.length === 0}
+              aria-keyshortcuts="Backspace"
+            >
+              {t('session.chainUndo')}
+            </Button>
+          )}
+        </div>
+        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {Array.from({ length }, (_, i) => {
+            const value = values[i];
+            const want = expected?.[i];
+            const right = expected !== null && value === want;
+            const wrong = expected !== null && value !== want;
+            return (
+              <li
+                key={i}
+                aria-label={t('session.chainEmpty', { number: i + 1 })}
+                className={cx(
+                  'flex min-h-14 flex-col items-center justify-center rounded-control border px-1 text-center text-sm',
+                  right && 'border-success bg-success-soft text-success',
+                  wrong && 'border-danger bg-danger-soft text-danger',
+                  !expected && value !== undefined && 'border-accent bg-accent-soft font-medium',
+                  !expected && value === undefined && 'border-dashed border-border text-muted',
+                )}
+              >
+                <span className="flex items-center gap-1">
+                  {right ? <Check aria-hidden="true" className="size-3.5" /> : null}
+                  {wrong ? <X aria-hidden="true" className="size-3.5" /> : null}
+                  {value !== undefined
+                    ? labelOf(value)
+                    : t('session.chainEmpty', { number: i + 1 })}
+                </span>
+                {wrong && want !== undefined ? (
+                  <span className="text-xs text-fg">{labelOf(want)}</span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      {expected ? null : (
+        <ChoiceAnswer
+          label={t('session.answers')}
+          choices={choices}
+          onChoose={(value) => {
+            if (!full) onAdd(value);
+          }}
+          debugCorrect={debugNext}
+        />
+      )}
+    </div>
+  );
+}

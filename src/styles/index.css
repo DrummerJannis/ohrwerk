@@ -134,3 +134,21 @@
 .ohrwerk-toast {
   animation: ohrwerk-fade-up 180ms ease-out;
 }
+
+.ohrwerk-enter {
+  animation: ohrwerk-fade-up 220ms ease-out;
+}
+
+@keyframes ohrwerk-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+
+.ohrwerk-pop {
+  animation: ohrwerk-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}

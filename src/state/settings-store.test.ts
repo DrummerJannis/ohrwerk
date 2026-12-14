@@ -3,6 +3,7 @@ import {
   clampA4Setting,
   clampFontScale,
   clampVolume,
+  currentSettings,
   DEFAULT_SETTINGS,
   sanitizeSettings,
   SETTINGS_STORAGE_KEY,
@@ -32,7 +33,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(2);
+    expect(stored.version).toBe(3);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -99,5 +100,21 @@ describe('Einstellungen', () => {
     expect(useSettings.getState().a4).toBe(440);
     expect(useSettings.getState().defaultVoice).toBe('piano');
     expect(useSettings.getState().noteNaming).toBe('solfege');
+  });
+
+  it('speichert Tagesziel und „Automatisch weiter“ und übernimmt Backups', () => {
+    const s = useSettings.getState();
+    expect(s.dailyGoal).toBe(2);
+    expect(s.autoAdvance).toBe(true);
+    s.setDailyGoal(5);
+    s.setAutoAdvance(false);
+    expect(useSettings.getState()).toMatchObject({ dailyGoal: 5, autoAdvance: false });
+    expect(sanitizeSettings({ dailyGoal: 4, autoAdvance: 'ja' })).toMatchObject({
+      dailyGoal: 2,
+      autoAdvance: true,
+    });
+    useSettings.getState().replaceAll({ theme: 'light', dailyGoal: 3, a4: 9999 });
+    expect(useSettings.getState()).toMatchObject({ theme: 'light', dailyGoal: 3, a4: 466 });
+    expect(currentSettings()).not.toHaveProperty('setTheme');
   });
 });

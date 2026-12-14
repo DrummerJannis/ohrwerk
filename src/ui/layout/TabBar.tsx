@@ -18,7 +18,7 @@ export function TabBar() {
               end={end}
               className={({ isActive }) =>
                 cx(
-                  'flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150',
+                  'flex min-h-16 flex-col items-center justify-center gap-1 px-0.5 text-center text-[0.6875rem] leading-tight font-medium hyphens-auto transition-colors duration-150',
                   isActive ? 'text-accent' : 'text-muted hover:text-fg',
                 )
               }

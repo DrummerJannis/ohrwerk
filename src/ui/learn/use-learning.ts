@@ -1,0 +1,101 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { useMemo } from 'react';
+import { db, type DailyRecord, type LessonResultRecord } from '@/data/db';
+import { courseState, type CourseState, type ProgressMap } from '@/learning/courses/progress';
+import { recommend, type Recommendation } from '@/learning/courses/recommend';
+import type { CourseDef, UnitProgressData } from '@/learning/courses/types';
+import { computeStreak, dayKey, type Streak } from '@/learning/streak';
+import { availableUnits, courseById, unitLessons, visibleCourses } from './catalog';
+
+/** Fortschritt aller Einheiten (live aus der Datenbank); undefined, solange er lädt. */
+export function useProgress(): ProgressMap | undefined {
+  const rows = useLiveQuery(() => db.unitProgress.toArray(), []);
+  return useMemo(
+    () => (rows ? new Map(rows.map((r: UnitProgressData) => [r.unitId, r])) : undefined),
+    [rows],
+  );
+}
+
+function isDoneFactory(progress: ProgressMap) {
+  return (ref: { course: string; unit: string }) =>
+    progress.get(`${ref.course}.${ref.unit}`)?.completedAt != null;
+}
+
+export function buildCourseState(course: CourseDef, progress: ProgressMap): CourseState {
+  return courseState(
+    course,
+    availableUnits(course),
+    progress,
+    (i) => unitLessons(course, i).map(({ id, kind, title }) => ({ id, kind, title })),
+    isDoneFactory(progress),
+  );
+}
+
+export function useCourseState(course: CourseDef | null): CourseState | undefined {
+  const progress = useProgress();
+  return useMemo(
+    () => (course && progress ? buildCourseState(course, progress) : undefined),
+    [course, progress],
+  );
+}
+
+export function useCourseStates(): CourseState[] | undefined {
+  const progress = useProgress();
+  return useMemo(
+    () => (progress ? visibleCourses().map((c) => buildCourseState(c, progress)) : undefined),
+    [progress],
+  );
+}
+
+/** Empfehlung „Weiter lernen“ (undefined während des Ladens, null wenn alles geschafft). */
+export function useRecommendation():
+  { recommendation: Recommendation | null; states: CourseState[] } | undefined {
+  const progress = useProgress();
+  const last = useLiveQuery(async () => {
+    const map = new Map<string, number>();
+    await db.lessonResults.orderBy('at').each((r) => {
+      map.set(r.courseId, r.at);
+    });
+    return map;
+  }, []);
+  return useMemo(() => {
+    if (!progress || !last) return undefined;
+    const states = visibleCourses().map((c) => buildCourseState(c, progress));
+    const recommendation = recommend(
+      states.map((state) => ({ state, lastActivity: last.get(state.course.id) ?? null })),
+    );
+    return { recommendation, states };
+  }, [progress, last]);
+}
+
+export interface TodayInfo {
+  today: DailyRecord;
+  streak: Streak;
+}
+
+/** Heutige Statistik und Streak (Tage mit mindestens einer Lektion). */
+export function useToday(): TodayInfo | undefined {
+  const days = useLiveQuery(() => db.daily.toArray(), []);
+  return useMemo(() => {
+    if (!days) return undefined;
+    const key = dayKey(new Date());
+    const today = days.find((d) => d.day === key) ?? {
+      day: key,
+      seconds: 0,
+      questions: 0,
+      correct: 0,
+      lessons: 0,
+    };
+    const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
+    return { today, streak: computeStreak(active, key) };
+  }, [days]);
+}
+
+export function useRecentLessons(limit: number): LessonResultRecord[] | undefined {
+  return useLiveQuery(
+    () => db.lessonResults.orderBy('at').reverse().limit(limit).toArray(),
+    [limit],
+  );
+}
+
+export { courseById };

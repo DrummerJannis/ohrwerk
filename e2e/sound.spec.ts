@@ -33,7 +33,8 @@ test.describe('Sound-Check', () => {
     consoleErrors,
   }) => {
     await page.goto('./');
-    await mainNav(page).getByRole('link', { name: 'Sound-Check' }).click();
+    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
+    await page.getByRole('link', { name: 'Sound-Check', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Sound-Check' })).toBeFocused();
     await expect(page.getByRole('dialog', { name: 'Ton einschalten' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Alles stoppen' })).toBeDisabled();

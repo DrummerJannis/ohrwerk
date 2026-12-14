@@ -1,0 +1,162 @@
+import { dayKey } from '@/learning/streak';
+import type { UnitProgressData } from '@/learning/courses/types';
+import {
+  db,
+  seedMnemonics,
+  type AttemptRecord,
+  type DailyRecord,
+  type LessonResultRecord,
+  type MnemonicRecord,
+  type SessionRecord,
+  type SessionType,
+} from './db';
+
+/** Längste Sitzungsdauer, die als Übungszeit zählt (vergessene offene Tabs). */
+export const MAX_SESSION_MS = 60 * 60 * 1000;
+
+function emptyDay(day: string): DailyRecord {
+  return { day, seconds: 0, questions: 0, correct: 0, lessons: 0 };
+}
+
+async function bumpDaily(day: string, change: Partial<Omit<DailyRecord, 'day'>>): Promise<void> {
+  const current = (await db.daily.get(day)) ?? emptyDay(day);
+  await db.daily.put({
+    day,
+    seconds: current.seconds + (change.seconds ?? 0),
+    questions: current.questions + (change.questions ?? 0),
+    correct: current.correct + (change.correct ?? 0),
+    lessons: current.lessons + (change.lessons ?? 0),
+  });
+}
+
+export interface SessionMeta {
+  type: SessionType;
+  courseId?: string | null;
+  unitId?: string | null;
+  lessonId?: string | null;
+}
+
+export async function startSession(meta: SessionMeta, now = Date.now()): Promise<number> {
+  const id = await db.sessions.add({
+    type: meta.type,
+    courseId: meta.courseId ?? null,
+    unitId: meta.unitId ?? null,
+    lessonId: meta.lessonId ?? null,
+    startedAt: now,
+    endedAt: null,
+    durationMs: 0,
+    questions: 0,
+    correct: 0,
+    accuracy: null,
+    passed: null,
+  });
+  if (id === undefined) throw new Error('Sitzung konnte nicht gespeichert werden');
+  return id;
+}
+
+export type AttemptInput = Omit<AttemptRecord, 'id' | 'day'>;
+
+/** Speichert einen Versuch und zählt ihn in die Tagesstatistik. */
+export async function recordAttempt(input: AttemptInput): Promise<void> {
+  const day = dayKey(new Date(input.at));
+  await db.transaction('rw', db.attempts, db.daily, async () => {
+    await db.attempts.add({ ...input, day });
+    await bumpDaily(day, { questions: 1, correct: input.correct ? 1 : 0 });
+  });
+}
+
+export interface SessionOutcome {
+  questions: number;
+  correct: number;
+  accuracy: number | null;
+  passed: boolean | null;
+}
+
+/** Schließt eine Sitzung ab (auch abgebrochene) und schreibt die Übungszeit gut. */
+export async function finishSession(
+  id: number,
+  outcome: SessionOutcome,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.sessions, db.daily, async () => {
+    const session = await db.sessions.get(id);
+    if (session?.endedAt !== null) return;
+    const durationMs = Math.min(MAX_SESSION_MS, Math.max(0, now - session.startedAt));
+    await db.sessions.update(id, { ...outcome, endedAt: now, durationMs });
+    await bumpDaily(dayKey(new Date(now)), { seconds: Math.round(durationMs / 1000) });
+  });
+}
+
+export type LessonResultInput = Omit<LessonResultRecord, 'id' | 'day'>;
+
+/**
+ * Speichert ein Lektionsergebnis samt Fortschritt der Einheit(en) in einem Schritt.
+ * Jede beendete Lektion zählt fürs Tagesziel, bestanden oder nicht.
+ */
+export async function recordLessonResult(
+  result: LessonResultInput,
+  progress: readonly UnitProgressData[],
+): Promise<void> {
+  const day = dayKey(new Date(result.at));
+  await db.transaction('rw', db.lessonResults, db.unitProgress, db.daily, async () => {
+    await db.lessonResults.add({ ...result, day });
+    if (progress.length > 0) await db.unitProgress.bulkPut([...progress]);
+    await bumpDaily(day, { lessons: 1 });
+  });
+}
+
+// ── Eselsbrücken ─────────────────────────────────────────────────────────────
+
+export type MnemonicInput = Pick<MnemonicRecord, 'interval' | 'direction' | 'title' | 'note'>;
+
+export async function addMnemonic(input: MnemonicInput, now = Date.now()): Promise<number> {
+  const id = await db.mnemonics.add({
+    ...input,
+    title: input.title.trim(),
+    note: input.note.trim(),
+    song: null,
+    preinstalled: false,
+    createdAt: now,
+  });
+  if (id === undefined) throw new Error('Eselsbrücke konnte nicht gespeichert werden');
+  return id;
+}
+
+export async function updateMnemonic(
+  id: number,
+  change: Pick<MnemonicRecord, 'title' | 'note'>,
+): Promise<void> {
+  await db.mnemonics.update(id, { title: change.title.trim(), note: change.note.trim() });
+}
+
+export async function deleteMnemonic(id: number): Promise<void> {
+  await db.mnemonics.delete(id);
+}
+
+/** Stellt gelöschte vorinstallierte Eselsbrücken wieder her (eigene bleiben unberührt). */
+export async function restoreMnemonicSeeds(now = Date.now()): Promise<number> {
+  return db.transaction('rw', db.mnemonics, async () => {
+    const existing = await db.mnemonics.toArray();
+    const has = new Set(existing.map((m) => `${m.interval}:${m.direction}:${m.title}`));
+    const missing = seedMnemonics(now).filter(
+      (m) => !has.has(`${m.interval}:${m.direction}:${m.title}`),
+    );
+    if (missing.length > 0) await db.mnemonics.bulkAdd(missing);
+    return missing.length;
+  });
+}
+
+// ── Speicher ─────────────────────────────────────────────────────────────────
+
+/** Bittet den Browser, die Daten nicht automatisch zu löschen (D-015). */
+export async function requestPersistentStorage(): Promise<boolean> {
+  try {
+    if (typeof navigator === 'undefined' || !('storage' in navigator)) return false;
+    if (await navigator.storage.persisted()) return true;
+    return await navigator.storage.persist();
+  } catch {
+    return false;
+  }
+}
+
+export type { SessionRecord };

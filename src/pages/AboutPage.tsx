@@ -46,6 +46,7 @@ export function AboutPage() {
             <li>{t('about.assetsIcons')}</li>
             <li>{t('about.assetsPiano')}</li>
             <li>{t('about.assetsSynths')}</li>
+            <li>{t('about.assetsSongs')}</li>
             <li>{t('about.assetsFonts')}</li>
           </ul>
         </Card>

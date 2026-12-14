@@ -117,8 +117,8 @@ export const INTERVALS: readonly IntervalDef[] = [
   def('r12', 19, '12P', 'reine Duodezime', 'r12'),
   def('k13', 20, '13m', 'kleine Tredezime', 'k13'),
   def('g13', 21, '13M', 'große Tredezime', 'gr13'),
-  def('k14', 22, '14m', 'kleine Septdezime', 'k14'),
-  def('g14', 23, '14M', 'große Septdezime', 'gr14'),
+  def('k14', 22, '14m', 'kleine Quartdezime', 'k14'),
+  def('g14', 23, '14M', 'große Quartdezime', 'gr14'),
   def('r15', 24, '15P', 'Doppeloktave', 'r15'),
 ];
 

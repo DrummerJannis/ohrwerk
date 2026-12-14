@@ -1,0 +1,97 @@
+import { db } from '@/data/db';
+import { recordLessonResult, requestPersistentStorage } from '@/data/repos';
+import type { SessionSummary } from '@/exercises/runner/session';
+import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
+import { applyJump, applyLessonResult } from '@/learning/courses/progress';
+import {
+  unitId,
+  type CourseDef,
+  type LessonSpec,
+  type UnitDef,
+  type UnitProgressData,
+} from '@/learning/courses/types';
+
+/** Speichert Lektionsergebnisse und Fortschritt (immer mit frischem Stand aus der Datenbank). */
+
+export interface SavedOutcome {
+  /** Diese Lektion hat die Einheit gerade abgeschlossen (Meilenstein zum ersten Mal bestanden). */
+  unitCompleted: boolean;
+}
+
+let persistRequested = false;
+
+function askPersistOnce(): void {
+  if (persistRequested) return;
+  persistRequested = true;
+  void requestPersistentStorage();
+}
+
+export async function saveLessonOutcome(input: {
+  course: CourseDef;
+  unit: UnitDef;
+  lesson: LessonSpec;
+  summary: SessionSummary;
+  sessionId: number | null;
+  now?: number;
+}): Promise<SavedOutcome> {
+  const { course, unit, lesson, summary } = input;
+  const now = input.now ?? Date.now();
+  const id = unitId(course.id, unit.slug);
+  const previous = await db.unitProgress.get(id);
+  const next = applyLessonResult(previous, course.id, unit.slug, lesson.id, summary.passed, now);
+  await recordLessonResult(
+    {
+      at: now,
+      sessionId: input.sessionId ?? 0,
+      courseId: course.id,
+      unitId: id,
+      lessonId: lesson.id,
+      title: lesson.title,
+      accuracy: summary.accuracy,
+      score: summary.score,
+      medianRtMs: summary.medianRtMs,
+      passed: summary.passed,
+    },
+    [next],
+  );
+  askPersistOnce();
+  return { unitCompleted: previous?.completedAt == null && next.completedAt !== null };
+}
+
+export async function saveJumpOutcome(input: {
+  course: CourseDef;
+  units: readonly UnitDef[];
+  test: JumpTestSpec;
+  summary: SessionSummary;
+  sessionId: number | null;
+  title: string;
+  now?: number;
+}): Promise<SavedOutcome> {
+  const { course, units, test, summary } = input;
+  const now = input.now ?? Date.now();
+  const target = units[test.to];
+  if (!target) throw new Error('Springen-Ziel fehlt');
+  let changed: UnitProgressData[] = [];
+  if (summary.passed) {
+    const rows = await db.unitProgress.where('courseId').equals(course.id).toArray();
+    const progress = new Map(rows.map((r) => [r.unitId, r]));
+    changed = applyJump(course.id, units, test.to, progress, now);
+  }
+  await recordLessonResult(
+    {
+      at: now,
+      sessionId: input.sessionId ?? 0,
+      courseId: course.id,
+      unitId: unitId(course.id, target.slug),
+      lessonId: JUMP_ID,
+      title: input.title,
+      accuracy: summary.accuracy,
+      score: summary.score,
+      medianRtMs: summary.medianRtMs,
+      passed: summary.passed,
+    },
+    changed,
+  );
+  askPersistOnce();
+  return { unitCompleted: changed.length > 0 };
+}

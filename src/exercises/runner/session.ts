@@ -1,0 +1,305 @@
+import { createRng, type Rng } from '@/generators/rng';
+import type {
+  AnyExercise,
+  BaseQuestion,
+  Evaluation,
+  ExerciseConfig,
+  ExerciseId,
+  ItemKey,
+} from '../types';
+
+/** Gezählte Hilfen pro Frage. */
+export interface Helps {
+  replays: number;
+  slower: number;
+  arpeggio: number;
+  reference: number;
+}
+
+export const NO_HELPS: Helps = { replays: 0, slower: 0, arpeggio: 0, reference: 0 };
+
+export function totalHelps(h: Helps): number {
+  return h.replays + h.slower + h.arpeggio + h.reference;
+}
+
+/** Ein Teil einer Sitzung: eine Übung mit ihrer Config. Prüfungen mischen mehrere Teile. */
+export interface SessionPart {
+  exercise: ExerciseId;
+  config: ExerciseConfig;
+  /** Gewicht je Karte (Standard 1), z. B. neue Karten häufiger. */
+  weights?: Readonly<Record<ItemKey, number>>;
+}
+
+export interface SessionSpec {
+  parts: readonly SessionPart[];
+  /** Anzahl Fragen (ohne Wiederholungen falscher Antworten). */
+  count: number;
+  seed: number;
+  /** Falsch beantwortete Fragen 3–5 Fragen später noch einmal stellen. */
+  retryWrong: boolean;
+  /** Bestehensgrenze 0–1. */
+  passAt: number;
+  /** Tempo-Lektion: richtig, aber langsamer als das Zeitziel zählt nur halb. */
+  tempo: boolean;
+  /** Zeitziel in ms; null = Schwelle der Übung. Bestimmt, was als „schnell“ gilt. */
+  rtGoalMs: number | null;
+  /** Höchstzahl „Nochmal“ pro Frage; null = unbegrenzt. */
+  maxReplays: number | null;
+  allowSlower: boolean;
+}
+
+export interface Slot {
+  exercise: ExerciseId;
+  q: BaseQuestion;
+  /** Index der ursprünglichen Frage, wenn dies eine Wiederholung ist. */
+  retryOf: number | null;
+}
+
+export interface SlotResult {
+  answer: unknown;
+  evaluation: Evaluation;
+  /** Reaktionszeit ab Ende des ersten Abspielens; null, wenn unbekannt. */
+  rtMs: number | null;
+  helps: Helps;
+  /** Schnell genug (unter dem Zeitziel bzw. der Schwelle der Übung)? */
+  fast: boolean;
+}
+
+export type SessionPhase = 'question' | 'feedback' | 'done';
+
+export interface SessionState {
+  spec: SessionSpec;
+  slots: Slot[];
+  results: (SlotResult | null)[];
+  pos: number;
+  phase: SessionPhase;
+}
+
+export type LogicLookup = (id: ExerciseId) => AnyExercise;
+
+interface Weighted {
+  item: ItemKey;
+  weight: number;
+}
+
+/**
+ * Plant, welche Karte an welcher Stelle gefragt wird: Jede Karte kommt mindestens einmal
+ * dran (wenn genug Fragen), der Rest nach Gewicht. Gleiche Karten direkt hintereinander
+ * werden nach Möglichkeit vermieden.
+ */
+export function planTargets(items: readonly Weighted[], count: number, rng: Rng): ItemKey[] {
+  const pool = items.filter((i) => i.weight > 0);
+  if (pool.length === 0 || count <= 0) return [];
+  const picked: ItemKey[] = [];
+  if (count >= pool.length) {
+    picked.push(...pool.map((i) => i.item));
+    const weights = pool.map((i) => i.weight);
+    while (picked.length < count) picked.push(rng.weighted(pool, weights).item);
+  } else {
+    const rest = [...pool];
+    while (picked.length < count && rest.length > 0) {
+      const choice = rng.weighted(
+        rest,
+        rest.map((i) => i.weight),
+      );
+      picked.push(choice.item);
+      rest.splice(rest.indexOf(choice), 1);
+    }
+  }
+  return spreadOut(rng.shuffle(picked));
+}
+
+/** Tauscht direkt aufeinanderfolgende gleiche Einträge mit späteren, wo es geht. */
+export function spreadOut<T>(seq: readonly T[]): T[] {
+  const out = [...seq];
+  for (let i = 1; i < out.length; i++) {
+    if (out[i] !== out[i - 1]) continue;
+    for (let j = i + 1; j < out.length; j++) {
+      if (out[j] !== out[i - 1]) {
+        [out[i], out[j]] = [out[j] as T, out[i] as T];
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+function partIndexFor(spec: SessionSpec, lookup: LogicLookup): Map<ItemKey, number> {
+  const map = new Map<ItemKey, number>();
+  spec.parts.forEach((part, index) => {
+    const logic = lookup(part.exercise);
+    for (const item of part.config.items) {
+      if (!logic.isItem(item)) throw new Error(`${item} gehört nicht zu ${part.exercise}`);
+      if (!map.has(item)) map.set(item, index);
+    }
+  });
+  return map;
+}
+
+/** Erzeugt alle Fragen im Voraus, deterministisch aus dem Seed. */
+export function createSession(spec: SessionSpec, lookup: LogicLookup): SessionState {
+  const rng = createRng(spec.seed);
+  const partOf = partIndexFor(spec, lookup);
+  const weighted: Weighted[] = spec.parts.flatMap((part) =>
+    part.config.items.map((item) => ({ item, weight: part.weights?.[item] ?? 1 })),
+  );
+  const targets = planTargets(weighted, spec.count, rng);
+  const slots: Slot[] = targets.map((target) => {
+    const part = spec.parts[partOf.get(target) ?? 0];
+    if (!part) throw new Error('Sitzung ohne Teile');
+    const q = lookup(part.exercise).generate(part.config, rng.fork(), { target });
+    return { exercise: part.exercise, q, retryOf: null };
+  });
+  return {
+    spec,
+    slots,
+    results: slots.map(() => null),
+    pos: 0,
+    phase: slots.length > 0 ? 'question' : 'done',
+  };
+}
+
+export function currentSlot(state: SessionState): Slot | null {
+  return state.phase === 'done' ? null : (state.slots[state.pos] ?? null);
+}
+
+export function currentResult(state: SessionState): SlotResult | null {
+  return state.results[state.pos] ?? null;
+}
+
+/** Der Teil der Sitzung, aus dem eine Frage stammt (für Antwortmöglichkeiten). */
+export function partFor(state: SessionState, slot: Slot): SessionPart {
+  const part =
+    state.spec.parts.find(
+      (p) => p.exercise === slot.exercise && p.config.items.includes(slot.q.item),
+    ) ?? state.spec.parts.find((p) => p.exercise === slot.exercise);
+  if (!part) throw new Error(`Kein Teil für ${slot.exercise}`);
+  return part;
+}
+
+/** Wertet die Antwort auf die aktuelle Frage aus und plant ggf. eine Wiederholung ein. */
+export function answerCurrent(
+  state: SessionState,
+  lookup: LogicLookup,
+  answer: unknown,
+  rtMs: number | null,
+  helps: Helps,
+): SessionState {
+  const slot = currentSlot(state);
+  if (!slot || state.phase !== 'question') return state;
+  const logic = lookup(slot.exercise);
+  const evaluation = logic.evaluate(slot.q, answer);
+  const goal = state.spec.rtGoalMs ?? logic.rtThresholdMs(slot.q);
+  const fast = rtMs !== null && rtMs <= goal;
+  const result: SlotResult = { answer, evaluation, rtMs, helps, fast };
+
+  const slots = [...state.slots];
+  const results = [...state.results];
+  results[state.pos] = result;
+
+  if (!evaluation.correct && state.spec.retryWrong && slot.retryOf === null) {
+    const rng = createRng((state.spec.seed + 7919 * (state.pos + 1)) >>> 0);
+    const offset = rng.int(3, 5);
+    const at = Math.min(state.pos + 1 + offset, slots.length);
+    const q = logic.generate(partFor(state, slot).config, rng, { target: slot.q.item });
+    slots.splice(at, 0, { exercise: slot.exercise, q, retryOf: state.pos });
+    results.splice(at, 0, null);
+  }
+
+  return { ...state, slots, results, phase: 'feedback' };
+}
+
+/** Zur nächsten Frage oder zum Ende. */
+export function advance(state: SessionState): SessionState {
+  if (state.phase !== 'feedback') return state;
+  const pos = state.pos + 1;
+  return pos >= state.slots.length
+    ? { ...state, pos: state.slots.length, phase: 'done' }
+    : { ...state, pos, phase: 'question' };
+}
+
+/** Fortschritt für die Anzeige: beantwortete und gesamte Fragen (mit Wiederholungen). */
+export function progress(state: SessionState): { done: number; total: number } {
+  const done = state.results.filter((r) => r !== null).length;
+  return { done, total: state.slots.length };
+}
+
+export interface ItemStat {
+  asked: number;
+  correct: number;
+}
+
+export interface SessionSummary {
+  /** Beantwortete erste Versuche (ohne Wiederholungen). */
+  answered: number;
+  correct: number;
+  /** Anteil richtiger erster Versuche. */
+  accuracy: number;
+  /** Bewertung 0–1 mit Teilpunkten und Zeitziel; entscheidet über Bestehen. */
+  score: number;
+  passed: boolean;
+  /** Median der Reaktionszeit richtiger Antworten. */
+  medianRtMs: number | null;
+  /** Anteil schneller unter den richtigen Antworten. */
+  fastShare: number;
+  retries: number;
+  retriesCorrect: number;
+  perItem: Record<ItemKey, ItemStat>;
+}
+
+export function median(values: readonly number[]): number | null {
+  if (values.length === 0) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1
+    ? (sorted[mid] ?? 0)
+    : ((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2;
+}
+
+export function summarize(state: SessionState): SessionSummary {
+  let answered = 0;
+  let correct = 0;
+  let points = 0;
+  let retries = 0;
+  let retriesCorrect = 0;
+  let fastCount = 0;
+  const rts: number[] = [];
+  const perItem: Record<ItemKey, ItemStat> = {};
+
+  state.slots.forEach((slot, i) => {
+    const result = state.results[i];
+    if (!result) return;
+    if (slot.retryOf !== null) {
+      retries += 1;
+      if (result.evaluation.correct) retriesCorrect += 1;
+      return;
+    }
+    answered += 1;
+    const stat = (perItem[slot.q.item] ??= { asked: 0, correct: 0 });
+    stat.asked += 1;
+    const tempoFactor = state.spec.tempo && !result.fast ? 0.5 : 1;
+    points += result.evaluation.score * tempoFactor;
+    if (result.evaluation.correct) {
+      correct += 1;
+      stat.correct += 1;
+      if (result.fast) fastCount += 1;
+      if (result.rtMs !== null) rts.push(result.rtMs);
+    }
+  });
+
+  const accuracy = answered > 0 ? correct / answered : 0;
+  const score = answered > 0 ? points / answered : 0;
+  const complete = state.phase === 'done' && answered >= state.spec.count;
+  return {
+    answered,
+    correct,
+    accuracy,
+    score,
+    passed: complete && score >= state.spec.passAt - 1e-9,
+    medianRtMs: median(rts),
+    fastShare: correct > 0 ? fastCount / correct : 0,
+    retries,
+    retriesCorrect,
+    perItem,
+  };
+}

@@ -1,0 +1,34 @@
+import { intervalChain } from './intervals/chain';
+import { intervalCompare } from './intervals/compare';
+import { intervalIdentify } from './intervals/identify';
+import { intervalPlay } from './intervals/play';
+import type { AnyExercise, ExerciseId, ItemKey } from './types';
+
+/** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
+const EXERCISES: readonly AnyExercise[] = [
+  intervalIdentify,
+  intervalCompare,
+  intervalPlay,
+  intervalChain,
+];
+
+const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
+
+export function exerciseIds(): ExerciseId[] {
+  return EXERCISES.map((e) => e.id);
+}
+
+export function hasExercise(id: ExerciseId): boolean {
+  return BY_ID.has(id);
+}
+
+export function exerciseLogic(id: ExerciseId): AnyExercise {
+  const found = BY_ID.get(id);
+  if (!found) throw new Error(`Unbekannte Übung: ${id}`);
+  return found;
+}
+
+/** Zu welcher Übung gehört eine Karte? */
+export function exerciseForItem(item: ItemKey): AnyExercise | null {
+  return EXERCISES.find((e) => e.isItem(item)) ?? null;
+}

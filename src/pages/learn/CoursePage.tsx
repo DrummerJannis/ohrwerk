@@ -1,0 +1,299 @@
+import {
+  BookOpen,
+  ChevronLeft,
+  CircleCheck,
+  CirclePlay,
+  Diamond,
+  FastForward,
+  Lock,
+  Sparkles,
+} from 'lucide-react';
+import { useEffect } from 'react';
+import { Link, useLocation, useParams } from 'react-router';
+import { t } from '@/content/i18n';
+import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
+import { SECTION_NUMBERS, type SectionNumber } from '@/learning/courses/types';
+import { buttonClasses, Notice, ProgressBar } from '@/ui/components';
+import { cx } from '@/ui/cx';
+import { PageFallback } from '@/ui/layout/PageFallback';
+import { PageHeader } from '@/ui/layout/PageHeader';
+import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
+import { lessonPath, unitAnchor, unitPath } from '@/ui/learn/paths';
+import { sectionName } from '@/ui/learn/sections';
+import { useCourseState } from '@/ui/learn/use-learning';
+import { JUMP_ID } from '@/learning/courses/jump';
+
+/** Versatz der Lektionen im Pfad (sanfter Zickzack wie ein Weg). */
+const PATH_OFFSET = [0, 1, 2, 1];
+
+function BackLink() {
+  return (
+    <Link
+      to="/lernen"
+      className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
+    >
+      <ChevronLeft aria-hidden="true" className="size-4" />
+      {t('learn.back')}
+    </Link>
+  );
+}
+
+function statusText(unit: UnitState): string {
+  const parts = [t(`learn.status.${unit.status}`)];
+  if (unit.skipped) parts.push(t('learn.status.skipped'));
+  if (unit.isNew) parts.push(t('learn.status.new'));
+  return parts.join(' · ');
+}
+
+function UnitIcon({ unit }: { unit: UnitState }) {
+  if (unit.status === 'completed' || unit.status === 'gold') {
+    return (
+      <CircleCheck
+        aria-hidden="true"
+        className={cx('size-6 shrink-0', unit.status === 'gold' ? 'text-warning' : 'text-success')}
+      />
+    );
+  }
+  if (unit.status === 'locked')
+    return <Lock aria-hidden="true" className="size-6 shrink-0 text-muted" />;
+  return <CirclePlay aria-hidden="true" className="size-6 shrink-0 text-accent" />;
+}
+
+function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState }) {
+  return (
+    <ol className="mt-4 flex flex-col gap-2" aria-label={t('learn.lessons')}>
+      {unit.lessons.map((lesson, i) => {
+        const milestone = lesson.kind === 'milestone';
+        const Icon =
+          lesson.status === 'passed'
+            ? CircleCheck
+            : lesson.status === 'locked'
+              ? Lock
+              : milestone
+                ? Diamond
+                : CirclePlay;
+        const offset = PATH_OFFSET[i % PATH_OFFSET.length] ?? 0;
+        return (
+          <li
+            key={lesson.id}
+            className="flex items-center gap-3"
+            style={{ paddingInlineStart: `${String(offset * 1.25)}rem` }}
+          >
+            <span
+              className={cx(
+                'flex size-10 shrink-0 items-center justify-center rounded-full border-2',
+                lesson.status === 'passed' && 'border-success bg-success-soft text-success',
+                lesson.status === 'open' && 'border-accent bg-accent text-accent-fg',
+                lesson.status === 'locked' && 'border-border bg-surface-2 text-muted',
+              )}
+            >
+              <Icon aria-hidden="true" className="size-5" />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={cx('block font-medium', lesson.status === 'locked' && 'text-muted')}>
+                {lesson.title}
+              </span>
+              <span className="block text-xs text-muted">
+                {lesson.status === 'locked'
+                  ? t('learn.lessonLocked')
+                  : t(`learn.status.${lesson.status}`)}
+              </span>
+            </span>
+            {lesson.status !== 'locked' ? (
+              <Link
+                to={lessonPath(courseId, unit.unit.slug, lesson.id)}
+                className={buttonClasses(lesson.status === 'open' ? 'primary' : 'ghost', 'sm')}
+                aria-label={`${lesson.title}: ${
+                  lesson.status === 'open' ? t('learn.startLesson') : t('learn.repeatLesson')
+                }`}
+              >
+                {lesson.status === 'open' ? t('learn.startLesson') : t('learn.repeatLesson')}
+              </Link>
+            ) : null}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function UnitCard({
+  state,
+  unit,
+  number,
+}: {
+  state: CourseState;
+  unit: UnitState;
+  number: number;
+}) {
+  const courseId = state.course.id;
+  const current = state.current;
+  const ahead = current !== null && unit.index > current && unit.status === 'locked';
+  const test = ahead ? jumpTest(state.course, current, unit.index) : null;
+  const passed = unit.lessons.filter((l) => l.status === 'passed').length;
+  const highlighted = unit.index === current || unit.isNew;
+
+  return (
+    <li id={unitAnchor(unit.unit.slug)} className="scroll-mt-6">
+      <details
+        open={highlighted}
+        className={cx(
+          'group rounded-card border bg-surface shadow-card',
+          highlighted ? 'border-accent/50' : 'border-border',
+        )}
+      >
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+          <UnitIcon unit={unit} />
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm text-muted">
+              {t('learn.unit', { number })} · {statusText(unit)}
+            </span>
+            <span className="block font-semibold">{unit.unit.title}</span>
+          </span>
+          {unit.isNew ? (
+            <Sparkles aria-hidden="true" className="size-5 shrink-0 text-accent" />
+          ) : null}
+          <span className="shrink-0 text-xs text-muted tabular-nums">
+            {t('learn.lessonCount', { done: passed, total: unit.lessons.length })}
+          </span>
+        </summary>
+        <div className="border-t border-border px-4 pt-4 pb-5 sm:px-5">
+          <p className="text-muted">{unit.unit.summary}</p>
+          {unit.missing.length > 0 ? (
+            <Notice tone="info" className="mt-3">
+              {t('learn.requires', { what: unit.missing.map((m) => m.unit).join(', ') })}
+            </Notice>
+          ) : null}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link
+              to={unitPath(courseId, unit.unit.slug)}
+              className={buttonClasses('secondary', 'sm')}
+            >
+              <BookOpen aria-hidden="true" className="size-4" />
+              {t('learn.booklet')}
+            </Link>
+            {test ? (
+              <Link
+                to={lessonPath(courseId, unit.unit.slug, JUMP_ID)}
+                className={buttonClasses('ghost', 'sm')}
+              >
+                <FastForward aria-hidden="true" className="size-4" />
+                {t('learn.jump')}
+              </Link>
+            ) : null}
+          </div>
+          {test ? (
+            <p className="mt-2 text-sm text-muted">
+              {t('learn.jumpHint', { count: test.questions })}
+            </p>
+          ) : null}
+          <LessonPathList courseId={courseId} unit={unit} />
+        </div>
+      </details>
+    </li>
+  );
+}
+
+function SectionBlock({ state, section }: { state: CourseState; section: SectionNumber }) {
+  const units = state.units.filter((u) => u.unit.section === section);
+  if (units.length === 0) return null;
+  const all = availableUnits(state.course);
+  const first = firstUnitOfSection(all, section);
+  const firstUnit = all[first];
+  const canSkip = state.current !== null && first > state.current && firstUnit !== undefined;
+  const headingId = `section-${String(section)}`;
+
+  return (
+    <section aria-labelledby={headingId} className="mb-8">
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+        <h2 id={headingId} className="text-lg font-semibold">
+          <span className="block text-sm font-normal text-muted">
+            {t('learn.sectionOf', { number: section })}
+          </span>
+          {sectionName(section)}
+        </h2>
+        {canSkip ? (
+          <Link
+            to={lessonPath(state.course.id, firstUnit.slug, JUMP_ID)}
+            className={buttonClasses('ghost', 'sm')}
+          >
+            <FastForward aria-hidden="true" className="size-4" />
+            {t('learn.jumpSection')}
+          </Link>
+        ) : null}
+      </div>
+      <ol className="flex flex-col gap-3">
+        {units.map((unit) => (
+          <UnitCard key={unit.id} state={state} unit={unit} number={unit.index + 1} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+/** Lernpfad eines Kurses: Abschnitte, Einheiten, Lektionen, Springen. */
+export function CoursePage() {
+  const { courseId = '' } = useParams();
+  const course = courseById(courseId);
+  const state = useCourseState(course);
+  const { hash } = useLocation();
+  const currentSlug = state?.current != null ? state.units[state.current]?.unit.slug : undefined;
+  const target = hash.length > 1 ? hash.slice(1) : currentSlug ? unitAnchor(currentSlug) : null;
+  const loaded = state !== undefined;
+
+  // Zur gewünschten bzw. aktuellen Einheit scrollen (nach dem Seitenwechsel-Scroll des Layouts).
+  useEffect(() => {
+    if (!loaded || !target || (hash.length <= 1 && state.current === 0)) return;
+    const frame = requestAnimationFrame(() => {
+      const el = document.getElementById(target);
+      if (el instanceof HTMLElement) {
+        el.querySelector('details')?.setAttribute('open', '');
+        el.scrollIntoView({ block: 'start', behavior: 'auto' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+    // Nur beim ersten Anzeigen, nicht nach jedem Fortschritt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, target]);
+
+  if (!course) {
+    return (
+      <>
+        <BackLink />
+        <PageHeader title={t('learn.title')} />
+        <Notice tone="warning">{t('learn.courseNotFound')}</Notice>
+      </>
+    );
+  }
+
+  const total = state?.units.length ?? 0;
+  return (
+    <>
+      <BackLink />
+      <PageHeader title={course.title} intro={course.description} />
+      {state ? (
+        <>
+          <div className="mb-8">
+            <ProgressBar
+              value={state.completedCount}
+              max={total}
+              tone={state.current === null ? 'success' : 'accent'}
+              label={t('learn.progress', { done: state.completedCount, total })}
+            />
+            <p className="mt-2 text-sm text-muted tabular-nums">
+              {state.current === null
+                ? t('learn.courseDone')
+                : `${t('learn.progress', { done: state.completedCount, total })} · ${t('learn.sectionOf', { number: state.section })}`}
+            </p>
+          </div>
+          {SECTION_NUMBERS.map((section) => (
+            <SectionBlock key={section} state={state} section={section} />
+          ))}
+          <p className="text-sm text-muted">{t('learn.goldHint')}</p>
+        </>
+      ) : (
+        <PageFallback />
+      )}
+    </>
+  );
+}

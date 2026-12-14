@@ -19,7 +19,7 @@ test.describe('Grundgerüst', () => {
     await expect(page).toHaveURL(/#\/einstellungen$/);
     await expectNoA11yViolations(page);
 
-    await mainNav(page).getByRole('link', { name: 'Über' }).click();
+    await page.getByRole('link', { name: 'Über Ohrwerk' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Über Ohrwerk' })).toBeVisible();
     await expect(page.getByText(/^Version \d+\.\d+\.\d+ vom/)).toBeVisible();
     await expectNoA11yViolations(page);
@@ -119,6 +119,12 @@ test.describe('Bedienung', () => {
   test('keine horizontale Scrollleiste', async ({ page }) => {
     for (const path of [
       './',
+      './#/lernen',
+      './#/lernen/intervals',
+      './#/lernen/intervals/r8-r5-up',
+      './#/ueben',
+      './#/ueben/eselsbruecken',
+      './#/statistik',
       './#/sound-check',
       './#/einstellungen',
       './#/ueber',

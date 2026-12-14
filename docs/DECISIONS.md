@@ -170,3 +170,43 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** Neben den Hörkursen gibt es einen Kurs „Musiklehre“ (22 Einheiten): Tasten, Notenwerte, Violin- und Bassschlüssel, Intervalle, Tonarten, Akkorde, Funktionen, Jazz-Symbole. Er ersetzt die getrennten Theorie-Karten aus Phase 12; zu jeder Einheit in allen Kursen gibt es stattdessen ein Lernheft.
 **Begründung:** Melodiediktat und Vom-Blatt-Singen setzen Notenlesen voraus, und für die Aufnahmeprüfung gehört Theorie dazu. Wer vom Schlagzeug kommt, kennt Rhythmusnotation, aber oft keine Notennamen auf der Klaviatur und keine Schlüssel. Lernhefte direkt in der Einheit erklären genau dann, wenn man es braucht.
+
+### D-032 · 14.12.2026 · Übungen sind reine Logik, die Oberfläche ist austauschbar
+
+**Entscheidung:** Jede Übung (`src/exercises/`) erzeugt nur Daten: Frage, Abspielplan, Antwortmöglichkeiten, Bewertung. Sie spielt nichts selbst ab und kennt weder React noch die Datenbank. Der Lint erlaubt Übungen nur `@/audio/plan` und `@/audio/types`. Reine Logik (`theory`, `generators`, `learning`) darf Audio- und Übungstypen per `import type` nutzen, weil Typ-Importe beim Bauen verschwinden. Der Session-Runner ist ein reiner Zustandsautomat (`createSession`, `answerCurrent`, `advance`, `summarize`). Abspielen, Speichern und Tastenkürzel macht die Oberfläche (`src/ui/session/`).
+**Begründung:** So lässt sich jede Übung ohne Browser vollständig testen (ein Vertragstest prüft alle registrierten Übungen gleich: je 200 Fragen pro Lage, gleiche Saat ergibt gleiche Frage, die eigene Lösung wird immer als richtig gewertet und steht bei Auswahl-Übungen unter den Antworten, alle Töne liegen im Klavierumfang, Fragen sind reine Daten ohne Funktionen). Spätere Übungen (Akkorde, Rhythmus, Singen) brauchen nur eine neue Definition, der Übungsbildschirm bleibt derselbe.
+
+### D-033 · 14.12.2026 · Lernkarten heißen nach Übung, Inhalt und Richtung
+
+**Entscheidung:** Jedes abgefragte Element hat einen festen Schlüssel aus Teilen mit Doppelpunkt, z. B. `interval:k6:down` (kleine Sexte abwärts). Ergebnisse, Fortschritt und später die FSRS-Karten (Phase 4) hängen an diesem Schlüssel. Die Intervall-Kürzel sind die deutschen IDs aus `theory/intervals.ts` (k3, r5, g7 …).
+**Begründung:** Lesbare Schlüssel machen Backups und Fehlersuche einfach, und „kleine Sexte abwärts“ ist für das Ohr eine andere Aufgabe als „kleine Sexte aufwärts“. Deshalb zählt die Richtung mit. Dieselbe Karte entsteht in Lektionen und beim freien Üben, sodass beides in dieselbe Statistik eingeht.
+
+### D-034 · 14.12.2026 · Antwort-Tasten nach Position, beschriftet für deutsche Tastaturen
+
+**Entscheidung:** Die Antworten 1–10 liegen auf den Zifferntasten, 11–20 auf der Buchstabenreihe darunter (Q bis P). Ausgewertet wird `event.code`, also die Position der Taste und nicht der Buchstabe. Die Taste an der Position von Y heißt in der Anzeige „Z“, wie auf deutschen Tastaturen. Weitere Kürzel: Leertaste abspielen, Enter prüfen oder weiter, L langsamer, A arpeggiert, G Referenzton, Rücktaste einen Schritt zurück. Leertaste und Enter greifen nicht, wenn gerade ein Knopf oder Link den Fokus hat, damit sie nicht doppelt auslösen.
+**Begründung:** Die Position bleibt auf jeder Tastaturbelegung gleich, die Beschriftung stimmt auf deinem Mac. Hinweise auf Tasten erscheinen nur bei Maus oder Trackpad (`pointer: fine`), auf dem iPhone nicht.
+
+### D-035 · 14.12.2026 · Testschalter `ohrwerk.debug`
+
+**Entscheidung:** Ist im Browser `localStorage['ohrwerk.debug'] = '1'` gesetzt, tragen richtige Antworten das Attribut `data-correct="true"`, und die Frage trägt ihre Lösung als `data-solution`. Ohne den Schalter fehlt beides.
+**Begründung:** Die Browser-Tests müssen ganze Lektionen fehlerfrei durchspielen können, ohne zu hören. Der Schalter verrät nichts im Normalbetrieb und lässt sich auch beim eigenen Ausprobieren nutzen (z. B. um schnell eine Einheit freizuschalten).
+
+### D-036 · 14.12.2026 · Namenskorrektur: Quartdezime statt Septdezime
+
+**Entscheidung:** Kleine und große Quartdezime (22 und 23 Halbtöne, Oktave plus Septime) heißen jetzt richtig „Quartdezime“. In Phase 2 standen sie fälschlich als „Septdezime“ in `theory/intervals.ts`.
+**Begründung:** Die vierzehnte Stufe ist die Quartdezime. Aufgefallen ist es beim Schreiben der Lernhefte für Einheit 27 und 28. Gespeicherte Daten sind nicht betroffen, weil die IDs (k14, g14) gleich bleiben.
+
+### D-037 · 14.12.2026 · Streak und Tagesziel zählen Lektionen, freies Üben zählt in die Statistik
+
+**Entscheidung:** Ein Tag zählt für die Streak, wenn mindestens eine Lektion (oder ein Springen-Test) abgeschlossen wurde. Das Tagesziel (1, 2, 3 oder 5 Lektionen, Standard 2) zählt ebenfalls Lektionen. Freies Üben erscheint in Übungszeit, Fragen und Trefferquote, hält die Streak aber nicht allein am Leben. Ab Phase 4 zählt das Tagestraining wie eine Lektion.
+**Begründung:** Das Tagesziel soll zum Weiterlernen auf dem Pfad führen. Freies Üben ist gut, aber eine Frage zum Aufwärmen soll keine Streak retten. Die Zählung nach Lektionen ist außerdem eindeutig und ohne Server prüfbar.
+
+### D-038 · 14.12.2026 · Konzentrationsmodus in Lektionen
+
+**Entscheidung:** Während einer Lektion oder Übungsrunde sind Seitenleiste und Tab-Leiste ausgeblendet (Routen mit `focus: true`). Oben bleibt eine Leiste mit Schließen-Knopf, Titel, Zeit und Fortschrittsbalken. Wer abbricht, wird gefragt. Fragen, die bis dahin beantwortet wurden, bleiben gespeichert. Während der Lektion verhindert ein Screen Wake Lock, dass das Display ausgeht.
+**Begründung:** Auf dem iPhone braucht die Antwort-Fläche den Platz. Ein versehentlicher Tipp auf einen Tab würde sonst mitten in der Lektion die Seite wechseln.
+
+### D-039 · 14.12.2026 · Startseite wird nachgeladen, Sound-Check und „Über“ wandern in die Einstellungen
+
+**Entscheidung:** Alle Seiten, auch die Startseite, laden erst, wenn sie gebraucht werden. Die Navigation hat jetzt fünf Ziele: Start, Lernen, Üben, Statistik, Einstellungen. Sound-Check und „Über Ohrwerk“ sind über die Einstellungen und die Schnellzugriffe auf der Startseite erreichbar.
+**Begründung:** Die Startseite zieht mit Empfehlung und Tagesziel die Datenbank (Dexie) nach. Direkt im Hauptpaket war es 563 KB groß (Build-Warnung), nachgeladen sind es 377 KB (122 KB gzip). Fünf Tabs passen auf das iPhone, sieben nicht.

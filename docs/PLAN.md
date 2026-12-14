@@ -553,22 +553,24 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 **Abnahme:** 232 Unit-Tests, 39 Audio-Tests in Chromium (Spitzenpegel ≤ −1 dBFS bei 8-stimmigen Akkorden auf allen Klangfarben, keine Sprünge beim Loslassen und Abbrechen, Lautheit aller Klangfarben innerhalb 3 dB, Stimmung auf 2 Cent, Metronom auf 2 ms, Klavier-Einsatz unter 6 ms), 26 E2E-Tests (je 13 auf Desktop und Mobil, u. a. hörbarer Pegel nach Abspielen und Stille nach „Alles stoppen“); Start-JS 116 KB gzip (Theorie, Klaviatur und Engine laden erst mit der Seite, die sie braucht), Audio-Engine ca. 8 KB gzip, Precache 2,4 MB inkl. Samples.
 
-### Phase 3 – Übungs-Framework, Kurs-System, Kurs „Intervalle“, Speicherung → erste nutzbare Version
+### Phase 3 – Übungs-Framework, Kurs-System, Kurs „Intervalle“, Speicherung → erste nutzbare Version ✔ (14.12.2026)
 
-- [ ] `ExerciseDefinition`, Registry, Vertragstest-Harness
-- [ ] Session-Runner (Zustandsautomat, Hörphase, Reaktionszeit ab Ende des Abspielens, Hilfen zählen, Fehler kommen in derselben Lektion wieder, automatisch weiter)
-- [ ] Übungsscreen mit Abspielen, Nochmal/Langsamer/Arpeggiert/Nur Referenz, Antwortraster, Tastenkürzel
-- [ ] Feedback: Icon + Text, „Richtig war …“, „Deine Antwort vs. richtige Antwort“ nacheinander hören, Merkhilfe
-- [ ] Kurs-System: Datenmodell Kurs → Abschnitt → Einheit → Lektion, Lektions-Baukasten (Kennenlernen, Üben, Variieren, Mischen, Tempo, Meilenstein) mit Tests, Kurs-Vertragstest
-- [ ] Seite „Lernen“: Kursübersicht, Lernpfad pro Kurs, Lernheft, Lektionsende, Freischaltung, Springen-Test, Navigation neu (Start · Lernen · Üben · Statistik · Einstellungen)
-- [ ] Kurs „Intervalle“: Einheiten 1–22 und 24–28 mit Lernheften; `interval.identify` (auf/ab/harmonisch/gemischt, bis Doppeloktave), `interval.compare`, `interval.play` (Klaviatur), `interval.chain` (3–6 Töne)
-- [ ] Startseite: „Weiter lernen“ (Empfehlung), Streak, Tagesziel (Lektionen)
-- [ ] Freies Üben mit Konfiguration (Intervallauswahl, Richtung, Klangfarbe, Fragenanzahl)
-- [ ] Eselsbrücken: vorinstallierte Liste nur mit Songtiteln (geprüft), bearbeitbar und erweiterbar; gemeinfreie Volkslieder als Hörbeispiel
-- [ ] Dexie v1: attempts, sessions, daily, mnemonics, lessonResults, unitProgress
-- [ ] Einfache Statistik: Übungszeit heute, Streak, Trefferquote je Intervall, letzte Lektionen
-- [ ] Notfall-Backup: JSON exportieren und importieren (Basis, D-015)
-- [ ] Screen Wake Lock während Lektionen
+- [x] `ExerciseDefinition`, Registry, Vertragstest-Harness
+- [x] Session-Runner (Zustandsautomat, Hörphase, Reaktionszeit ab Ende des Abspielens, Hilfen zählen, Fehler kommen in derselben Lektion wieder, automatisch weiter)
+- [x] Übungsscreen mit Abspielen, Nochmal/Langsamer/Arpeggiert/Nur Referenz, Antwortraster, Tastenkürzel
+- [x] Feedback: Icon + Text, „Richtig war …“, „Deine Antwort vs. richtige Antwort“ nacheinander hören, Merkhilfe
+- [x] Kurs-System: Datenmodell Kurs → Abschnitt → Einheit → Lektion, Lektions-Baukasten (Kennenlernen, Üben, Variieren, Mischen, Tempo, Meilenstein) mit Tests, Kurs-Vertragstest
+- [x] Seite „Lernen“: Kursübersicht, Lernpfad pro Kurs, Lernheft, Lektionsende, Freischaltung, Springen-Test, Navigation neu (Start · Lernen · Üben · Statistik · Einstellungen)
+- [x] Kurs „Intervalle“: Einheiten 1–22 und 24–28 mit Lernheften; `interval.identify` (auf/ab/harmonisch/gemischt, bis Doppeloktave), `interval.compare`, `interval.play` (Klaviatur), `interval.chain` (3–6 Töne)
+- [x] Startseite: „Weiter lernen“ (Empfehlung), Streak, Tagesziel (Lektionen)
+- [x] Freies Üben mit Konfiguration (Intervallauswahl, Richtung, Klangfarbe, Fragenanzahl)
+- [x] Eselsbrücken: vorinstallierte Liste nur mit Songtiteln (geprüft), bearbeitbar und erweiterbar; gemeinfreie Volkslieder als Hörbeispiel
+- [x] Dexie v1: attempts, sessions, daily, mnemonics, lessonResults, unitProgress
+- [x] Einfache Statistik: Übungszeit heute, Streak, Trefferquote je Intervall, letzte Lektionen
+- [x] Notfall-Backup: JSON exportieren und importieren (Basis, D-015)
+- [x] Screen Wake Lock während Lektionen
+
+**Abnahme:** 376 Unit-Tests (u. a. Vertragstest für alle 4 Intervall-Übungen mit je 600 Fragen, Kurs-Vertragstest für alle 27 Einheiten, Runner, Lektions-Baukasten, Freischaltung, Springen, Empfehlung, Streak, Datenbank, Backup, Statistik), 39 Audio-Tests in Chromium, 44 E2E-Tests (je 22 auf Desktop und Mobil: Lektion komplett mit falscher und richtiger Antwort per Maus und Tastatur, Springen-Test, Abbrechen, gesperrter Meilenstein, freies Üben mit Klaviatur und Ketten, Eselsbrücken bearbeiten und rückgängig, Backup exportieren und wieder einlesen, axe auf allen neuen Seiten). Kurs „Intervalle“: 27 Einheiten mit 162 Lektionen, Einheit 23 (Singen) folgt in Phase 9. Haupt-JS 122 KB gzip, Datenbank (Dexie) 32 KB gzip, nachgeladen. Entscheidungen D-032 bis D-039.
 
 ### Phase 4 – Lernsystem, Kurse „Tonhöhe“, „Absolutes Gehör“, Musiklehre-Einstieg
 

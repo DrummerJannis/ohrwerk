@@ -1,6 +1,6 @@
 import type { UIMatch } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { wantsWideLayout } from './route-handle';
+import { wantsFocusLayout, wantsWideLayout } from './route-handle';
 
 const match = (handle: unknown): UIMatch => ({
   id: 'r',
@@ -16,5 +16,13 @@ describe('wantsWideLayout', () => {
     expect(wantsWideLayout([match(undefined), match(null), match('x')])).toBe(false);
     expect(wantsWideLayout([match({ wide: false })])).toBe(false);
     expect(wantsWideLayout([match(undefined), match({ wide: true })])).toBe(true);
+  });
+});
+
+describe('wantsFocusLayout', () => {
+  it('blendet die Navigation nur auf Wunsch einer Route aus', () => {
+    expect(wantsFocusLayout([])).toBe(false);
+    expect(wantsFocusLayout([match({ wide: true })])).toBe(false);
+    expect(wantsFocusLayout([match(undefined), match({ focus: true })])).toBe(true);
   });
 });

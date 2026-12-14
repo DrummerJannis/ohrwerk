@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
 import type { IntervalNameStyle } from '@/theory/intervals';
 import type { NoteNaming, OctaveNotation } from '@/theory/names';
+import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -34,10 +35,14 @@ export interface Settings {
   volumes: VolumeSettings;
   /** Klangfarbe für Übungen, wenn nichts anderes eingestellt ist. */
   defaultVoice: PitchedVoice;
+  /** Tagesziel in Lektionen. */
+  dailyGoal: DailyGoal;
+  /** Nach richtigen Antworten automatisch zur nächsten Frage. */
+  autoAdvance: boolean;
 }
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 2;
+export const SETTINGS_VERSION = 3;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -54,6 +59,8 @@ export const DEFAULT_SETTINGS: Settings = {
   a4: A4_RANGE.default,
   volumes: DEFAULT_VOLUMES,
   defaultVoice: 'piano',
+  dailyGoal: 2,
+  autoAdvance: true,
 };
 
 interface SettingsActions {
@@ -66,6 +73,10 @@ interface SettingsActions {
   setA4: (hz: number) => void;
   setVolume: (bus: keyof VolumeSettings, volume: number) => void;
   setDefaultVoice: (voice: PitchedVoice) => void;
+  setDailyGoal: (goal: DailyGoal) => void;
+  setAutoAdvance: (on: boolean) => void;
+  /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
+  replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
   resetSound: () => void;
 }
@@ -126,6 +137,11 @@ export function sanitizeSettings(raw: unknown): Settings {
     a4: typeof input.a4 === 'number' ? clampA4Setting(input.a4) : DEFAULT_SETTINGS.a4,
     volumes: sanitizeVolumes(input.volumes),
     defaultVoice: oneOf(input.defaultVoice, PITCHED_VOICES, DEFAULT_SETTINGS.defaultVoice),
+    dailyGoal: (DAILY_GOALS as readonly unknown[]).includes(input.dailyGoal)
+      ? (input.dailyGoal as DailyGoal)
+      : DEFAULT_SETTINGS.dailyGoal,
+    autoAdvance:
+      typeof input.autoAdvance === 'boolean' ? input.autoAdvance : DEFAULT_SETTINGS.autoAdvance,
   };
 }
 
@@ -140,7 +156,14 @@ function persisted(state: Settings): Settings {
     a4: state.a4,
     volumes: state.volumes,
     defaultVoice: state.defaultVoice,
+    dailyGoal: state.dailyGoal,
+    autoAdvance: state.autoAdvance,
   };
+}
+
+/** Die speicherbaren Einstellungen (ohne Aktionen), z. B. fürs Backup. */
+export function currentSettings(): Settings {
+  return persisted(useSettings.getState());
 }
 
 export const useSettings = create<Settings & SettingsActions>()(
@@ -157,6 +180,9 @@ export const useSettings = create<Settings & SettingsActions>()(
       setVolume: (bus, volume) =>
         set((s) => ({ volumes: { ...s.volumes, [bus]: clampVolume(volume) } })),
       setDefaultVoice: (defaultVoice) => set({ defaultVoice }),
+      setDailyGoal: (dailyGoal) => set({ dailyGoal }),
+      setAutoAdvance: (autoAdvance) => set({ autoAdvance }),
+      replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({
           theme: DEFAULT_SETTINGS.theme,

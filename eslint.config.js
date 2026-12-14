@@ -47,7 +47,8 @@ export default defineConfig([
   {
     files: PURE_LOGIC,
     rules: {
-      'no-restricted-imports': [
+      // Typ-Importe sind erlaubt: Sie verschwinden beim Bauen und koppeln nichts zur Laufzeit.
+      '@typescript-eslint/no-restricted-imports': [
         'error',
         {
           patterns: [
@@ -56,8 +57,40 @@ export default defineConfig([
               message: 'Reine Logik darf keine UI-, Audio- oder Speicher-Bibliotheken importieren.',
             },
             {
-              group: ['@/audio/*', '@/ui/*', '@/pages/*', '@/state/*', '@/data/*'],
-              message: 'Reine Logik darf Audio, UI, State und Datenbank nicht importieren.',
+              group: ['@/ui/*', '@/pages/*', '@/state/*', '@/data/*'],
+              message: 'Reine Logik darf UI, State und Datenbank nicht importieren.',
+            },
+            {
+              group: ['@/audio/*', '@/exercises/*'],
+              allowTypeImports: true,
+              message: 'Reine Logik darf Audio und Übungen nur als Typ importieren.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-globals': ['error', 'window', 'document', 'navigator', 'AudioContext'],
+    },
+  },
+  {
+    // Übungslogik ist rein, darf aber Musik beschreiben (Abspielpläne, Klangfarben).
+    files: ['src/exercises/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['react', 'react-dom', 'react-router', 'dexie', 'zustand'],
+              message: 'Übungslogik darf keine UI- oder Speicher-Bibliotheken importieren.',
+            },
+            {
+              group: ['@/ui/*', '@/pages/*', '@/state/*', '@/data/*'],
+              message: 'Übungslogik darf UI, State und Datenbank nicht importieren.',
+            },
+            {
+              group: ['@/audio/*', '!@/audio/plan', '!@/audio/types'],
+              message:
+                'Übungslogik beschreibt Musik nur (plan, types) und spielt sie nicht selbst.',
             },
           ],
         },

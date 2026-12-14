@@ -1,0 +1,139 @@
+import { useLiveQuery } from 'dexie-react-hooks';
+import { CircleCheck, CircleX, Lightbulb, RotateCcw, Timer, Volume2 } from 'lucide-react';
+import type { Ref } from 'react';
+import { t } from '@/content/i18n';
+import { db } from '@/data/db';
+import type { ItemKey } from '@/exercises/types';
+import { Button, Kbd } from '@/ui/components';
+import { cx } from '@/ui/cx';
+import { intervalOfItem } from './labels';
+
+export interface FeedbackPanelProps {
+  correct: boolean;
+  /** Teilpunkte (Intervallketten): richtige und gesamte Schritte. */
+  partly: { correct: number; total: number } | null;
+  solution: string;
+  answer: string;
+  item: ItemKey;
+  willRetry: boolean;
+  tempo: 'fast' | 'slow' | null;
+  onHearYours: (() => void) | null;
+  onHearCorrect: () => void;
+  onNext: () => void;
+  nextRef?: Ref<HTMLButtonElement>;
+}
+
+function MnemonicTip({ item }: { item: ItemKey }) {
+  const target = intervalOfItem(item);
+  const mnemonic = useLiveQuery(
+    () =>
+      target
+        ? db.mnemonics
+            .where('[interval+direction]')
+            .equals([target.interval, target.direction])
+            .first()
+        : undefined,
+    [target?.interval, target?.direction],
+  );
+  if (!mnemonic) return null;
+  return (
+    <p className="flex items-start gap-2 text-sm">
+      <Lightbulb aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+      <span>{t('session.tip', { value: `„${mnemonic.title}“` })}</span>
+    </p>
+  );
+}
+
+/** Rückmeldung nach einer Antwort: Icon und Text, Lösung, Vergleich zum Anhören, Merkhilfe. */
+export function FeedbackPanel({
+  correct,
+  partly,
+  solution,
+  answer,
+  item,
+  willRetry,
+  tempo,
+  onHearYours,
+  onHearCorrect,
+  onNext,
+  nextRef,
+}: FeedbackPanelProps) {
+  const Icon = correct ? CircleCheck : CircleX;
+  const headline = correct
+    ? t('session.correct')
+    : partly && partly.correct > 0
+      ? t('session.partly', { correct: partly.correct, total: partly.total })
+      : t('session.wrong');
+
+  return (
+    <section
+      aria-labelledby="feedback-title"
+      className={cx(
+        'ohrwerk-enter rounded-card border p-4 sm:p-5',
+        correct ? 'border-success/40 bg-success-soft' : 'border-danger/40 bg-danger-soft',
+      )}
+    >
+      <div className="flex items-start gap-3">
+        <Icon
+          aria-hidden="true"
+          className={cx('mt-0.5 size-6 shrink-0', correct ? 'text-success' : 'text-danger')}
+        />
+        <div className="min-w-0 flex-1">
+          <h2
+            id="feedback-title"
+            className={cx('text-lg font-semibold', correct ? 'text-success' : 'text-danger')}
+          >
+            {headline}
+          </h2>
+          <p className="mt-1">{correct ? solution : t('session.solution', { value: solution })}</p>
+          {!correct && answer ? (
+            <p className="mt-1 text-sm text-muted">{t('session.yourAnswer', { value: answer })}</p>
+          ) : null}
+          {tempo === 'fast' ? (
+            <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-success">
+              <Timer aria-hidden="true" className="size-4" />
+              {t('session.fast')}
+            </p>
+          ) : null}
+          {tempo === 'slow' ? (
+            <p className="mt-2 flex items-center gap-1.5 text-sm">
+              <Timer aria-hidden="true" className="size-4 text-warning" />
+              {t('session.slow')}
+            </p>
+          ) : null}
+        </div>
+      </div>
+
+      {!correct ? (
+        <div className="mt-4 flex flex-col gap-3 border-t border-danger/20 pt-4">
+          <div className="flex flex-wrap gap-2">
+            {onHearYours ? (
+              <Button size="sm" icon={<Volume2 />} onClick={onHearYours}>
+                {t('session.hearYours')}
+              </Button>
+            ) : null}
+            <Button size="sm" icon={<Volume2 />} onClick={onHearCorrect}>
+              {t('session.hearCorrect')}
+            </Button>
+          </div>
+          <MnemonicTip item={item} />
+          {willRetry ? (
+            <p className="flex items-center gap-2 text-sm text-muted">
+              <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
+              {t('session.retryLater')}
+            </p>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="mt-4 flex justify-end">
+        <Button ref={nextRef} variant="primary" onClick={onNext} aria-keyshortcuts="Enter">
+          {t('session.next')}
+          <span className="hidden [@media(pointer:fine)]:inline">
+            <Kbd>⏎</Kbd>
+          </span>
+        </Button>
+      </div>
+    </section>
+  );
+}

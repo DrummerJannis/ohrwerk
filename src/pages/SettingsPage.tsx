@@ -1,10 +1,32 @@
-import { AudioLines, Monitor, Moon, Play, RotateCcw, Sun } from 'lucide-react';
+import {
+  AudioLines,
+  Download,
+  Info,
+  Monitor,
+  Moon,
+  Play,
+  RotateCcw,
+  Sun,
+  Upload,
+} from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Link } from 'react-router';
 import { render, toneMusical } from '@/audio/plan';
 import { PITCHED_VOICES } from '@/audio/types';
 import { t } from '@/content/i18n';
 import {
+  BackupError,
+  backupFileName,
+  createBackup,
+  parseBackup,
+  restoreBackup,
+  type BackupFile,
+} from '@/data/backup';
+import { requestPersistentStorage } from '@/data/repos';
+import { DAILY_GOALS } from '@/learning/streak';
+import {
   A4_RANGE,
+  currentSettings,
   FONT_SCALE,
   useSettings,
   type ThemePreference,
@@ -15,6 +37,8 @@ import {
   Button,
   buttonClasses,
   Card,
+  Dialog,
+  Notice,
   SegmentedControl,
   Select,
   Slider,
@@ -219,14 +243,202 @@ function SoundCard() {
   );
 }
 
+function LearningCard() {
+  const dailyGoal = useSettings((s) => s.dailyGoal);
+  const autoAdvance = useSettings((s) => s.autoAdvance);
+  const { setDailyGoal, setAutoAdvance } = useSettings.getState();
+  return (
+    <Card title={t('settings.learning')}>
+      <div className="flex flex-col gap-6">
+        <div>
+          <SegmentedControl<string>
+            label={t('settings.dailyGoal.label')}
+            options={DAILY_GOALS.map((g) => ({
+              value: String(g),
+              label:
+                g === 1 ? t('settings.dailyGoal.one') : t('settings.dailyGoal.value', { value: g }),
+            }))}
+            value={String(dailyGoal)}
+            onChange={(v) => {
+              const goal = DAILY_GOALS.find((g) => String(g) === v);
+              if (goal) setDailyGoal(goal);
+            }}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.dailyGoal.hint')}</p>
+        </div>
+        <Switch
+          label={t('settings.autoAdvance.label')}
+          description={t('settings.autoAdvance.hint')}
+          checked={autoAdvance}
+          onChange={setAutoAdvance}
+        />
+      </div>
+    </Card>
+  );
+}
+
+function download(name: string, text: string) {
+  const blob = new Blob([text], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+function DataCard() {
+  const [persisted, setPersisted] = useState<boolean | null>(null);
+  const [pending, setPending] = useState<BackupFile | null>(null);
+  const [busy, setBusy] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const replaceAll = useSettings((s) => s.replaceAll);
+
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      const ok =
+        typeof navigator !== 'undefined' && 'storage' in navigator
+          ? await navigator.storage.persisted().catch(() => false)
+          : false;
+      if (active) setPersisted(ok);
+    };
+    void check();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const exportBackup = async () => {
+    setBusy(true);
+    try {
+      const backup = await createBackup(currentSettings(), __APP_VERSION__);
+      download(backupFileName(new Date()), JSON.stringify(backup));
+      toast({ message: t('settings.exportDone'), tone: 'success' });
+      const ok = await requestPersistentStorage();
+      setPersisted(ok);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file) return;
+    try {
+      setPending(parseBackup(await file.text()));
+    } catch (error) {
+      const reason = error instanceof BackupError ? error.message : String(error);
+      toast({ message: t('settings.importError', { reason }), tone: 'warning' });
+    }
+  };
+
+  const confirmImport = async () => {
+    if (!pending) return;
+    setBusy(true);
+    try {
+      await restoreBackup(pending);
+      if (pending.settings !== undefined && pending.settings !== null) replaceAll(pending.settings);
+      toast({ message: t('settings.importDone'), tone: 'success' });
+      setPending(null);
+    } catch (error) {
+      toast({
+        message: t('settings.importError', { reason: String(error) }),
+        tone: 'warning',
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const exportedAt = pending?.exportedAt ? new Date(pending.exportedAt) : null;
+  const dateText =
+    exportedAt && !Number.isNaN(exportedAt.getTime())
+      ? exportedAt.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' })
+      : '?';
+
+  return (
+    <Card title={t('settings.data')} description={t('settings.dataIntro')}>
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="primary"
+            icon={<Download />}
+            disabled={busy}
+            onClick={() => void exportBackup()}
+          >
+            {t('settings.exportBackup')}
+          </Button>
+          <Button icon={<Upload />} disabled={busy} onClick={() => fileInput.current?.click()}>
+            {t('settings.importBackup')}
+          </Button>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="application/json,.json"
+            className="hidden"
+            tabIndex={-1}
+            aria-hidden="true"
+            data-testid="backup-file"
+            onChange={(e) => void onFile(e)}
+          />
+        </div>
+        {persisted === null ? null : (
+          <Notice tone={persisted ? 'success' : 'warning'}>
+            {persisted ? t('settings.persisted') : t('settings.notPersisted')}
+          </Notice>
+        )}
+      </div>
+      <Dialog
+        open={pending !== null}
+        onClose={() => setPending(null)}
+        title={t('settings.importConfirmTitle')}
+        footer={
+          <>
+            <Button onClick={() => setPending(null)}>{t('settings.cancel')}</Button>
+            <Button variant="danger" disabled={busy} onClick={() => void confirmImport()}>
+              {t('settings.importConfirm')}
+            </Button>
+          </>
+        }
+      >
+        <p>{t('settings.importConfirmText', { date: dateText })}</p>
+      </Dialog>
+    </Card>
+  );
+}
+
+function MoreCard() {
+  return (
+    <Card title={t('settings.more')}>
+      <div className="flex flex-wrap gap-2">
+        <Link to="/sound-check" className={buttonClasses('secondary')}>
+          <AudioLines aria-hidden="true" className="size-5" />
+          {t('nav.soundCheck')}
+        </Link>
+        <Link to="/ueber" className={buttonClasses('secondary')}>
+          <Info aria-hidden="true" className="size-5" />
+          {t('settings.aboutLink')}
+        </Link>
+      </div>
+    </Card>
+  );
+}
+
 export function SettingsPage() {
   return (
     <>
       <PageHeader title={t('settings.title')} intro={t('settings.intro')} />
       <div className="flex flex-col gap-4">
+        <LearningCard />
         <AppearanceCard />
         <NamesCard />
         <SoundCard />
+        <DataCard />
+        <MoreCard />
       </div>
     </>
   );

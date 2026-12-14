@@ -4,10 +4,16 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 2 von 13 (Audio-Engine, Theorie-Kern, Klaviatur, Sound-Check). Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 3 von 13: erste nutzbare Version mit dem Kurs „Intervalle“ (27 von 28 Einheiten; die Sing-Einheit kommt mit dem Mikrofon in Phase 9), freiem Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
+- **Lernen wie in einer Sprach-App:** Kurs „Intervalle“ mit 27 Einheiten in 5 Abschnitten, von Oktave und Quinte bis zu Doppeloktaven, Intervallketten und Nachspielen auf der Klaviatur. Jede Einheit hat ein Lernheft (Erklärung, Hörbeispiele, Merkhilfen, Eselsbrücken) und kurze Lektionen: Kennenlernen, Üben, Variieren, Mischen, Tempo und einen Meilenstein, der die nächste Einheit freischaltet. Wer schon etwas kann, springt per Test weiter.
+- **Lektionen:** zuerst eine Hörphase, dann Fragen mit Nochmal, Langsamer, Arpeggiert und Referenzton. Falsche Antworten kommen in derselben Lektion wieder. Nach jeder Antwort kannst du deine und die richtige Antwort nacheinander hören. Antworten auch per Tastatur (1–0, Q–P), Konzentrationsmodus ohne Navigation, Display bleibt an.
+- **Freies Üben:** Übung, Intervalle, Richtungen, Stufen, Klangfarbe (auch gemischt), Lage und Fragenanzahl frei wählbar
+- **Eselsbrücken:** vorinstallierte Liste mit Songtiteln und gemeinfreien Melodien zum Anhören, beliebig bearbeitbar und erweiterbar
+- **Startseite und Statistik:** „Weiter lernen“ mit Empfehlung über alle Kurse, Tagesziel, Streak, Übungszeit, 7-Tage-Übersicht, Trefferquote je Intervall und Richtung, letzte Lektionen
+- **Backup:** alle Lernstände als Datei sichern und wieder einlesen
 - App-Gerüst mit Seitenleiste (Mac) und Tab-Leiste (iPhone), Safe Areas für Notch und Home-Indikator
 - **Sound-Check:** Klavier (echte Flügel-Samples) und fünf weitere Klangfarben, Intervalle, Akkorde (zusammen, arpeggiert, gestrummt), Kadenzen mit Funktionsanalyse, Metronom (auch ungerade Takte, Swing), Drone, Rauschen, Pegel- und Latenzanzeige
 - **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar
@@ -65,7 +71,7 @@ Der Pfad (`/ohrwerk/`) wird automatisch aus dem Repository-Namen gesetzt (`BASE_
 2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
 3. Ohrwerk vom Home-Bildschirm starten. Ab jetzt läuft die App auch ohne Netz.
 
-Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung.
+Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung. Sichere zur Vorsicht ab und zu ein Backup (Einstellungen → Daten → Exportieren).
 
 ## Aufbau
 
@@ -74,10 +80,13 @@ src/
   theory/      Musiktheorie: Noten, Intervalle, Akkorde, Skalen, Tonarten, Funktionen (rein, getestet)
   generators/  seedbarer Zufall, Lagenwahl, Kadenzen mit Stimmführung
   audio/       eigene Engine auf der Web Audio API: Pläne, Instrumente, Metronom, Entsperren
-  content/     alle Texte (strings.de.ts), Lizenzliste
-  state/       Zustand-Stores (Einstellungen, Audio)
-  ui/          Komponenten, Layout, Hooks, Theme, Audio-Anbindung
-  pages/       Seiten (Start, Sound-Check, Einstellungen, Über, Gestaltung)
+  exercises/   Übungen als reine Logik (Frage, Abspielplan, Bewertung), Registry, Session-Runner, freies Üben
+  learning/    Lernlogik: Lektions-Baukasten, Freischaltung, Springen-Test, Empfehlung, Streak, Tagesziel
+  content/     alle Texte (strings.de.ts), Kurse mit Lernheften, Eselsbrücken, Melodien, Lizenzliste
+  data/        IndexedDB (Dexie): Antworten, Sitzungen, Tage, Lektionen, Fortschritt, Eselsbrücken; Backup
+  state/       Zustand-Stores (Einstellungen, Audio, freies Üben)
+  ui/          Komponenten, Layout, Hooks, Theme, Audio-Anbindung, Übungsbildschirm, Lern- und Statistik-Helfer
+  pages/       Seiten (Start, Lernen, Üben, Statistik, Einstellungen, Sound-Check, Über, Gestaltung)
 e2e/           Playwright-Tests
 docs/          Plan und Entscheidungen
 public/        App-Symbole und Klavier-Samples
@@ -87,7 +96,7 @@ Die vollständige Zielstruktur (Audio-Engine, Theorie, Generatoren, Lernsystem, 
 
 ## Datenschutz
 
-Alle Daten bleiben auf deinem Gerät (localStorage, später IndexedDB). Es gibt keine Server-Aufrufe, keine Analyse-Tools und keine Schriften oder Skripte von fremden Servern.
+Alle Daten bleiben auf deinem Gerät: Einstellungen im localStorage, Lernstand und Statistik in der IndexedDB des Browsers. Unter Einstellungen → Daten kannst du alles als Datei sichern und wieder einlesen. Es gibt keine Server-Aufrufe, keine Analyse-Tools und keine Schriften oder Skripte von fremden Servern.
 
 ## Lizenzen
 

@@ -1,14 +1,13 @@
 import { createHashRouter } from 'react-router';
-import { StartPage } from './pages/StartPage';
 import { AppLayout } from './ui/layout/AppLayout';
 import { PageFallback } from './ui/layout/PageFallback';
 import type { RouteHandle } from './ui/layout/route-handle';
 
 /**
  * Hash-Routing (D-003): funktioniert auf GitHub Pages, offline und als installierte App.
- * Seiten außer der Startseite werden erst bei Bedarf geladen. Die pfadlose Zwischenroute
- * zeigt beim allerersten Aufruf einer solchen Seite das Layout samt Platzhalter statt
- * einer leeren Seite.
+ * Alle Seiten werden erst bei Bedarf geladen (auch die Startseite: sie braucht Kursdaten
+ * und Datenbank). Die pfadlose Zwischenroute zeigt beim allerersten Aufruf einer Seite das
+ * Layout samt Platzhalter statt einer leeren Seite.
  */
 export const router = createHashRouter([
   {
@@ -18,7 +17,56 @@ export const router = createHashRouter([
       {
         HydrateFallback: PageFallback,
         children: [
-          { index: true, Component: StartPage },
+          {
+            index: true,
+            lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
+          },
+          {
+            path: 'lernen',
+            lazy: async () => ({ Component: (await import('./pages/learn/LearnPage')).LearnPage }),
+          },
+          {
+            path: 'lernen/:courseId',
+            lazy: async () => ({
+              Component: (await import('./pages/learn/CoursePage')).CoursePage,
+            }),
+          },
+          {
+            path: 'lernen/:courseId/:unitSlug',
+            lazy: async () => ({
+              Component: (await import('./pages/learn/BookletPage')).BookletPage,
+            }),
+          },
+          {
+            path: 'lernen/:courseId/:unitSlug/:lessonId',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/learn/LessonPage')).LessonPage,
+            }),
+          },
+          {
+            path: 'ueben',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/PracticePage')).PracticePage,
+            }),
+          },
+          {
+            path: 'ueben/sitzung',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/practice/PracticeSessionPage')).PracticeSessionPage,
+            }),
+          },
+          {
+            path: 'ueben/eselsbruecken',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/MnemonicsPage')).MnemonicsPage,
+            }),
+          },
+          {
+            path: 'statistik',
+            lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
+          },
           {
             path: 'einstellungen',
             lazy: async () => ({ Component: (await import('./pages/SettingsPage')).SettingsPage }),

@@ -1,0 +1,143 @@
+import { db, DB_VERSION, TABLES, type TableName } from './db';
+
+export const BACKUP_FORMAT = 'ohrwerk-backup';
+export const BACKUP_VERSION = 1;
+
+export interface BackupFile {
+  format: typeof BACKUP_FORMAT;
+  version: number;
+  /** Datenbank-Schema, aus dem die Daten stammen. */
+  schema: number;
+  app: string;
+  exportedAt: string;
+  settings: unknown;
+  data: Record<TableName, Record<string, unknown>[]>;
+}
+
+export class BackupError extends Error {
+  override name = 'BackupError';
+}
+
+/** Pflichtfelder je Tabelle: Zeilen ohne sie werden beim Import verworfen. */
+const REQUIRED: Record<TableName, readonly (readonly [string, 'string' | 'number' | 'boolean'])[]> =
+  {
+    attempts: [
+      ['at', 'number'],
+      ['day', 'string'],
+      ['exercise', 'string'],
+      ['item', 'string'],
+      ['correct', 'boolean'],
+    ],
+    sessions: [
+      ['type', 'string'],
+      ['startedAt', 'number'],
+    ],
+    daily: [
+      ['day', 'string'],
+      ['seconds', 'number'],
+      ['questions', 'number'],
+      ['lessons', 'number'],
+    ],
+    lessonResults: [
+      ['at', 'number'],
+      ['courseId', 'string'],
+      ['unitId', 'string'],
+      ['lessonId', 'string'],
+      ['passed', 'boolean'],
+    ],
+    unitProgress: [
+      ['unitId', 'string'],
+      ['courseId', 'string'],
+    ],
+    mnemonics: [
+      ['interval', 'string'],
+      ['direction', 'string'],
+      ['title', 'string'],
+    ],
+  };
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validRow(table: TableName, row: unknown): row is Record<string, unknown> {
+  if (!isRecord(row)) return false;
+  return REQUIRED[table].every(([key, type]) => typeof row[key] === type);
+}
+
+/** Exportiert alle Daten und Einstellungen. */
+export async function createBackup(settings: unknown, app: string): Promise<BackupFile> {
+  const data = {} as BackupFile['data'];
+  await db.transaction(
+    'r',
+    TABLES.map((t) => db.table(t)),
+    async () => {
+      for (const table of TABLES) {
+        data[table] = (await db.table(table).toArray()) as Record<string, unknown>[];
+      }
+    },
+  );
+  return {
+    format: BACKUP_FORMAT,
+    version: BACKUP_VERSION,
+    schema: DB_VERSION,
+    app,
+    exportedAt: new Date().toISOString(),
+    settings,
+    data,
+  };
+}
+
+/** Liest und prüft eine Backup-Datei. Wirft BackupError bei ungültigem Inhalt. */
+export function parseBackup(text: string): BackupFile {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    throw new BackupError('Die Datei ist kein gültiges JSON.');
+  }
+  if (!isRecord(raw) || raw.format !== BACKUP_FORMAT) {
+    throw new BackupError('Die Datei ist kein Ohrwerk-Backup.');
+  }
+  if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION) {
+    throw new BackupError('Das Backup stammt aus einer neueren Version von Ohrwerk.');
+  }
+  if (typeof raw.schema !== 'number' || raw.schema > DB_VERSION) {
+    throw new BackupError('Das Backup stammt aus einer neueren Version von Ohrwerk.');
+  }
+  if (!isRecord(raw.data)) throw new BackupError('Im Backup fehlen die Daten.');
+  const source = raw.data;
+  const data = {} as BackupFile['data'];
+  for (const table of TABLES) {
+    const rows = source[table];
+    data[table] = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
+  }
+  return {
+    format: BACKUP_FORMAT,
+    version: raw.version,
+    schema: raw.schema,
+    app: typeof raw.app === 'string' ? raw.app : '',
+    exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
+    settings: raw.settings,
+    data,
+  };
+}
+
+/** Ersetzt alle Daten auf diesem Gerät durch das Backup (in einem Schritt). */
+export async function restoreBackup(file: BackupFile): Promise<void> {
+  await db.transaction(
+    'rw',
+    TABLES.map((t) => db.table(t)),
+    async () => {
+      for (const table of TABLES) {
+        await db.table(table).clear();
+        if (file.data[table].length > 0) await db.table(table).bulkAdd(file.data[table]);
+      }
+    },
+  );
+}
+
+export function backupFileName(date: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `ohrwerk-backup-${String(date.getFullYear())}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}.json`;
+}

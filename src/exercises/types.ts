@@ -1,0 +1,99 @@
+import type { Musical } from '@/audio/plan';
+import type { PitchedVoice } from '@/audio/types';
+import type { Rng } from '@/generators/rng';
+
+/** Kennung eines Übungstyps, z. B. `interval.identify`. */
+export type ExerciseId = string;
+
+/**
+ * Eine „Karte“: das kleinste Ding, das abgefragt und bewertet wird,
+ * z. B. `interval:k6:down` (kleine Sexte abwärts).
+ */
+export type ItemKey = string;
+
+/** Lage, in der Fragen gestellt werden. */
+export type Register = 'narrow' | 'normal' | 'wide';
+
+export type ParamValue = string | number | boolean | readonly string[];
+
+/**
+ * Was eine Übung abfragen darf. Für alle Übungen gleich aufgebaut, damit Kurse,
+ * freies Üben und später das Tagestraining dieselbe Form benutzen.
+ */
+export interface ExerciseConfig {
+  /** Karten, die gefragt werden dürfen. */
+  items: readonly ItemKey[];
+  /** Karten, deren Antworten zur Auswahl stehen (Standard: `items`). */
+  answerItems?: readonly ItemKey[];
+  /** Klangfarben; pro Frage wird zufällig eine gewählt. */
+  voices: readonly PitchedVoice[];
+  register: Register;
+  /** Übungsspezifische Zusatzangaben. */
+  params?: Readonly<Record<string, ParamValue>>;
+}
+
+export interface GenContext {
+  /** Diese Karte muss gefragt werden (Hörphase, Wiederholung, Gewichtung). */
+  target?: ItemKey;
+}
+
+export interface BaseQuestion {
+  item: ItemKey;
+  voice: PitchedVoice;
+}
+
+/** Was zu einer Frage erklingt. Rein beschrieben, gespielt wird in der UI. */
+export interface Playback {
+  /** Die Frage selbst. */
+  main: Musical;
+  /** „Nur Referenz“: z. B. der erste Ton. */
+  reference?: Musical;
+  /** Ob „Arpeggiert“ sinnvoll ist (gleichzeitige Töne). */
+  canArpeggiate: boolean;
+  /** Tempo in BPM. */
+  tempo: number;
+}
+
+export interface Evaluation {
+  correct: boolean;
+  /** 0–1, z. B. Anteil richtiger Schritte in einer Tonfolge. */
+  score: number;
+  /** Für die Verwechslungsmatrix: welche Karte wäre die gegebene Antwort gewesen? */
+  confusion?: { expected: ItemKey; given: ItemKey };
+}
+
+/** Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld. */
+export type AnswerMode = 'choice' | 'keyboard' | 'sequence';
+
+/**
+ * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.
+ * `A` ist die Form der Antwort (z. B. eine Auswahl-ID oder eine MIDI-Taste).
+ * Antworten und Fragen sind reine Daten (JSON), damit sie gespeichert werden können.
+ */
+export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknown> {
+  id: ExerciseId;
+  answerMode: AnswerMode;
+  /** Alle Karten, die diese Übung grundsätzlich kennt (für Prüfungen und Tests). */
+  allItems(): ItemKey[];
+  /** Prüft, ob eine Karte zu dieser Übung gehört. */
+  isItem(item: ItemKey): boolean;
+  generate(config: ExerciseConfig, rng: Rng, ctx?: GenContext): Q;
+  /** Feste, gut hörbare Beispielfrage zu einer Karte (Lernheft). */
+  example(item: ItemKey): Q;
+  /** Antwortmöglichkeiten bei Auswahl- und Folgen-Übungen, in Anzeigereihenfolge. */
+  choices(config: ExerciseConfig, q: Q): string[];
+  solution(q: Q): A;
+  evaluate(q: Q, a: A): Evaluation;
+  playback(q: Q): Playback;
+  /** „Deine Antwort“ hörbar machen; null, wenn das nicht sinnvoll ist. */
+  answerPlayback(q: Q, a: A): Musical | null;
+  /** Ähnlichkeit zweier Karten (0–1) für Kontrastpaare und „verwandte“ Karten. */
+  similarity(a: ItemKey, b: ItemKey): number;
+  /** Reaktionszeit in ms, unter der eine richtige Antwort als „schnell“ gilt. */
+  rtThresholdMs(q: Q): number;
+  /** Unterstützt die Übung eine Hörphase (Beispiele mit Namen)? */
+  supportsHearing: boolean;
+}
+
+/** Eine beliebige Übung (für Registry und Runner). */
+export type AnyExercise = ExerciseLogic;

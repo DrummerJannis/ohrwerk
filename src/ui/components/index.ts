@@ -16,5 +16,6 @@ export { Select, type SelectOption, type SelectProps } from './Select';
 export { Slider, type SliderProps } from './Slider';
 export { Switch, type SwitchProps } from './Switch';
 export { Toaster } from './Toaster';
+export { ToggleChips, type ToggleChipOption, type ToggleChipsProps } from './ToggleChips';
 export { toast, useToasts, type ToastInput, type ToastTone } from './toast-store';
 export { VisuallyHidden } from './VisuallyHidden';

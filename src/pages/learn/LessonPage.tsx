@@ -1,0 +1,263 @@
+import { ArrowRight, RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { t } from '@/content/i18n';
+import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
+import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
+import { MILESTONE_ID } from '@/learning/courses/lessons';
+import type { CourseState } from '@/learning/courses/progress';
+import { jumpSessionSpec, lessonSessionSpec, newSeed } from '@/learning/courses/session-spec';
+import { unitId, type CourseDef, type LessonSpec, type UnitDef } from '@/learning/courses/types';
+import { useSettings } from '@/state/settings-store';
+import { AudioGate } from '@/ui/audio/AudioGate';
+import { Button, buttonClasses, Notice } from '@/ui/components';
+import { PageFallback } from '@/ui/layout/PageFallback';
+import { PageHeader } from '@/ui/layout/PageHeader';
+import { availableUnits, courseById, jumpTest, unitIndex, unitLessons } from '@/ui/learn/catalog';
+import { coursePath, lessonPath, unitPath } from '@/ui/learn/paths';
+import { saveJumpOutcome, saveLessonOutcome } from '@/ui/learn/record';
+import { useCourseState } from '@/ui/learn/use-learning';
+import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
+import { SessionSummaryView } from '@/ui/session/SessionSummary';
+
+type Plan =
+  | { kind: 'lesson'; lesson: LessonSpec; spec: SessionSpec }
+  | { kind: 'jump'; test: JumpTestSpec; spec: SessionSpec };
+
+interface Outcome {
+  summary: SessionSummary;
+  unitCompleted: boolean;
+  saveFailed: boolean;
+}
+
+function formatSeconds(ms: number): string {
+  return (ms / 1000).toLocaleString('de-DE', { maximumFractionDigits: 1 });
+}
+
+function rulesFor(plan: Plan): string | null {
+  if (plan.kind === 'jump') return t('session.jumpRules');
+  if (plan.lesson.kind === 'milestone') return t('session.milestoneRules');
+  if (plan.lesson.tempo) {
+    return plan.lesson.rtGoalMs !== null
+      ? t('session.tempoRules', { value: formatSeconds(plan.lesson.rtGoalMs) })
+      : t('session.tempoRulesDefault');
+  }
+  return null;
+}
+
+/** Darf diese Lektion jetzt gestartet werden? */
+function planFor(
+  course: CourseDef,
+  state: CourseState,
+  index: number,
+  lessonId: string,
+  defaultVoice: Parameters<typeof lessonSessionSpec>[1],
+): Plan | null {
+  const seed = newSeed(Math.random);
+  if (lessonId === JUMP_ID) {
+    if (state.current === null || index <= state.current) return null;
+    const test = jumpTest(course, state.current, index);
+    return test ? { kind: 'jump', test, spec: jumpSessionSpec(test, seed) } : null;
+  }
+  const unitState = state.units[index];
+  const lesson = unitLessons(course, index).find((l) => l.id === lessonId);
+  const status = unitState?.lessons.find((l) => l.id === lessonId)?.status;
+  if (!lesson || !status || status === 'locked') return null;
+  return { kind: 'lesson', lesson, spec: lessonSessionSpec(lesson, defaultVoice, seed) };
+}
+
+function LessonRun({
+  course,
+  units,
+  index,
+  plan,
+  onRestart,
+}: {
+  course: CourseDef;
+  units: readonly UnitDef[];
+  index: number;
+  plan: Plan;
+  onRestart: () => void;
+}) {
+  const navigate = useNavigate();
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const unit = units[index];
+  if (!unit) return null;
+  const title =
+    plan.kind === 'jump'
+      ? `${t('lesson.jump')} · ${unit.title}`
+      : `${unit.title} · ${plan.lesson.title}`;
+
+  const finish = ({ summary, sessionId }: FinishedSession) => {
+    const save =
+      plan.kind === 'jump'
+        ? saveJumpOutcome({
+            course,
+            units,
+            test: plan.test,
+            summary,
+            sessionId,
+            title: t('lesson.jump'),
+          })
+        : saveLessonOutcome({ course, unit, lesson: plan.lesson, summary, sessionId });
+    void save
+      .then(({ unitCompleted }) => setOutcome({ summary, unitCompleted, saveFailed: false }))
+      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true }));
+  };
+
+  if (!outcome) {
+    return (
+      <AudioGate>
+        <SessionScreen
+          title={title}
+          spec={plan.spec}
+          hearing={
+            plan.kind === 'lesson' && plan.lesson.hearing.length > 0
+              ? { exercise: plan.lesson.exercise, items: plan.lesson.hearing }
+              : null
+          }
+          rules={rulesFor(plan)}
+          meta={{
+            type: plan.kind === 'jump' ? 'jump' : 'lesson',
+            courseId: course.id,
+            unitId: unitId(course.id, unit.slug),
+            lessonId: plan.kind === 'jump' ? JUMP_ID : plan.lesson.id,
+          }}
+          quitText={t('session.quitText')}
+          onQuit={() => void navigate(coursePath(course.id))}
+          onFinish={finish}
+        />
+      </AudioGate>
+    );
+  }
+
+  const { summary } = outcome;
+  const lessons = unitLessons(course, index);
+  const position = plan.kind === 'lesson' ? lessons.findIndex((l) => l.id === plan.lesson.id) : -1;
+  const nextLesson = summary.passed && position >= 0 ? lessons[position + 1] : undefined;
+  const isMilestone = plan.kind === 'lesson' && plan.lesson.id === MILESTONE_ID;
+  const nextUnit = units[index + 1];
+
+  let primary: { to: string; label: string } | null = null;
+  if (summary.passed) {
+    if (plan.kind === 'jump')
+      primary = { to: unitPath(course.id, unit.slug), label: t('session.summary.nextUnit') };
+    else if (nextLesson) {
+      primary = {
+        to: lessonPath(course.id, unit.slug, nextLesson.id),
+        label: t('session.summary.nextLesson'),
+      };
+    } else if (isMilestone && nextUnit) {
+      primary = { to: unitPath(course.id, nextUnit.slug), label: t('session.summary.nextUnit') };
+    }
+  }
+
+  return (
+    <SessionSummaryView
+      title={title}
+      summary={summary}
+      passAt={plan.spec.passAt}
+      graded
+      newItems={
+        plan.kind === 'lesson' && plan.lesson.kind === 'intro'
+          ? [...new Set(plan.lesson.hearing)]
+          : []
+      }
+      notices={
+        <>
+          {outcome.saveFailed ? (
+            <Notice tone="danger">{t('session.summary.saveError')}</Notice>
+          ) : null}
+          {summary.passed && plan.kind === 'jump' ? (
+            <Notice tone="success">{t('session.summary.jumpDone')}</Notice>
+          ) : null}
+          {outcome.unitCompleted && plan.kind === 'lesson' ? (
+            <Notice tone="success">{t('session.summary.unitDone')}</Notice>
+          ) : null}
+        </>
+      }
+      actions={
+        <>
+          <Link to={coursePath(course.id)} className={buttonClasses('ghost')}>
+            {t('session.summary.toCourse')}
+          </Link>
+          <Button
+            variant={summary.passed ? 'secondary' : 'primary'}
+            icon={<RotateCcw />}
+            onClick={onRestart}
+          >
+            {t('session.summary.again')}
+          </Button>
+          {primary ? (
+            <Link to={primary.to} className={buttonClasses('primary')}>
+              {primary.label}
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </Link>
+          ) : null}
+        </>
+      }
+    />
+  );
+}
+
+/** Eine Lektion oder ein Springen-Test aus einem Kurs. */
+export function LessonPage() {
+  const { courseId = '', unitSlug = '', lessonId = '' } = useParams();
+  const course = courseById(courseId);
+  const index = course ? unitIndex(course, unitSlug) : -1;
+  const state = useCourseState(course);
+  const defaultVoice = useSettings((s) => s.defaultVoice);
+  const routeKey = `${courseId}/${unitSlug}/${lessonId}`;
+  const [run, setRun] = useState<{ key: string; count: number; plan: Plan } | null>(null);
+
+  // Den Plan einmal pro Durchgang festlegen; späterer Fortschritt (z. B. nach dem Speichern)
+  // ändert die laufende Lektion nicht mehr.
+  if (course && state && index >= 0 && run?.key !== routeKey) {
+    const plan = planFor(course, state, index, lessonId, defaultVoice);
+    if (plan) setRun({ key: routeKey, count: 0, plan });
+  }
+
+  if (!course || index < 0) {
+    return (
+      <>
+        <PageHeader title={t('learn.title')} />
+        <Notice tone="warning">{t('learn.notFound')}</Notice>
+        <Link to="/lernen" className={`${buttonClasses('secondary')} mt-4`}>
+          {t('learn.back')}
+        </Link>
+      </>
+    );
+  }
+  if (!state) return <PageFallback />;
+  if (run?.key !== routeKey) {
+    return (
+      <>
+        <PageHeader title={t('learn.lessonLockedTitle')} />
+        <Notice tone="info">{t('learn.lessonLockedText')}</Notice>
+        <Link to={coursePath(course.id)} className={`${buttonClasses('primary')} mt-4`}>
+          {t('session.summary.toCourse')}
+        </Link>
+      </>
+    );
+  }
+
+  const restart = () => {
+    const plan = planFor(course, state, index, lessonId, defaultVoice) ?? run.plan;
+    setRun({
+      key: routeKey,
+      count: run.count + 1,
+      plan: { ...plan, spec: { ...plan.spec, seed: newSeed(Math.random) } },
+    });
+  };
+
+  return (
+    <LessonRun
+      key={`${routeKey}:${String(run.count)}`}
+      course={course}
+      units={availableUnits(course)}
+      index={index}
+      plan={run.plan}
+      onRestart={restart}
+    />
+  );
+}

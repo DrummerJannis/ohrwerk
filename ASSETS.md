@@ -24,6 +24,14 @@ Die Aufnahmen sind unverändert. Ohrwerk korrigiert beim Abspielen die Stimmung 
 
 Alle anderen Klänge (Sinus, E-Piano, Orgel, Pad, Bass, Schlagzeug, Klick, Rauschen und das Ersatz-Klavier) erzeugt Ohrwerk zur Laufzeit selbst mit der Web Audio API. Es gibt keine weiteren Audiodateien.
 
+## Melodien
+
+| Datei | Inhalt | Quelle | Lizenz |
+|---|---|---|---|
+| `src/content/folk-songs.ts` | 13 Melodie-Anfänge als Hörbeispiele für Intervalle: Volks- und Kinderlieder (z. B. „Alle meine Entchen“, „Kuckuck, Kuckuck“, „O Tannenbaum“, „Greensleeves“) und klassische Stücke (Mozart „Eine kleine Nachtmusik“, Beethoven „Für Elise“, Joplin „The Entertainer“) und Hymnen wie „Amazing Grace“ und „Joy to the World“. Die Herkunft jeder Melodie steht im Feld `origin` | traditionelle bzw. vor 1923 veröffentlichte Melodien, Komponisten vor über 70 Jahren gestorben; von Ohrwerk selbst als Tonfolgen notiert und mit dem Klavier-Sample abgespielt | gemeinfrei |
+
+Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervallen zusätzlich bekannte neuere Songs. Davon steht nur der Titel in der App: kein Audio, keine Noten, keine Texte.
+
 ## Bibliotheken im ausgelieferten Code
 
 | Bibliothek | Lizenz |
@@ -32,6 +40,7 @@ Alle anderen Klänge (Sinus, E-Piano, Orgel, Pad, Bass, Schlagzeug, Klick, Rausc
 | React Router | MIT |
 | Zustand | MIT |
 | tonal | MIT |
+| Dexie.js, dexie-react-hooks | Apache-2.0 |
 | Lucide React | ISC |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |

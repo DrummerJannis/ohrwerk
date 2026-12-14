@@ -1,0 +1,120 @@
+import 'fake-indexeddb/auto';
+import { beforeEach, describe, expect, it } from 'vitest';
+import { intervalsCourse } from '@/content/courses/intervals';
+import { db } from '@/data/db';
+import type { SessionSummary } from '@/exercises/runner/session';
+import { MILESTONE_ID } from '@/learning/courses/lessons';
+import { availableUnits, jumpTest, unitLessons } from './catalog';
+import { saveJumpOutcome, saveLessonOutcome } from './record';
+
+const units = availableUnits(intervalsCourse);
+
+function summary(passed: boolean): SessionSummary {
+  return {
+    answered: 10,
+    correct: passed ? 10 : 4,
+    accuracy: passed ? 1 : 0.4,
+    score: passed ? 1 : 0.4,
+    passed,
+    medianRtMs: 1200,
+    fastShare: 0.5,
+    retries: 0,
+    retriesCorrect: 0,
+    perItem: {},
+  };
+}
+
+beforeEach(async () => {
+  db.close();
+  await db.delete();
+  await db.open();
+});
+
+describe('Lektionsergebnisse speichern', () => {
+  it('trägt bestandene Lektionen ein und schließt die Einheit mit dem Meilenstein ab', async () => {
+    const unit = units[0];
+    const lessons = unitLessons(intervalsCourse, 0);
+    const first = lessons[0];
+    const milestone = lessons.find((l) => l.id === MILESTONE_ID);
+    if (!unit || !first || !milestone) throw new Error('Testdaten fehlen');
+
+    const failed = await saveLessonOutcome({
+      course: intervalsCourse,
+      unit,
+      lesson: first,
+      summary: summary(false),
+      sessionId: 1,
+      now: 1000,
+    });
+    expect(failed.unitCompleted).toBe(false);
+    expect((await db.unitProgress.get(`intervals.${unit.slug}`))?.passed).toEqual([]);
+
+    await saveLessonOutcome({
+      course: intervalsCourse,
+      unit,
+      lesson: first,
+      summary: summary(true),
+      sessionId: 2,
+      now: 2000,
+    });
+    const done = await saveLessonOutcome({
+      course: intervalsCourse,
+      unit,
+      lesson: milestone,
+      summary: summary(true),
+      sessionId: 3,
+      now: 3000,
+    });
+    expect(done.unitCompleted).toBe(true);
+    const progress = await db.unitProgress.get(`intervals.${unit.slug}`);
+    expect(progress?.passed).toEqual([first.id, MILESTONE_ID]);
+    expect(progress?.completedAt).toBe(3000);
+    expect(await db.lessonResults.count()).toBe(3);
+    const day = await db.daily.toArray();
+    expect(day[0]?.lessons).toBe(3);
+
+    // Nochmal bestanden: Einheit war schon abgeschlossen.
+    const again = await saveLessonOutcome({
+      course: intervalsCourse,
+      unit,
+      lesson: milestone,
+      summary: summary(true),
+      sessionId: 4,
+      now: 4000,
+    });
+    expect(again.unitCompleted).toBe(false);
+  });
+
+  it('schließt beim bestandenen Springen-Test alle Einheiten davor ab', async () => {
+    const test = jumpTest(intervalsCourse, 0, 4);
+    if (!test) throw new Error('Test fehlt');
+    const failed = await saveJumpOutcome({
+      course: intervalsCourse,
+      units,
+      test,
+      summary: summary(false),
+      sessionId: 1,
+      title: 'Springen-Test',
+      now: 1000,
+    });
+    expect(failed.unitCompleted).toBe(false);
+    expect(await db.unitProgress.count()).toBe(0);
+
+    const passed = await saveJumpOutcome({
+      course: intervalsCourse,
+      units,
+      test,
+      summary: summary(true),
+      sessionId: 2,
+      title: 'Springen-Test',
+      now: 2000,
+    });
+    expect(passed.unitCompleted).toBe(true);
+    const rows = await db.unitProgress.toArray();
+    expect(rows).toHaveLength(4);
+    expect(rows.every((r) => r.skipped && r.completedAt === 2000)).toBe(true);
+    const results = await db.lessonResults.toArray();
+    expect(results.map((r) => r.lessonId)).toEqual(['springen', 'springen']);
+    expect(results[1]?.unitId).toBe(`intervals.${units[4]?.slug ?? ''}`);
+  });
+});

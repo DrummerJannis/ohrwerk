@@ -1,0 +1,428 @@
+import { AudioLines, Play, Snail, Target, Waves } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Musical } from '@/audio/plan';
+import { t, type StringKey } from '@/content/i18n';
+import type { ChainQuestion } from '@/exercises/intervals/chain';
+import type { PlayQuestion } from '@/exercises/intervals/play';
+import { exerciseLogic } from '@/exercises/registry';
+import {
+  NO_HELPS,
+  type Helps,
+  type SessionSpec,
+  type Slot,
+  type SlotResult,
+} from '@/exercises/runner/session';
+import type { ExerciseConfig } from '@/exercises/types';
+import { useEngine } from '@/ui/audio/use-audio';
+import { Button, Kbd } from '@/ui/components';
+import { cx } from '@/ui/cx';
+import { ChainAnswer } from './ChainAnswer';
+import { ChoiceAnswer } from './ChoiceAnswer';
+import { FeedbackPanel } from './FeedbackPanel';
+import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
+import { KeyboardAnswer } from './KeyboardAnswer';
+import { useLabeler } from './labels';
+import { usePlayer } from './use-player';
+
+const PROMPTS: Record<string, StringKey> = {
+  'interval.identify': 'session.prompts.identify',
+  'interval.compare': 'session.prompts.compare',
+  'interval.play': 'session.prompts.play',
+  'interval.chain': 'session.prompts.chain',
+};
+
+/** Pause vor dem automatischen Abspielen einer neuen Frage. */
+const AUTOPLAY_DELAY_MS = 350;
+/** Nach einer richtigen Antwort automatisch weiter (Einstellung „Automatisch weiter“). */
+export const AUTO_ADVANCE_MS = 1200;
+
+type PlayKind = 'first' | 'replay' | 'slower' | 'arpeggio';
+
+export interface QuestionViewProps {
+  slot: Slot;
+  config: ExerciseConfig;
+  spec: SessionSpec;
+  result: SlotResult | null;
+  willRetry: boolean;
+  autoAdvance: boolean;
+  onAnswer: (answer: unknown, rtMs: number | null, helps: Helps) => void;
+  onNext: () => void;
+}
+
+/** Eine Frage: abspielen, Hilfen, Antwort und Rückmeldung. Wird pro Frage neu aufgebaut. */
+export function QuestionView({
+  slot,
+  config,
+  spec,
+  result,
+  willRetry,
+  autoAdvance,
+  onAnswer,
+  onNext,
+}: QuestionViewProps) {
+  const { q, exercise } = slot;
+  const logic = exerciseLogic(exercise);
+  const labeler = useLabeler();
+  const engine = useEngine();
+  const player = usePlayer();
+  const playback = useMemo(() => logic.playback(q), [logic, q]);
+  const choices = useMemo(
+    () =>
+      logic.answerMode === 'keyboard'
+        ? []
+        : logic.choices(config, q).map((value) => ({
+            value,
+            label: labeler.choice(exercise, value),
+          })),
+    [logic, config, q, labeler, exercise],
+  );
+  const solution = useMemo(() => logic.solution(q), [logic, q]);
+  const [debug] = useState(isDebug);
+
+  const [helps, setHelps] = useState<Helps>(NO_HELPS);
+  const [played, setPlayed] = useState(false);
+  const [selectedKey, setSelectedKey] = useState<number | null>(null);
+  const [chain, setChain] = useState<string[]>([]);
+  const [interacted, setInteracted] = useState(false);
+  const rtStart = useRef<number | null>(null);
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  const answered = result !== null;
+  const replaysUsed = helps.replays + helps.slower + helps.arpeggio;
+  const canReplay = answered || spec.maxReplays === null || replaysUsed < spec.maxReplays;
+  const replaysLeft =
+    !answered && spec.maxReplays !== null ? Math.max(0, spec.maxReplays - replaysUsed) : null;
+
+  const playMusical = useCallback(
+    (musical: Musical, options: { slower?: boolean; arpeggiate?: boolean } = {}) =>
+      player.play(musical, { voice: q.voice, tempo: playback.tempo, ...options }),
+    [player, q.voice, playback.tempo],
+  );
+
+  const playMain = useCallback(
+    (kind: PlayKind) => {
+      if (kind !== 'first' && !canReplay) return;
+      const handle = playMusical(playback.main, {
+        slower: kind === 'slower',
+        arpeggiate: kind === 'arpeggio',
+      });
+      if (!handle) return;
+      setPlayed(true);
+      if (!answered && kind !== 'first') {
+        setHelps((h) => ({
+          ...h,
+          replays: h.replays + (kind === 'replay' ? 1 : 0),
+          slower: h.slower + (kind === 'slower' ? 1 : 0),
+          arpeggio: h.arpeggio + (kind === 'arpeggio' ? 1 : 0),
+        }));
+      }
+      if (answered) setInteracted(true);
+      // Reaktionszeit zählt ab dem Ende des ersten vollständigen Abspielens.
+      void handle.finished.then((reason) => {
+        if (reason === 'ended' && rtStart.current === null) rtStart.current = performance.now();
+      });
+    },
+    [answered, canReplay, playMusical, playback.main],
+  );
+
+  const playReference = useCallback(() => {
+    if (!playback.reference) return;
+    if (!playMusical(playback.reference)) return;
+    if (!answered) setHelps((h) => ({ ...h, reference: h.reference + 1 }));
+    else setInteracted(true);
+  }, [answered, playMusical, playback.reference]);
+
+  // Neue Frage: automatisch abspielen, sobald Ton verfügbar ist.
+  useEffect(() => {
+    if (!engine || played || answered) return;
+    const timer = window.setTimeout(() => playMain('first'), AUTOPLAY_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [engine, played, answered, playMain]);
+
+  const submit = useCallback(
+    (answer: unknown) => {
+      if (answered) return;
+      const rtMs =
+        rtStart.current !== null
+          ? Math.round(performance.now() - rtStart.current)
+          : played
+            ? 0
+            : null;
+      player.stop();
+      onAnswer(answer, rtMs, helps);
+    },
+    [answered, played, player, onAnswer, helps],
+  );
+
+  // Nach der Antwort: Fokus auf „Weiter“, bei richtiger Antwort ggf. automatisch weiter.
+  useEffect(() => {
+    if (!result) return;
+    nextRef.current?.focus({ preventScroll: true });
+  }, [result]);
+
+  useEffect(() => {
+    if (!result?.evaluation.correct || !autoAdvance || interacted) return;
+    const timer = window.setTimeout(onNext, AUTO_ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [result, autoAdvance, interacted, onNext]);
+
+  const chainLength = exercise === 'interval.chain' ? (q as ChainQuestion).steps.length : 0;
+  const readyToCheck =
+    logic.answerMode === 'keyboard'
+      ? selectedKey !== null
+      : logic.answerMode === 'sequence'
+        ? chain.length === chainLength
+        : false;
+
+  const check = useCallback(() => {
+    if (logic.answerMode === 'keyboard' && selectedKey !== null) submit(selectedKey);
+    if (logic.answerMode === 'sequence' && chain.length === chainLength) submit(chain);
+  }, [logic.answerMode, selectedKey, chain, chainLength, submit]);
+
+  // Tastenkürzel.
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!isShortcutEvent(event)) return;
+      const activation = targetHandlesActivation(event.target);
+      if (event.code === 'Space') {
+        if (activation) return;
+        event.preventDefault();
+        playMain(played ? 'replay' : 'first');
+        return;
+      }
+      if (event.key === 'Enter') {
+        if (activation) return;
+        event.preventDefault();
+        if (answered) onNext();
+        else check();
+        return;
+      }
+      if (event.code === 'KeyL' && spec.allowSlower) {
+        playMain('slower');
+        return;
+      }
+      if (event.code === 'KeyA' && playback.canArpeggiate) {
+        playMain('arpeggio');
+        return;
+      }
+      if (event.code === 'KeyG') {
+        playReference();
+        return;
+      }
+      if (answered) return;
+      if (event.key === 'Backspace' && logic.answerMode === 'sequence') {
+        event.preventDefault();
+        setChain((c) => c.slice(0, -1));
+        return;
+      }
+      const index = answerIndexForCode(event.code);
+      const choice = index >= 0 ? choices[index] : undefined;
+      if (!choice) return;
+      event.preventDefault();
+      if (logic.answerMode === 'choice') submit(choice.value);
+      else if (logic.answerMode === 'sequence') {
+        setChain((c) => (c.length < chainLength ? [...c, choice.value] : c));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    answered,
+    check,
+    chainLength,
+    choices,
+    logic.answerMode,
+    onNext,
+    playMain,
+    playReference,
+    playback.canArpeggiate,
+    played,
+    spec.allowSlower,
+    submit,
+  ]);
+
+  const evaluation = result?.evaluation ?? null;
+  const answerMusical = result ? logic.answerPlayback(q, result.answer) : null;
+  const tempoNote =
+    result && evaluation?.correct && spec.tempo ? (result.fast ? 'fast' : 'slow') : null;
+  const partly =
+    exercise === 'interval.chain' && evaluation
+      ? { correct: Math.round(evaluation.score * chainLength), total: chainLength }
+      : null;
+
+  return (
+    <div
+      className="flex flex-col gap-6"
+      data-solution={debug ? JSON.stringify(solution) : undefined}
+    >
+      <div className="flex flex-col items-center gap-4 text-center">
+        <p className="text-lg font-medium sm:text-xl">
+          {PROMPTS[exercise] ? t(PROMPTS[exercise]) : null}
+        </p>
+        {slot.retryOf !== null ? (
+          <span className="rounded-full bg-warning-soft px-3 py-0.5 text-xs font-medium text-warning">
+            {t('session.retry')}
+          </span>
+        ) : null}
+        <button
+          type="button"
+          onClick={() => playMain(played ? 'replay' : 'first')}
+          disabled={!canReplay}
+          aria-keyshortcuts="Space"
+          aria-label={
+            replaysLeft !== null && played
+              ? t('session.replaysLeft', { count: replaysLeft })
+              : played
+                ? t('session.replay')
+                : t('session.play')
+          }
+          className={cx(
+            'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24',
+            canReplay
+              ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+              : 'bg-surface-2 text-muted',
+          )}
+        >
+          {player.playing ? (
+            <AudioLines aria-hidden="true" className="size-9" />
+          ) : (
+            <Play aria-hidden="true" className="ml-1 size-9" />
+          )}
+        </button>
+        <p className="min-h-5 text-sm text-muted" aria-live="polite">
+          {player.playing
+            ? t('session.listening')
+            : replaysLeft !== null && played
+              ? t('session.replaysLeft', { count: replaysLeft })
+              : null}
+          <span className="ml-2 hidden [@media(pointer:fine)]:inline">
+            <Kbd>{t('session.spaceKey')}</Kbd>
+          </span>
+        </p>
+        <div className="flex flex-wrap justify-center gap-2">
+          {spec.allowSlower ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Snail />}
+              onClick={() => playMain('slower')}
+              disabled={!canReplay}
+              aria-keyshortcuts="L"
+            >
+              {t('session.slower')}
+            </Button>
+          ) : null}
+          {playback.canArpeggiate ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Waves />}
+              onClick={() => playMain('arpeggio')}
+              disabled={!canReplay}
+              aria-keyshortcuts="A"
+            >
+              {t('session.arpeggio')}
+            </Button>
+          ) : null}
+          {playback.reference ? (
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={<Target />}
+              onClick={playReference}
+              aria-keyshortcuts="G"
+            >
+              {t('session.reference')}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {logic.answerMode === 'choice' ? (
+        <ChoiceAnswer
+          label={t('session.answers')}
+          choices={choices}
+          onChoose={submit}
+          wide={choices.length <= 2}
+          marks={
+            result
+              ? {
+                  chosen: typeof result.answer === 'string' ? [result.answer] : [],
+                  correct: [String(solution)],
+                }
+              : null
+          }
+          debugCorrect={debug ? String(solution) : null}
+        />
+      ) : null}
+
+      {logic.answerMode === 'keyboard' ? (
+        <KeyboardAnswer
+          start={(q as PlayQuestion).start}
+          voice={q.voice}
+          selected={selectedKey}
+          onSelect={setSelectedKey}
+          result={
+            result && typeof result.answer === 'number'
+              ? { answer: result.answer, target: (q as PlayQuestion).target }
+              : null
+          }
+        />
+      ) : null}
+
+      {logic.answerMode === 'sequence' ? (
+        <ChainAnswer
+          choices={choices}
+          length={chainLength}
+          values={result && Array.isArray(result.answer) ? (result.answer as string[]) : chain}
+          onAdd={(value) => setChain((c) => (c.length < chainLength ? [...c, value] : c))}
+          onUndo={() => setChain((c) => c.slice(0, -1))}
+          expected={result && Array.isArray(solution) ? (solution as string[]) : null}
+          labelOf={(value) => labeler.choice(exercise, value)}
+          debugNext={
+            debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
+          }
+        />
+      ) : null}
+
+      {!answered && logic.answerMode !== 'choice' ? (
+        <div className="flex justify-center">
+          <Button
+            variant="primary"
+            size="lg"
+            disabled={!readyToCheck}
+            onClick={check}
+            aria-keyshortcuts="Enter"
+          >
+            {t('session.check')}
+          </Button>
+        </div>
+      ) : null}
+
+      <div aria-live="polite">
+        {result && evaluation ? (
+          <FeedbackPanel
+            correct={evaluation.correct}
+            partly={partly}
+            solution={labeler.solution(exercise, q)}
+            answer={labeler.answer(exercise, q, result.answer)}
+            item={q.item}
+            willRetry={willRetry}
+            tempo={tempoNote}
+            onHearYours={
+              answerMusical
+                ? () => {
+                    setInteracted(true);
+                    playMusical(answerMusical);
+                  }
+                : null
+            }
+            onHearCorrect={() => playMain('replay')}
+            onNext={onNext}
+            nextRef={nextRef}
+          />
+        ) : null}
+      </div>
+    </div>
+  );
+}

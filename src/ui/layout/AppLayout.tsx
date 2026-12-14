@@ -6,7 +6,7 @@ import { useHotkey } from '../hooks/useHotkey';
 import { UpdatePrompt } from '../pwa/UpdatePrompt';
 import { AppearanceSync } from './AppearanceSync';
 import { PAGE_TITLE_ID } from './PageHeader';
-import { wantsWideLayout } from './route-handle';
+import { wantsFocusLayout, wantsWideLayout } from './route-handle';
 import { ShortcutHelp } from './ShortcutHelp';
 import { Sidebar } from './Sidebar';
 import { TabBar } from './TabBar';
@@ -18,7 +18,9 @@ export function AppLayout() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const { pathname } = useLocation();
   const firstRender = useRef(true);
-  const wide = wantsWideLayout(useMatches());
+  const matches = useMatches();
+  const wide = wantsWideLayout(matches);
+  const focus = wantsFocusLayout(matches);
 
   useHotkey('?', () => setShortcutsOpen(true));
 
@@ -45,21 +47,27 @@ export function AppLayout() {
       >
         {t('app.skipToContent')}
       </a>
-      <Sidebar onOpenShortcuts={() => setShortcutsOpen(true)} />
+      {focus ? null : <Sidebar onOpenShortcuts={() => setShortcutsOpen(true)} />}
       <main
         id={MAIN_ID}
-        className="pt-safe pl-safe pr-safe min-w-0 flex-1 pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12"
+        className={cx(
+          'pt-safe pl-safe pr-safe min-w-0 flex-1',
+          focus
+            ? 'pb-[calc(env(safe-area-inset-bottom)+2rem)]'
+            : 'pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12',
+        )}
       >
         <div
           className={cx(
-            'mx-auto w-full px-4 pt-8 sm:px-6 lg:px-10 lg:pt-12',
+            'mx-auto w-full px-4 sm:px-6 lg:px-10',
+            focus ? 'pt-4 lg:pt-8' : 'pt-8 lg:pt-12',
             wide ? 'max-w-6xl' : 'max-w-3xl',
           )}
         >
           <Outlet />
         </div>
       </main>
-      <TabBar />
+      {focus ? null : <TabBar />}
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <Toaster />
       <UpdatePrompt />

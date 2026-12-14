@@ -1,0 +1,136 @@
+import { describe, expect, it } from 'vitest';
+import { exerciseLogic, hasExercise } from '@/exercises/registry';
+import { createSession, type SessionSpec } from '@/exercises/runner/session';
+import { buildLessons, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
+import type { LessonSpec } from '@/learning/courses/types';
+import { COURSES } from './index';
+
+function toSession(lesson: LessonSpec, count: number, seed: number): SessionSpec {
+  return {
+    parts: [
+      {
+        exercise: lesson.exercise,
+        config: {
+          items: lesson.items,
+          ...(lesson.answerItems ? { answerItems: lesson.answerItems } : {}),
+          voices: lesson.voices === 'default' ? ['piano'] : lesson.voices,
+          register: lesson.register,
+          ...(lesson.params ? { params: lesson.params } : {}),
+        },
+        ...(lesson.weights ? { weights: lesson.weights } : {}),
+      },
+    ],
+    count,
+    seed,
+    retryWrong: true,
+    passAt: lesson.passAt,
+    tempo: lesson.tempo,
+    rtGoalMs: lesson.rtGoalMs,
+    maxReplays: lesson.maxReplays,
+    allowSlower: lesson.allowSlower,
+  };
+}
+
+/**
+ * Kurs-Vertragstest (PLAN.md, Abschnitt 9): Jede Einheit hat eine vorhandene Übung, ein Lernheft,
+ * aufsteigende Abschnitte, gültige Voraussetzungen und Lektionen mit 200 gültigen Fragen.
+ */
+describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => {
+  const units = course.units.filter((u) => hasExercise(u.exercise));
+
+  it('hat eindeutige Einheiten mit aufsteigenden Abschnitten', () => {
+    expect(units.length).toBeGreaterThan(0);
+    const slugs = course.units.map((u) => u.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9-]+$/);
+    course.units.forEach((u, i) => {
+      if (i > 0) expect(u.section).toBeGreaterThanOrEqual(course.units[i - 1]?.section ?? 1);
+    });
+  });
+
+  it('hat zu jeder Einheit ein vollständiges Lernheft', () => {
+    for (const unit of course.units) {
+      expect(unit.title.length, unit.slug).toBeGreaterThan(0);
+      expect(unit.summary.length, unit.slug).toBeGreaterThan(0);
+      expect(unit.booklet.intro.length, unit.slug).toBeGreaterThan(0);
+      expect(unit.booklet.tip.length, unit.slug).toBeGreaterThan(0);
+      expect(unit.booklet.examples.length, unit.slug).toBeGreaterThan(0);
+      if (!hasExercise(unit.exercise)) continue;
+      const logic = exerciseLogic(unit.exercise);
+      for (const example of unit.booklet.examples) {
+        expect(logic.isItem(example.item), `${unit.slug}: ${example.item}`).toBe(true);
+      }
+    }
+  });
+
+  it('verweist nur auf vorhandene Voraussetzungen', () => {
+    for (const unit of course.units) {
+      for (const ref of unit.requires ?? []) {
+        const target = COURSES.find((c) => c.id === ref.course);
+        expect(
+          target?.units.some((u) => u.slug === ref.unit),
+          `${unit.slug} → ${ref.unit}`,
+        ).toBe(true);
+      }
+    }
+  });
+
+  it.each(units.map((u, i) => [u.slug, i] as const))(
+    'Einheit %s: Lektionen sind vollständig und liefern 200 gültige Fragen',
+    (_slug, index) => {
+      const unit = units[index];
+      if (!unit) throw new Error('Einheit fehlt');
+      const lessons = buildLessons(units, index, exerciseLogic);
+      const logic = exerciseLogic(unit.exercise);
+
+      expect(lessons.at(-1)?.id).toBe(MILESTONE_ID);
+      expect(lessons.at(-1)?.passAt).toBe(0.85);
+      expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
+      if (unit.kind === 'standard') {
+        const extra = unit.newItems.length >= LARGE_UNIT ? 2 : 0;
+        expect(lessons).toHaveLength(6 + extra);
+      }
+      if (unit.kind === 'review') {
+        expect(lessons.filter((l) => l.kind === 'mix')).toHaveLength(3);
+      }
+
+      lessons.forEach((lesson, li) => {
+        expect(lesson.items.length, lesson.title).toBeGreaterThan(0);
+        for (const item of [...lesson.items, ...(lesson.answerItems ?? []), ...lesson.hearing]) {
+          expect(logic.isItem(item), `${lesson.title}: ${item}`).toBe(true);
+        }
+        if (lesson.kind === 'intro' && logic.supportsHearing) {
+          expect(lesson.hearing.length).toBeGreaterThan(0);
+        }
+        // Choice-Übungen brauchen mindestens zwei Antworten.
+        const session = createSession(toSession(lesson, 200, 1000 + li), exerciseLogic);
+        expect(session.slots).toHaveLength(200);
+        const config = toSession(lesson, 1, 1).parts[0]?.config;
+        if (!config) throw new Error('Config fehlt');
+        for (const slot of session.slots) {
+          expect(lesson.items).toContain(slot.q.item);
+          const solution = logic.solution(slot.q);
+          expect(logic.evaluate(slot.q, solution).correct).toBe(true);
+          if (logic.answerMode === 'choice') {
+            const choices = logic.choices(config, slot.q);
+            expect(choices.length).toBeGreaterThanOrEqual(2);
+            expect(choices).toContain(solution);
+          }
+        }
+      });
+    },
+  );
+});
+
+describe('Kurs Intervalle', () => {
+  const course = COURSES.find((c) => c.id === 'intervals');
+
+  it('enthält die Einheiten aus KURSE.md (ohne „Intervalle singen“, das kommt in Phase 9)', () => {
+    expect(course?.units).toHaveLength(27);
+    expect(course?.units.map((u) => u.section)).toEqual([
+      1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5,
+    ]);
+    expect(course?.units[0]?.title).toBe('Oktave und Quinte');
+    expect(course?.units.at(-1)?.title).toBe('Prüfungsrunde');
+  });
+});

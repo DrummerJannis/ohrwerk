@@ -1,0 +1,227 @@
+import { describe, expect, it } from 'vitest';
+import { createRng } from '@/generators/rng';
+import { intervalItem } from '../intervals/items';
+import { exerciseLogic } from '../registry';
+import type { ExerciseConfig } from '../types';
+import { hearingSequence, mostSimilar } from '@/learning/hearing';
+import {
+  advance,
+  answerCurrent,
+  createSession,
+  currentSlot,
+  median,
+  NO_HELPS,
+  planTargets,
+  progress,
+  spreadOut,
+  summarize,
+  type SessionSpec,
+  type SessionState,
+} from './session';
+
+const R8 = intervalItem('r8', 'up');
+const R5 = intervalItem('r5', 'up');
+const R4 = intervalItem('r4', 'up');
+
+const config: ExerciseConfig = { items: [R8, R5], voices: ['piano'], register: 'normal' };
+
+function spec(overrides: Partial<SessionSpec> = {}): SessionSpec {
+  return {
+    parts: [{ exercise: 'interval.identify', config }],
+    count: 8,
+    seed: 42,
+    retryWrong: true,
+    passAt: 0.8,
+    tempo: false,
+    rtGoalMs: null,
+    maxReplays: null,
+    allowSlower: true,
+    ...overrides,
+  };
+}
+
+/** Beantwortet die aktuelle Frage richtig oder falsch und geht weiter. */
+function step(state: SessionState, right: boolean, rtMs = 1000): SessionState {
+  const slot = currentSlot(state);
+  if (!slot) throw new Error('keine Frage');
+  const logic = exerciseLogic(slot.exercise);
+  const solution = logic.solution(slot.q);
+  const answer = right ? solution : solution === 'r8' ? 'r5' : 'r8';
+  return advance(answerCurrent(state, exerciseLogic, answer, rtMs, NO_HELPS));
+}
+
+describe('planTargets', () => {
+  it('fragt jede Karte mindestens einmal und hält die Anzahl ein', () => {
+    const items = ['a', 'b', 'c', 'd'].map((item) => ({ item, weight: 1 }));
+    const plan = planTargets(items, 10, createRng(1));
+    expect(plan).toHaveLength(10);
+    expect(new Set(plan)).toEqual(new Set(['a', 'b', 'c', 'd']));
+  });
+
+  it('bevorzugt schwerere Gewichte', () => {
+    const plan = planTargets(
+      [
+        { item: 'neu', weight: 3 },
+        { item: 'alt', weight: 1 },
+      ],
+      400,
+      createRng(2),
+    );
+    const share = plan.filter((x) => x === 'neu').length / plan.length;
+    expect(share).toBeGreaterThan(0.65);
+    expect(share).toBeLessThan(0.85);
+  });
+
+  it('wählt bei wenigen Fragen ohne Doppelungen aus', () => {
+    const items = ['a', 'b', 'c', 'd', 'e'].map((item) => ({ item, weight: 1 }));
+    const plan = planTargets(items, 3, createRng(3));
+    expect(new Set(plan).size).toBe(3);
+    expect(planTargets([], 5, createRng(1))).toEqual([]);
+  });
+
+  it('vermeidet gleiche Karten direkt hintereinander', () => {
+    expect(spreadOut(['a', 'a', 'b', 'b'])).toEqual(['a', 'b', 'a', 'b']);
+    expect(spreadOut(['a', 'a', 'a'])).toEqual(['a', 'a', 'a']);
+  });
+});
+
+describe('Sitzung', () => {
+  it('erzeugt Fragen deterministisch aus dem Seed', () => {
+    const a = createSession(spec(), exerciseLogic);
+    const b = createSession(spec(), exerciseLogic);
+    expect(a.slots).toEqual(b.slots);
+    expect(a.slots).toHaveLength(8);
+    expect(a.phase).toBe('question');
+  });
+
+  it('besteht mit allen richtigen Antworten', () => {
+    let state = createSession(spec(), exerciseLogic);
+    while (state.phase !== 'done') state = step(state, true);
+    const summary = summarize(state);
+    expect(summary).toMatchObject({
+      answered: 8,
+      correct: 8,
+      accuracy: 1,
+      passed: true,
+      retries: 0,
+    });
+    expect(summary.medianRtMs).toBe(1000);
+  });
+
+  it('stellt falsche Fragen 3–5 Fragen später noch einmal, aber nur einmal', () => {
+    let state = createSession(spec(), exerciseLogic);
+    const firstItem = currentSlot(state)?.q.item;
+    state = step(state, false);
+    expect(state.slots).toHaveLength(9);
+    const retryIndex = state.slots.findIndex((s) => s.retryOf === 0);
+    expect(retryIndex).toBeGreaterThanOrEqual(4);
+    expect(retryIndex).toBeLessThanOrEqual(6);
+    expect(state.slots[retryIndex]?.q.item).toBe(firstItem);
+
+    // Auch die Wiederholung falsch beantworten: keine weitere Wiederholung.
+    while (state.phase !== 'done') state = step(state, state.pos !== retryIndex);
+    expect(state.slots).toHaveLength(9);
+    const summary = summarize(state);
+    expect(summary).toMatchObject({ answered: 8, correct: 7, retries: 1, retriesCorrect: 0 });
+    expect(summary.accuracy).toBeCloseTo(7 / 8);
+    expect(summary.passed).toBe(true);
+    expect(progress(state)).toEqual({ done: 9, total: 9 });
+  });
+
+  it('fällt unter 80 % durch', () => {
+    let state = createSession(spec({ retryWrong: false }), exerciseLogic);
+    let i = 0;
+    while (state.phase !== 'done') state = step(state, i++ >= 2);
+    expect(summarize(state)).toMatchObject({ correct: 6, passed: false });
+  });
+
+  it('zählt im Tempo-Modus langsame richtige Antworten halb', () => {
+    let state = createSession(
+      spec({ tempo: true, rtGoalMs: 1500, retryWrong: false }),
+      exerciseLogic,
+    );
+    let i = 0;
+    while (state.phase !== 'done') state = step(state, true, i++ < 6 ? 1000 : 4000);
+    const summary = summarize(state);
+    expect(summary.accuracy).toBe(1);
+    expect(summary.score).toBeCloseTo(7 / 8);
+    expect(summary.fastShare).toBeCloseTo(6 / 8);
+    expect(summary.passed).toBe(true);
+  });
+
+  it('besteht nur vollständige Sitzungen', () => {
+    let state = createSession(spec(), exerciseLogic);
+    state = step(state, true);
+    expect(summarize(state).passed).toBe(false);
+  });
+
+  it('ignoriert doppelte Antworten und Weiter ohne Antwort', () => {
+    const state = createSession(spec(), exerciseLogic);
+    expect(advance(state)).toBe(state);
+    const answered = answerCurrent(state, exerciseLogic, 'r8', 500, NO_HELPS);
+    expect(answerCurrent(answered, exerciseLogic, 'r5', 500, NO_HELPS)).toBe(answered);
+  });
+
+  it('mischt mehrere Übungen in einer Prüfung', () => {
+    const state = createSession(
+      spec({
+        count: 12,
+        parts: [
+          { exercise: 'interval.identify', config },
+          {
+            exercise: 'interval.compare',
+            config: { items: ['intcmp:far'], voices: ['piano'], register: 'normal' },
+          },
+        ],
+      }),
+      exerciseLogic,
+    );
+    const exercises = new Set(state.slots.map((s) => s.exercise));
+    expect(exercises).toEqual(new Set(['interval.identify', 'interval.compare']));
+  });
+
+  it('lehnt Karten ab, die nicht zur Übung passen', () => {
+    expect(() =>
+      createSession(
+        spec({
+          parts: [
+            {
+              exercise: 'interval.compare',
+              config: { items: [R8], voices: ['piano'], register: 'normal' },
+            },
+          ],
+        }),
+        exerciseLogic,
+      ),
+    ).toThrow();
+  });
+});
+
+describe('median', () => {
+  it('rechnet den Median', () => {
+    expect(median([])).toBeNull();
+    expect(median([3, 1, 2])).toBe(2);
+    expect(median([4, 1, 2, 3])).toBe(2.5);
+  });
+});
+
+describe('Hörphase', () => {
+  const logic = exerciseLogic('interval.identify');
+  const similarity = (a: string, b: string) => logic.similarity(a, b);
+
+  it('spielt zwei neue Karten im Wechsel', () => {
+    expect(hearingSequence([R8, R5], [], similarity)).toEqual([R8, R5, R8, R5]);
+  });
+
+  it('stellt eine einzelne neue Karte dem Ähnlichsten gegenüber', () => {
+    const G3 = intervalItem('g3', 'up');
+    expect(hearingSequence([R4], [R8, G3, R5], similarity)).toEqual([R4, R5, R4, R5]);
+    expect(mostSimilar(R4, [R4], similarity)).toBeNull();
+  });
+
+  it('bildet bei drei neuen Karten ein Paar und einen Kontrast', () => {
+    const seq = hearingSequence([R8, R5, R4], [], similarity);
+    expect(seq).toHaveLength(8);
+    expect(new Set(seq)).toEqual(new Set([R8, R5, R4]));
+  });
+});
