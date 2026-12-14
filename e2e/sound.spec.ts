@@ -100,6 +100,17 @@ test.describe('Einstellungen: Namen und Klang', () => {
     const preview = page.getByText(/^Beispiel: /);
     await expect(preview).toHaveText('Beispiel: fis¹, b, h¹, es² · kleine Sexte');
 
+    // Tonstufen: Zahlen, Solmisation (do- und la-basiertes Moll) oder Tonnamen.
+    const degrees = page.getByText(/^Tonstufen: /);
+    const degreeNames = page.getByRole('radiogroup', { name: 'Tonstufen' });
+    await expect(degrees).toHaveText('Tonstufen: 1 2 3 4 5 6 7 · 1 2 ♭3 4 5 ♭6 ♭7');
+    await degreeNames.getByRole('radio', { name: 'Solmisation' }).click();
+    await expect(degrees).toHaveText('Tonstufen: do re mi fa sol la ti · do re me fa sol le te');
+    await page.getByRole('radio', { name: 'la-basiert' }).click();
+    await expect(degrees).toHaveText('Tonstufen: do re mi fa sol la ti · la ti do re mi fa sol');
+    await degreeNames.getByRole('radio', { name: 'Tonnamen' }).click();
+    await expect(degrees).toHaveText('Tonstufen: C D E F G A H · C D Es F G As B');
+
     await page.getByRole('radio', { name: 'International' }).click();
     await page.getByRole('radio', { name: 'Wissenschaftlich (C4)' }).click();
     await page.getByRole('radio', { name: 'Kurz' }).click();
@@ -119,6 +130,7 @@ test.describe('Einstellungen: Namen und Klang', () => {
 
     await page.reload();
     await expect(preview).toHaveText('Beispiel: F♯4, B♭3, B4, E♭5 · k6');
+    await expect(degrees).toHaveText('Tonstufen: C D E F G A B · C D E♭ F G A♭ B♭');
     await expect(a4).toHaveAttribute('aria-valuetext', '442 Hz');
     await expect(music).toHaveAttribute('aria-valuetext', '80 %');
 

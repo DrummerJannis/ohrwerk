@@ -2,7 +2,6 @@ import { AudioLines, Play, Snail, Target, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { appendMusical, type Musical } from '@/audio/plan';
 import { t } from '@/content/i18n';
-import type { ChainQuestion } from '@/exercises/intervals/chain';
 import { exerciseLogic } from '@/exercises/registry';
 import {
   NO_HELPS,
@@ -35,6 +34,10 @@ function answerKeys(answer: unknown): number[] {
 const AUTOPLAY_DELAY_MS = 350;
 /** Nach einer richtigen Antwort automatisch weiter (Einstellung „Automatisch weiter“). */
 export const AUTO_ADVANCE_MS = 1200;
+/** Pause zwischen Antwort und Auflösung (z. B. Tonstufe → Grundton). */
+const AFTER_ANSWER_DELAY_MS = 300;
+/** Nach einer Auflösung: kurz nachklingen lassen, dann automatisch weiter. */
+const AFTER_RESOLUTION_MS = 500;
 
 type PlayKind = 'first' | 'replay' | 'slower' | 'arpeggio';
 
@@ -77,7 +80,7 @@ export function QuestionView({
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
-            label: labeler.choice(exercise, value),
+            label: labeler.choice(exercise, value, q),
           })),
     [mode, logic, config, q, labeler, exercise],
   );
@@ -89,6 +92,8 @@ export function QuestionView({
   const [selectedKeys, setSelectedKeys] = useState<readonly number[]>([]);
   const [chain, setChain] = useState<string[]>([]);
   const [interacted, setInteracted] = useState(false);
+  /** Die Auflösung nach der Antwort ist verklungen (oder wurde übersprungen). */
+  const [afterDone, setAfterDone] = useState(false);
   const rtStart = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
 
@@ -176,13 +181,33 @@ export function QuestionView({
     nextRef.current?.focus({ preventScroll: true });
   }, [result]);
 
+  // Nach der Antwort: Auflösung automatisch abspielen (einmal).
+  const afterAnswer = playback.afterAnswer;
   useEffect(() => {
-    if (!result?.evaluation.correct || !autoAdvance || interacted) return;
-    const timer = window.setTimeout(onNext, AUTO_ADVANCE_MS);
+    if (!result || !afterAnswer) return;
+    const timer = window.setTimeout(() => {
+      const handle = playMusical(afterAnswer);
+      if (!handle) {
+        setAfterDone(true);
+        return;
+      }
+      void handle.finished.then(() => setAfterDone(true));
+    }, AFTER_ANSWER_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [result, autoAdvance, interacted, onNext]);
+    // Nur beim Wechsel zu „beantwortet“, nicht bei jedem neuen Abspieler.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result !== null, afterAnswer]);
 
-  const chainLength = exercise === 'interval.chain' ? (q as ChainQuestion).steps.length : 0;
+  const waitingForResolution = afterAnswer !== undefined && !afterDone;
+  useEffect(() => {
+    if (!result?.evaluation.correct || !autoAdvance || interacted || waitingForResolution) return;
+    const delay = afterAnswer ? AFTER_RESOLUTION_MS : AUTO_ADVANCE_MS;
+    const timer = window.setTimeout(onNext, delay);
+    return () => window.clearTimeout(timer);
+  }, [result, autoAdvance, interacted, waitingForResolution, afterAnswer, onNext]);
+
+  // Folgen-Übungen: so viele Felder, wie die Lösung Schritte hat.
+  const chainLength = mode === 'sequence' && Array.isArray(solution) ? solution.length : 0;
   const fixedRoot = mode === 'chord' ? (keyboardView?.root ?? null) : null;
   const chordKeys = selectedKeys.filter((m) => m !== fixedRoot);
   const readyToCheck =
@@ -420,7 +445,8 @@ export function QuestionView({
           onAdd={(value) => setChain((c) => (c.length < chainLength ? [...c, value] : c))}
           onUndo={() => setChain((c) => c.slice(0, -1))}
           expected={result && Array.isArray(solution) ? (solution as string[]) : null}
-          labelOf={(value) => labeler.choice(exercise, value)}
+          labelOf={(value) => labeler.choice(exercise, value, q)}
+          unit={exercise === 'interval.chain' ? 'step' : 'tone'}
           debugNext={
             debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
           }

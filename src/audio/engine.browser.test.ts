@@ -3,6 +3,8 @@ import { createRng } from '@/generators/rng';
 import { generateCadence, chordVoices } from '@/generators/cadence';
 import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicing';
 import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
+import { degreeSequence } from '@/exercises/degrees/sequence';
+import { degreeSingle } from '@/exercises/degrees/single';
 import { keysUpTo, midiOf } from '@/theory';
 import {
   fundamentalNear,
@@ -331,5 +333,44 @@ describe('Akkorde und Tonleitern (Phase 5)', () => {
     expect(hasNaN(buffer)).toBe(false);
     expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
     expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+  });
+});
+
+describe('Tonstufen (Phase 6)', () => {
+  it('Kadenz, Ton und Auflösung bleiben sauber (Klavier, mit Samples)', async () => {
+    const rng = createRng(21);
+    const config = {
+      items: ['degree:major:7', 'degree:minor:b6', 'degree:major:#4'],
+      voices: ['piano' as const],
+      register: 'wide' as const,
+    };
+    for (let i = 0; i < 3; i++) {
+      const q = degreeSingle.generate(config, rng);
+      const playback = degreeSingle.playback(q);
+      for (const musical of [playback.main, playback.afterAnswer]) {
+        if (!musical) throw new Error('Auflösung fehlt');
+        const plan = render(musical, { tempo: playback.tempo, voice: 'piano' });
+        const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+        expect(hasNaN(buffer)).toBe(false);
+        expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+        expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+      }
+    }
+  });
+
+  it('Tonfolge über dem Drone bleibt unter der Grenze', async () => {
+    const q = degreeSequence.generate(
+      {
+        items: ['degseq:dorian:8'],
+        voices: ['epiano'],
+        register: 'normal',
+        params: { frame: 'drone' },
+      },
+      createRng(4),
+    );
+    const plan = render(degreeSequence.playback(q).main, { tempo: 92, voice: 'epiano' });
+    const buffer = await renderOffline(plan.duration + 1, playPlan(plan));
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
   });
 });

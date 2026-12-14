@@ -61,6 +61,8 @@ export interface Playback {
   autoPlay?: boolean;
   /** „Richtige Antwort“ nach der Frage, wenn sie anders klingt als die Frage (Standard: `main`). */
   solution?: Musical;
+  /** Klingt automatisch nach der Antwort, z. B. die Auflösung einer Tonstufe zum Grundton. */
+  afterAnswer?: Musical;
 }
 
 export interface Evaluation {

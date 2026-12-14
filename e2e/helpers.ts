@@ -53,15 +53,19 @@ export async function answerWrong(page: Page) {
 
 /**
  * Beantwortet alle Fragen richtig (Auswahl, Klaviatur, Akkord oder Kette) bis zur Zusammenfassung.
- * Gibt zurück, wie viele Akkorde dabei auf der Klaviatur gegriffen wurden.
+ * Gibt zurück, wie viele Akkorde gegriffen und wie viele Folgen benannt wurden.
  */
-export async function answerAllCorrectly(page: Page, max = 40): Promise<{ chords: number }> {
+export async function answerAllCorrectly(
+  page: Page,
+  max = 40,
+): Promise<{ chords: number; sequences: number }> {
   let chords = 0;
+  let sequences = 0;
   for (let i = 0; i < max; i++) {
     const next = page.getByRole('button', { name: 'Weiter' });
     const question = page.locator('[data-solution]');
     await expect(question.or(summaryHeading(page)).first()).toBeVisible();
-    if (await summaryHeading(page).isVisible()) return { chords };
+    if (await summaryHeading(page).isVisible()) return { chords, sequences };
 
     const solution = JSON.parse(
       (await question.getAttribute('data-solution')) ?? 'null',
@@ -79,6 +83,7 @@ export async function answerAllCorrectly(page: Page, max = 40): Promise<{ chords
         await page.locator('[data-correct="true"]').first().click();
       }
       await page.getByRole('button', { name: 'Prüfen' }).click();
+      sequences++;
     } else {
       await page.locator('[data-correct="true"]').click();
     }
@@ -86,5 +91,5 @@ export async function answerAllCorrectly(page: Page, max = 40): Promise<{ chords
     await next.click();
   }
   await expect(summaryHeading(page)).toBeVisible();
-  return { chords };
+  return { chords, sequences };
 }

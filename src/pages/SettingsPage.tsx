@@ -23,6 +23,9 @@ import {
   type BackupFile,
 } from '@/data/backup';
 import { requestPersistentStorage } from '@/data/repos';
+import type { KeyContext } from '@/exercises/degrees/context';
+import { DIATONIC, type DegreeId } from '@/exercises/degrees/items';
+import type { BaseQuestion } from '@/exercises/types';
 import { DAILY_MINUTES } from '@/learning/daily';
 import { DAILY_GOALS } from '@/learning/streak';
 import {
@@ -34,6 +37,7 @@ import {
   type VolumeSettings,
 } from '@/state/settings-store';
 import { ensureEngine } from '@/ui/audio/use-audio';
+import { useLabeler } from '@/ui/session/labels';
 import {
   Button,
   buttonClasses,
@@ -115,12 +119,31 @@ function AppearanceCard() {
   );
 }
 
+type PreviewKey = BaseQuestion & KeyContext;
+
+/** Tonarten für die Vorschau der Tonstufen: C-Dur und c-Moll. */
+const PREVIEW_MAJOR: PreviewKey = {
+  item: 'degree:major:1',
+  voice: 'piano',
+  context: 'major',
+  frame: 'cadence',
+  tonic: 'C4',
+  cadence: null,
+};
+const PREVIEW_MINOR: PreviewKey = { ...PREVIEW_MAJOR, item: 'degree:minor:1', context: 'minor' };
+
 function NamesCard() {
   const noteNaming = useSettings((s) => s.noteNaming);
   const octaveNotation = useSettings((s) => s.octaveNotation);
   const intervalNames = useSettings((s) => s.intervalNames);
-  const { setNoteNaming, setOctaveNotation, setIntervalNames } = useSettings.getState();
+  const degreeNames = useSettings((s) => s.degreeNames);
+  const minorSolfege = useSettings((s) => s.minorSolfege);
+  const { setNoteNaming, setOctaveNotation, setIntervalNames, setDegreeNames, setMinorSolfege } =
+    useSettings.getState();
   const names = useNoteNames();
+  const labeler = useLabeler();
+  const degreePreview = (q: PreviewKey, ids: readonly DegreeId[]) =>
+    ids.map((id) => labeler.choice('degree.single', id, q)).join(' ');
 
   return (
     <Card title={t('settings.names')}>
@@ -160,6 +183,37 @@ function NamesCard() {
           {t('settings.preview', {
             note: ['F#4', 'Bb3', 'B4', 'Eb5'].map(names.note).join(', '),
             interval: names.interval('k6'),
+          })}
+        </p>
+        <div>
+          <SegmentedControl
+            label={t('settings.degreeNames.label')}
+            options={[
+              { value: 'numbers', label: t('settings.degreeNames.numbers') },
+              { value: 'solfege', label: t('settings.degreeNames.solfege') },
+              { value: 'notes', label: t('settings.degreeNames.notes') },
+            ]}
+            value={degreeNames}
+            onChange={setDegreeNames}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.degreeNames.hint')}</p>
+        </div>
+        <div>
+          <SegmentedControl
+            label={t('settings.minorSolfege.label')}
+            options={[
+              { value: 'do', label: t('settings.minorSolfege.do') },
+              { value: 'la', label: t('settings.minorSolfege.la') },
+            ]}
+            value={minorSolfege}
+            onChange={setMinorSolfege}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.minorSolfege.hint')}</p>
+        </div>
+        <p className="tabular rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
+          {t('settings.degreePreview', {
+            major: degreePreview(PREVIEW_MAJOR, DIATONIC.major),
+            minor: degreePreview(PREVIEW_MINOR, DIATONIC.minor),
           })}
         </p>
       </div>

@@ -14,6 +14,8 @@ import { pitchIntonation } from './pitch/intonation';
 import { scaleIdentify } from './scales/identify';
 import { scaleModeOverDrone } from './scales/mode-over-drone';
 import { scaleWrongNote } from './scales/wrong-note';
+import { degreeSingle } from './degrees/single';
+import { degreeSequence } from './degrees/sequence';
 import { theoryKeys } from './theory/keys';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 
@@ -36,6 +38,8 @@ const EXERCISES: readonly AnyExercise[] = [
   scaleIdentify,
   scaleModeOverDrone,
   scaleWrongNote,
+  degreeSingle,
+  degreeSequence,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

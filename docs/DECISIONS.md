@@ -295,3 +295,23 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** Das freie Üben bleibt vorerst bei den Intervall-Übungen. Akkorde und Tonleitern übst du über die Kurse, das Tagestraining und die Kontrast-Drills. Frei zusammenstellbar werden alle Übungen mit „Eigene Übungen“ in Phase 12.
 **Begründung:** Jede Übung braucht ein eigenes Einstellungsformular. Das entsteht einmal sauber für alle Übungen statt jetzt Stück für Stück.
+
+### D-057 · 14.12.2026 · Tonstufen: Karten, Tonarten und Kontext
+
+**Entscheidung:** Eine Karte ist eine Stufe in einer Tonart: `degree:major:5`, `degree:minor:b3`, dazu Dorisch und Mixolydisch. Stufen werden wie in Dur gezählt (1, ♭2, 2, ♭3 … 7), auch in Moll, passend zur do-basierten Solmisation. Jede Frage wählt eine zufällige Tonart mit bis zu sechs Vorzeichen, den Grundton zwischen g und fis¹ und eine neu gesetzte Kadenz aus Phase 2 (Oberstimmen um die Quinte über dem Grundton). Mit Parameter `frame: 'drone'` klingt statt der Kadenz ein Orgelpunkt (Grundton und Quinte eine Oktave tiefer); Dorisch und Mixolydisch klingen immer über dem Orgelpunkt, weil es für sie keine übliche Kadenz gibt. Angeboten werden nur Stufen der Tonart der Frage. Die Lage bestimmt den Umfang: eng = Grundton bis Oktave, normal = Quarte darunter bis Oktave, weit = Oktave darunter bis Doppeloktave.
+**Begründung:** Ohne wechselnde Tonart und wechselnde Kadenz-Lage könnte man sich Tonhöhen merken, statt Stufen zu hören (PLAN, Grundsatz „Kein Schummeln über absolute Tonhöhe“).
+
+### D-058 · 14.12.2026 · Auflösung zum Grundton nach der Antwort
+
+**Entscheidung:** Neues Feld `afterAnswer` im Abspielplan: Nach jeder Antwort klingt der Ton automatisch weiter zum Grundton. Stufen bis zur Quarte gehen stufenweise abwärts, ab dem Tritonus aufwärts zum oberen Grundton (wie bei 7 → 1). In Moll führen die erhöhte 6 und 7 über die melodische Leiter hinauf. „Automatisch weiter“ wartet, bis die Auflösung verklungen ist. „Richtige Antwort“ spielt Kontext, Ton und Auflösung, „Deine Antwort“ dasselbe mit der gewählten Stufe. Bei Tonfolgen löst sich der letzte Ton auf.
+**Begründung:** Die Auflösung verknüpft jede Stufe mit ihrem Spannungsgefühl. Das ist die bewährte Methode funktionaler Gehörbildung und die Grundlage fürs Spielen nach Gehör.
+
+### D-059 · 14.12.2026 · Anzeige der Tonstufen
+
+**Entscheidung:** Neue Einstellungen „Tonstufen“ (Zahlen, Solmisation, Tonnamen) und „Moll in Solmisation“ (do-basiert, la-basiert), Standard Zahlen und do-basiert. Die Antwortknöpfe zeigen die gewählte Form; Tonnamen werden in der Tonart der Frage richtig geschrieben (♭3 in Es-Dur = Ges). In „Richtig war …“ steht bei Silben und Tonnamen die Zahl in Klammern dazu. Karten (Lernheft, Statistik) zeigen immer Zahl und Silbe, z. B. „Stufe ♭3 · me (Moll)“. Die Umschaltung zwischen Stufen und Funktionstheorie für Akkorde folgt mit der Harmonik.
+**Begründung:** Wer aus dem Chor kommt, denkt in Silben, wer Jazz spielt, in Zahlen, und wer Noten lesen lernt, in Tonnamen. Die Zahl als Anker bleibt überall sichtbar.
+
+### D-060 · 14.12.2026 · Kurs „Tonstufen“ und Phase 6 in zwei Schritten
+
+**Entscheidung:** Phase 6 wird in zwei Commits geliefert: 6a mit Kontext, `degree.single`, `degree.sequence`, Anzeige und dem Kurs „Tonstufen“ (20 Einheiten, „Stufen singen“ folgt in Phase 9), 6b mit Progressions-Generator, Harmonik-Übungen, `byEar.melody` und den Kursen „Harmonik“ und „Nach Gehör spielen“ (Einheiten 1–3). Tonfolgen springen höchstens eine Quinte (Parameter `leap`). „Tonfolgen in Moll“ nimmt natürliches Moll plus Leitton, „6–8 Töne“ alle zwölf Stufen. Die Blitzrunde mischt alle zwölf Stufen in Dur und die neun Moll-Stufen (natürlich plus 6 und 7) mit Zeitziel 1,8 s und 90 % im Meilenstein. Die Vorzeichenberechnung wird zwischengespeichert, weil tonal dafür jedes Mal die ganze Tonart mit allen Akkorden berechnet (3 ms pro Frage).
+**Begründung:** Jeder Teil ist für sich fertig, getestet und nutzbar. So bleibt nichts halb liegen, falls die Arbeit unterbrochen wird.

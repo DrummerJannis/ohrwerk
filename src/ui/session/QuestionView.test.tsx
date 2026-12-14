@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { chordPlay, chordPlayItem } from '@/exercises/chords/play';
+import { degreeSequence, degreeSequenceItem } from '@/exercises/degrees/sequence';
+import { degreeSingle } from '@/exercises/degrees/single';
 import { NO_HELPS, type SessionSpec, type Slot, type SlotResult } from '@/exercises/runner/session';
 import type { ExerciseConfig } from '@/exercises/types';
 import type * as AudioHooks from '@/ui/audio/use-audio';
@@ -90,5 +92,77 @@ describe('Akkord greifen (chord.play)', () => {
     expect(key(67)?.getAttribute('aria-label')).toMatch(/richtig$/);
     expect(key(64)?.getAttribute('aria-label')).toMatch(/richtig$/);
     expect(screen.queryByRole('button', { name: 'Prüfen' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Tonstufen', () => {
+  function degreeView(
+    exercise: 'degree.single' | 'degree.sequence',
+    question: Slot['q'],
+    result: SlotResult | null,
+    onNext = vi.fn(),
+  ) {
+    const cfg: ExerciseConfig = { items: [question.item], voices: ['piano'], register: 'normal' };
+    return render(
+      <QuestionView
+        slot={{ exercise, part: 0, q: question, retryOf: null }}
+        config={cfg}
+        spec={{ ...spec, parts: [{ exercise, config: cfg }] }}
+        result={result}
+        willRetry={false}
+        autoAdvance
+        onAnswer={vi.fn()}
+        onNext={onNext}
+      />,
+    );
+  }
+
+  it('„Automatisch weiter“ wartet, bis die Auflösung zum Grundton vorbei ist', () => {
+    vi.useFakeTimers();
+    try {
+      const question = degreeSingle.example('degree:major:7');
+      const onNext = vi.fn();
+      degreeView(
+        'degree.single',
+        question,
+        {
+          answer: '7',
+          evaluation: { correct: true, score: 1 },
+          rtMs: 900,
+          helps: NO_HELPS,
+          fast: true,
+        },
+        onNext,
+      );
+      expect(screen.getByText('Stufe 7 in C-Dur: h¹')).toBeInTheDocument();
+      // Ohne Audio gilt die Auflösung nach der kurzen Pause als vorbei.
+      act(() => {
+        vi.advanceTimersByTime(299);
+      });
+      expect(onNext).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      act(() => {
+        vi.advanceTimersByTime(499);
+      });
+      expect(onNext).not.toHaveBeenCalled();
+      act(() => {
+        vi.advanceTimersByTime(1);
+      });
+      expect(onNext).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('Tonfolgen: ein Feld pro Ton, Antworten als Stufen', async () => {
+    const user = userEvent.setup();
+    const question = degreeSequence.example(degreeSequenceItem('major', 3));
+    degreeView('degree.sequence', question, null);
+    expect(screen.getByText('Deine Töne')).toBeInTheDocument();
+    expect(screen.getAllByLabelText(/^Ton \d$/)).toHaveLength(3);
+    await user.click(screen.getByRole('button', { name: /^3/ }));
+    expect(screen.getByRole('button', { name: 'Prüfen' })).toBeDisabled();
   });
 });

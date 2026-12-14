@@ -213,3 +213,45 @@ describe('Kurse aus Phase 5', () => {
     expect(intros[1]?.items.every((i) => i.startsWith('outer:top'))).toBe(true);
   });
 });
+
+describe('Kurs aus Phase 6: Tonstufen', () => {
+  const degrees = COURSES.find((c) => c.id === 'degrees');
+  const units = degrees?.units ?? [];
+
+  it('20 Einheiten (ohne „Stufen singen“, das kommt in Phase 9) in fünf Abschnitten', () => {
+    expect(units).toHaveLength(20);
+    expect(units.map((u) => u.section)).toEqual([
+      1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
+    ]);
+    expect(new Set(units.map((u) => u.exercise))).toEqual(
+      new Set(['degree.single', 'degree.sequence']),
+    );
+  });
+
+  it('„Stufen über Drone“ spielt ohne Kadenz, „Alle Oktaven“ in weiter Lage', () => {
+    const drone = units.findIndex((u) => u.slug === 'ueber-drone');
+    for (const lesson of buildLessons(units, drone, exerciseLogic)) {
+      expect(lesson.params?.frame).toBe('drone');
+    }
+    const wide = units.findIndex((u) => u.slug === 'alle-oktaven');
+    for (const lesson of buildLessons(units, wide, exerciseLogic)) {
+      expect(lesson.register).toBe('wide');
+    }
+  });
+
+  it('Modale Stufen: Dorisch und Mixolydisch getrennt einführen', () => {
+    const index = units.findIndex((u) => u.slug === 'modal');
+    const intros = buildLessons(units, index, exerciseLogic).filter((l) => l.kind === 'intro');
+    expect(intros).toHaveLength(2);
+    expect(intros[0]?.hearing.every((i) => i.startsWith('degree:dorian:'))).toBe(true);
+    expect(intros[1]?.hearing.every((i) => i.startsWith('degree:mixolydian:'))).toBe(true);
+  });
+
+  it('Blitzrunde: alle Stufen, knappes Zeitziel, 90 % im Meilenstein', () => {
+    const index = units.findIndex((u) => u.slug === 'blitzrunde');
+    const lessons = buildLessons(units, index, exerciseLogic);
+    expect(lessons.find((l) => l.kind === 'tempo')?.rtGoalMs).toBe(1800);
+    expect(lessons.at(-1)?.passAt).toBe(0.9);
+    expect(lessons.at(-1)?.items).toHaveLength(21);
+  });
+});

@@ -3,10 +3,15 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
 import type { IntervalNameStyle } from '@/theory/intervals';
 import type { NoteNaming, OctaveNotation } from '@/theory/names';
+import type { MinorSolfege } from '@/theory/solfege';
 import { DAILY_MINUTES, type DailyMinutes } from '@/learning/daily';
 import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
+
+/** Anzeige von Tonstufen: Zahlen (♭3), Solmisation (me) oder Tonnamen in der Tonart. */
+export type DegreeNaming = 'numbers' | 'solfege' | 'notes';
+export const DEGREE_NAMINGS: readonly DegreeNaming[] = ['numbers', 'solfege', 'notes'];
 
 export interface VolumeSettings {
   music: number;
@@ -30,6 +35,10 @@ export interface Settings {
   octaveNotation: OctaveNotation;
   /** Intervallnamen lang („kleine Terz“) oder kurz („k3“). */
   intervalNames: IntervalNameStyle;
+  /** Tonstufen als Zahlen, Solmisation oder Tonnamen. */
+  degreeNames: DegreeNaming;
+  /** Solmisation in Moll: do-basiert (Grundton = do) oder la-basiert (Grundton = la). */
+  minorSolfege: MinorSolfege;
   /** Kammerton a¹ in Hz (415–466). */
   a4: number;
   /** Lautstärken 0–1 je Bereich. */
@@ -45,7 +54,7 @@ export interface Settings {
 }
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 4;
+export const SETTINGS_VERSION = 5;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -59,6 +68,8 @@ export const DEFAULT_SETTINGS: Settings = {
   noteNaming: 'de',
   octaveNotation: 'helmholtz',
   intervalNames: 'long',
+  degreeNames: 'numbers',
+  minorSolfege: 'do',
   a4: A4_RANGE.default,
   volumes: DEFAULT_VOLUMES,
   defaultVoice: 'piano',
@@ -74,6 +85,8 @@ interface SettingsActions {
   setNoteNaming: (naming: NoteNaming) => void;
   setOctaveNotation: (notation: OctaveNotation) => void;
   setIntervalNames: (style: IntervalNameStyle) => void;
+  setDegreeNames: (naming: DegreeNaming) => void;
+  setMinorSolfege: (minor: MinorSolfege) => void;
   setA4: (hz: number) => void;
   setVolume: (bus: keyof VolumeSettings, volume: number) => void;
   setDefaultVoice: (voice: PitchedVoice) => void;
@@ -139,6 +152,8 @@ export function sanitizeSettings(raw: unknown): Settings {
       DEFAULT_SETTINGS.octaveNotation,
     ),
     intervalNames: oneOf(input.intervalNames, ['long', 'short'], DEFAULT_SETTINGS.intervalNames),
+    degreeNames: oneOf(input.degreeNames, DEGREE_NAMINGS, DEFAULT_SETTINGS.degreeNames),
+    minorSolfege: oneOf(input.minorSolfege, ['do', 'la'], DEFAULT_SETTINGS.minorSolfege),
     a4: typeof input.a4 === 'number' ? clampA4Setting(input.a4) : DEFAULT_SETTINGS.a4,
     volumes: sanitizeVolumes(input.volumes),
     defaultVoice: oneOf(input.defaultVoice, PITCHED_VOICES, DEFAULT_SETTINGS.defaultVoice),
@@ -161,6 +176,8 @@ function persisted(state: Settings): Settings {
     noteNaming: state.noteNaming,
     octaveNotation: state.octaveNotation,
     intervalNames: state.intervalNames,
+    degreeNames: state.degreeNames,
+    minorSolfege: state.minorSolfege,
     a4: state.a4,
     volumes: state.volumes,
     defaultVoice: state.defaultVoice,
@@ -185,6 +202,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setNoteNaming: (noteNaming) => set({ noteNaming }),
       setOctaveNotation: (octaveNotation) => set({ octaveNotation }),
       setIntervalNames: (intervalNames) => set({ intervalNames }),
+      setDegreeNames: (degreeNames) => set({ degreeNames }),
+      setMinorSolfege: (minorSolfege) => set({ minorSolfege }),
       setA4: (hz) => set({ a4: clampA4Setting(hz) }),
       setVolume: (bus, volume) =>
         set((s) => ({ volumes: { ...s.volumes, [bus]: clampVolume(volume) } })),

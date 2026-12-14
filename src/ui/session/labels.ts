@@ -26,19 +26,32 @@ import {
   type ScaleFixDegree,
   type ScaleFixQuestion,
 } from '@/exercises/scales/wrong-note';
+import { keyOf, spellDegree, type KeyContext } from '@/exercises/degrees/context';
+import {
+  degreeNumber,
+  degreeSyllable,
+  isDegreeId,
+  parseDegreeItem,
+  type DegreeContext,
+  type DegreeId,
+} from '@/exercises/degrees/items';
+import { parseDegreeSequenceItem, type DegreeSequenceQuestion } from '@/exercises/degrees/sequence';
+import type { DegreeQuestion } from '@/exercises/degrees/single';
 import { parseKeysItem, type KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { chordType, inversionName, isChordTypeId, type ChordTypeId } from '@/theory/chords';
 import { isIntervalId, type IntervalId } from '@/theory/intervals';
 import { pitchClassOf } from '@/theory/pitch';
 import { isScaleId, scaleDef, type ScaleId } from '@/theory/scales';
+import { useSettings, type DegreeNaming } from '@/state/settings-store';
+import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
 
 /** Benennt Karten, Antworten und Lösungen für die Anzeige (nach den Einstellungen). */
 export interface Labeler {
   item(item: ItemKey): string;
-  /** Beschriftung einer Antwortmöglichkeit. */
-  choice(exercise: ExerciseId, value: string): string;
+  /** Beschriftung einer Antwortmöglichkeit; mit Frage, wenn sie von der Tonart abhängt. */
+  choice(exercise: ExerciseId, value: string, q?: BaseQuestion): string;
   /** „Richtig war …“ */
   solution(exercise: ExerciseId, q: BaseQuestion): string;
   /** „Deine Antwort: …“ */
@@ -71,7 +84,18 @@ function isShape(value: string): value is (typeof SHAPES)[number] {
   return (SHAPES as readonly string[]).includes(value);
 }
 
-export function createLabeler(names: NoteNames): Labeler {
+/** Wie Tonstufen angezeigt werden (Einstellungen). */
+export interface DegreeDisplay {
+  degrees: DegreeNaming;
+  minorSolfege: MinorSolfege;
+}
+
+export const DEFAULT_DEGREE_DISPLAY: DegreeDisplay = { degrees: 'numbers', minorSolfege: 'do' };
+
+export function createLabeler(
+  names: NoteNames,
+  display: DegreeDisplay = DEFAULT_DEGREE_DISPLAY,
+): Labeler {
   const intervalName = (id: string) => (isIntervalId(id) ? names.interval(id) : id);
   const pcName = (pc: number) => names.pitchClass(CANONICAL[((pc % 12) + 12) % 12] ?? 'C');
   /** Taste mit beiden Namen, z. B. „Cis/Des“. */
@@ -97,6 +121,23 @@ export function createLabeler(names: NoteNames): Labeler {
   const scaleDegree = (degree: ScaleFixDegree) =>
     t(`session.scaleDegrees.${String(degree) as `${ScaleFixDegree}`}`);
   const noteList = (pitches: readonly number[]) => pitches.map((p) => names.midi(p)).join(' ');
+  const contextName = (context: DegreeContext) => t(`session.degreeContexts.${context}`);
+  /** Tonart einer Stufenfrage, z. B. „G-Dur“ oder „D dorisch“. */
+  const keyContextLabel = (q: KeyContext) =>
+    q.context === 'major' || q.context === 'minor'
+      ? names.key(keyOf(q))
+      : `${names.pitchClass(pitchClassOf(q.tonic))} ${contextName(q.context).toLowerCase()}`;
+  /** Stufe nach Einstellung: Zahl, Silbe oder Tonname in der Tonart der Frage. */
+  const degreeName = (id: DegreeId, q?: KeyContext) => {
+    if (display.degrees === 'solfege')
+      return degreeSyllable(id, q?.context ?? 'major', display.minorSolfege);
+    if (display.degrees === 'notes' && q)
+      return names.pitchClass(pitchClassOf(spellDegree(q.tonic, id, 60)));
+    return degreeNumber(id);
+  };
+  /** Stufe mit Zahl in Klammern, wenn sonst Silben oder Tonnamen gezeigt werden. */
+  const degreeFull = (id: DegreeId, q: KeyContext) =>
+    display.degrees === 'numbers' ? degreeNumber(id) : `${degreeName(id, q)} (${degreeNumber(id)})`;
   const spelledList = (notes: readonly string[]) => notes.map((n) => names.note(n)).join(' ');
 
   const item = (key: ItemKey): string => {
@@ -190,11 +231,29 @@ export function createLabeler(names: NoteNames): Labeler {
         degree: scaleDegree(fix.degree),
       });
     }
+    const degree = parseDegreeItem(key);
+    if (degree) {
+      const syllable = degreeSyllable(degree.id, degree.context, display.minorSolfege);
+      return t('session.items.degree', {
+        degree: `${degreeNumber(degree.id)} · ${syllable}`,
+        context: contextName(degree.context),
+      });
+    }
+    const degreeSeq = parseDegreeSequenceItem(key);
+    if (degreeSeq) {
+      return t('session.items.degreeSequence', {
+        count: degreeSeq.length,
+        context: contextName(degreeSeq.context),
+      });
+    }
     return key;
   };
 
-  const choice = (exercise: ExerciseId, value: string): string => {
+  const choice = (exercise: ExerciseId, value: string, q?: BaseQuestion): string => {
     switch (exercise) {
+      case 'degree.single':
+      case 'degree.sequence':
+        return isDegreeId(value) ? degreeName(value, q as KeyContext | undefined) : value;
       case 'interval.compare':
         return value === 'first' ? t('session.compare.first') : t('session.compare.second');
       case 'pitch.compare':
@@ -381,6 +440,22 @@ export function createLabeler(names: NoteNames): Labeler {
           ? t('session.scaleWrongSolution', params)
           : t('session.scaleMissingSolution', params);
       }
+      case 'degree.single': {
+        const dq = q as DegreeQuestion;
+        return t('session.degreeSolution', {
+          degree: degreeFull(dq.degree, dq),
+          key: keyContextLabel(dq),
+          note: names.note(dq.note),
+        });
+      }
+      case 'degree.sequence': {
+        const sq = q as DegreeSequenceQuestion;
+        return t('session.degreeSequenceSolution', {
+          degrees: sq.degrees.map((d) => degreeName(d, sq)).join(' – '),
+          key: keyContextLabel(sq),
+          notes: spelledList(sq.notes),
+        });
+      }
       default:
         return q.item;
     }
@@ -393,6 +468,9 @@ export function createLabeler(names: NoteNames): Labeler {
       const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
       return noteList(keys);
     }
+    if (exercise === 'degree.sequence' && Array.isArray(a)) {
+      return (a as string[]).map((id) => choice(exercise, id, q)).join(' – ');
+    }
     if (exercise === 'interval.chain') {
       const ch = q as ChainQuestion;
       return Array.isArray(a)
@@ -401,7 +479,7 @@ export function createLabeler(names: NoteNames): Labeler {
             .join(' · ')
         : '';
     }
-    return typeof a === 'string' ? choice(exercise, a) : '';
+    return typeof a === 'string' ? choice(exercise, a, q) : '';
   };
 
   const prompt = (exercise: ExerciseId, q: BaseQuestion): string => {
@@ -472,6 +550,12 @@ export function createLabeler(names: NoteNames): Labeler {
         return (q as ScaleFixQuestion).kind === 'wrong'
           ? t('session.prompts.scaleWrong')
           : t('session.prompts.scaleMissing');
+      case 'degree.single':
+        return (q as DegreeQuestion).frame === 'drone'
+          ? t('session.prompts.degreeDrone')
+          : t('session.prompts.degreeCadence');
+      case 'degree.sequence':
+        return t('session.prompts.degreeSequence');
       default:
         return '';
     }
@@ -482,7 +566,12 @@ export function createLabeler(names: NoteNames): Labeler {
 
 export function useLabeler(): Labeler {
   const names = useNoteNames();
-  return useMemo(() => createLabeler(names), [names]);
+  const degrees = useSettings((s) => s.degreeNames);
+  const minorSolfege = useSettings((s) => s.minorSolfege);
+  return useMemo(
+    () => createLabeler(names, { degrees, minorSolfege }),
+    [names, degrees, minorSolfege],
+  );
 }
 
 /** Intervall und Richtung einer Karte (für Eselsbrücken), sonst null. */

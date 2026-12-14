@@ -33,7 +33,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(4);
+    expect(stored.version).toBe(5);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -72,6 +72,8 @@ describe('Einstellungen', () => {
         volumes: { music: 'laut', metronome: 2 },
         defaultVoice: 'theremin',
         dailyMinutes: 7,
+        degreeNames: 'hieroglyphen',
+        minorSolfege: 'ti',
       }),
     ).toEqual({ ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes, metronome: 1 } });
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
@@ -83,6 +85,18 @@ describe('Einstellungen', () => {
       theme: 'system',
       fontScale: 1.4,
       reduceMotion: true,
+    });
+  });
+
+  it('Tonstufen-Anzeige: Standard Zahlen und do-basiertes Moll, umschaltbar', () => {
+    expect(useSettings.getState().degreeNames).toBe('numbers');
+    expect(useSettings.getState().minorSolfege).toBe('do');
+    useSettings.getState().setDegreeNames('solfege');
+    useSettings.getState().setMinorSolfege('la');
+    expect(useSettings.getState()).toMatchObject({ degreeNames: 'solfege', minorSolfege: 'la' });
+    expect(sanitizeSettings({ degreeNames: 'notes', minorSolfege: 'la' })).toMatchObject({
+      degreeNames: 'notes',
+      minorSolfege: 'la',
     });
   });
 

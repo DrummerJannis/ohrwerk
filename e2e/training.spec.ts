@@ -83,6 +83,31 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Tonstufen: erste Lektion Grundton nach der Kadenz', async ({ page, consoleErrors }) => {
+    await startFirstLesson(page, 'degrees');
+    await expect(page.getByText('Welche Stufe ist der Ton nach der Kadenz?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nur Referenz' })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerWrong(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Tonstufen: Springen-Test mit Tonfolgen', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await page.goto('./#/lernen/degrees');
+    const unit8 = page.locator('li', { has: page.getByText('Einheit 8 ·') }).first();
+    await unit8.locator('summary').click();
+    await unit8.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    const { sequences } = await answerAllCorrectly(page);
+    expect(sequences).toBeGreaterThan(0);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [
@@ -92,6 +117,7 @@ test.describe('Neue Kurse', () => {
       'Absolutes Gehör',
       'Akkorde',
       'Tonleitern und Modi',
+      'Tonstufen',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

@@ -113,6 +113,20 @@ export const de = {
       long: 'Lang',
       short: 'Kurz',
     },
+    degreeNames: {
+      label: 'Tonstufen',
+      numbers: 'Zahlen',
+      solfege: 'Solmisation',
+      notes: 'Tonnamen',
+      hint: 'So heißen die Antworten in Tonstufen-Übungen: 1 2 ♭3 …, do re me … (bewegliches Do) oder die Töne der Tonart.',
+    },
+    minorSolfege: {
+      label: 'Moll in Solmisation',
+      do: 'do-basiert',
+      la: 'la-basiert',
+      hint: 'do-basiert: Grundton = do, kleine Terz = me. la-basiert: Grundton = la, kleine Terz = do.',
+    },
+    degreePreview: 'Tonstufen: {major} · {minor}',
     preview: 'Beispiel: {note} · {interval}',
     sound: 'Klang',
     defaultVoice: {
@@ -501,6 +515,9 @@ export const de = {
       scaleMode: 'Welche Kirchentonart erklingt über dem Orgelpunkt?',
       scaleWrong: 'Welcher Ton ist falsch?',
       scaleMissing: 'Welcher Ton fehlt?',
+      degreeCadence: 'Welche Stufe ist der Ton nach der Kadenz?',
+      degreeDrone: 'Welche Stufe ist der Ton über dem Grundton?',
+      degreeSequence: 'Welche Stufen hörst du? Benenne jeden Ton.',
     },
     relations: {
       lower: 'Tiefer',
@@ -551,6 +568,8 @@ export const de = {
       outerTop: '{degree} oben',
       scaleWrong: 'Falscher Ton: {degree}',
       scaleMissing: 'Fehlender Ton: {degree}',
+      degree: 'Stufe {degree} ({context})',
+      degreeSequence: '{count} Töne ({context})',
     },
     chordDegrees: {
       '1': 'Grundton',
@@ -588,6 +607,14 @@ export const de = {
     modeSolution: '{scale} auf {tonic}',
     scaleWrongSolution: '{degree}: {played} statt {correct} ({scale} auf {tonic})',
     scaleMissingSolution: '{degree} fehlte: {correct} ({scale} auf {tonic})',
+    degreeSolution: 'Stufe {degree} in {key}: {note}',
+    degreeSequenceSolution: '{degrees} in {key} ({notes})',
+    degreeContexts: {
+      major: 'Dur',
+      minor: 'Moll',
+      dorian: 'Dorisch',
+      mixolydian: 'Mixolydisch',
+    },
     compare: {
       first: 'Das erste',
       second: 'Das zweite',
@@ -602,6 +629,8 @@ export const de = {
     chainSlots: 'Deine Schritte',
     chainEmpty: 'Schritt {number}',
     chainUndo: 'Zurück',
+    toneSlots: 'Deine Töne',
+    toneEmpty: 'Ton {number}',
     check: 'Prüfen',
     correct: 'Richtig',
     wrong: 'Leider falsch',

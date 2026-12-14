@@ -14,6 +14,8 @@ export interface ChainAnswerProps {
   expected: readonly string[] | null;
   labelOf: (value: string) => string;
   debugNext?: string | null;
+  /** Was ein Feld ist: ein Intervallschritt oder ein Ton (Tonstufen). */
+  unit?: 'step' | 'tone';
 }
 
 /** Intervallketten: Schritt für Schritt benennen, mit Zurück. */
@@ -26,13 +28,17 @@ export function ChainAnswer({
   expected,
   labelOf,
   debugNext = null,
+  unit = 'step',
 }: ChainAnswerProps) {
   const full = values.length >= length;
+  const heading = unit === 'tone' ? t('session.toneSlots') : t('session.chainSlots');
+  const slotName = (number: number) =>
+    unit === 'tone' ? t('session.toneEmpty', { number }) : t('session.chainEmpty', { number });
   return (
     <div className="flex flex-col gap-4">
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
-          <h3 className="text-sm font-medium text-muted">{t('session.chainSlots')}</h3>
+          <h3 className="text-sm font-medium text-muted">{heading}</h3>
           {expected ? null : (
             <Button
               size="sm"
@@ -55,7 +61,7 @@ export function ChainAnswer({
             return (
               <li
                 key={i}
-                aria-label={t('session.chainEmpty', { number: i + 1 })}
+                aria-label={slotName(i + 1)}
                 className={cx(
                   'flex min-h-14 flex-col items-center justify-center rounded-control border px-1 text-center text-sm',
                   right && 'border-success bg-success-soft text-success',
@@ -67,9 +73,7 @@ export function ChainAnswer({
                 <span className="flex items-center gap-1">
                   {right ? <Check aria-hidden="true" className="size-3.5" /> : null}
                   {wrong ? <X aria-hidden="true" className="size-3.5" /> : null}
-                  {value !== undefined
-                    ? labelOf(value)
-                    : t('session.chainEmpty', { number: i + 1 })}
+                  {value !== undefined ? labelOf(value) : slotName(i + 1)}
                 </span>
                 {wrong && want !== undefined ? (
                   <span className="text-xs text-fg">{labelOf(want)}</span>

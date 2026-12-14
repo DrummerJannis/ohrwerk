@@ -11,10 +11,19 @@ export interface KeyRef {
   mode: Mode;
 }
 
+/** tonal berechnet für jede Tonart alle Akkorde und Leitern mit; die Vorzeichen merken wir uns. */
+const signatureCache = new Map<string, number>();
+
 /** Vorzeichen der Tonart: positiv = Kreuze, negativ = Bs. */
 export function keySignature(key: KeyRef): number {
   const tonic = parsePitchClass(key.tonic).pc;
-  return key.mode === 'major' ? Key.majorKey(tonic).alteration : Key.minorKey(tonic).alteration;
+  const cacheKey = `${key.mode}:${tonic}`;
+  const cached = signatureCache.get(cacheKey);
+  if (cached !== undefined) return cached;
+  const signature =
+    key.mode === 'major' ? Key.majorKey(tonic).alteration : Key.minorKey(tonic).alteration;
+  signatureCache.set(cacheKey, signature);
+  return signature;
 }
 
 /** Tonartname nach deutscher Konvention: Dur groß, Moll klein („Fis-Dur“, „es-Moll“). */

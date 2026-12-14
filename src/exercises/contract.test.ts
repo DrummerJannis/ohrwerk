@@ -56,8 +56,14 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
       if (playback.prelude) {
         expect(render(playback.prelude).events.length).toBeGreaterThan(0);
       }
-      if (playback.solution) {
-        expect(render(playback.solution).events.length).toBeGreaterThan(0);
+      for (const extra of [playback.solution, playback.afterAnswer]) {
+        if (!extra) continue;
+        const rendered = render(extra);
+        expect(rendered.events.length).toBeGreaterThan(0);
+        for (const e of rendered.events) {
+          expect(e.pitch).toBeGreaterThanOrEqual(21);
+          expect(e.pitch).toBeLessThanOrEqual(108);
+        }
       }
 
       expect(logic.rtThresholdMs(q)).toBeGreaterThan(0);
