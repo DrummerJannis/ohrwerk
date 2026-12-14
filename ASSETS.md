@@ -41,6 +41,7 @@ Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervalle
 | Zustand | MIT |
 | tonal | MIT |
 | Dexie.js, dexie-react-hooks | Apache-2.0 |
+| ts-fsrs (FSRS-Wiederholungsplanung) | MIT |
 | Lucide React | ISC |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |

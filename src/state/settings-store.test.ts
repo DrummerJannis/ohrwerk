@@ -33,7 +33,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(3);
+    expect(stored.version).toBe(4);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -71,6 +71,7 @@ describe('Einstellungen', () => {
         a4: 'hoch',
         volumes: { music: 'laut', metronome: 2 },
         defaultVoice: 'theremin',
+        dailyMinutes: 7,
       }),
     ).toEqual({ ...DEFAULT_SETTINGS, volumes: { ...DEFAULT_SETTINGS.volumes, metronome: 1 } });
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);

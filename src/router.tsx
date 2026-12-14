@@ -22,6 +22,11 @@ export const router = createHashRouter([
             lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
           },
           {
+            path: 'training',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({ Component: (await import('./pages/TrainingPage')).TrainingPage }),
+          },
+          {
             path: 'lernen',
             lazy: async () => ({ Component: (await import('./pages/learn/LearnPage')).LearnPage }),
           },
@@ -55,6 +60,19 @@ export const router = createHashRouter([
             handle: { focus: true } satisfies RouteHandle,
             lazy: async () => ({
               Component: (await import('./pages/practice/PracticeSessionPage')).PracticeSessionPage,
+            }),
+          },
+          {
+            path: 'ueben/kontrast',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/practice/ContrastPage')).ContrastPage,
+            }),
+          },
+          {
+            path: 'ueben/hoerschwelle',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,
             }),
           },
           {

@@ -3,6 +3,7 @@ import { exerciseLogic, hasExercise } from '@/exercises/registry';
 import { createSession, type SessionSpec } from '@/exercises/runner/session';
 import { buildLessons, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
 import type { LessonSpec } from '@/learning/courses/types';
+import { answerModeOf } from '@/exercises/types';
 import { COURSES } from './index';
 
 function toSession(lesson: LessonSpec, count: number, seed: number): SessionSpec {
@@ -84,7 +85,7 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
       const logic = exerciseLogic(unit.exercise);
 
       expect(lessons.at(-1)?.id).toBe(MILESTONE_ID);
-      expect(lessons.at(-1)?.passAt).toBe(0.85);
+      expect(lessons.at(-1)?.passAt).toBe(unit.passAt?.milestone ?? 0.85);
       expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
       if (unit.kind === 'standard') {
         const extra = unit.newItems.length >= LARGE_UNIT ? 2 : 0;
@@ -111,7 +112,7 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
           expect(lesson.items).toContain(slot.q.item);
           const solution = logic.solution(slot.q);
           expect(logic.evaluate(slot.q, solution).correct).toBe(true);
-          if (logic.answerMode === 'choice') {
+          if (answerModeOf(logic, slot.q) === 'choice') {
             const choices = logic.choices(config, slot.q);
             expect(choices.length).toBeGreaterThanOrEqual(2);
             expect(choices).toContain(solution);
@@ -120,6 +121,34 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
       });
     },
   );
+});
+
+describe('Kurse aus Phase 4', () => {
+  it('Tonhöhe, Absolutes Gehör und Musiklehre (Einheiten 1–3 und 7)', () => {
+    const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
+    expect(titles('pitch')).toHaveLength(10);
+    expect(titles('absolute')).toHaveLength(12);
+    expect(titles('theory')).toEqual([
+      'Weiße Tasten',
+      'Schwarze Tasten',
+      'Ganz- und Halbtonschritte',
+      'Die Durtonleiter',
+    ]);
+    expect(COURSES.find((c) => c.id === 'absolute')?.core).toBe(false);
+  });
+
+  it('Absolutes Gehör: feste Lage und Klangfarbe, 90 % zum Weiterkommen', () => {
+    const units = COURSES.find((c) => c.id === 'absolute')?.units ?? [];
+    const lessons = buildLessons(units, 3, exerciseLogic);
+    for (const lesson of lessons) {
+      expect(lesson.register).toBe('narrow');
+      expect(lesson.voices).toEqual(['piano']);
+    }
+    expect(lessons.at(-1)?.passAt).toBe(0.9);
+    const last = buildLessons(units, units.length - 1, exerciseLogic);
+    expect(last.every((l) => l.register === 'wide')).toBe(true);
+    expect(last.at(-1)?.items).toHaveLength(12);
+  });
 });
 
 describe('Kurs Intervalle', () => {

@@ -34,6 +34,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { EXERCISE_NAMES } from '@/ui/session/exercise-names';
 import { VOICE_LABEL } from '../sound-check/shared';
+import { ContrastCard, ThresholdCard } from './ContrastCard';
 
 const ALL_IDS = INTERVALS.map((i) => i.id);
 const COMPOUND_IDS = INTERVALS.filter((i) => i.semitones > 12).map((i) => i.id);
@@ -204,6 +205,9 @@ export function PracticePage() {
             {t('practice.start')}
           </Button>
         </div>
+
+        <ContrastCard />
+        <ThresholdCard />
 
         <Card title={t('practice.mnemonicsTitle')} description={t('practice.mnemonicsText')}>
           <Link to="/ueben/eselsbruecken" className={buttonClasses('secondary')}>

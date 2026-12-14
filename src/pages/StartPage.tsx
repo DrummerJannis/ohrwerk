@@ -5,6 +5,7 @@ import {
   ChartColumn,
   Dumbbell,
   Ear,
+  CalendarCheck,
   Flame,
   Gauge,
   GitCompareArrows,
@@ -14,8 +15,11 @@ import {
   Target,
   type LucideIcon,
 } from 'lucide-react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { Link } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
+import { db } from '@/data/db';
+import { isDue } from '@/learning/srs/srs';
 import { goalProgress } from '@/learning/streak';
 import { useSettings } from '@/state/settings-store';
 import { buttonClasses, Card, Notice, ProgressBar } from '@/ui/components';
@@ -101,6 +105,53 @@ function ContinueCard() {
   );
 }
 
+function TrainingCard() {
+  const minutes = useSettings((s) => s.dailyMinutes);
+  const stats = useLiveQuery(async () => {
+    const now = Date.now();
+    const cards = await db.cards.toArray();
+    const active = cards.filter((c) => !c.paused);
+    return { total: active.length, due: active.filter((c) => isDue(c, now)).length };
+  }, []);
+  if (!stats) return <div className="mb-6 min-h-32" aria-hidden="true" />;
+  if (stats.total === 0) return null;
+  return (
+    <section
+      aria-labelledby="training-title"
+      className="mb-6 flex flex-col gap-4 rounded-card border border-border bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+    >
+      <div>
+        <div className="flex items-center gap-2">
+          <CalendarCheck aria-hidden="true" className="size-5 text-accent" />
+          <h2 id="training-title" className="text-lg font-semibold">
+            {t('daily.title')}
+          </h2>
+        </div>
+        <p className="mt-1 text-sm text-muted">{t('daily.cardIntro')}</p>
+        <p className="mt-2 text-sm">
+          <span className={stats.due > 0 ? 'font-medium text-fg' : 'text-muted'}>
+            {stats.due === 0
+              ? t('daily.dueNone')
+              : stats.due === 1
+                ? t('daily.dueOne')
+                : t('daily.due', { count: stats.due })}
+          </span>
+          <span className="text-muted">
+            {' · '}
+            {t('daily.cards', { count: stats.total })}
+            {' · '}
+            {t('daily.length', { value: minutes })}
+          </span>
+        </p>
+      </div>
+      <Link to="/training" className={buttonClasses(stats.due > 0 ? 'primary' : 'secondary', 'lg')}>
+        <Play aria-hidden="true" className="size-5" />
+        {t('daily.start')}
+      </Link>
+    </section>
+  );
+}
+
 function DailyCards() {
   const today = useToday();
   const goal = useSettings((s) => s.dailyGoal);
@@ -173,6 +224,7 @@ export function StartPage() {
       <PageHeader title={t('start.title')} intro={t('start.intro')} />
 
       <ContinueCard />
+      <TrainingCard />
       <DailyCards />
 
       <nav aria-label={t('start.quickLinks')} className="mb-10">

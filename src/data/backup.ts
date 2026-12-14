@@ -1,4 +1,11 @@
-import { db, DB_VERSION, TABLES, type TableName } from './db';
+import {
+  cardsFromAttempts,
+  db,
+  DB_VERSION,
+  TABLES,
+  type AttemptRecord,
+  type TableName,
+} from './db';
 
 export const BACKUP_FORMAT = 'ohrwerk-backup';
 export const BACKUP_VERSION = 1;
@@ -53,6 +60,19 @@ const REQUIRED: Record<TableName, readonly (readonly [string, 'string' | 'number
       ['interval', 'string'],
       ['direction', 'string'],
       ['title', 'string'],
+    ],
+    cards: [
+      ['item', 'string'],
+      ['exercise', 'string'],
+      ['due', 'number'],
+      ['stability', 'number'],
+      ['difficulty', 'number'],
+      ['state', 'string'],
+    ],
+    measurements: [
+      ['kind', 'string'],
+      ['at', 'number'],
+      ['value', 'number'],
     ],
   };
 
@@ -111,6 +131,11 @@ export function parseBackup(text: string): BackupFile {
   for (const table of TABLES) {
     const rows = source[table];
     data[table] = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
+  }
+  // Backups aus Phase 3 (Schema 1) haben noch keine Lernkarten: aus den Versuchen nachbauen.
+  if (raw.schema < 2 && data.cards.length === 0) {
+    const attempts = data.attempts.filter((a) => isRecord(a.helps)) as unknown as AttemptRecord[];
+    data.cards = cardsFromAttempts(attempts) as unknown as Record<string, unknown>[];
   }
   return {
     format: BACKUP_FORMAT,

@@ -3,8 +3,11 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { intervalsCourse } from '@/content/courses/intervals';
 import { db } from '@/data/db';
 import type { SessionSummary } from '@/exercises/runner/session';
-import { MILESTONE_ID } from '@/learning/courses/lessons';
+import { exerciseLogic } from '@/exercises/registry';
+import { MILESTONE_ID, unitItems } from '@/learning/courses/lessons';
+import { newCard } from '@/learning/srs/srs';
 import { availableUnits, jumpTest, unitLessons } from './catalog';
+import { refreshGold } from './gold';
 import { saveJumpOutcome, saveLessonOutcome } from './record';
 
 const units = availableUnits(intervalsCourse);
@@ -116,5 +119,64 @@ describe('Lektionsergebnisse speichern', () => {
     const results = await db.lessonResults.toArray();
     expect(results.map((r) => r.lessonId)).toEqual(['springen', 'springen']);
     expect(results[1]?.unitId).toBe(`intervals.${units[4]?.slug ?? ''}`);
+  });
+});
+
+describe('Gold', () => {
+  async function completeUnit(slug: string) {
+    await db.unitProgress.put({
+      unitId: `intervals.${slug}`,
+      courseId: 'intervals',
+      passed: [MILESTONE_ID],
+      completedAt: 1000,
+      skipped: false,
+      goldAt: null,
+      updatedAt: 1000,
+    });
+  }
+
+  async function masterItem(item: string, attempts = 10) {
+    const exercise = units[0]?.exercise ?? 'interval.identify';
+    const logic = exerciseLogic(exercise);
+    const q = logic.example(item);
+    await db.cards.put({
+      ...newCard({ item, exercise, courseId: 'intervals', params: null }, 0),
+      stability: 12,
+    });
+    for (let i = 0; i < attempts; i++) {
+      await db.attempts.add({
+        at: 2000 + i,
+        day: '2026-12-14',
+        sessionId: 1,
+        exercise,
+        item,
+        question: q,
+        answer: null,
+        correct: true,
+        score: 1,
+        rtMs: 500,
+        helps: { replays: 0, slower: 0, arpeggio: 0, reference: 0 },
+        confusion: null,
+        retry: false,
+      });
+    }
+  }
+
+  it('vergibt Gold erst, wenn jede Karte der Einheit gemeistert ist', async () => {
+    const unit = units[0];
+    if (!unit) throw new Error('Testdaten fehlen');
+    await completeUnit(unit.slug);
+    const items = unitItems(unit);
+    const [first, ...rest] = items;
+    if (!first) throw new Error('Einheit ohne Karten');
+    for (const item of rest) await masterItem(item);
+    // Eine Karte mit zu wenigen Versuchen: noch kein Gold.
+    await masterItem(first, 3);
+    expect(await refreshGold(5000)).toEqual([]);
+    await masterItem(first, 10);
+    expect(await refreshGold(6000)).toEqual([`intervals.${unit.slug}`]);
+    expect((await db.unitProgress.get(`intervals.${unit.slug}`))?.goldAt).toBe(6000);
+    // Schon vergoldet: nichts Neues.
+    expect(await refreshGold(7000)).toEqual([]);
   });
 });

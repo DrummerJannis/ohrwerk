@@ -572,15 +572,17 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 **Abnahme:** 376 Unit-Tests (u. a. Vertragstest für alle 4 Intervall-Übungen mit je 600 Fragen, Kurs-Vertragstest für alle 27 Einheiten, Runner, Lektions-Baukasten, Freischaltung, Springen, Empfehlung, Streak, Datenbank, Backup, Statistik), 39 Audio-Tests in Chromium, 44 E2E-Tests (je 22 auf Desktop und Mobil: Lektion komplett mit falscher und richtiger Antwort per Maus und Tastatur, Springen-Test, Abbrechen, gesperrter Meilenstein, freies Üben mit Klaviatur und Ketten, Eselsbrücken bearbeiten und rückgängig, Backup exportieren und wieder einlesen, axe auf allen neuen Seiten). Kurs „Intervalle“: 27 Einheiten mit 162 Lektionen, Einheit 23 (Singen) folgt in Phase 9. Haupt-JS 122 KB gzip, Datenbank (Dexie) 32 KB gzip, nachgeladen. Entscheidungen D-032 bis D-039.
 
-### Phase 4 – Lernsystem, Kurse „Tonhöhe“, „Absolutes Gehör“, Musiklehre-Einstieg
+### Phase 4 – Lernsystem, Kurse „Tonhöhe“, „Absolutes Gehör“, Musiklehre-Einstieg ✔ (14.12.2026)
 
-- [ ] ts-fsrs, Tabelle `cards` (Migration v2), Rating-Abbildung, „erste Abfrage pro Tag zählt“
-- [ ] Tagestraining (75 % fällig, 25 % Schwachstellen) mit Zeitbudget 10/15/20 Minuten und Block-Mischung
-- [ ] Verwechslungsmatrix (mit Abklingen) + automatische Kontrast-Drills
-- [ ] Meisterung pro Karte inkl. Reaktionszeit, Gold für Einheiten, Gold nachträglich für den Intervallkurs
-- [ ] `pitch.compare` (Training, Kontur, Staircase-Messung mit Verlauf), `pitch.intonation` (gegen Referenzton oder Drone), `pitch.findNote`, `pitch.absolute` (Störtöne zwischen den Fragen)
-- [ ] Kurs „Tonhöhe“ (10 Einheiten) und Zusatzkurs „Absolutes Gehör“ (12 Einheiten) mit Lernheften
-- [ ] `theory.keys` und Kurs „Musiklehre“ Einheiten 1–3 und 7 (Klaviatur, Ganz-/Halbtöne, Durtonleiter)
+- [x] ts-fsrs, Tabelle `cards` (Migration v2), Rating-Abbildung, „erste Abfrage pro Tag zählt“
+- [x] Tagestraining (75 % fällig, 25 % Schwachstellen) mit Zeitbudget 10/15/20 Minuten und Block-Mischung
+- [x] Verwechslungsmatrix (mit Abklingen) + automatische Kontrast-Drills
+- [x] Meisterung pro Karte inkl. Reaktionszeit, Gold für Einheiten, Gold nachträglich für den Intervallkurs
+- [x] `pitch.compare` (Training, Staircase-Messung mit Verlauf), `pitch.contour` (D-045), `pitch.intonation` (gegen Referenzton oder Drone), `pitch.findNote`, `pitch.absolute` (Störtöne zwischen den Fragen)
+- [x] Kurs „Tonhöhe“ (10 Einheiten) und Zusatzkurs „Absolutes Gehör“ (12 Einheiten) mit Lernheften
+- [x] `theory.keys` und Kurs „Musiklehre“ Einheiten 1–3 und 7 (Klaviatur, Ganz-/Halbtöne, Durtonleiter)
+
+**Abnahme:** 511 Unit-Tests (neu u. a. FSRS-Bewertung und „erste Abfrage pro Tag“, Meisterung, Verwechslungsmatrix, Staircase, Tagesplan und Tagestraining aus der Datenbank, Gold, Migration v1 → v2 und alte Backups, Vertragstest für 6 neue Übungen, Kurs-Vertragstest für 3 neue Kurse), 39 Audio-Tests in Chromium, 58 E2E-Tests (je 29 auf Desktop und Mobil, neu: erste Lektionen „Tonhöhe“ und „Musiklehre“, Tagestraining leer und nach einer Lektion, Verwechslung → Kontrast-Drill, komplette Hörschwellen-Messung, axe auf allen neuen Seiten). Kurse: „Tonhöhe“ 10 Einheiten mit 62 Lektionen, „Absolutes Gehör“ 12 Einheiten mit 71 Lektionen, „Musiklehre“ 4 Einheiten mit 23 Lektionen. Haupt-JS 125 KB gzip, Datenbank 39 KB gzip (nachgeladen). Entscheidungen D-040 bis D-049.
 
 ### Phase 5 – Kurse „Akkorde“ und „Tonleitern und Modi“
 

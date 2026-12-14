@@ -3,7 +3,7 @@ import { render } from '@/audio/plan';
 import { PITCHED_VOICES } from '@/audio/types';
 import { createRng } from '@/generators/rng';
 import { exerciseIds, exerciseLogic } from './registry';
-import type { AnyExercise, ExerciseConfig, Register } from './types';
+import { answerModeOf, type AnyExercise, type ExerciseConfig, type Register } from './types';
 
 const REGISTERS: readonly Register[] = ['narrow', 'normal', 'wide'];
 
@@ -53,6 +53,9 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
       if (playback.reference) {
         expect(render(playback.reference).events.length).toBeGreaterThan(0);
       }
+      if (playback.prelude) {
+        expect(render(playback.prelude).events.length).toBeGreaterThan(0);
+      }
 
       expect(logic.rtThresholdMs(q)).toBeGreaterThan(0);
     }
@@ -91,11 +94,14 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
   });
 
   it('bietet bei Auswahl-Übungen die Lösung als Antwort an', () => {
-    if (logic.answerMode === 'keyboard') return;
     const config = fullConfig(logic, 'normal');
     const rng = createRng(1);
     for (let i = 0; i < 50; i++) {
       const q = logic.generate(config, rng);
+      if (answerModeOf(logic, q) === 'keyboard') {
+        expect(typeof logic.solution(q)).toBe('number');
+        continue;
+      }
       const choices = logic.choices(config, q);
       const solution = logic.solution(q);
       const parts = Array.isArray(solution) ? (solution as unknown[]) : [solution];

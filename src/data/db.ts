@@ -3,6 +3,7 @@ import { MNEMONIC_SEEDS } from '@/content/mnemonics';
 import type { Evaluation, ExerciseId, ItemKey } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
 import type { UnitProgressData } from '@/learning/courses/types';
+import { replayAttempts, type SrsCard } from '@/learning/srs/srs';
 import type { IntervalId } from '@/theory/intervals';
 
 /** Jeder einzelne Versuch (auch Wiederholungen innerhalb einer Lektion). */
@@ -25,7 +26,7 @@ export interface AttemptRecord {
   retry: boolean;
 }
 
-export type SessionType = 'lesson' | 'jump' | 'practice';
+export type SessionType = 'lesson' | 'jump' | 'practice' | 'daily' | 'contrast';
 
 export interface SessionRecord {
   id?: number;
@@ -81,6 +82,23 @@ export interface MnemonicRecord {
   createdAt: number;
 }
 
+/** Lernkarte mit FSRS-Zustand (ab Version 2). */
+export type CardRecord = SrsCard;
+
+export type MeasurementKind = 'pitchThreshold';
+
+/** Messungen wie die Tonhöhenschwelle, mit Verlauf (ab Version 2). */
+export interface MeasurementRecord {
+  id?: number;
+  kind: MeasurementKind;
+  at: number;
+  day: string;
+  /** Ergebnis, z. B. die Schwelle in Cent. */
+  value: number;
+  /** Einzelheiten (Durchgänge, Umkehrpunkte, Klangfarbe). */
+  details: Record<string, unknown>;
+}
+
 export type OhrwerkDb = Dexie & {
   attempts: EntityTable<AttemptRecord, 'id'>;
   sessions: EntityTable<SessionRecord, 'id'>;
@@ -88,10 +106,12 @@ export type OhrwerkDb = Dexie & {
   lessonResults: EntityTable<LessonResultRecord, 'id'>;
   unitProgress: EntityTable<UnitProgressRecord, 'unitId'>;
   mnemonics: EntityTable<MnemonicRecord, 'id'>;
+  cards: EntityTable<CardRecord, 'item'>;
+  measurements: EntityTable<MeasurementRecord, 'id'>;
 };
 
 export const DB_NAME = 'ohrwerk';
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 /** Tabellen in Backup-Reihenfolge. */
 export const TABLES = [
@@ -101,6 +121,8 @@ export const TABLES = [
   'lessonResults',
   'unitProgress',
   'mnemonics',
+  'cards',
+  'measurements',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
@@ -116,17 +138,50 @@ export function seedMnemonics(now: number): MnemonicRecord[] {
   }));
 }
 
+const SCHEMA_V1 = {
+  attempts: '++id, at, day, sessionId, exercise, item',
+  sessions: '++id, startedAt, type',
+  daily: 'day',
+  lessonResults: '++id, at, day, courseId, unitId',
+  unitProgress: 'unitId, courseId',
+  mnemonics: '++id, [interval+direction]',
+};
+
+/** Version 2 (Phase 4): Lernkarten (FSRS) und Messungen. */
+const SCHEMA_V2 = {
+  ...SCHEMA_V1,
+  cards: 'item, exercise, due, introducedAt',
+  measurements: '++id, kind, at',
+};
+
+/** Karten aus den Versuchen von Phase 3 nachbauen, damit der Fortschritt nicht verloren geht. */
+export function cardsFromAttempts(attempts: readonly AttemptRecord[]): CardRecord[] {
+  const cards = replayAttempts(
+    attempts.map((a) => ({
+      at: a.at,
+      day: a.day,
+      exercise: a.exercise,
+      item: a.item,
+      correct: a.correct,
+      rtMs: a.rtMs,
+      helps: a.helps.replays + a.helps.slower + a.helps.arpeggio + a.helps.reference,
+      replays: a.helps.replays + a.helps.slower + a.helps.arpeggio,
+      retry: a.retry,
+    })),
+  );
+  return [...cards.values()];
+}
+
 function createDb(): OhrwerkDb {
   const db = new Dexie(DB_NAME) as OhrwerkDb;
-  // Version 1 (Phase 3). Neue Versionen bekommen eine eigene .version(n) mit Migration und Test.
-  db.version(DB_VERSION).stores({
-    attempts: '++id, at, day, sessionId, exercise, item',
-    sessions: '++id, startedAt, type',
-    daily: 'day',
-    lessonResults: '++id, at, day, courseId, unitId',
-    unitProgress: 'unitId, courseId',
-    mnemonics: '++id, [interval+direction]',
-  });
+  // Jede neue Version bekommt eine eigene .version(n) mit Migration und Test.
+  db.version(1).stores(SCHEMA_V1);
+  db.version(2)
+    .stores(SCHEMA_V2)
+    .upgrade(async (tx) => {
+      const attempts = await tx.table<AttemptRecord, number>('attempts').toArray();
+      await tx.table<CardRecord, string>('cards').bulkPut(cardsFromAttempts(attempts));
+    });
   db.on('populate', (tx) => {
     void tx.table<MnemonicRecord, number>('mnemonics').bulkAdd(seedMnemonics(Date.now()));
   });

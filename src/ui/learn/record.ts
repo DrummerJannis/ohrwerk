@@ -10,6 +10,7 @@ import {
   type UnitDef,
   type UnitProgressData,
 } from '@/learning/courses/types';
+import { refreshGold } from './gold';
 
 /** Speichert Lektionsergebnisse und Fortschritt (immer mit frischem Stand aus der Datenbank). */
 
@@ -55,6 +56,7 @@ export async function saveLessonOutcome(input: {
     [next],
   );
   askPersistOnce();
+  await refreshGold(now).catch(() => undefined);
   return { unitCompleted: previous?.completedAt == null && next.completedAt !== null };
 }
 
@@ -93,5 +95,6 @@ export async function saveJumpOutcome(input: {
     changed,
   );
   askPersistOnce();
+  await refreshGold(now).catch(() => undefined);
   return { unitCompleted: changed.length > 0 };
 }

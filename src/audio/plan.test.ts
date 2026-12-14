@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
   SLOWER_FACTOR,
+  appendMusical,
   chordMusical,
   concatPlans,
   detunePlan,
   intervalMusical,
+  musicalLength,
   progressionMusical,
   render,
   sequenceMusical,
@@ -87,5 +89,23 @@ describe('Bausteine', () => {
     expect(joined.markers?.map((m) => m.at)).toEqual([1.5, 2.5]);
     expect(concatPlans([a]).markers).toBeUndefined();
     expect(detunePlan(a, 25).events[0]?.pitch).toBeCloseTo(60.25, 9);
+  });
+});
+
+describe('appendMusical', () => {
+  it('hängt die zweite Musik hinter die Länge der ersten', () => {
+    const prelude = { notes: [{ beat: 0, beats: 0.5, pitch: 50 }], length: 2 };
+    const main = sequenceMusical([60, 62]);
+    const joined = appendMusical(prelude, main);
+    expect(joined.notes.map((n) => n.beat)).toEqual([0, 2, 3]);
+    expect(musicalLength(joined)).toBe(4);
+    expect(joined.markers?.map((m) => m.beat)).toEqual([2, 3]);
+  });
+
+  it('nimmt ohne `length` das Ende der letzten Note', () => {
+    expect(musicalLength(toneMusical(60, 3))).toBe(3);
+    const joined = appendMusical(toneMusical(60, 3), toneMusical(62, 1));
+    expect(joined.notes[1]?.beat).toBe(3);
+    expect(joined.markers).toBeUndefined();
   });
 });

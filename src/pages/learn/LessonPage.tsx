@@ -36,7 +36,9 @@ function formatSeconds(ms: number): string {
 
 function rulesFor(plan: Plan): string | null {
   if (plan.kind === 'jump') return t('session.jumpRules');
-  if (plan.lesson.kind === 'milestone') return t('session.milestoneRules');
+  if (plan.lesson.kind === 'milestone') {
+    return t('session.milestoneRules', { value: Math.round(plan.lesson.passAt * 100) });
+  }
   if (plan.lesson.tempo) {
     return plan.lesson.rtGoalMs !== null
       ? t('session.tempoRules', { value: formatSeconds(plan.lesson.rtGoalMs) })

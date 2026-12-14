@@ -52,6 +52,13 @@ export interface Playback {
   canArpeggiate: boolean;
   /** Tempo in BPM. */
   tempo: number;
+  /**
+   * Nur beim ersten Abspielen davor: z. B. Störtöne, die das Tonhöhengedächtnis löschen.
+   * Wird bei „Nochmal“ nicht wiederholt.
+   */
+  prelude?: Musical;
+  /** Automatisch abspielen, wenn die Frage erscheint (Standard: ja). Wissensfragen: nein. */
+  autoPlay?: boolean;
 }
 
 export interface Evaluation {
@@ -73,6 +80,8 @@ export type AnswerMode = 'choice' | 'keyboard' | 'sequence';
 export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknown> {
   id: ExerciseId;
   answerMode: AnswerMode;
+  /** Antwortart je Frage, wenn eine Übung mehrere kennt (Standard: `answerMode`). */
+  answerModeFor?(q: Q): AnswerMode;
   /** Alle Karten, die diese Übung grundsätzlich kennt (für Prüfungen und Tests). */
   allItems(): ItemKey[];
   /** Prüft, ob eine Karte zu dieser Übung gehört. */
@@ -97,3 +106,8 @@ export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknow
 
 /** Eine beliebige Übung (für Registry und Runner). */
 export type AnyExercise = ExerciseLogic;
+
+/** Antwortart einer konkreten Frage. */
+export function answerModeOf(logic: AnyExercise, q: BaseQuestion): AnswerMode {
+  return logic.answerModeFor?.(q) ?? logic.answerMode;
+}

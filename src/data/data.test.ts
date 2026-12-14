@@ -10,10 +10,15 @@ import {
   parseBackup,
   restoreBackup,
 } from './backup';
-import { db, TABLES } from './db';
+import { Dexie } from 'dexie';
+import { db, DB_NAME, TABLES } from './db';
 import {
+  addMeasurement,
   addMnemonic,
   deleteMnemonic,
+  markGold,
+  recordDailyTraining,
+  setCardPaused,
   finishSession,
   MAX_SESSION_MS,
   recordAttempt,
@@ -140,13 +145,98 @@ describe('Datenbank', () => {
   });
 });
 
+describe('Lernkarten', () => {
+  const lesson = {
+    rating: 'good' as const,
+    create: true,
+    courseId: 'intervals',
+    params: { direction: 'up' },
+  };
+
+  it('legt Karten in Lektionen an und zählt nur die erste Abfrage pro Tag', async () => {
+    const id = await startSession({ type: 'lesson' }, NOW);
+    await recordAttempt(attempt(true, id), lesson);
+    await recordAttempt(attempt(false, id, NOW + 5000), { ...lesson, rating: 'again' });
+    const card = await db.cards.get('interval:r5:up');
+    expect(card).toMatchObject({ exercise: 'interval.identify', reps: 1, courseId: 'intervals' });
+    expect(card?.params).toEqual({ direction: 'up' });
+    expect(card?.lastReviewDay).toBe(TODAY);
+  });
+
+  it('freies Üben legt keine neuen Karten an, Wiederholungen zählen nicht', async () => {
+    const id = await startSession({ type: 'practice' }, NOW);
+    await recordAttempt(attempt(true, id), { ...lesson, create: false });
+    expect(await db.cards.count()).toBe(0);
+    await recordAttempt({ ...attempt(true, id), retry: true }, lesson);
+    expect(await db.cards.count()).toBe(0);
+  });
+
+  it('pausiert Karten, vergibt Gold und zählt das Tagestraining', async () => {
+    const id = await startSession({ type: 'lesson' }, NOW);
+    await recordAttempt(attempt(true, id), lesson);
+    await setCardPaused('interval:r5:up', true);
+    expect((await db.cards.get('interval:r5:up'))?.paused).toBe(true);
+    await db.unitProgress.put({
+      unitId: 'intervals.a',
+      courseId: 'intervals',
+      passed: [],
+      completedAt: NOW,
+      skipped: false,
+      goldAt: null,
+      updatedAt: NOW,
+    });
+    await markGold(['intervals.a', 'intervals.fehlt'], NOW + 1);
+    expect((await db.unitProgress.get('intervals.a'))?.goldAt).toBe(NOW + 1);
+    await markGold(['intervals.a'], NOW + 2);
+    expect((await db.unitProgress.get('intervals.a'))?.goldAt).toBe(NOW + 1);
+    await recordDailyTraining(NOW);
+    expect((await db.daily.get(TODAY))?.lessons).toBe(1);
+  });
+
+  it('speichert Messungen mit Verlauf', async () => {
+    await addMeasurement('pitchThreshold', 12.5, { trials: 40 }, NOW);
+    await addMeasurement('pitchThreshold', 9, { trials: 38 }, NOW + 1000);
+    const rows = await db.measurements.where('kind').equals('pitchThreshold').sortBy('at');
+    expect(rows.map((r) => r.value)).toEqual([12.5, 9]);
+    expect(rows[0]?.day).toBe(TODAY);
+  });
+
+  it('Migration von Version 1: Karten entstehen aus den bisherigen Versuchen', async () => {
+    db.close();
+    await db.delete();
+    const old = new Dexie(DB_NAME);
+    old.version(1).stores({
+      attempts: '++id, at, day, sessionId, exercise, item',
+      sessions: '++id, startedAt, type',
+      daily: 'day',
+      lessonResults: '++id, at, day, courseId, unitId',
+      unitProgress: 'unitId, courseId',
+      mnemonics: '++id, [interval+direction]',
+    });
+    await old.open();
+    await old.table('attempts').bulkAdd([
+      { ...attempt(true, 1), day: TODAY },
+      { ...attempt(false, 1, NOW + 1000), day: TODAY },
+      { ...attempt(true, 1, NOW + 2000), item: 'interval:r4:up', day: TODAY },
+    ]);
+    old.close();
+
+    await db.open();
+    expect(db.verno).toBe(2);
+    expect(await db.attempts.count()).toBe(3);
+    const cards = await db.cards.toArray();
+    expect(cards.map((c) => c.item).sort()).toEqual(['interval:r4:up', 'interval:r5:up']);
+    expect(cards.every((c) => c.reps === 1)).toBe(true);
+  });
+});
+
 describe('Backup', () => {
   it('exportiert und stellt alle Daten wieder her', async () => {
     const id = await startSession({ type: 'lesson' }, NOW);
     await recordAttempt(attempt(true, id));
     await addMnemonic({ interval: 'g6', direction: 'up', title: 'Eigenes', note: '' }, NOW);
     const backup = await createBackup({ theme: 'light' }, '1.2.3');
-    expect(backup).toMatchObject({ format: BACKUP_FORMAT, version: 1, schema: 1, app: '1.2.3' });
+    expect(backup).toMatchObject({ format: BACKUP_FORMAT, version: 1, schema: 2, app: '1.2.3' });
     expect(backup.data.attempts).toHaveLength(1);
 
     // Daten ändern, dann zurückspielen.
@@ -185,6 +275,19 @@ describe('Backup', () => {
     );
     expect(parsed.data.daily).toHaveLength(1);
     expect(parsed.data.attempts).toEqual([]);
+  });
+
+  it('baut Karten aus Backups von Phase 3 nach', () => {
+    const parsed = parseBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        schema: 1,
+        data: { attempts: [{ ...attempt(true, 1), day: TODAY }] },
+      }),
+    );
+    expect(parsed.data.cards).toHaveLength(1);
+    expect(parsed.data.cards[0]).toMatchObject({ item: 'interval:r5:up', reps: 1 });
   });
 
   it('benennt Dateien nach dem Datum', () => {

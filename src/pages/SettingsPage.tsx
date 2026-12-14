@@ -23,6 +23,7 @@ import {
   type BackupFile,
 } from '@/data/backup';
 import { requestPersistentStorage } from '@/data/repos';
+import { DAILY_MINUTES } from '@/learning/daily';
 import { DAILY_GOALS } from '@/learning/streak';
 import {
   A4_RANGE,
@@ -246,7 +247,8 @@ function SoundCard() {
 function LearningCard() {
   const dailyGoal = useSettings((s) => s.dailyGoal);
   const autoAdvance = useSettings((s) => s.autoAdvance);
-  const { setDailyGoal, setAutoAdvance } = useSettings.getState();
+  const dailyMinutes = useSettings((s) => s.dailyMinutes);
+  const { setDailyGoal, setAutoAdvance, setDailyMinutes } = useSettings.getState();
   return (
     <Card title={t('settings.learning')}>
       <div className="flex flex-col gap-6">
@@ -265,6 +267,21 @@ function LearningCard() {
             }}
           />
           <p className="mt-2 text-sm text-muted">{t('settings.dailyGoal.hint')}</p>
+        </div>
+        <div>
+          <SegmentedControl<string>
+            label={t('settings.dailyMinutes.label')}
+            options={DAILY_MINUTES.map((m) => ({
+              value: String(m),
+              label: t('settings.dailyMinutes.value', { value: m }),
+            }))}
+            value={String(dailyMinutes)}
+            onChange={(v) => {
+              const minutes = DAILY_MINUTES.find((m) => String(m) === v);
+              if (minutes) setDailyMinutes(minutes);
+            }}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.dailyMinutes.hint')}</p>
         </div>
         <Switch
           label={t('settings.autoAdvance.label')}

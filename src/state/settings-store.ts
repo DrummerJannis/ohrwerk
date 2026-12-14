@@ -3,6 +3,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
 import type { IntervalNameStyle } from '@/theory/intervals';
 import type { NoteNaming, OctaveNotation } from '@/theory/names';
+import { DAILY_MINUTES, type DailyMinutes } from '@/learning/daily';
 import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
@@ -39,10 +40,12 @@ export interface Settings {
   dailyGoal: DailyGoal;
   /** Nach richtigen Antworten automatisch zur nächsten Frage. */
   autoAdvance: boolean;
+  /** Länge des Tagestrainings in Minuten. */
+  dailyMinutes: DailyMinutes;
 }
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 3;
+export const SETTINGS_VERSION = 4;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -61,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   defaultVoice: 'piano',
   dailyGoal: 2,
   autoAdvance: true,
+  dailyMinutes: 15,
 };
 
 interface SettingsActions {
@@ -75,6 +79,7 @@ interface SettingsActions {
   setDefaultVoice: (voice: PitchedVoice) => void;
   setDailyGoal: (goal: DailyGoal) => void;
   setAutoAdvance: (on: boolean) => void;
+  setDailyMinutes: (minutes: DailyMinutes) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -142,6 +147,9 @@ export function sanitizeSettings(raw: unknown): Settings {
       : DEFAULT_SETTINGS.dailyGoal,
     autoAdvance:
       typeof input.autoAdvance === 'boolean' ? input.autoAdvance : DEFAULT_SETTINGS.autoAdvance,
+    dailyMinutes: (DAILY_MINUTES as readonly unknown[]).includes(input.dailyMinutes)
+      ? (input.dailyMinutes as DailyMinutes)
+      : DEFAULT_SETTINGS.dailyMinutes,
   };
 }
 
@@ -158,6 +166,7 @@ function persisted(state: Settings): Settings {
     defaultVoice: state.defaultVoice,
     dailyGoal: state.dailyGoal,
     autoAdvance: state.autoAdvance,
+    dailyMinutes: state.dailyMinutes,
   };
 }
 
@@ -182,6 +191,7 @@ export const useSettings = create<Settings & SettingsActions>()(
       setDefaultVoice: (defaultVoice) => set({ defaultVoice }),
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setAutoAdvance: (autoAdvance) => set({ autoAdvance }),
+      setDailyMinutes: (dailyMinutes) => set({ dailyMinutes }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

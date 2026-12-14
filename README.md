@@ -4,11 +4,14 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 3 von 13: erste nutzbare Version mit dem Kurs „Intervalle“ (27 von 28 Einheiten; die Sing-Einheit kommt mit dem Mikrofon in Phase 9), freiem Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 4 von 13: Kurse „Intervalle“ (27 von 28 Einheiten; die Sing-Einheit kommt mit dem Mikrofon in Phase 9), „Tonhöhe“, „Musiklehre“ (Einstieg) und Zusatzkurs „Absolutes Gehör“, dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
 - **Lernen wie in einer Sprach-App:** Kurs „Intervalle“ mit 27 Einheiten in 5 Abschnitten, von Oktave und Quinte bis zu Doppeloktaven, Intervallketten und Nachspielen auf der Klaviatur. Jede Einheit hat ein Lernheft (Erklärung, Hörbeispiele, Merkhilfen, Eselsbrücken) und kurze Lektionen: Kennenlernen, Üben, Variieren, Mischen, Tempo und einen Meilenstein, der die nächste Einheit freischaltet. Wer schon etwas kann, springt per Test weiter.
+- **Weitere Kurse:** „Tonhöhe“ (höher/tiefer, Ganz- und Halbton, gleich oder anders bis 20 Cent, Melodiebogen, Töne auf der Klaviatur finden, Intonation gegen Referenzton und Drone), „Musiklehre“ (weiße und schwarze Tasten, Halb- und Ganztöne, Durtonleiter) und der Zusatzkurs „Absolutes Gehör“ (alle zwölf Töne einzeln, mit Störtönen zwischen den Fragen)
+- **Tagestraining:** stellt jeden Tag 10, 15 oder 20 Minuten zusammen: fällige Karten (FSRS-Wiederholungsplanung), deine Schwächen, ein Kontrast-Block für das, was du am häufigsten verwechselst, gemischt in kurzen Blöcken. Einheiten werden golden, wenn alles auch nach Tagen sicher und zügig sitzt.
+- **Kontrast-Drills und Hörschwelle:** Verwechslungen werden automatisch zu kurzen Drills mit nur zwei Antworten; die Hörschwelle für Tonhöhen misst eine adaptive Treppe (Ergebnis in Cent, mit Verlauf in der Statistik)
 - **Lektionen:** zuerst eine Hörphase, dann Fragen mit Nochmal, Langsamer, Arpeggiert und Referenzton. Falsche Antworten kommen in derselben Lektion wieder. Nach jeder Antwort kannst du deine und die richtige Antwort nacheinander hören. Antworten auch per Tastatur (1–0, Q–P), Konzentrationsmodus ohne Navigation, Display bleibt an.
 - **Freies Üben:** Übung, Intervalle, Richtungen, Stufen, Klangfarbe (auch gemischt), Lage und Fragenanzahl frei wählbar
 - **Eselsbrücken:** vorinstallierte Liste mit Songtiteln und gemeinfreien Melodien zum Anhören, beliebig bearbeitbar und erweiterbar
@@ -81,9 +84,9 @@ src/
   generators/  seedbarer Zufall, Lagenwahl, Kadenzen mit Stimmführung
   audio/       eigene Engine auf der Web Audio API: Pläne, Instrumente, Metronom, Entsperren
   exercises/   Übungen als reine Logik (Frage, Abspielplan, Bewertung), Registry, Session-Runner, freies Üben
-  learning/    Lernlogik: Lektions-Baukasten, Freischaltung, Springen-Test, Empfehlung, Streak, Tagesziel
+  learning/    Lernlogik: Lektions-Baukasten, Freischaltung, Springen-Test, Empfehlung, Streak, FSRS-Karten, Meisterung, Tagestraining, Verwechslungen, Staircase
   content/     alle Texte (strings.de.ts), Kurse mit Lernheften, Eselsbrücken, Melodien, Lizenzliste
-  data/        IndexedDB (Dexie): Antworten, Sitzungen, Tage, Lektionen, Fortschritt, Eselsbrücken; Backup
+  data/        IndexedDB (Dexie): Antworten, Sitzungen, Tage, Lektionen, Fortschritt, Lernkarten (FSRS), Messungen, Eselsbrücken; Backup
   state/       Zustand-Stores (Einstellungen, Audio, freies Üben)
   ui/          Komponenten, Layout, Hooks, Theme, Audio-Anbindung, Übungsbildschirm, Lern- und Statistik-Helfer
   pages/       Seiten (Start, Lernen, Üben, Statistik, Einstellungen, Sound-Check, Über, Gestaltung)

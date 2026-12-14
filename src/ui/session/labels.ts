@@ -5,6 +5,12 @@ import { parseCompareItem, type CompareQuestion } from '@/exercises/intervals/co
 import { firstPitch, type IntervalQuestion } from '@/exercises/intervals/identify';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { parsePlayItem, type PlayQuestion } from '@/exercises/intervals/play';
+import { parseAbsoluteItem, type AbsoluteQuestion } from '@/exercises/pitch/absolute';
+import { parsePitchCompareItem, type PitchCompareQuestion } from '@/exercises/pitch/compare';
+import { parseContourItem, type ContourQuestion } from '@/exercises/pitch/contour';
+import { cOfOctave, parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
+import { parseIntonationItem, type IntonationQuestion } from '@/exercises/pitch/intonation';
+import { parseKeysItem, type KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { isIntervalId, type IntervalId } from '@/theory/intervals';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
@@ -18,16 +24,39 @@ export interface Labeler {
   solution(exercise: ExerciseId, q: BaseQuestion): string;
   /** „Deine Antwort: …“ */
   answer(exercise: ExerciseId, q: BaseQuestion, answer: unknown): string;
+  /** Die Frage als Satz über den Antworten. */
+  prompt(exercise: ExerciseId, q: BaseQuestion): string;
 }
 
 const ARROW = { up: '↑', down: '↓', harmonic: '‖' } as const;
+
+/** Eine feste Schreibweise je Tonklasse (wie im Kurs „Absolutes Gehör“: Cis, Es, Fis, Gis, B). */
+const CANONICAL = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
+const SHAPES = ['up', 'down', 'arch', 'valley', 'wave'] as const;
 
 function directionLabel(direction: 'up' | 'down' | 'harmonic'): string {
   return t(`directions.${direction}`);
 }
 
+function stepLabel(step: string): string {
+  return step === 'half' || step === 'whole' ? t(`session.steps.${step}`) : step;
+}
+
+function isShape(value: string): value is (typeof SHAPES)[number] {
+  return (SHAPES as readonly string[]).includes(value);
+}
+
 export function createLabeler(names: NoteNames): Labeler {
   const intervalName = (id: string) => (isIntervalId(id) ? names.interval(id) : id);
+  const pcName = (pc: number) => names.pitchClass(CANONICAL[((pc % 12) + 12) % 12] ?? 'C');
+  /** Taste mit beiden Namen, z. B. „Cis/Des“. */
+  const keyLabel = (pc: number) => {
+    const sharp = names.pitchClass(SHARP[pc] ?? 'C');
+    const flat = names.pitchClass(FLAT[pc] ?? 'C');
+    return sharp === flat ? sharp : `${sharp}/${flat}`;
+  };
 
   const item = (key: ItemKey): string => {
     const interval = parseIntervalItem(key);
@@ -39,14 +68,84 @@ export function createLabeler(names: NoteNames): Labeler {
     if (level) return `${t('practice.levels')}: ${t(`practice.levelNames.${level}`)}`;
     const chain = parseChainItem(key);
     if (chain !== null) return t('practice.chainValue', { value: chain });
+    const pitch = parsePitchCompareItem(key);
+    if (pitch) {
+      if (pitch.family === 'same') return t('session.items.same', { cents: pitch.cents });
+      return t(
+        pitch.level === 'wide'
+          ? 'session.items.hlWide'
+          : pitch.level === 'third'
+            ? 'session.items.hlThird'
+            : 'session.items.hlStep',
+      );
+    }
+    const contour = parseContourItem(key);
+    if (contour) {
+      const shape = t(`session.shapes.${contour.shape}`);
+      return t(
+        contour.length === 'short' ? 'session.items.contourShort' : 'session.items.contourLong',
+        { shape },
+      );
+    }
+    const find = parseFindItem(key);
+    if (find) {
+      return find.kind === 'note'
+        ? names.midi(find.midi)
+        : t('session.items.findOctave', { note: names.midi(cOfOctave(find.octave)) });
+    }
+    const inton = parseIntonationItem(key);
+    if (inton) {
+      return t(
+        inton.mode === 'ref' ? 'session.items.intonationRef' : 'session.items.intonationDrone',
+        { cents: inton.cents },
+      );
+    }
+    const abs = parseAbsoluteItem(key);
+    if (abs !== null) return pcName(abs);
+    const keys = parseKeysItem(key);
+    if (keys) {
+      switch (keys.kind) {
+        case 'find':
+          return t('session.items.keysFind', { note: keyLabel(keys.value as number) });
+        case 'name':
+          return t('session.items.keysName', { note: keyLabel(keys.value as number) });
+        case 'step':
+          return t('session.items.keysStep', { step: stepLabel(String(keys.value)) });
+        case 'above':
+          return t('session.items.keysAbove', { step: stepLabel(String(keys.value)) });
+        case 'degree':
+          return t('session.items.keysDegree', { degree: keys.value });
+        case 'plan':
+          return t('session.items.keysPlan', {
+            from: keys.value,
+            to: (keys.value as number) + 1,
+          });
+      }
+    }
     return key;
   };
 
   const choice = (exercise: ExerciseId, value: string): string => {
-    if (exercise === 'interval.compare') {
-      return value === 'first' ? t('session.compare.first') : t('session.compare.second');
+    switch (exercise) {
+      case 'interval.compare':
+        return value === 'first' ? t('session.compare.first') : t('session.compare.second');
+      case 'pitch.compare':
+        return value === 'lower' || value === 'same' || value === 'higher'
+          ? t(`session.relations.${value}`)
+          : value;
+      case 'pitch.contour':
+        return isShape(value) ? t(`session.shapes.${value}`) : value;
+      case 'pitch.intonation':
+        return value === 'flat' || value === 'in' || value === 'sharp'
+          ? t(`session.tunings.${value}`)
+          : value;
+      case 'pitch.absolute':
+        return pcName(Number(value));
+      case 'theory.keys':
+        return value === 'half' || value === 'whole' ? stepLabel(value) : keyLabel(Number(value));
+      default:
+        return intervalName(value);
     }
-    return intervalName(value);
   };
 
   const solution = (exercise: ExerciseId, q: BaseQuestion): string => {
@@ -84,32 +183,128 @@ export function createLabeler(names: NoteNames): Labeler {
         const ch = q as ChainQuestion;
         return ch.steps.map((s) => `${intervalName(s.interval)} ${ARROW[s.direction]}`).join(' · ');
       }
+      case 'pitch.compare': {
+        const pq = q as PitchCompareQuestion;
+        const relation = choice(exercise, pq.relation);
+        if (pq.relation === 'same')
+          return t('session.sameSolution', { note: names.midi(pq.first) });
+        if (Number.isInteger(pq.second)) {
+          return t('session.pitchSolution', {
+            relation,
+            first: names.midi(pq.first),
+            second: names.midi(pq.second),
+          });
+        }
+        return t('session.centsSolution', {
+          relation,
+          cents: Math.round(Math.abs(pq.second - pq.first) * 100),
+        });
+      }
+      case 'pitch.contour': {
+        const cq = q as ContourQuestion;
+        return t('session.contourSolution', {
+          shape: choice(exercise, cq.shape),
+          notes: cq.pitches.map((p) => names.midi(p)).join(' – '),
+        });
+      }
+      case 'pitch.findNote':
+        return names.midi((q as FindNoteQuestion).target);
+      case 'pitch.intonation': {
+        const iq = q as IntonationQuestion;
+        return iq.tuning === 'in'
+          ? t('session.tunings.in')
+          : t('session.intonationSolution', {
+              tuning: choice(exercise, iq.tuning),
+              cents: Math.abs(iq.deviation),
+            });
+      }
+      case 'pitch.absolute': {
+        const aq = q as AbsoluteQuestion;
+        return `${pcName(aq.pc)} (${names.midi(aq.pitch)})`;
+      }
+      case 'theory.keys': {
+        const kq = q as KeysQuestion;
+        if (kq.target !== null) {
+          return kq.kind === 'find' && kq.spelling
+            ? names.pitchClass(kq.spelling)
+            : names.midi(kq.target);
+        }
+        return choice(exercise, kq.answer ?? '');
+      }
       default:
         return q.item;
     }
   };
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string => {
+    if (typeof a === 'number') return names.midi(a);
+    if (exercise === 'interval.chain') {
+      const ch = q as ChainQuestion;
+      return Array.isArray(a)
+        ? (a as string[])
+            .map((id, i) => `${intervalName(id)} ${ARROW[ch.steps[i]?.direction ?? 'up']}`)
+            .join(' · ')
+        : '';
+    }
+    return typeof a === 'string' ? choice(exercise, a) : '';
+  };
+
+  const prompt = (exercise: ExerciseId, q: BaseQuestion): string => {
     switch (exercise) {
       case 'interval.identify':
+        return t('session.prompts.identify');
       case 'interval.compare':
-        return typeof a === 'string' ? choice(exercise, a) : '';
+        return t('session.prompts.compare');
       case 'interval.play':
-        return typeof a === 'number' ? names.midi(a) : '';
-      case 'interval.chain': {
-        const ch = q as ChainQuestion;
-        return Array.isArray(a)
-          ? (a as string[])
-              .map((id, i) => `${intervalName(id)} ${ARROW[ch.steps[i]?.direction ?? 'up']}`)
-              .join(' · ')
-          : '';
+        return t('session.prompts.play');
+      case 'interval.chain':
+        return t('session.prompts.chain');
+      case 'pitch.compare':
+        return parsePitchCompareItem(q.item)?.family === 'same'
+          ? t('session.prompts.pitchSame')
+          : t('session.prompts.pitchHl');
+      case 'pitch.contour':
+        return t('session.prompts.contour');
+      case 'pitch.findNote':
+        return t('session.prompts.findNote');
+      case 'pitch.intonation':
+        return (q as IntonationQuestion).mode === 'drone'
+          ? t('session.prompts.intonationDrone')
+          : t('session.prompts.intonationRef');
+      case 'pitch.absolute':
+        return t('session.prompts.absolute');
+      case 'theory.keys': {
+        const kq = q as KeysQuestion;
+        const key = kq.tonic ? names.key({ tonic: kq.tonic, mode: 'major' }) : '';
+        switch (kq.kind) {
+          case 'find':
+            return t('session.prompts.keysFind', { note: names.pitchClass(kq.spelling ?? 'C') });
+          case 'name':
+            return t('session.prompts.keysName');
+          case 'step':
+            return t('session.prompts.keysStep');
+          case 'above':
+            return t('session.prompts.keysAbove', {
+              step: stepLabel(kq.step ?? 'half'),
+              note: names.midi(kq.root ?? 60),
+            });
+          case 'degree':
+            return t('session.prompts.keysDegree', { degree: kq.degree ?? 1, key });
+          case 'plan':
+            return t('session.prompts.keysPlan', {
+              key,
+              from: kq.degree ?? 1,
+              to: (kq.degree ?? 1) + 1,
+            });
+        }
+        return '';
       }
       default:
-        return String(a);
+        return '';
     }
   };
 
-  return { item, choice, solution, answer };
+  return { item, choice, solution, answer, prompt };
 }
 
 export function useLabeler(): Labeler {

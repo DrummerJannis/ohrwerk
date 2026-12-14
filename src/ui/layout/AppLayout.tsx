@@ -24,6 +24,16 @@ export function AppLayout() {
 
   useHotkey('?', () => setShortcutsOpen(true));
 
+  // Einmal nach dem Start, wenn die Seite steht: Gold nachträglich vergeben (lädt die Datenbank).
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void import('@/ui/learn/gold').then((m) => {
+        m.refreshGoldOnce();
+      });
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   // Nach einem Seitenwechsel: nach oben scrollen und die Überschrift fokussieren.
   useEffect(() => {
     if (firstRender.current) {

@@ -163,6 +163,26 @@ export function concatPlans(plans: readonly PlaybackPlan[], gap = 0.5): Playback
   return plan;
 }
 
+/** Länge in Schlägen: `length` oder das Ende der letzten Note. */
+export function musicalLength(musical: Musical): number {
+  return musical.length ?? musical.notes.reduce((max, n) => Math.max(max, n.beat + n.beats), 0);
+}
+
+/** Hängt `next` direkt hinter `first` an (z. B. Störtöne vor der eigentlichen Frage). */
+export function appendMusical(first: Musical, next: Musical): Musical {
+  const offset = musicalLength(first);
+  const result: Musical = {
+    notes: [...first.notes, ...next.notes.map((n) => ({ ...n, beat: n.beat + offset }))],
+    length: offset + musicalLength(next),
+  };
+  const markers = [
+    ...(first.markers ?? []),
+    ...(next.markers ?? []).map((m) => ({ ...m, beat: m.beat + offset })),
+  ];
+  if (markers.length > 0) result.markers = markers;
+  return result;
+}
+
 /** Verstimmt alle Töne eines Plans um `cents`. */
 export function detunePlan(plan: PlaybackPlan, cents: number): PlaybackPlan {
   return { ...plan, events: plan.events.map((e) => ({ ...e, pitch: e.pitch + cents / 100 })) };

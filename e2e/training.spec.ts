@@ -1,0 +1,142 @@
+import type { Page } from '@playwright/test';
+import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
+import {
+  answerAllCorrectly,
+  answerWrong,
+  skipHearing,
+  summaryHeading,
+  unlockAudio,
+  useDebugMode,
+} from './helpers';
+
+useDebugMode();
+
+/** Erste Lektion eines Kurses starten (Kursseite → erste offene Lektion). */
+async function startFirstLesson(page: Page, courseId: string) {
+  await page.goto(`./#/lernen/${courseId}`);
+  await page
+    .getByRole('link', { name: /: Starten$/ })
+    .first()
+    .click();
+  await unlockAudio(page);
+  await skipHearing(page);
+}
+
+test.describe('Neue Kurse', () => {
+  test('Tonhöhe: erste Lektion mit Höher/Tiefer', async ({ page, consoleErrors }) => {
+    await startFirstLesson(page, 'pitch');
+    await expect(page.getByText('Ist der zweite Ton höher oder tiefer?')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText('Bestanden');
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Musiklehre: Tasten auf der Klaviatur finden und benennen', async ({
+    page,
+    consoleErrors,
+  }) => {
+    await startFirstLesson(page, 'theory');
+    // Wissensfragen klingen erst nach der Antwort: kein großer Abspielknopf.
+    await expect(page.getByRole('button', { name: 'Abspielen' })).toBeHidden();
+    await expect(page.getByRole('group', { name: /Klaviatur/ })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText('Bestanden');
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
+    await page.goto('./#/lernen');
+    for (const name of ['Intervalle', 'Tonhöhe', 'Musiklehre', 'Absolutes Gehör']) {
+      await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
+    }
+    await expectNoA11yViolations(page);
+  });
+});
+
+test.describe('Tagestraining', () => {
+  test('ohne Lernkarten: freundlicher Hinweis', async ({ page }) => {
+    await page.goto('./#/training');
+    await expect(page.getByRole('heading', { name: 'Noch nichts zu wiederholen' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Zu den Kursen' })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
+  test('nach einer Lektion: Training von der Startseite aus', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await startFirstLesson(page, 'intervals');
+    await answerAllCorrectly(page);
+
+    await page.goto('./');
+    const card = page.getByRole('region', { name: 'Tagestraining' });
+    await expect(card).toBeVisible();
+    await expect(card.getByText(/Lernkarten/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await card.getByRole('link', { name: 'Training starten' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^\d+ Fragen: /)).toBeVisible();
+    await answerAllCorrectly(page, 80);
+    await expect(summaryHeading(page)).toHaveText('Geschafft');
+    await expect(page.getByText(/^Training geschafft/)).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await page.getByRole('link', { name: 'Zur Startseite' }).click();
+    await expect(page.getByText('1 von 2 Lektionen').or(page.getByText('2 von 2'))).toBeVisible();
+    await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Lernkarten' })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
+test.describe('Schwächen gezielt üben', () => {
+  test('Verwechslungen werden zum Kontrast-Drill', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await startFirstLesson(page, 'intervals');
+    await answerWrong(page);
+    await answerWrong(page);
+    await answerAllCorrectly(page);
+
+    await page.goto('./#/ueben');
+    const drill = page.getByRole('link', { name: /↔.*Drill starten$/ }).first();
+    await expect(drill).toBeVisible();
+    await expectNoA11yViolations(page);
+    await drill.click();
+    // Ton ist seit der Lektion schon an (Wechsel nur innerhalb der Seite).
+    await skipHearing(page);
+    await expect(page.locator('button[data-value]')).toHaveCount(2);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText('Geschafft');
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Hörschwelle messen und speichern', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await page.goto('./#/ueben/hoerschwelle');
+    await expect(page.getByRole('heading', { level: 1, name: 'Hörschwelle messen' })).toBeVisible();
+    await expect(page.getByText('Noch keine Messung.')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Messung starten' }).click();
+    await unlockAudio(page);
+
+    // Unter 20 Cent absichtlich falsch: So entstehen Wendepunkte um etwa 20 Cent.
+    const result = page.getByTestId('threshold-value');
+    for (let i = 0; i < 80; i++) {
+      const answer = page.locator('button[data-correct]:enabled').first();
+      await expect(answer.or(result).first()).toBeVisible();
+      if (await result.isVisible()) break;
+      const cents = Number(await page.locator('[data-cents]').getAttribute('data-cents'));
+      const wanted = cents >= 20 ? 'true' : 'false';
+      await page.locator(`button[data-correct="${wanted}"]:enabled`).click();
+      await expect(page.locator('button[data-correct]:enabled')).toHaveCount(0);
+    }
+    await expect(result).toHaveText(/^\d+ Cent$/);
+    const cents = Number((await result.textContent())?.replace(/\D/g, ''));
+    expect(cents).toBeGreaterThan(8);
+    expect(cents).toBeLessThan(45);
+    await expect(page.getByRole('heading', { name: 'Bisherige Messungen' })).toBeVisible();
+    await expect(page.getByText(/: \d+ Cent$/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(consoleErrors).toEqual([]);
+  });
+});

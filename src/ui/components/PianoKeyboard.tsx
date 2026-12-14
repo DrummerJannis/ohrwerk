@@ -18,7 +18,7 @@ export interface PianoKeyboardProps {
   high: number;
   /** Beschriftung einer Taste (z. B. „fis¹“). */
   labelFor: (midi: number) => string;
-  /** Welche Tasten beschriftet sind: keine, nur C, alle. */
+  /** Welche Tasten beschriftet sind: keine (auch keine Oktavmarken), nur C, alle. */
   showLabels?: 'none' | 'c' | 'all';
   /** Hervorhebungen von außen (z. B. gerade klingende Töne, richtig/falsch). */
   marks?: ReadonlyMap<number, KeyMark>;
@@ -227,7 +227,7 @@ export function PianoKeyboard({
           {/* Streifen zum Scrollen (Wischen hier scrollt, auf den Tasten wird gespielt). */}
           <div aria-hidden="true" className="relative h-6 touch-pan-x text-xs text-muted">
             {list
-              .filter((k) => !k.black && k.midi % 12 === 0)
+              .filter((k) => showLabels !== 'none' && !k.black && k.midi % 12 === 0)
               .map((k) => (
                 <span
                   key={k.midi}
@@ -309,10 +309,11 @@ function keyColor(black: boolean, mark: KeyMark | undefined, pressed: boolean): 
       return 'bg-success text-white';
     case 'wrong':
       return 'bg-danger text-white';
+    // Weiße Tasten bleiben hell, damit die dunkle Beschriftung lesbar bleibt (auch im Dunkelmodus).
     case 'hint':
-      return black ? 'bg-warning text-black' : 'bg-warning-soft';
+      return black ? 'bg-warning text-black' : 'bg-[oklch(0.88_0.11_85)]';
     case 'root':
-      return black ? 'bg-[oklch(0.35_0.08_287)]' : 'bg-accent-soft';
+      return black ? 'bg-[oklch(0.35_0.08_287)]' : 'bg-[oklch(0.86_0.07_287)]';
     default:
       return black ? 'bg-[oklch(0.2_0.01_280)]' : 'bg-[oklch(0.98_0.003_280)]';
   }

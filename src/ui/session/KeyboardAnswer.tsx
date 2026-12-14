@@ -6,17 +6,17 @@ import { isBlackKey } from '@/theory/pitch';
 import { ensureEngine } from '@/ui/audio/use-audio';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import type { KeyboardView } from './keyboard-view';
 
 export interface KeyboardAnswerProps {
-  start: number;
+  view: KeyboardView;
   voice: PitchedVoice;
-  selected: number | null;
-  onSelect: (midi: number) => void;
-  /** Nach der Antwort: richtige und gegebene Taste markieren. */
-  result: { answer: number; target: number } | null;
+  /** Ohne Auswahl: Klaviatur nur zum Anschauen und Ausprobieren. */
+  selected?: number | null;
+  onSelect?: (midi: number) => void;
+  /** Nach der Antwort: gegebene und richtige Taste markieren. */
+  result?: { answer: number; correct: boolean } | null;
 }
-
-const SPAN = 14;
 
 function whiteBelow(midi: number): number {
   let m = midi;
@@ -30,31 +30,42 @@ function whiteAbove(midi: number): number {
   return m;
 }
 
-/** Nachspielen auf der Bildschirmklaviatur: Tippen spielt den Ton und wählt ihn aus. */
-export function KeyboardAnswer({ start, voice, selected, onSelect, result }: KeyboardAnswerProps) {
+/** Bildschirmklaviatur in der Übung: Tippen spielt den Ton und wählt ihn aus. */
+export function KeyboardAnswer({
+  view,
+  voice,
+  selected = null,
+  onSelect,
+  result = null,
+}: KeyboardAnswerProps) {
   const names = useNoteNames();
   const held = useRef(new Map<number, HeldNote>());
-  const low = whiteBelow(Math.max(21, start - SPAN));
-  const high = whiteAbove(Math.min(108, start + SPAN));
+  const low = whiteBelow(Math.max(21, view.low));
+  const high = whiteAbove(Math.min(108, view.high));
+  const readOnly = !onSelect;
 
   const marks = useMemo(() => {
     const map = new Map<number, KeyMark>();
-    map.set(start, 'root');
+    if (view.root !== null) map.set(view.root, 'root');
+    for (const m of view.marked) map.set(m, 'hint');
     if (result) {
-      if (result.answer !== result.target) map.set(result.answer, 'wrong');
-      map.set(result.target, 'correct');
-    } else if (selected !== null && selected !== start) {
+      if (result.correct) map.set(result.answer, 'correct');
+      else {
+        map.set(result.answer, 'wrong');
+        if (view.target !== null) map.set(view.target, 'correct');
+      }
+    } else if (selected !== null && selected !== view.root) {
       map.set(selected, 'active');
     }
     return map;
-  }, [start, selected, result]);
+  }, [view, selected, result]);
 
   const noteOn = useCallback(
     (midi: number) => {
       const engine = ensureEngine();
       held.current.get(midi)?.release();
       if (engine) held.current.set(midi, engine.noteOn(midi, voice));
-      if (!result) onSelect(midi);
+      if (!result) onSelect?.(midi);
     },
     [voice, result, onSelect],
   );
@@ -72,29 +83,31 @@ export function KeyboardAnswer({ start, voice, selected, onSelect, result }: Key
     };
   }, []);
 
+  const showSelected = !readOnly && selected !== null && !result;
+
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-center text-sm text-muted">
-        {t('session.startNote', { note: names.midi(start) })}
-        {selected !== null && !result ? (
-          <>
-            {' · '}
+      {view.hint || showSelected ? (
+        <p className="text-center text-sm text-muted">
+          {view.hint}
+          {view.hint && showSelected ? ' · ' : null}
+          {showSelected ? (
             <span className="font-medium text-fg">
               {t('session.selectedNote', { note: names.midi(selected) })}
             </span>
-          </>
-        ) : null}
-      </p>
+          ) : null}
+        </p>
+      ) : null}
       <PianoKeyboard
         low={low}
         high={high}
         labelFor={names.midi}
-        showLabels="c"
+        showLabels={result ? 'c' : view.labels}
         marks={marks}
         onNoteOn={noteOn}
         onNoteOff={noteOff}
-        label={t('session.keyboard')}
-        centerOn={start}
+        label={readOnly ? t('session.keyboardReadonly') : t('session.keyboard')}
+        centerOn={view.root ?? view.marked[0] ?? low + 5}
       />
     </div>
   );

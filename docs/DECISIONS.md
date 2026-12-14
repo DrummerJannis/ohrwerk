@@ -210,3 +210,53 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** Alle Seiten, auch die Startseite, laden erst, wenn sie gebraucht werden. Die Navigation hat jetzt fünf Ziele: Start, Lernen, Üben, Statistik, Einstellungen. Sound-Check und „Über Ohrwerk“ sind über die Einstellungen und die Schnellzugriffe auf der Startseite erreichbar.
 **Begründung:** Die Startseite zieht mit Empfehlung und Tagesziel die Datenbank (Dexie) nach. Direkt im Hauptpaket war es 563 KB groß (Build-Warnung), nachgeladen sind es 377 KB (122 KB gzip). Fünf Tabs passen auf das iPhone, sieben nicht.
+
+### D-040 · 14.12.2026 · FSRS mit ts-fsrs 5.4 und festen Einstellungen
+
+**Entscheidung:** Die Wiederholungsplanung nutzt `ts-fsrs` 5.4.2 (MIT). Version 6 verlangt Node 24, Build und CI laufen auf Node 22. Einstellungen: Ziel-Behaltensrate 90 %, längster Abstand 365 Tage, keine Kurzzeit-Lernschritte (die übernehmen die Lektionen), kein Zufallsrauschen bei den Abständen. Die Abbildung der Antworten auf Again/Hard/Good/Easy steht in PLAN.md 7.2. „Nochmal“, „Langsamer“ und „Arpeggiert“ zählen als Wiederholung, alle Hilfen zusammen ab 3 machen eine richtige Antwort zu „Hard“.
+**Begründung:** Ohne Rauschen sind die Termine nachvollziehbar und testbar. Kurzzeitschritte würden Karten am selben Tag mehrfach fällig machen, das widerspricht „nur die erste Abfrage pro Tag zählt“ (D-010).
+
+### D-041 · 14.12.2026 · Wo Lernkarten entstehen, Datenbank Version 2
+
+**Entscheidung:** Eine Karte entsteht, wenn sie zum ersten Mal in einer Lektion oder einem Springen-Test gefragt wird. Freies Üben, Tagestraining und Kontrast-Drills aktualisieren nur Karten, die es schon gibt. Wiederholungen falsch beantworteter Fragen in derselben Sitzung zählen für FSRS nicht. Die Datenbank bekommt die Tabellen `cards` und `measurements` (Version 2). Beim Update baut Ohrwerk die Karten aus allen bisherigen Versuchen nach, ohne Zeitschwellen (alte Versuche werden nur nach richtig/falsch und Hilfen bewertet). Backups mit Schema 1 werden beim Einlesen genauso ergänzt.
+**Begründung:** Freies Üben soll keine Karten aus Bereichen anlegen, die du noch gar nicht gelernt hast, sonst wäre das Tagestraining voller Fremdem. Dein Fortschritt aus Phase 3 geht durch das Update nicht verloren.
+
+### D-042 · 14.12.2026 · Meisterung mit Mindestzahl, Gold-Prüfung
+
+**Entscheidung:** Eine Karte gilt erst als gemeistert, wenn es mindestens 5 Versuche gibt (dazu Stabilität ≥ 7 Tage, ≥ 90 % richtig in den letzten 10 Versuchen, Median der Reaktionszeit unter der Schwelle). Gold wird nach jeder Lektion, nach jedem Tagestraining und einmal kurz nach dem App-Start geprüft. So bekommen auch Einheiten aus Phase 3 nachträglich Gold.
+**Begründung:** Mit zwei Glückstreffern soll nichts golden werden. Die Prüfung beim Start lädt die Datenbank erst nach drei Sekunden nach, damit der Seitenaufbau nicht wartet.
+
+### D-043 · 14.12.2026 · Tagestraining im Detail
+
+**Entscheidung:** Länge 10, 15 oder 20 Minuten (Standard 15, Einstellungen → Lernen). Karten mit gleicher Übung und gleichen Zusatzangaben bilden eine Gruppe. Als Antworten stehen alle gelernten Karten der Gruppe zur Wahl, nicht nur die gefragten. Klangfarbe und Lage kommen aus der Einheit, in der die Karte eingeführt wurde (z. B. Absolutes Gehör nur Klavier in einer Lage), sonst deine Standard-Klangfarbe. Pro Training gibt es höchstens einen Kontrast-Block (6 Fragen) und jede Karte höchstens zweimal. Es gibt kein Bestehen, ein beendetes Training zählt wie eine Lektion für Tagesziel und Streak. Die Startseite zeigt eine Karte „Tagestraining“ mit der Zahl fälliger Karten, sobald es Lernkarten gibt.
+**Begründung:** Nur zwei Antwortmöglichkeiten wären zu leicht und würden das Behalten falsch messen. Ein Training soll nicht „durchfallen“ können: Es dient dem Wiederholen, nicht dem Prüfen.
+
+### D-044 · 14.12.2026 · Kontrast-Drills
+
+**Entscheidung:** Ein Paar wird zum Kontrast-Drill, wenn sein abklingender Verwechslungswert mindestens 1,5 beträgt (etwa zwei frische Verwechslungen in beliebiger Richtung). Die Seite „Üben“ zeigt die fünf stärksten Paare. Ein Drill hat eine Hörphase A, B, A, B mit Namen und dann 8 Fragen mit nur diesen beiden Antworten. Das stärkste Paar kommt außerdem als Block ins Tagestraining.
+**Begründung:** Eine einzelne Verwechslung ist oft nur Unaufmerksamkeit. Ab der zweiten lohnt gezieltes Üben.
+
+### D-045 · 14.12.2026 · Melodiebogen als eigene Übung `pitch.contour`
+
+**Entscheidung:** Der Plan sah die Kontur als Teil von `pitch.compare` vor. Sie ist jetzt eine eigene Übung mit eigenen Karten (`contour:short:arch` usw.).
+**Begründung:** Die Antworten (steigt, fällt, Bogen, Tal, Welle) und die Verwechslungen haben nichts mit „höher, tiefer, gleich“ zu tun. Getrennt bleiben Statistik und Kontrast-Drills sauber.
+
+### D-046 · 14.12.2026 · Antwortart pro Frage, Wissensfragen, Störtöne
+
+**Entscheidung:** Eine Übung kann die Antwortart pro Frage festlegen (`answerModeFor`). In der Musiklehre heißt das: „Zeige D“ wird auf der Klaviatur beantwortet, „Wie heißt die markierte Taste?“ per Auswahl, die Klaviatur ist dann nur Anzeige. Wissensfragen spielen nichts automatisch ab (`autoPlay: false`), ihre Reaktionszeit läuft ab dem Erscheinen. Nach der Antwort kannst du sie anhören. Vor der Antwort sind die C-Beschriftungen ausgeblendet, sonst wäre jede Frage nach dem C verraten. Beim absoluten Hören kommen vor jeder Frage sechs Störtöne (`prelude`), nur beim ersten Abspielen und nie mit der gesuchten Tonklasse.
+**Begründung:** Musiklehre ist Wissen und Orientierung auf den Tasten. Die Störtöne löschen das Tonhöhengedächtnis, damit du nicht relativ zum vorigen Ton rätst.
+
+### D-047 · 14.12.2026 · Absolutes Gehör: strenger und eingegrenzt
+
+**Entscheidung:** Der Zusatzkurs „Absolutes Gehör“ führt die zwölf Tonklassen einzeln ein (C und G, dann E, A, D, F, H, B, Fis, Es, Cis, Gis). Bis zur letzten Einheit wird nur mit Klavier in einer Lage gefragt, erst die Abschlusseinheit mischt Klangfarben und Lagen. Der Meilenstein verlangt 90 % statt 85 %. Der Kurs wird nie als „Weiter lernen“ empfohlen.
+**Begründung:** Absolutes Hören ist für Erwachsene schwer und für das Ziel (Songs nach Gehör) nicht nötig. Wer es versucht, soll klein anfangen und ehrliche Rückmeldung bekommen.
+
+### D-048 · 14.12.2026 · Hörschwelle messen
+
+**Entscheidung:** Die Messung liegt unter „Üben → Hörschwelle messen“, mit einem Hinweis im Lernheft „Gleich oder anders?“. Gefragt wird mit Sinustönen, der Grundton wechselt zufällig zwischen a und a¹. Jede Antwort bekommt kurz „Richtig“ oder „Falsch“ angezeigt. Ergebnisse landen in der Tabelle `measurements` und in der Statistik (letzte und erste Messung). Mit dem Debug-Schalter (D-035) laufen Töne und Pausen schneller, damit der Browser-Test eine ganze Messung durchspielen kann.
+**Begründung:** Sinustöne haben keine Obertöne, die den Vergleich erleichtern. Der wechselnde Grundton verhindert, dass man sich einen Ton merkt statt zu vergleichen.
+
+### D-049 · 14.12.2026 · Hervorgehobene weiße Tasten bleiben hell
+
+**Entscheidung:** Markierte weiße Tasten (Startton, Hinweis) haben jetzt eine helle, farbige Fläche statt der dunklen Akzentfläche.
+**Begründung:** Liegt ein C auf einer markierten Taste, war seine dunkle Beschriftung im Dunkelmodus kaum lesbar (axe-Kontrastfehler).

@@ -1,0 +1,114 @@
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import { t } from '@/content/i18n';
+import type { SessionSummary } from '@/exercises/runner/session';
+import { newSeed } from '@/learning/courses/session-spec';
+import { useSettings } from '@/state/settings-store';
+import { AudioGate } from '@/ui/audio/AudioGate';
+import { Button, buttonClasses, Notice } from '@/ui/components';
+import { PageFallback } from '@/ui/layout/PageFallback';
+import { PageHeader } from '@/ui/layout/PageHeader';
+import {
+  CONTRAST_DRILL_QUESTIONS,
+  loadContrastDrill,
+  type ContrastDrill,
+} from '@/ui/learn/daily-data';
+import { useLabeler } from '@/ui/session/labels';
+import { SessionScreen } from '@/ui/session/SessionScreen';
+import { SessionSummaryView } from '@/ui/session/SessionSummary';
+
+interface Loaded {
+  round: number;
+  drill: ContrastDrill | null;
+}
+
+/** Kontrast-Drill: zwei oft verwechselte Karten gegeneinander (`?ex=…&a=…&b=…`). */
+export function ContrastPage() {
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
+  const labeler = useLabeler();
+  const defaultVoice = useSettings((s) => s.defaultVoice);
+  const exercise = params.get('ex') ?? '';
+  const a = params.get('a') ?? '';
+  const b = params.get('b') ?? '';
+  const [round, setRound] = useState(0);
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [summary, setSummary] = useState<SessionSummary | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadContrastDrill({ exercise, a, b, defaultVoice, seed: newSeed(Math.random) })
+      .catch(() => null)
+      .then((drill) => {
+        if (!cancelled) setLoaded({ round, drill });
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Pro Runde einmal; der Klang gilt für die ganze Runde.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [exercise, a, b, round]);
+
+  if (loaded?.round !== round) return <PageFallback />;
+  const { drill } = loaded;
+  if (!drill) {
+    return (
+      <>
+        <PageHeader title={t('contrast.title')} />
+        <Notice tone="warning">{t('contrast.invalid')}</Notice>
+        <Link to="/ueben" className={`${buttonClasses('secondary')} mt-4`}>
+          {t('session.summary.toPractice')}
+        </Link>
+      </>
+    );
+  }
+
+  const pair = t('contrast.pair', { a: labeler.item(a), b: labeler.item(b) });
+  const title = t('contrast.sessionTitle', { pair });
+
+  if (summary) {
+    return (
+      <SessionSummaryView
+        title={title}
+        summary={summary}
+        passAt={0}
+        graded={false}
+        actions={
+          <>
+            <Link to="/ueben" className={buttonClasses('secondary')}>
+              <SlidersHorizontal aria-hidden="true" className="size-4" />
+              {t('session.summary.toPractice')}
+            </Link>
+            <Button
+              variant="primary"
+              icon={<RotateCcw />}
+              onClick={() => {
+                setSummary(null);
+                setRound((r) => r + 1);
+              }}
+            >
+              {t('contrast.again')}
+            </Button>
+          </>
+        }
+      />
+    );
+  }
+
+  return (
+    <AudioGate>
+      <SessionScreen
+        key={round}
+        title={title}
+        spec={drill.spec}
+        hearing={{ exercise, items: drill.hearing }}
+        rules={t('contrast.rules', { count: CONTRAST_DRILL_QUESTIONS })}
+        meta={{ type: 'contrast' }}
+        quitText={t('contrast.quitText')}
+        onQuit={() => void navigate('/ueben')}
+        onFinish={(finished) => setSummary(finished.summary)}
+      />
+    </AudioGate>
+  );
+}

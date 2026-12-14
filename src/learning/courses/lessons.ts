@@ -126,10 +126,12 @@ function finish(drafts: readonly Draft[], exercise: ExerciseId, unit: UnitDef): 
       title: d.title,
       exercise,
       items: d.items,
-      voices: d.voices ?? 'default',
-      register: d.register ?? 'normal',
+      voices: unit.fixed?.voices ?? d.voices ?? 'default',
+      register: unit.fixed?.register ?? d.register ?? 'normal',
       questions: d.questions ?? QUESTIONS[d.kind],
-      passAt: milestone ? PASS_MILESTONE : PASS_LESSON,
+      passAt: milestone
+        ? (unit.passAt?.milestone ?? PASS_MILESTONE)
+        : (unit.passAt?.lesson ?? PASS_LESSON),
       hearing: d.hearing ?? [],
       tempo: d.kind === 'tempo' || (milestone && d.rtGoalMs != null),
       rtGoalMs: d.rtGoalMs ?? (d.kind === 'tempo' ? (unit.tempoGoalMs ?? null) : null),

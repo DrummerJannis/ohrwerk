@@ -1,9 +1,13 @@
 import { dayKey } from '@/learning/streak';
 import type { UnitProgressData } from '@/learning/courses/types';
+import { newCard, reviewCard, type SrsRating } from '@/learning/srs/srs';
+import type { ParamValue } from '@/exercises/types';
 import {
   db,
   seedMnemonics,
   type AttemptRecord,
+  type MeasurementKind,
+  type MeasurementRecord,
   type DailyRecord,
   type LessonResultRecord,
   type MnemonicRecord,
@@ -56,13 +60,80 @@ export async function startSession(meta: SessionMeta, now = Date.now()): Promise
 
 export type AttemptInput = Omit<AttemptRecord, 'id' | 'day'>;
 
-/** Speichert einen Versuch und zählt ihn in die Tagesstatistik. */
-export async function recordAttempt(input: AttemptInput): Promise<void> {
+/** Wie ein Versuch die Lernkarte verändert. */
+export interface CardUpdate {
+  rating: SrsRating;
+  /** Karte anlegen, falls es sie noch nicht gibt (in Lektionen und Springen-Tests). */
+  create: boolean;
+  courseId: string | null;
+  params: Readonly<Record<string, ParamValue>> | null;
+}
+
+/**
+ * Speichert einen Versuch, zählt ihn in die Tagesstatistik und aktualisiert die Lernkarte
+ * (nur die erste Abfrage pro Tag zählt, D-010).
+ */
+export async function recordAttempt(input: AttemptInput, card?: CardUpdate): Promise<void> {
   const day = dayKey(new Date(input.at));
-  await db.transaction('rw', db.attempts, db.daily, async () => {
+  await db.transaction('rw', db.attempts, db.daily, db.cards, async () => {
     await db.attempts.add({ ...input, day });
     await bumpDaily(day, { questions: 1, correct: input.correct ? 1 : 0 });
+    if (!card || input.retry) return;
+    const existing = await db.cards.get(input.item);
+    if (!existing && !card.create) return;
+    const base =
+      existing ??
+      newCard(
+        {
+          item: input.item,
+          exercise: input.exercise,
+          courseId: card.courseId,
+          params: card.params,
+        },
+        input.at,
+      );
+    const reviewed = reviewCard(base, card.rating, input.at, day);
+    await db.cards.put(
+      card.create && card.params ? { ...reviewed, params: card.params } : reviewed,
+    );
   });
+}
+
+/** Karte pausieren (kommt nicht mehr ins Tagestraining) oder wieder aufnehmen. */
+export async function setCardPaused(item: string, paused: boolean): Promise<void> {
+  await db.cards.update(item, { paused });
+}
+
+/** Markiert Einheiten als Gold. */
+export async function markGold(unitIds: readonly string[], at = Date.now()): Promise<void> {
+  if (unitIds.length === 0) return;
+  await db.transaction('rw', db.unitProgress, async () => {
+    for (const unitId of unitIds) {
+      const row = await db.unitProgress.get(unitId);
+      if (row?.goldAt === null) await db.unitProgress.put({ ...row, goldAt: at, updatedAt: at });
+    }
+  });
+}
+
+/** Zählt ein beendetes Tagestraining wie eine Lektion (Streak und Tagesziel). */
+export async function recordDailyTraining(at = Date.now()): Promise<void> {
+  await db.transaction('rw', db.daily, async () => {
+    await bumpDaily(dayKey(new Date(at)), { lessons: 1 });
+  });
+}
+
+// ── Messungen ────────────────────────────────────────────────────────────────
+
+export async function addMeasurement(
+  kind: MeasurementKind,
+  value: number,
+  details: Record<string, unknown>,
+  at = Date.now(),
+): Promise<number> {
+  const record: MeasurementRecord = { kind, at, day: dayKey(new Date(at)), value, details };
+  const id = await db.measurements.add(record);
+  if (id === undefined) throw new Error('Messung konnte nicht gespeichert werden');
+  return id;
 }
 
 export interface SessionOutcome {

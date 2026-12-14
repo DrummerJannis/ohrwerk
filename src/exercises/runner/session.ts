@@ -30,8 +30,16 @@ export interface SessionPart {
   weights?: Readonly<Record<ItemKey, number>>;
 }
 
+/** Feste Frage im Ablauf: Karte und Teil der Sitzung (Tagestraining). */
+export interface SequenceEntry {
+  item: ItemKey;
+  part: number;
+}
+
 export interface SessionSpec {
   parts: readonly SessionPart[];
+  /** Feste Reihenfolge statt Zufallsplanung; `count` wird dann ignoriert. */
+  sequence?: readonly SequenceEntry[];
   /** Anzahl Fragen (ohne Wiederholungen falscher Antworten). */
   count: number;
   seed: number;
@@ -50,6 +58,8 @@ export interface SessionSpec {
 
 export interface Slot {
   exercise: ExerciseId;
+  /** Index des Teils in `spec.parts`. */
+  part: number;
   q: BaseQuestion;
   /** Index der ursprünglichen Frage, wenn dies eine Wiederholung ist. */
   retryOf: number | null;
@@ -140,15 +150,25 @@ function partIndexFor(spec: SessionSpec, lookup: LogicLookup): Map<ItemKey, numb
 export function createSession(spec: SessionSpec, lookup: LogicLookup): SessionState {
   const rng = createRng(spec.seed);
   const partOf = partIndexFor(spec, lookup);
-  const weighted: Weighted[] = spec.parts.flatMap((part) =>
-    part.config.items.map((item) => ({ item, weight: part.weights?.[item] ?? 1 })),
-  );
-  const targets = planTargets(weighted, spec.count, rng);
-  const slots: Slot[] = targets.map((target) => {
-    const part = spec.parts[partOf.get(target) ?? 0];
+  let planned: SequenceEntry[];
+  if (spec.sequence) {
+    planned = [...spec.sequence];
+  } else {
+    const weighted: Weighted[] = spec.parts.flatMap((part) =>
+      part.config.items.map((item) => ({ item, weight: part.weights?.[item] ?? 1 })),
+    );
+    planned = planTargets(weighted, spec.count, rng).map((item) => ({
+      item,
+      part: partOf.get(item) ?? 0,
+    }));
+  }
+  const slots: Slot[] = planned.map(({ item, part: index }) => {
+    const part = spec.parts[index];
     if (!part) throw new Error('Sitzung ohne Teile');
-    const q = lookup(part.exercise).generate(part.config, rng.fork(), { target });
-    return { exercise: part.exercise, q, retryOf: null };
+    if (!part.config.items.includes(item))
+      throw new Error(`${item} fehlt in Teil ${String(index)}`);
+    const q = lookup(part.exercise).generate(part.config, rng.fork(), { target: item });
+    return { exercise: part.exercise, part: index, q, retryOf: null };
   });
   return {
     spec,
@@ -169,10 +189,7 @@ export function currentResult(state: SessionState): SlotResult | null {
 
 /** Der Teil der Sitzung, aus dem eine Frage stammt (für Antwortmöglichkeiten). */
 export function partFor(state: SessionState, slot: Slot): SessionPart {
-  const part =
-    state.spec.parts.find(
-      (p) => p.exercise === slot.exercise && p.config.items.includes(slot.q.item),
-    ) ?? state.spec.parts.find((p) => p.exercise === slot.exercise);
+  const part = state.spec.parts[slot.part];
   if (!part) throw new Error(`Kein Teil für ${slot.exercise}`);
   return part;
 }
@@ -202,7 +219,7 @@ export function answerCurrent(
     const offset = rng.int(3, 5);
     const at = Math.min(state.pos + 1 + offset, slots.length);
     const q = logic.generate(partFor(state, slot).config, rng, { target: slot.q.item });
-    slots.splice(at, 0, { exercise: slot.exercise, q, retryOf: state.pos });
+    slots.splice(at, 0, { exercise: slot.exercise, part: slot.part, q, retryOf: state.pos });
     results.splice(at, 0, null);
   }
 
@@ -289,7 +306,8 @@ export function summarize(state: SessionState): SessionSummary {
 
   const accuracy = answered > 0 ? correct / answered : 0;
   const score = answered > 0 ? points / answered : 0;
-  const complete = state.phase === 'done' && answered >= state.spec.count;
+  const expected = state.spec.sequence?.length ?? state.spec.count;
+  const complete = state.phase === 'done' && answered >= Math.min(expected, state.slots.length);
   return {
     answered,
     correct,

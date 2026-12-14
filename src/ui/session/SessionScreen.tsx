@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
 import { exerciseLogic } from '@/exercises/registry';
+import { ratingFor } from '@/learning/srs/srs';
 import {
   advance,
   answerCurrent,
@@ -12,6 +13,7 @@ import {
   partFor,
   progress,
   summarize,
+  totalHelps,
   type Helps,
   type SessionSpec,
   type SessionState,
@@ -82,6 +84,8 @@ export function SessionScreen({
   const finished = useRef(false);
   const stateRef = useRef(state);
   const pendingCleanup = useRef<number | null>(null);
+  // Pro Sitzung fest; über eine Ref, damit `onAnswer` stabil bleibt.
+  const metaRef = useRef(meta);
 
   useWakeLock(true);
 
@@ -140,23 +144,41 @@ export function SessionScreen({
     stateRef.current = next;
     setState(next);
     if (!res) return;
+    const { type, courseId } = metaRef.current;
+    const config = partFor(current, answeredSlot).config;
+    const card = {
+      rating: ratingFor({
+        correct: res.evaluation.correct,
+        rtMs,
+        thresholdMs: exerciseLogic(answeredSlot.exercise).rtThresholdMs(answeredSlot.q),
+        helps: totalHelps(helps),
+        replays: helps.replays + helps.slower + helps.arpeggio,
+      }),
+      // Neue Karten entstehen nur in Lektionen und Springen-Tests (Tagestraining fragt sie ab).
+      create: type === 'lesson' || type === 'jump',
+      courseId: courseId ?? null,
+      params: config.params ?? null,
+    };
     void (async () => {
       const id = await sessionId.current;
       if (id === null) return;
-      await recordAttempt({
-        at: Date.now(),
-        sessionId: id,
-        exercise: answeredSlot.exercise,
-        item: answeredSlot.q.item,
-        question: answeredSlot.q,
-        answer,
-        correct: res.evaluation.correct,
-        score: res.evaluation.score,
-        rtMs,
-        helps,
-        confusion: res.evaluation.confusion ?? null,
-        retry: answeredSlot.retryOf !== null,
-      }).catch(() => undefined);
+      await recordAttempt(
+        {
+          at: Date.now(),
+          sessionId: id,
+          exercise: answeredSlot.exercise,
+          item: answeredSlot.q.item,
+          question: answeredSlot.q,
+          answer,
+          correct: res.evaluation.correct,
+          score: res.evaluation.score,
+          rtMs,
+          helps,
+          confusion: res.evaluation.confusion ?? null,
+          retry: answeredSlot.retryOf !== null,
+        },
+        card,
+      ).catch(() => undefined);
     })();
   }, []);
 

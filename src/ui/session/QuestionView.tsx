@@ -1,9 +1,8 @@
 import { AudioLines, Play, Snail, Target, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Musical } from '@/audio/plan';
-import { t, type StringKey } from '@/content/i18n';
+import { appendMusical, type Musical } from '@/audio/plan';
+import { t } from '@/content/i18n';
 import type { ChainQuestion } from '@/exercises/intervals/chain';
-import type { PlayQuestion } from '@/exercises/intervals/play';
 import { exerciseLogic } from '@/exercises/registry';
 import {
   NO_HELPS,
@@ -12,24 +11,19 @@ import {
   type Slot,
   type SlotResult,
 } from '@/exercises/runner/session';
-import type { ExerciseConfig } from '@/exercises/types';
+import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
 import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { ChainAnswer } from './ChainAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
+import { keyboardViewOf } from './keyboard-view';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
-
-const PROMPTS: Record<string, StringKey> = {
-  'interval.identify': 'session.prompts.identify',
-  'interval.compare': 'session.prompts.compare',
-  'interval.play': 'session.prompts.play',
-  'interval.chain': 'session.prompts.chain',
-};
 
 /** Pause vor dem automatischen Abspielen einer neuen Frage. */
 const AUTOPLAY_DELAY_MS = 350;
@@ -62,19 +56,24 @@ export function QuestionView({
 }: QuestionViewProps) {
   const { q, exercise } = slot;
   const logic = exerciseLogic(exercise);
+  const mode = answerModeOf(logic, q);
   const labeler = useLabeler();
+  const names = useNoteNames();
   const engine = useEngine();
   const player = usePlayer();
   const playback = useMemo(() => logic.playback(q), [logic, q]);
+  // Wissensfragen (z. B. Tasten benennen) klingen erst nach der Antwort.
+  const listening = playback.autoPlay !== false;
+  const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
   const choices = useMemo(
     () =>
-      logic.answerMode === 'keyboard'
+      mode === 'keyboard'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
             label: labeler.choice(exercise, value),
           })),
-    [logic, config, q, labeler, exercise],
+    [mode, logic, config, q, labeler, exercise],
   );
   const solution = useMemo(() => logic.solution(q), [logic, q]);
   const [debug] = useState(isDebug);
@@ -102,7 +101,13 @@ export function QuestionView({
   const playMain = useCallback(
     (kind: PlayKind) => {
       if (kind !== 'first' && !canReplay) return;
-      const handle = playMusical(playback.main, {
+      if (!listening && !answered) return;
+      // Störtöne (z. B. beim absoluten Hören) nur beim ersten Abspielen.
+      const musical =
+        kind === 'first' && playback.prelude
+          ? appendMusical(playback.prelude, playback.main)
+          : playback.main;
+      const handle = playMusical(musical, {
         slower: kind === 'slower',
         arpeggiate: kind === 'arpeggio',
       });
@@ -122,7 +127,7 @@ export function QuestionView({
         if (reason === 'ended' && rtStart.current === null) rtStart.current = performance.now();
       });
     },
-    [answered, canReplay, playMusical, playback.main],
+    [answered, canReplay, listening, playMusical, playback.main, playback.prelude],
   );
 
   const playReference = useCallback(() => {
@@ -134,10 +139,15 @@ export function QuestionView({
 
   // Neue Frage: automatisch abspielen, sobald Ton verfügbar ist.
   useEffect(() => {
-    if (!engine || played || answered) return;
+    if (!listening || !engine || played || answered) return;
     const timer = window.setTimeout(() => playMain('first'), AUTOPLAY_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [engine, played, answered, playMain]);
+  }, [listening, engine, played, answered, playMain]);
+
+  // Wissensfragen: Die Reaktionszeit läuft ab dem Erscheinen der Frage.
+  useEffect(() => {
+    if (!listening && rtStart.current === null) rtStart.current = performance.now();
+  }, [listening]);
 
   const submit = useCallback(
     (answer: unknown) => {
@@ -168,16 +178,16 @@ export function QuestionView({
 
   const chainLength = exercise === 'interval.chain' ? (q as ChainQuestion).steps.length : 0;
   const readyToCheck =
-    logic.answerMode === 'keyboard'
+    mode === 'keyboard'
       ? selectedKey !== null
-      : logic.answerMode === 'sequence'
+      : mode === 'sequence'
         ? chain.length === chainLength
         : false;
 
   const check = useCallback(() => {
-    if (logic.answerMode === 'keyboard' && selectedKey !== null) submit(selectedKey);
-    if (logic.answerMode === 'sequence' && chain.length === chainLength) submit(chain);
-  }, [logic.answerMode, selectedKey, chain, chainLength, submit]);
+    if (mode === 'keyboard' && selectedKey !== null) submit(selectedKey);
+    if (mode === 'sequence' && chain.length === chainLength) submit(chain);
+  }, [mode, selectedKey, chain, chainLength, submit]);
 
   // Tastenkürzel.
   useEffect(() => {
@@ -210,7 +220,7 @@ export function QuestionView({
         return;
       }
       if (answered) return;
-      if (event.key === 'Backspace' && logic.answerMode === 'sequence') {
+      if (event.key === 'Backspace' && mode === 'sequence') {
         event.preventDefault();
         setChain((c) => c.slice(0, -1));
         return;
@@ -219,8 +229,8 @@ export function QuestionView({
       const choice = index >= 0 ? choices[index] : undefined;
       if (!choice) return;
       event.preventDefault();
-      if (logic.answerMode === 'choice') submit(choice.value);
-      else if (logic.answerMode === 'sequence') {
+      if (mode === 'choice') submit(choice.value);
+      else if (mode === 'sequence') {
         setChain((c) => (c.length < chainLength ? [...c, choice.value] : c));
       }
     };
@@ -231,7 +241,7 @@ export function QuestionView({
     check,
     chainLength,
     choices,
-    logic.answerMode,
+    mode,
     onNext,
     playMain,
     playReference,
@@ -256,89 +266,95 @@ export function QuestionView({
       data-solution={debug ? JSON.stringify(solution) : undefined}
     >
       <div className="flex flex-col items-center gap-4 text-center">
-        <p className="text-lg font-medium sm:text-xl">
-          {PROMPTS[exercise] ? t(PROMPTS[exercise]) : null}
-        </p>
+        <p className="text-lg font-medium text-balance sm:text-xl">{labeler.prompt(exercise, q)}</p>
         {slot.retryOf !== null ? (
           <span className="rounded-full bg-warning-soft px-3 py-0.5 text-xs font-medium text-warning">
             {t('session.retry')}
           </span>
         ) : null}
-        <button
-          type="button"
-          onClick={() => playMain(played ? 'replay' : 'first')}
-          disabled={!canReplay}
-          aria-keyshortcuts="Space"
-          aria-label={
-            replaysLeft !== null && played
-              ? t('session.replaysLeft', { count: replaysLeft })
-              : played
-                ? t('session.replay')
-                : t('session.play')
-          }
-          className={cx(
-            'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24',
-            canReplay
-              ? 'bg-accent text-accent-fg hover:bg-accent-hover'
-              : 'bg-surface-2 text-muted',
-          )}
-        >
-          {player.playing ? (
-            <AudioLines aria-hidden="true" className="size-9" />
-          ) : (
-            <Play aria-hidden="true" className="ml-1 size-9" />
-          )}
-        </button>
-        <p className="min-h-5 text-sm text-muted" aria-live="polite">
-          {player.playing
-            ? t('session.listening')
-            : replaysLeft !== null && played
-              ? t('session.replaysLeft', { count: replaysLeft })
-              : null}
-          <span className="ml-2 hidden [@media(pointer:fine)]:inline">
-            <Kbd>{t('session.spaceKey')}</Kbd>
-          </span>
-        </p>
-        <div className="flex flex-wrap justify-center gap-2">
-          {spec.allowSlower ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Snail />}
-              onClick={() => playMain('slower')}
+        {listening ? (
+          <>
+            <button
+              type="button"
+              onClick={() => playMain(played ? 'replay' : 'first')}
               disabled={!canReplay}
-              aria-keyshortcuts="L"
+              aria-keyshortcuts="Space"
+              aria-label={
+                replaysLeft !== null && played
+                  ? t('session.replaysLeft', { count: replaysLeft })
+                  : played
+                    ? t('session.replay')
+                    : t('session.play')
+              }
+              className={cx(
+                'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24',
+                canReplay
+                  ? 'bg-accent text-accent-fg hover:bg-accent-hover'
+                  : 'bg-surface-2 text-muted',
+              )}
             >
-              {t('session.slower')}
-            </Button>
-          ) : null}
-          {playback.canArpeggiate ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Waves />}
-              onClick={() => playMain('arpeggio')}
-              disabled={!canReplay}
-              aria-keyshortcuts="A"
-            >
-              {t('session.arpeggio')}
-            </Button>
-          ) : null}
-          {playback.reference ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={<Target />}
-              onClick={playReference}
-              aria-keyshortcuts="G"
-            >
-              {t('session.reference')}
-            </Button>
-          ) : null}
-        </div>
+              {player.playing ? (
+                <AudioLines aria-hidden="true" className="size-9" />
+              ) : (
+                <Play aria-hidden="true" className="ml-1 size-9" />
+              )}
+            </button>
+            <p className="min-h-5 text-sm text-muted" aria-live="polite">
+              {player.playing
+                ? t('session.listening')
+                : replaysLeft !== null && played
+                  ? t('session.replaysLeft', { count: replaysLeft })
+                  : null}
+              <span className="ml-2 hidden [@media(pointer:fine)]:inline">
+                <Kbd>{t('session.spaceKey')}</Kbd>
+              </span>
+            </p>
+            <div className="flex flex-wrap justify-center gap-2">
+              {spec.allowSlower ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Snail />}
+                  onClick={() => playMain('slower')}
+                  disabled={!canReplay}
+                  aria-keyshortcuts="L"
+                >
+                  {t('session.slower')}
+                </Button>
+              ) : null}
+              {playback.canArpeggiate ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Waves />}
+                  onClick={() => playMain('arpeggio')}
+                  disabled={!canReplay}
+                  aria-keyshortcuts="A"
+                >
+                  {t('session.arpeggio')}
+                </Button>
+              ) : null}
+              {playback.reference ? (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Target />}
+                  onClick={playReference}
+                  aria-keyshortcuts="G"
+                >
+                  {t('session.reference')}
+                </Button>
+              ) : null}
+            </div>
+          </>
+        ) : null}
       </div>
 
-      {logic.answerMode === 'choice' ? (
+      {mode === 'choice' && keyboardView ? (
+        <KeyboardAnswer view={keyboardView} voice={q.voice} />
+      ) : null}
+
+      {mode === 'choice' ? (
         <ChoiceAnswer
           label={t('session.answers')}
           choices={choices}
@@ -356,21 +372,21 @@ export function QuestionView({
         />
       ) : null}
 
-      {logic.answerMode === 'keyboard' ? (
+      {mode === 'keyboard' && keyboardView ? (
         <KeyboardAnswer
-          start={(q as PlayQuestion).start}
+          view={keyboardView}
           voice={q.voice}
           selected={selectedKey}
           onSelect={setSelectedKey}
           result={
             result && typeof result.answer === 'number'
-              ? { answer: result.answer, target: (q as PlayQuestion).target }
+              ? { answer: result.answer, correct: result.evaluation.correct }
               : null
           }
         />
       ) : null}
 
-      {logic.answerMode === 'sequence' ? (
+      {mode === 'sequence' ? (
         <ChainAnswer
           choices={choices}
           length={chainLength}
@@ -385,7 +401,7 @@ export function QuestionView({
         />
       ) : null}
 
-      {!answered && logic.answerMode !== 'choice' ? (
+      {!answered && mode !== 'choice' ? (
         <div className="flex justify-center">
           <Button
             variant="primary"

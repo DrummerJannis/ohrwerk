@@ -11,6 +11,7 @@ import { cx } from '@/ui/cx';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { courseById } from '@/ui/learn/catalog';
+import { cardOverview } from '@/ui/learn/gold';
 import { useRecentLessons, useToday } from '@/ui/learn/use-learning';
 import { useSettings } from '@/state/settings-store';
 import { intervalTable, lastDays, totals, type Cell } from '@/ui/stats/aggregate';
@@ -155,6 +156,13 @@ export function StatsPage() {
   const sum = useMemo(() => (days ? totals(days) : null), [days]);
   const table = useMemo(() => (attempts ? intervalTable(attempts) : null), [attempts]);
   const rows = INTERVALS.filter((iv) => table?.has(iv.id));
+  const cards = useLiveQuery(() => cardOverview(), []);
+  const thresholds = useLiveQuery(
+    () => db.measurements.where('kind').equals('pitchThreshold').sortBy('at'),
+    [],
+  );
+  const lastThreshold = thresholds?.at(-1);
+  const firstThreshold = thresholds?.[0];
 
   return (
     <>
@@ -195,6 +203,36 @@ export function StatsPage() {
                 }
                 hint={
                   today.streak.days > 0 && !today.streak.activeToday ? t('start.streakKeep') : null
+                }
+              />
+            </dl>
+          </section>
+        ) : null}
+
+        {cards && cards.total > 0 ? (
+          <section aria-labelledby="stats-cards">
+            <h2 id="stats-cards" className="mb-3 text-lg font-semibold">
+              {t('stats.cards')}
+            </h2>
+            <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <StatTile label={t('stats.cardsTotal')} value={String(cards.total)} />
+              <StatTile label={t('stats.cardsDue')} value={String(cards.due)} />
+              <StatTile
+                label={t('stats.cardsMastered')}
+                value={String(cards.mastered)}
+                hint={t('stats.cardsMasteredHint')}
+              />
+              <StatTile
+                label={t('stats.threshold')}
+                value={
+                  lastThreshold
+                    ? t('threshold.result', { cents: Math.round(lastThreshold.value) })
+                    : t('stats.noData')
+                }
+                hint={
+                  firstThreshold && lastThreshold && firstThreshold !== lastThreshold
+                    ? t('stats.thresholdFirst', { cents: Math.round(firstThreshold.value) })
+                    : null
                 }
               />
             </dl>

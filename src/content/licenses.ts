@@ -11,6 +11,7 @@ export const LICENSES: readonly LicenseEntry[] = [
   { name: 'Zustand', license: 'MIT', url: 'https://github.com/pmndrs/zustand' },
   { name: 'tonal', license: 'MIT', url: 'https://github.com/tonaljs/tonal' },
   { name: 'Dexie.js', license: 'Apache-2.0', url: 'https://dexie.org' },
+  { name: 'ts-fsrs', license: 'MIT', url: 'https://github.com/open-spaced-repetition/ts-fsrs' },
   { name: 'Lucide', license: 'ISC', url: 'https://lucide.dev' },
   { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com' },
   { name: 'Workbox', license: 'MIT', url: 'https://developer.chrome.com/docs/workbox' },

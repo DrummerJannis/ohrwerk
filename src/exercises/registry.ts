@@ -2,6 +2,12 @@ import { intervalChain } from './intervals/chain';
 import { intervalCompare } from './intervals/compare';
 import { intervalIdentify } from './intervals/identify';
 import { intervalPlay } from './intervals/play';
+import { pitchAbsolute } from './pitch/absolute';
+import { pitchCompare } from './pitch/compare';
+import { pitchContour } from './pitch/contour';
+import { pitchFindNote } from './pitch/find-note';
+import { pitchIntonation } from './pitch/intonation';
+import { theoryKeys } from './theory/keys';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 
 /** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
@@ -10,6 +16,12 @@ const EXERCISES: readonly AnyExercise[] = [
   intervalCompare,
   intervalPlay,
   intervalChain,
+  pitchCompare,
+  pitchContour,
+  pitchFindNote,
+  pitchIntonation,
+  pitchAbsolute,
+  theoryKeys,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

@@ -70,6 +70,15 @@ export interface UnitDef {
   tempoGoalMs?: number;
   stages?: readonly StageDef[];
   requires?: readonly UnitRef[];
+  /**
+   * Gilt für alle Lektionen der Einheit, z. B. Absolutes Gehör nur mit Klavier in einer Lage,
+   * Intonation nur mit gehaltenen Klängen.
+   */
+  fixed?: { register?: Register; voices?: readonly PitchedVoice[] };
+  /** Strengere Bestehensgrenzen (Standard: Lektion 80 %, Meilenstein 85 %). */
+  passAt?: { lesson?: number; milestone?: number };
+  /** Hinweis im Lernheft auf eine Messung (Tonhöhenschwelle). */
+  measurement?: 'pitchThreshold';
   booklet: Booklet;
 }
 

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, CircleStop, Play, Volume2 } from 'lucide-react';
+import { ChevronLeft, CircleStop, Gauge, Play, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
@@ -200,6 +200,15 @@ export function BookletPage() {
         ) : null}
 
         <Mnemonics items={unit.newItems} />
+
+        {unit.measurement === 'pitchThreshold' ? (
+          <Card title={t('threshold.title')} description={t('booklet.measurementHint')}>
+            <Link to="/ueben/hoerschwelle" className={buttonClasses('secondary')}>
+              <Gauge aria-hidden="true" className="size-4" />
+              {t('threshold.open')}
+            </Link>
+          </Card>
+        ) : null}
 
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Link to={backTo} className={buttonClasses('secondary')}>
