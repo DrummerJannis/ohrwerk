@@ -75,9 +75,10 @@ export interface Evaluation {
 
 /**
  * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
- * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen.
+ * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
+ * `melody`: Tasten der Reihe nach (eine Melodie nachspielen).
  */
-export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence';
+export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.

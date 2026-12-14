@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { harmonyCadenceType } from '@/exercises/harmony/cadence-type';
+import { byEarMelody } from '@/exercises/by-ear/melody';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
@@ -98,5 +99,19 @@ describe('Harmonik-Beschriftungen', () => {
     expect(roman.solution('harmony.modulation', m)).toMatch(
       /^Paralleltonart \(vi\): C-Dur → a-Moll\. In C-Dur: I – .* – I, dann in a-Moll: .*V⁷ – i$/,
     );
+  });
+
+  it('Melodie nachspielen', () => {
+    expect(roman.item('bymel:penta:4')).toBe('Melodie aus 4 Tönen im Fünftonraum');
+    const one = byEarMelody.example('bymel:penta:2');
+    expect(roman.prompt('byEar.melody', one)).toBe(
+      'Spiel den zweiten Ton nach. Der erste ist markiert.',
+    );
+    const q = byEarMelody.example('bymel:penta:3');
+    expect(roman.prompt('byEar.melody', q)).toBe(
+      'Spiel die Melodie nach. Der erste Ton ist markiert.',
+    );
+    expect(roman.solution('byEar.melody', q)).toMatch(/^Stufen \d – \d – \d in C-Dur: c¹ – /);
+    expect(roman.answer('byEar.melody', q, [62, 64])).toBe('d¹ – e¹');
   });
 });

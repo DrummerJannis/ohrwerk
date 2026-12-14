@@ -76,7 +76,7 @@ export function QuestionView({
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
   const choices = useMemo(
     () =>
-      mode === 'keyboard' || mode === 'chord'
+      mode === 'keyboard' || mode === 'chord' || mode === 'melody'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -208,6 +208,8 @@ export function QuestionView({
 
   // Folgen-Übungen: so viele Felder, wie die Lösung Schritte hat.
   const chainLength = mode === 'sequence' && Array.isArray(solution) ? solution.length : 0;
+  // Melodie: so viele Töne, wie nach dem vorgegebenen Startton folgen.
+  const melodyLength = mode === 'melody' && Array.isArray(solution) ? solution.length : 0;
   const fixedRoot = mode === 'chord' ? (keyboardView?.root ?? null) : null;
   const chordKeys = selectedKeys.filter((m) => m !== fixedRoot);
   const readyToCheck =
@@ -217,12 +219,19 @@ export function QuestionView({
         ? chordKeys.length > 0
         : mode === 'sequence'
           ? chain.length === chainLength
-          : false;
+          : mode === 'melody'
+            ? selectedKeys.length === melodyLength
+            : false;
 
-  /** Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt). */
+  /**
+   * Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt).
+   * Melodie: der Reihe nach anhängen, bis alle Töne da sind.
+   */
   const selectKey = useCallback(
     (midi: number) => {
-      if (mode === 'chord') {
+      if (mode === 'melody') {
+        setSelectedKeys((keys) => (keys.length < melodyLength ? [...keys, midi] : keys));
+      } else if (mode === 'chord') {
         if (midi === fixedRoot) return;
         setSelectedKeys((keys) =>
           keys.includes(midi) ? keys.filter((k) => k !== midi) : [...keys, midi],
@@ -231,14 +240,15 @@ export function QuestionView({
         setSelectedKeys([midi]);
       }
     },
-    [mode, fixedRoot],
+    [mode, fixedRoot, melodyLength],
   );
 
   const check = useCallback(() => {
     if (mode === 'keyboard' && selectedKeys[0] !== undefined) submit(selectedKeys[0]);
     if (mode === 'chord' && chordKeys.length > 0) submit([...chordKeys].sort((a, b) => a - b));
     if (mode === 'sequence' && chain.length === chainLength) submit(chain);
-  }, [mode, selectedKeys, chordKeys, chain, chainLength, submit]);
+    if (mode === 'melody' && selectedKeys.length === melodyLength) submit([...selectedKeys]);
+  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, submit]);
 
   // Tastenkürzel.
   useEffect(() => {
@@ -274,6 +284,11 @@ export function QuestionView({
       if (event.key === 'Backspace' && mode === 'sequence') {
         event.preventDefault();
         setChain((c) => c.slice(0, -1));
+        return;
+      }
+      if (event.key === 'Backspace' && mode === 'melody') {
+        event.preventDefault();
+        setSelectedKeys((keys) => keys.slice(0, -1));
         return;
       }
       const index = answerIndexForCode(event.code);
@@ -423,11 +438,26 @@ export function QuestionView({
         />
       ) : null}
 
-      {(mode === 'keyboard' || mode === 'chord') && keyboardView ? (
+      {mode === 'melody' ? (
+        <ChainAnswer
+          choices={[]}
+          length={melodyLength}
+          values={(result ? answerKeys(result.answer) : selectedKeys).map(String)}
+          onAdd={() => undefined}
+          onUndo={() => setSelectedKeys((keys) => keys.slice(0, -1))}
+          expected={result ? answerKeys(solution).map(String) : null}
+          labelOf={(value) => names.midi(Number(value))}
+          unit="tone"
+          first={keyboardView && keyboardView.root !== null ? names.midi(keyboardView.root) : null}
+        />
+      ) : null}
+
+      {(mode === 'keyboard' || mode === 'chord' || mode === 'melody') && keyboardView ? (
         <KeyboardAnswer
           view={keyboardView}
           voice={q.voice}
           selected={selectedKeys}
+          showSelection={mode !== 'melody'}
           onSelect={selectKey}
           result={
             result

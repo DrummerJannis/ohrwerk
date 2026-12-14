@@ -1,5 +1,6 @@
 import type { CourseDef } from '@/learning/courses/types';
 import { absoluteCourse } from './absolute';
+import { byEarCourse } from './by-ear';
 import { chordsCourse } from './chords';
 import { degreesCourse } from './degrees';
 import { harmonyCourse } from './harmony';
@@ -21,4 +22,5 @@ export const COURSES: readonly CourseDef[] = [
   scalesCourse,
   degreesCourse,
   harmonyCourse,
+  byEarCourse,
 ];

@@ -318,3 +318,28 @@ describe('Kurs aus Phase 6b/6c: Harmonik', () => {
     expect(lessons.at(-1)?.items).toHaveLength(7);
   });
 });
+
+describe('Kurs aus Phase 6c: Nach Gehör spielen', () => {
+  const byEar = COURSES.find((c) => c.id === 'by-ear');
+  const units = byEar?.units ?? [];
+
+  it('Einheiten 1–3: Melodien im Fünftonraum', () => {
+    expect(byEar?.core).toBe(true);
+    expect(units.map((u) => u.slug)).toEqual([
+      'einen-ton-nachspielen',
+      'drei-ton-motive',
+      'melodien-fuenftonraum',
+    ]);
+    expect(units.map((u) => u.section)).toEqual([1, 1, 2]);
+    expect(units.every((u) => u.exercise === 'byEar.melody')).toBe(true);
+    expect(units[1]?.requires).toEqual([{ course: 'degrees', unit: 'dreiklangstoene' }]);
+    expect(units[2]?.params).toEqual({ keys: 3 });
+  });
+
+  it('der Meilenstein von Einheit 3 mischt alle Längen', () => {
+    const lessons = buildLessons(units, 2, exerciseLogic);
+    expect(lessons.at(-1)?.items).toEqual(
+      expect.arrayContaining(['bymel:penta:4', 'bymel:penta:5', 'bymel:penta:6']),
+    );
+  });
+});

@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import { t } from '@/content/i18n';
+import { parseMelodyItem, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { parseChordItem } from '@/exercises/chords/items';
 import { parseInversionItem, type InversionQuestion } from '@/exercises/chords/inversion';
 import {
@@ -238,6 +239,8 @@ export function createLabeler(
         type: t(`session.cadenceTypes.${cad.type}`),
         mode: contextName(cad.mode),
       });
+    const melody = parseMelodyItem(key);
+    if (melody) return t('session.items.melody', { count: melody.length });
     const chrom = parseChromaticItem(key);
     if (chrom)
       return t('session.items.chromatic', {
@@ -631,6 +634,14 @@ export function createLabeler(
           key: keyContextLabel(dq),
         });
       }
+      case 'byEar.melody': {
+        const mq = q as MelodyQuestion;
+        return t('session.melodySolution', {
+          degrees: mq.degrees.join(' – '),
+          key: names.key(mq.key),
+          notes: mq.notes.map((m) => names.midi(m)).join(' – '),
+        });
+      }
       case 'harmony.chromatic': {
         const cq = q as ChromaticQuestion;
         return t('session.chromaticSolution', {
@@ -659,6 +670,9 @@ export function createLabeler(
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string => {
     if (typeof a === 'number') return names.midi(a);
+    if (exercise === 'byEar.melody' && Array.isArray(a)) {
+      return (a as number[]).map((m) => names.midi(m)).join(' – ');
+    }
     if (exercise === 'chord.play' && Array.isArray(a)) {
       const root = (q as ChordPlayQuestion).root;
       const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
@@ -771,6 +785,10 @@ export function createLabeler(
       }
       case 'harmony.modulation':
         return t('session.prompts.modulation');
+      case 'byEar.melody':
+        return (q as MelodyQuestion).notes.length === 2
+          ? t('session.prompts.melodyOne')
+          : t('session.prompts.melody');
       default:
         return '';
     }

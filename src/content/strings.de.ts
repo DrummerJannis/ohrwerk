@@ -530,6 +530,8 @@ export const de = {
       progression: 'Welche Akkordfolge hörst du?',
       chromatic: 'Welcher Akkord erklingt an {position}. Stelle (von {count})?',
       modulation: 'Wohin moduliert die Folge?',
+      melodyOne: 'Spiel den zweiten Ton nach. Der erste ist markiert.',
+      melody: 'Spiel die Melodie nach. Der erste Ton ist markiert.',
       bassline: 'Welche Stufen spielt der Bass? Der erste Akkord ist die Tonika.',
       topline: 'Welche Stufen hat die Oberstimme? Der erste Akkord ist die Tonika.',
       dictation: 'Schreib die Akkordfolge auf. Der erste Akkord ist die Tonika.',
@@ -592,6 +594,7 @@ export const de = {
       dictation: 'Akkorddiktat: {count} Akkorde, {set}',
       chromatic: '{chord} in {mode}',
       modulation: 'Modulation zur {target} aus {mode}',
+      melody: 'Melodie aus {count} Tönen im Fünftonraum',
     },
     cadenceTypes: {
       authentic: 'Ganzschluss',
@@ -675,6 +678,7 @@ export const de = {
     progressionSolution: '{name} in {key}: {chords}',
     lineSolution: '{degrees} ({notes}) zu {chords} in {key}',
     dictationSolution: '{chords} in {key}',
+    melodySolution: 'Stufen {degrees} in {key}: {notes}',
     chromaticSolution: '{chord} an {position}. Stelle: {chords} in {key}',
     modulationSolution: '{target}: {from} → {to}. In {from}: {before}, dann in {to}: {after}',
     degreeContexts: {
@@ -699,6 +703,7 @@ export const de = {
     chainUndo: 'Zurück',
     toneSlots: 'Deine Töne',
     toneEmpty: 'Ton {number}',
+    startSlot: 'Startton',
     chordSlots: 'Deine Akkorde',
     chordEmpty: 'Akkord {number}',
     check: 'Prüfen',

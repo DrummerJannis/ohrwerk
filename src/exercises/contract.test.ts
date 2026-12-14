@@ -112,10 +112,12 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         expect(typeof logic.solution(q)).toBe('number');
         continue;
       }
-      if (mode === 'chord') {
+      if (mode === 'chord' || mode === 'melody') {
         const keys = logic.solution(q);
         expect(Array.isArray(keys)).toBe(true);
         for (const key of keys as unknown[]) expect(typeof key).toBe('number');
+        // Eine Melodie bewertet sich selbst als richtig.
+        if (mode === 'melody') expect(logic.evaluate(q, keys).correct).toBe(true);
         continue;
       }
       const choices = logic.choices(config, q);

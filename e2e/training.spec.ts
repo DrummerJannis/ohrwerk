@@ -185,6 +185,44 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Nach Gehör spielen: Melodie auf der Klaviatur, mit Zurück', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(150_000);
+    await page.goto('./#/lernen/by-ear');
+    await page
+      .getByRole('link', { name: /: Starten$/ })
+      .first()
+      .click();
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(
+      page.getByText('Spiel den zweiten Ton nach. Der erste ist markiert.'),
+    ).toBeVisible();
+    await expect(page.getByText('Startton', { exact: true })).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Erst daneben tippen, zurücknehmen, dann falsch abgeben.
+    const solution = JSON.parse(
+      (await page.locator('[data-solution]').getAttribute('data-solution')) ?? '[]',
+    ) as number[];
+    const target = solution[0] ?? 60;
+    const check = page.getByRole('button', { name: 'Prüfen' });
+    await page.locator(`[data-midi="${String(target + 1)}"]`).click();
+    await expect(check).toBeEnabled();
+    await page.getByRole('button', { name: 'Zurück', exact: true }).click();
+    await expect(check).toBeDisabled();
+    await page.locator(`[data-midi="${String(target + 1)}"]`).click();
+    await check.click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Leider falsch' })).toBeVisible();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [
@@ -196,6 +234,7 @@ test.describe('Neue Kurse', () => {
       'Tonleitern und Modi',
       'Tonstufen',
       'Harmonik',
+      'Nach Gehör spielen',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

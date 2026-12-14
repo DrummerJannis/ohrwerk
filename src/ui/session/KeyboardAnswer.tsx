@@ -17,6 +17,8 @@ export interface KeyboardAnswerProps {
   onSelect?: (midi: number) => void;
   /** Nach der Antwort: gegebene und richtige Tasten markieren. */
   result?: { answer: readonly number[]; correct: boolean } | null;
+  /** „Gewählt: …“ über der Klaviatur zeigen (bei Melodien stehen die Töne in Feldern). */
+  showSelection?: boolean;
 }
 
 const NONE: readonly number[] = [];
@@ -63,6 +65,7 @@ export function KeyboardAnswer({
   selected = NONE,
   onSelect,
   result = null,
+  showSelection = true,
 }: KeyboardAnswerProps) {
   const names = useNoteNames();
   const held = useRef(new Map<number, HeldNote>());
@@ -104,7 +107,7 @@ export function KeyboardAnswer({
 
   // Beim Akkord ist der Grundton vorgegeben und zählt nicht als Auswahl.
   const chosen = view.matchBy === 'pitchClass' ? selected.filter((m) => m !== view.root) : selected;
-  const showSelected = !readOnly && chosen.length > 0 && !result;
+  const showSelected = showSelection && !readOnly && chosen.length > 0 && !result;
 
   return (
     <div className="flex flex-col gap-3">

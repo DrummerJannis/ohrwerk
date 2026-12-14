@@ -1,4 +1,5 @@
 import { t } from '@/content/i18n';
+import type { MelodyQuestion } from '@/exercises/by-ear/melody';
 import type { ChordPlayQuestion } from '@/exercises/chords/play';
 import type { PlayQuestion } from '@/exercises/intervals/play';
 import type { FindNoteQuestion } from '@/exercises/pitch/find-note';
@@ -82,6 +83,21 @@ export function keyboardViewOf(
         targets: cq.pitches,
         matchBy: 'pitchClass',
         hint: t('session.rootNote', { note: names.midi(cq.root) }),
+        labels: 'c',
+      };
+    }
+    case 'byEar.melody': {
+      const mq = q as MelodyQuestion;
+      const start = mq.notes[0] ?? mq.tonic;
+      return {
+        low: mq.tonic - 5,
+        high: mq.tonic + 12,
+        root: start,
+        marked: [],
+        targets: mq.notes.slice(1),
+        matchBy: 'pitch',
+        // Der Startton steht schon im ersten Feld über der Klaviatur.
+        hint: null,
         labels: 'c',
       };
     }

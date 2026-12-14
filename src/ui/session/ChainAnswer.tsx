@@ -16,6 +16,8 @@ export interface ChainAnswerProps {
   debugNext?: string | null;
   /** Was ein Feld ist: ein Intervallschritt oder ein Ton (Tonstufen). */
   unit?: 'step' | 'tone' | 'chord';
+  /** Vorgegebenes erstes Feld (Startton beim Nachspielen), schon beschriftet. */
+  first?: string | null;
 }
 
 /** Intervallketten: Schritt für Schritt benennen, mit Zurück. */
@@ -29,8 +31,11 @@ export function ChainAnswer({
   labelOf,
   debugNext = null,
   unit = 'step',
+  first = null,
 }: ChainAnswerProps) {
   const full = values.length >= length;
+  // Mit vorgegebenem Startton zählt das erste eigene Feld als zweiter Ton.
+  const offset = first === null ? 1 : 2;
   const heading =
     unit === 'tone'
       ? t('session.toneSlots')
@@ -62,6 +67,15 @@ export function ChainAnswer({
           )}
         </div>
         <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+          {first !== null ? (
+            <li
+              aria-label={t('session.startSlot')}
+              className="flex min-h-14 flex-col items-center justify-center rounded-control border border-border bg-surface px-1 text-center text-sm"
+            >
+              <span className="font-medium">{first}</span>
+              <span className="text-xs text-muted">{t('session.startSlot')}</span>
+            </li>
+          ) : null}
           {Array.from({ length }, (_, i) => {
             const value = values[i];
             const want = expected?.[i];
@@ -70,7 +84,7 @@ export function ChainAnswer({
             return (
               <li
                 key={i}
-                aria-label={slotName(i + 1)}
+                aria-label={slotName(i + offset)}
                 className={cx(
                   'flex min-h-14 flex-col items-center justify-center rounded-control border px-1 text-center text-sm',
                   right && 'border-success bg-success-soft text-success',
@@ -82,7 +96,7 @@ export function ChainAnswer({
                 <span className="flex items-center gap-1">
                   {right ? <Check aria-hidden="true" className="size-3.5" /> : null}
                   {wrong ? <X aria-hidden="true" className="size-3.5" /> : null}
-                  {value !== undefined ? labelOf(value) : slotName(i + 1)}
+                  {value !== undefined ? labelOf(value) : slotName(i + offset)}
                 </span>
                 {wrong && want !== undefined ? (
                   <span className="text-xs text-fg">{labelOf(want)}</span>
@@ -92,7 +106,7 @@ export function ChainAnswer({
           })}
         </ol>
       </div>
-      {expected ? null : (
+      {expected || choices.length === 0 ? null : (
         <ChoiceAnswer
           label={t('session.answers')}
           choices={choices}

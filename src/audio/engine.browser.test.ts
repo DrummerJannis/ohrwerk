@@ -4,6 +4,7 @@ import { generateCadence, chordVoices } from '@/generators/cadence';
 import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicing';
 import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { degreeSequence } from '@/exercises/degrees/sequence';
+import { byEarMelody, melodyWithChord } from '@/exercises/by-ear/melody';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
@@ -438,5 +439,18 @@ describe('Harmonik (Phase 6c)', () => {
       expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
       expect(toDb(peak(buffer))).toBeGreaterThan(-30);
     }
+  });
+
+  it('Melodie nachspielen: Tonika-Dreiklang und Melodie bleiben sauber (Klavier, mit Samples)', async () => {
+    const q = byEarMelody.generate(
+      { items: ['bymel:penta:6'], voices: ['piano'], register: 'normal', params: { keys: 3 } },
+      createRng(9),
+    );
+    const playback = byEarMelody.playback(q);
+    const plan = render(melodyWithChord(q), { tempo: playback.tempo, voice: 'piano' });
+    const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+    expect(toDb(peak(buffer))).toBeGreaterThan(-30);
   });
 });
