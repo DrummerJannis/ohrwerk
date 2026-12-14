@@ -59,6 +59,8 @@ export interface Playback {
   prelude?: Musical;
   /** Automatisch abspielen, wenn die Frage erscheint (Standard: ja). Wissensfragen: nein. */
   autoPlay?: boolean;
+  /** „Richtige Antwort“ nach der Frage, wenn sie anders klingt als die Frage (Standard: `main`). */
+  solution?: Musical;
 }
 
 export interface Evaluation {
@@ -69,8 +71,11 @@ export interface Evaluation {
   confusion?: { expected: ItemKey; given: ItemKey };
 }
 
-/** Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld. */
-export type AnswerMode = 'choice' | 'keyboard' | 'sequence';
+/**
+ * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
+ * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen.
+ */
+export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.

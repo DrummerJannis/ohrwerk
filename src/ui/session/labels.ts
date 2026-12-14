@@ -1,5 +1,14 @@
 import { useMemo } from 'react';
 import { t } from '@/content/i18n';
+import { parseChordItem } from '@/exercises/chords/items';
+import { parseInversionItem, type InversionQuestion } from '@/exercises/chords/inversion';
+import {
+  parseOuterItem,
+  type ChordDegree,
+  type OuterVoiceQuestion,
+} from '@/exercises/chords/outer-voice';
+import { parseChordPlayItem, type ChordPlayQuestion } from '@/exercises/chords/play';
+import type { ChordQuestion } from '@/exercises/chords/quality';
 import { parseChainItem, type ChainQuestion } from '@/exercises/intervals/chain';
 import { parseCompareItem, type CompareQuestion } from '@/exercises/intervals/compare';
 import { firstPitch, type IntervalQuestion } from '@/exercises/intervals/identify';
@@ -10,9 +19,19 @@ import { parsePitchCompareItem, type PitchCompareQuestion } from '@/exercises/pi
 import { parseContourItem, type ContourQuestion } from '@/exercises/pitch/contour';
 import { cOfOctave, parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
 import { parseIntonationItem, type IntonationQuestion } from '@/exercises/pitch/intonation';
+import { parseScaleItem, type ScaleQuestion } from '@/exercises/scales/identify';
+import { parseModeItem, type ModeQuestion } from '@/exercises/scales/mode-over-drone';
+import {
+  parseScaleFixItem,
+  type ScaleFixDegree,
+  type ScaleFixQuestion,
+} from '@/exercises/scales/wrong-note';
 import { parseKeysItem, type KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
+import { chordType, inversionName, isChordTypeId, type ChordTypeId } from '@/theory/chords';
 import { isIntervalId, type IntervalId } from '@/theory/intervals';
+import { pitchClassOf } from '@/theory/pitch';
+import { isScaleId, scaleDef, type ScaleId } from '@/theory/scales';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
 
 /** Benennt Karten, Antworten und Lösungen für die Anzeige (nach den Einstellungen). */
@@ -44,6 +63,10 @@ function stepLabel(step: string): string {
   return step === 'half' || step === 'whole' ? t(`session.steps.${step}`) : step;
 }
 
+function capitalize(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 function isShape(value: string): value is (typeof SHAPES)[number] {
   return (SHAPES as readonly string[]).includes(value);
 }
@@ -57,6 +80,24 @@ export function createLabeler(names: NoteNames): Labeler {
     const flat = names.pitchClass(FLAT[pc] ?? 'C');
     return sharp === flat ? sharp : `${sharp}/${flat}`;
   };
+  /** Kurzname einer Akkordart: Dreiklänge mit Namen, sonst das Symbol (maj7, m7♭5 …). */
+  const chordTypeLabel = (type: ChordTypeId) => {
+    const def = chordType(type);
+    return def.family === 'triad' ? capitalize(def.name) : def.suffix;
+  };
+  /** Name einer Tonleiter als Beschriftung, z. B. „Harmonisches Moll“, „Dorisch“. */
+  const scaleLabel = (id: ScaleId) => capitalize(scaleDef(id).name);
+  /** Ausführlicher Name einer Akkordart, z. B. „maj7 (großer Septakkord)“. */
+  const chordTypeLong = (type: ChordTypeId) => {
+    const def = chordType(type);
+    return def.family === 'triad' ? capitalize(def.name) : `${def.suffix} (${def.name})`;
+  };
+  const chordDegree = (degree: ChordDegree) =>
+    t(`session.chordDegrees.${String(degree) as `${ChordDegree}`}`);
+  const scaleDegree = (degree: ScaleFixDegree) =>
+    t(`session.scaleDegrees.${String(degree) as `${ScaleFixDegree}`}`);
+  const noteList = (pitches: readonly number[]) => pitches.map((p) => names.midi(p)).join(' ');
+  const spelledList = (notes: readonly string[]) => notes.map((n) => names.note(n)).join(' ');
 
   const item = (key: ItemKey): string => {
     const interval = parseIntervalItem(key);
@@ -122,6 +163,33 @@ export function createLabeler(names: NoteNames): Labeler {
           });
       }
     }
+    const chord = parseChordItem(key);
+    if (chord !== null) return chordTypeLong(chord);
+    const chordPlay = parseChordPlayItem(key);
+    if (chordPlay !== null) {
+      return t('session.items.chordPlay', { chord: chordTypeLabel(chordPlay) });
+    }
+    const inversion = parseInversionItem(key);
+    if (inversion) {
+      const name = inversionName(inversion.inversion, inversion.size);
+      return inversion.size === 4 && inversion.inversion === 0
+        ? t('session.items.inversionSeventh', { name })
+        : name;
+    }
+    const outer = parseOuterItem(key);
+    if (outer) {
+      return t(outer.position === 'bass' ? 'session.items.outerBass' : 'session.items.outerTop', {
+        degree: chordDegree(outer.degree),
+      });
+    }
+    const scale = parseScaleItem(key) ?? parseModeItem(key);
+    if (scale !== null) return scaleLabel(scale);
+    const fix = parseScaleFixItem(key);
+    if (fix) {
+      return t(fix.kind === 'wrong' ? 'session.items.scaleWrong' : 'session.items.scaleMissing', {
+        degree: scaleDegree(fix.degree),
+      });
+    }
     return key;
   };
 
@@ -143,6 +211,23 @@ export function createLabeler(names: NoteNames): Labeler {
         return pcName(Number(value));
       case 'theory.keys':
         return value === 'half' || value === 'whole' ? stepLabel(value) : keyLabel(Number(value));
+      case 'chord.quality':
+        return isChordTypeId(value) ? chordTypeLabel(value) : value;
+      case 'chord.inversion': {
+        const inv = parseInversionItem(value);
+        return inv ? inversionName(inv.inversion, inv.size) : value;
+      }
+      case 'chord.outerVoice': {
+        const outer = parseOuterItem(value);
+        return outer ? chordDegree(outer.degree) : value;
+      }
+      case 'scale.identify':
+      case 'scale.modeOverDrone':
+        return isScaleId(value) ? scaleLabel(value) : value;
+      case 'scale.wrongNote': {
+        const fix = parseScaleFixItem(value);
+        return fix ? scaleDegree(fix.degree) : value;
+      }
       default:
         return intervalName(value);
     }
@@ -231,6 +316,71 @@ export function createLabeler(names: NoteNames): Labeler {
         }
         return choice(exercise, kq.answer ?? '');
       }
+      case 'chord.quality': {
+        const cq = q as ChordQuestion;
+        const chord = names.chord(pitchClassOf(cq.root), cq.type);
+        const notes = spelledList(cq.notes);
+        return cq.kind === 'close'
+          ? t('session.chordSolution', { chord, name: chordType(cq.type).name, notes })
+          : t('session.chordVoicing', {
+              chord,
+              name: chordType(cq.type).name,
+              voicing: t(`session.voicings.${cq.kind}`),
+              notes,
+            });
+      }
+      case 'chord.inversion': {
+        const iq = q as InversionQuestion;
+        return t('session.inversionSolution', {
+          inversion: inversionName(iq.inversion, iq.size),
+          chord: names.chord(pitchClassOf(iq.root), iq.type),
+          notes: spelledList(iq.notes),
+        });
+      }
+      case 'chord.outerVoice': {
+        const oq = q as OuterVoiceQuestion;
+        return t('session.outerSolution', {
+          bass: chordDegree(oq.bass),
+          top: chordDegree(oq.top),
+          notes: spelledList(oq.notes),
+        });
+      }
+      case 'chord.play': {
+        const pq = q as ChordPlayQuestion;
+        return t('session.chordPlaySolution', {
+          chord: names.chord(pitchClassOf(pq.rootName), pq.type),
+          notes: noteList(pq.pitches),
+        });
+      }
+      case 'scale.identify': {
+        const sq = q as ScaleQuestion;
+        return t('session.scaleSolution', {
+          scale: scaleLabel(sq.scale),
+          tonic: names.note(sq.tonic),
+          direction: t(`session.directionsScale.${sq.direction}`),
+        });
+      }
+      case 'scale.modeOverDrone': {
+        const mq = q as ModeQuestion;
+        return t('session.modeSolution', {
+          scale: scaleLabel(mq.mode),
+          tonic: names.pitchClass(pitchClassOf(mq.tonic)),
+        });
+      }
+      case 'scale.wrongNote': {
+        const fq = q as ScaleFixQuestion;
+        const index = fq.degree - 1;
+        const params = {
+          degree: scaleDegree(fq.degree),
+          correct: names.midi(fq.correct[index] ?? 60),
+          played: names.midi(fq.pitches[index] ?? 60),
+          scale: scaleLabel(fq.scale),
+          tonic: names.pitchClass(pitchClassOf(fq.tonic)),
+        };
+        return fq.kind === 'wrong'
+          ? t('session.scaleWrongSolution', params)
+          : t('session.scaleMissingSolution', params);
+      }
       default:
         return q.item;
     }
@@ -238,6 +388,11 @@ export function createLabeler(names: NoteNames): Labeler {
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string => {
     if (typeof a === 'number') return names.midi(a);
+    if (exercise === 'chord.play' && Array.isArray(a)) {
+      const root = (q as ChordPlayQuestion).root;
+      const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
+      return noteList(keys);
+    }
     if (exercise === 'interval.chain') {
       const ch = q as ChainQuestion;
       return Array.isArray(a)
@@ -299,6 +454,24 @@ export function createLabeler(names: NoteNames): Labeler {
         }
         return '';
       }
+      case 'chord.quality':
+        return t('session.prompts.chordQuality');
+      case 'chord.inversion':
+        return t('session.prompts.chordInversion');
+      case 'chord.outerVoice':
+        return (q as OuterVoiceQuestion).position === 'bass'
+          ? t('session.prompts.outerBass')
+          : t('session.prompts.outerTop');
+      case 'chord.play':
+        return t('session.prompts.chordPlay');
+      case 'scale.identify':
+        return t('session.prompts.scaleIdentify');
+      case 'scale.modeOverDrone':
+        return t('session.prompts.scaleMode');
+      case 'scale.wrongNote':
+        return (q as ScaleFixQuestion).kind === 'wrong'
+          ? t('session.prompts.scaleWrong')
+          : t('session.prompts.scaleMissing');
       default:
         return '';
     }

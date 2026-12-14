@@ -1,4 +1,5 @@
 import { t } from '@/content/i18n';
+import type { ChordPlayQuestion } from '@/exercises/chords/play';
 import type { PlayQuestion } from '@/exercises/intervals/play';
 import type { FindNoteQuestion } from '@/exercises/pitch/find-note';
 import type { KeysQuestion } from '@/exercises/theory/keys';
@@ -13,8 +14,10 @@ export interface KeyboardView {
   root: number | null;
   /** Zusätzlich markierte Tasten (z. B. „Wie heißt diese Taste?“). */
   marked: readonly number[];
-  /** Gesuchte Taste bei Klaviatur-Antworten. */
-  target: number | null;
+  /** Gesuchte Taste(n) bei Klaviatur-Antworten. */
+  targets: readonly number[];
+  /** Ob nur die Tonklasse zählt (Akkord greifen) oder die genaue Taste. */
+  matchBy: 'pitch' | 'pitchClass';
   /** Kurzer Hinweis über der Klaviatur, z. B. „Startton: c¹“. */
   hint: string | null;
   /** C-Beschriftungen zeigen? Bei Tastennamen-Fragen nicht, sonst wäre C verraten. */
@@ -37,7 +40,8 @@ export function keyboardViewOf(
         high: pq.start + PLAY_SPAN,
         root: pq.start,
         marked: [],
-        target: pq.target,
+        targets: [pq.target],
+        matchBy: 'pitch',
         hint: t('session.startNote', { note: names.midi(pq.start) }),
         labels: 'c',
       };
@@ -49,7 +53,8 @@ export function keyboardViewOf(
         high: fq.reference + 16,
         root: fq.reference,
         marked: [],
-        target: fq.target,
+        targets: [fq.target],
+        matchBy: 'pitch',
         hint: t('session.referenceNote', { note: names.midi(fq.reference) }),
         labels: 'c',
       };
@@ -61,9 +66,23 @@ export function keyboardViewOf(
         high: kq.high,
         root: kq.root,
         marked: kq.marked.filter((m) => m !== kq.root || kq.kind === 'step'),
-        target: kq.target,
+        targets: kq.target === null ? [] : [kq.target],
+        matchBy: 'pitch',
         hint: null,
         labels: 'none',
+      };
+    }
+    case 'chord.play': {
+      const cq = q as ChordPlayQuestion;
+      return {
+        low: cq.root - 5,
+        high: cq.root + 19,
+        root: cq.root,
+        marked: [],
+        targets: cq.pitches,
+        matchBy: 'pitchClass',
+        hint: t('session.rootNote', { note: names.midi(cq.root) }),
+        labels: 'c',
       };
     }
     default:

@@ -1,3 +1,7 @@
+import { chordInversion } from './chords/inversion';
+import { chordOuterVoice } from './chords/outer-voice';
+import { chordPlay } from './chords/play';
+import { chordQuality } from './chords/quality';
 import { intervalChain } from './intervals/chain';
 import { intervalCompare } from './intervals/compare';
 import { intervalIdentify } from './intervals/identify';
@@ -7,6 +11,9 @@ import { pitchCompare } from './pitch/compare';
 import { pitchContour } from './pitch/contour';
 import { pitchFindNote } from './pitch/find-note';
 import { pitchIntonation } from './pitch/intonation';
+import { scaleIdentify } from './scales/identify';
+import { scaleModeOverDrone } from './scales/mode-over-drone';
+import { scaleWrongNote } from './scales/wrong-note';
 import { theoryKeys } from './theory/keys';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 
@@ -22,6 +29,13 @@ const EXERCISES: readonly AnyExercise[] = [
   pitchIntonation,
   pitchAbsolute,
   theoryKeys,
+  chordQuality,
+  chordInversion,
+  chordOuterVoice,
+  chordPlay,
+  scaleIdentify,
+  scaleModeOverDrone,
+  scaleWrongNote,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

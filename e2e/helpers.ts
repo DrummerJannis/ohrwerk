@@ -29,16 +29,18 @@ export async function unlockAudio(page: Page) {
 export const summaryHeading = (page: Page) =>
   page.getByRole('heading', { level: 2, name: /^(Bestanden|Noch nicht ganz|Geschafft)$/ });
 
-/** Überspringt die Hörphase, falls die Lektion eine hat. */
+/**
+ * Überspringt die Hörphase, falls die Lektion eine hat. Wiederholt, bis die erste Frage da ist:
+ * Unter Last baut sich die Sitzung manchmal erst nach dem ersten Blick auf.
+ */
 export async function skipHearing(page: Page) {
   const start = page.getByRole('button', { name: 'Los geht’s' });
-  await expect(start.or(page.locator('[data-solution]')).first()).toBeVisible();
-  if (!(await start.isVisible())) return;
-  // Unter Last kann der erste Klick mit dem Aufbau der Sitzung zusammenfallen: notfalls erneut.
+  const question = page.locator('[data-solution]');
   await expect(async () => {
+    if (await question.isVisible()) return;
     if (await start.isVisible()) await start.click({ timeout: 2000 });
-    await expect(page.locator('[data-solution]')).toBeVisible({ timeout: 2000 });
-  }).toPass({ timeout: 15_000 });
+    await expect(question).toBeVisible({ timeout: 2000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** Beantwortet eine Frage falsch (nur Auswahl-Fragen). */
@@ -49,13 +51,17 @@ export async function answerWrong(page: Page) {
   await page.getByRole('button', { name: 'Weiter' }).click();
 }
 
-/** Beantwortet alle Fragen richtig (Auswahl, Klaviatur oder Kette) bis zur Zusammenfassung. */
-export async function answerAllCorrectly(page: Page, max = 40) {
+/**
+ * Beantwortet alle Fragen richtig (Auswahl, Klaviatur, Akkord oder Kette) bis zur Zusammenfassung.
+ * Gibt zurück, wie viele Akkorde dabei auf der Klaviatur gegriffen wurden.
+ */
+export async function answerAllCorrectly(page: Page, max = 40): Promise<{ chords: number }> {
+  let chords = 0;
   for (let i = 0; i < max; i++) {
     const next = page.getByRole('button', { name: 'Weiter' });
     const question = page.locator('[data-solution]');
     await expect(question.or(summaryHeading(page)).first()).toBeVisible();
-    if (await summaryHeading(page).isVisible()) return;
+    if (await summaryHeading(page).isVisible()) return { chords };
 
     const solution = JSON.parse(
       (await question.getAttribute('data-solution')) ?? 'null',
@@ -63,6 +69,11 @@ export async function answerAllCorrectly(page: Page, max = 40) {
     if (typeof solution === 'number') {
       await page.locator(`[data-midi="${String(solution)}"]`).click();
       await page.getByRole('button', { name: 'Prüfen' }).click();
+    } else if (Array.isArray(solution) && solution.every((v) => typeof v === 'number')) {
+      // Akkord greifen: alle Akkordtöne antippen (der vorgegebene Grundton wird ignoriert).
+      for (const midi of solution) await page.locator(`[data-midi="${String(midi)}"]`).click();
+      await page.getByRole('button', { name: 'Prüfen' }).click();
+      chords++;
     } else if (Array.isArray(solution)) {
       for (let left = solution.length; left > 0; left--) {
         await page.locator('[data-correct="true"]').first().click();
@@ -75,4 +86,5 @@ export async function answerAllCorrectly(page: Page, max = 40) {
     await next.click();
   }
   await expect(summaryHeading(page)).toBeVisible();
+  return { chords };
 }

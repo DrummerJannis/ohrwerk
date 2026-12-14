@@ -260,3 +260,38 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** Markierte weiße Tasten (Startton, Hinweis) haben jetzt eine helle, farbige Fläche statt der dunklen Akzentfläche.
 **Begründung:** Liegt ein C auf einer markierten Taste, war seine dunkle Beschriftung im Dunkelmodus kaum lesbar (axe-Kontrastfehler).
+
+### D-050 · 14.12.2026 · Voicings
+
+**Entscheidung:** Der Voicing-Generator kennt fünf Lagen. Enge Lage mit Umkehrungen (nur Akkorde innerhalb einer Oktave, also Drei- und Vierklänge; Akkorde mit None & Co. stehen immer in Grundstellung). Weite Lage: der zweitunterste Ton der engen Lage eine Oktave höher. Drop-2: der zweithöchste Ton eine Oktave tiefer (nur Vierklänge). Shell: Grundton, Terz (bei sus die Quarte) und Septime (bei 6 und m6 die Sexte), Form A 1-3-7, Form B 1-7-3. Rootless: höchstens vier Töne in der Hand, ohne Grundton, die None kommt dazu, bei zu vielen Tönen fällt zuerst die reine Quinte weg. Form A beginnt mit der Terz, Form B mit der Septime. Der Grundton klingt dabei eine Oktave unter dem Grundton der engen Lage, wie ein Bass.
+**Begründung:** Ohne Grundton ist ein Rootless-Voicing mehrdeutig (Cmaj9 ohne c klingt wie Em7). In echter Musik spielt der Bass den Grundton, genau so wird es hier gehört.
+
+### D-051 · 14.12.2026 · Karten und Antworten der Akkord-Übungen
+
+**Entscheidung:** `chord.quality` fragt nach der Akkordart (`chord:maj7`), Lage und Umkehrung kommen aus den Parametern (`voicings`, `inversions`). Bei `chord.inversion` (`inversion:3:1`), `chord.outerVoice` (`outer:top:3`) und `scale.wrongNote` (`scalefix:wrong:3`) ist die Antwort die Karte selbst; angeboten werden nur Karten derselben Art (Dreiklang oder Vierklang, Bass oder Oberstimme, falsch oder fehlend). `chord.outerVoice` nutzt einen vierstimmigen Dur- oder Moll-Satz: drei Oberstimmen in enger Lage, darunter der Bass mit mindestens einer kleinen Terz Abstand. Bei `chord.play` ist der Grundton vorgegeben und zählt immer mit. Richtig ist es, wenn genau die Tonklassen des Akkords gewählt sind (Oktave egal). Teilpunkte nach gemeinsamen Tönen, als Verwechslung zählt die Akkordart, die tatsächlich gegriffen wurde. Akkorde mit None und mehr werden nicht gegriffen.
+**Begründung:** Beim Nachspielen geht es um das Hören der Akkordart, nicht um die Lage auf dem kleinen Bildschirm. Fünfklänge passen auf dem iPhone nicht bequem auf einen Ausschnitt.
+
+### D-052 · 14.12.2026 · Antwortart „Akkord“ auf der Klaviatur
+
+**Entscheidung:** Neue Antwortart `chord`: Tasten werden durch Tippen an- und abgewählt, der vorgegebene Grundton bleibt fest, „Prüfen“ schickt die Auswahl ab. Mehrere Finger gleichzeitig gehen auch. Nach der Antwort sind gewählte Tasten grün (gehört zum Akkord) oder orange (gehört nicht dazu), fehlende Akkordtöne grün.
+**Begründung:** An- und Abwählen ist auf Maus, Touch und Tastatur gleich bedienbar. Multi-Touch allein wäre auf dem Mac ohne Touchscreen nicht nutzbar.
+
+### D-053 · 14.12.2026 · Tonleitern und Modi hören
+
+**Entscheidung:** `scale.identify` spielt Achtel mit längerem Schlusston, Richtung nach Parameter `direction` (auf, ab, auf und ab, zufällig). Melodisch Moll wird nie nur abwärts gespielt, sondern dann auf und ab (aufwärts melodisch, abwärts natürlich), sonst wäre es von natürlichem Moll nicht zu unterscheiden. `scale.modeOverDrone` legt einen leisen Orgelpunkt (Grundton und Quinte eine Oktave tiefer, Klangfarbe Fläche) unter die Tonleiter auf und ab; der Orgelpunkt beginnt zwei Schläge vorher. „Nur Referenz“ spielt den Orgelpunkt allein.
+**Begründung:** Modi hört man nur im Verhältnis zum Grundton. Ohne Orgelpunkt klingt D-Dorisch wie C-Dur.
+
+### D-054 · 14.12.2026 · Falscher und fehlender Ton
+
+**Entscheidung:** Geändert werden nur die Stufen 2 bis 7, Grundton und Oktave bleiben richtig. Ein falscher Ton liegt einen Halbton daneben und immer außerhalb der Tonleiter (in C-Dur wird e zu es, nie zu f). Ein fehlender Ton wird einfach ausgelassen. Geantwortet wird mit der Stufe. „Deine Antwort“ gibt es hier nicht, „Richtige Antwort“ spielt die richtige Tonleiter (neues Feld `solution` im Abspielplan einer Frage).
+**Begründung:** Ein Halbton zu einem leitereigenen Ton wäre kein falscher Ton, sondern ein anderer Ton der Tonleiter, und damit nicht eindeutig.
+
+### D-055 · 14.12.2026 · Kurse „Akkorde“ und „Tonleitern und Modi“
+
+**Entscheidung:** „Akkorde“ hat 26 Einheiten, „Akkordtöne singen“ (Einheit 16) folgt mit dem Mikrofon in Phase 9. Einheit 17 heißt „Akkorde mit Sexte“ statt „Sextakkorde“, weil „Sextakkord“ in der klassischen Lehre die erste Umkehrung meint (Einheit 8). Die Shell/Rootless-Einheit fragt nur maj7, 7 und m7: m7 und m7♭5 haben dasselbe Shell-Voicing (1-♭3-♭7). Die Abschlusseinheit nimmt 16 wichtige Akkordarten (nicht alle 28) in enger, weiter und Drop-2-Lage, nur Klavier, Meilenstein 90 %. „Tonleitern und Modi“ hat alle 19 Einheiten. „Ionisch“ und „Äolisch“ kommen nur über dem Orgelpunkt vor, als Tonleiter heißen sie Dur und natürliches Moll. Die Abschlusseinheit mischt alle 21 Tonleitern des Kurses, zufällig auf- oder abwärts.
+**Begründung:** 28 Antwortknöpfe passen auf dem iPhone nicht sinnvoll auf einen Bildschirm, und seltene Spezialfälle (11, 7♯11 …) sind für Aufnahmeprüfungen nebensächlich. Gleiche Klänge mit zwei Namen in einer Auswahl wären unfair.
+
+### D-056 · 14.12.2026 · Freies Üben für Akkorde und Tonleitern
+
+**Entscheidung:** Das freie Üben bleibt vorerst bei den Intervall-Übungen. Akkorde und Tonleitern übst du über die Kurse, das Tagestraining und die Kontrast-Drills. Frei zusammenstellbar werden alle Übungen mit „Eigene Übungen“ in Phase 12.
+**Begründung:** Jede Übung braucht ein eigenes Einstellungsformular. Das entsteht einmal sauber für alle Übungen statt jetzt Stück für Stück.

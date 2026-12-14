@@ -163,3 +163,53 @@ describe('Kurs Intervalle', () => {
     expect(course?.units.at(-1)?.title).toBe('Prüfungsrunde');
   });
 });
+
+describe('Kurse aus Phase 5', () => {
+  const chords = COURSES.find((c) => c.id === 'chords');
+  const scales = COURSES.find((c) => c.id === 'scales');
+
+  it('Akkorde: 26 Einheiten (ohne „Akkordtöne singen“, das kommt in Phase 9)', () => {
+    expect(chords?.units).toHaveLength(26);
+    expect(chords?.units.map((u) => u.section)).toEqual([
+      1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+    ]);
+    expect(chords?.units.some((u) => u.exercise === 'chord.singTones')).toBe(false);
+    const exercises = new Set(chords?.units.map((u) => u.exercise));
+    expect([...exercises].sort()).toEqual([
+      'chord.inversion',
+      'chord.outerVoice',
+      'chord.play',
+      'chord.quality',
+    ]);
+  });
+
+  it('Tonleitern: 19 Einheiten mit allen drei Übungen', () => {
+    expect(scales?.units).toHaveLength(19);
+    const exercises = new Set(scales?.units.map((u) => u.exercise));
+    expect([...exercises].sort()).toEqual([
+      'scale.identify',
+      'scale.modeOverDrone',
+      'scale.wrongNote',
+    ]);
+  });
+
+  it('Voicing-Einheit nutzt Shell und Rootless, Abschluss nur Klavier mit 90 %', () => {
+    const units = chords?.units ?? [];
+    const shell = units.findIndex((u) => u.slug === 'shell-rootless');
+    for (const lesson of buildLessons(units, shell, exerciseLogic)) {
+      expect(lesson.params?.voicings).toEqual(['shell', 'rootless']);
+    }
+    const last = buildLessons(units, units.length - 1, exerciseLogic);
+    expect(last.every((l) => l.voices.length === 1 && l.voices[0] === 'piano')).toBe(true);
+    expect(last.at(-1)?.passAt).toBe(0.9);
+  });
+
+  it('Außenstimmen: Bass und Oberstimme getrennt einführen', () => {
+    const units = chords?.units ?? [];
+    const index = units.findIndex((u) => u.slug === 'aussenstimmen');
+    const intros = buildLessons(units, index, exerciseLogic).filter((l) => l.kind === 'intro');
+    expect(intros).toHaveLength(2);
+    expect(intros[0]?.items.every((i) => i.startsWith('outer:bass'))).toBe(true);
+    expect(intros[1]?.items.every((i) => i.startsWith('outer:top'))).toBe(true);
+  });
+});

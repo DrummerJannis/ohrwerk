@@ -25,6 +25,12 @@ import { KeyboardAnswer } from './KeyboardAnswer';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
 
+/** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
+function answerKeys(answer: unknown): number[] {
+  if (typeof answer === 'number') return [answer];
+  return Array.isArray(answer) ? answer.filter((a): a is number => typeof a === 'number') : [];
+}
+
 /** Pause vor dem automatischen Abspielen einer neuen Frage. */
 const AUTOPLAY_DELAY_MS = 350;
 /** Nach einer richtigen Antwort automatisch weiter (Einstellung „Automatisch weiter“). */
@@ -67,7 +73,7 @@ export function QuestionView({
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
   const choices = useMemo(
     () =>
-      mode === 'keyboard'
+      mode === 'keyboard' || mode === 'chord'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -80,7 +86,7 @@ export function QuestionView({
 
   const [helps, setHelps] = useState<Helps>(NO_HELPS);
   const [played, setPlayed] = useState(false);
-  const [selectedKey, setSelectedKey] = useState<number | null>(null);
+  const [selectedKeys, setSelectedKeys] = useState<readonly number[]>([]);
   const [chain, setChain] = useState<string[]>([]);
   const [interacted, setInteracted] = useState(false);
   const rtStart = useRef<number | null>(null);
@@ -177,17 +183,37 @@ export function QuestionView({
   }, [result, autoAdvance, interacted, onNext]);
 
   const chainLength = exercise === 'interval.chain' ? (q as ChainQuestion).steps.length : 0;
+  const fixedRoot = mode === 'chord' ? (keyboardView?.root ?? null) : null;
+  const chordKeys = selectedKeys.filter((m) => m !== fixedRoot);
   const readyToCheck =
     mode === 'keyboard'
-      ? selectedKey !== null
-      : mode === 'sequence'
-        ? chain.length === chainLength
-        : false;
+      ? selectedKeys.length === 1
+      : mode === 'chord'
+        ? chordKeys.length > 0
+        : mode === 'sequence'
+          ? chain.length === chainLength
+          : false;
+
+  /** Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt). */
+  const selectKey = useCallback(
+    (midi: number) => {
+      if (mode === 'chord') {
+        if (midi === fixedRoot) return;
+        setSelectedKeys((keys) =>
+          keys.includes(midi) ? keys.filter((k) => k !== midi) : [...keys, midi],
+        );
+      } else {
+        setSelectedKeys([midi]);
+      }
+    },
+    [mode, fixedRoot],
+  );
 
   const check = useCallback(() => {
-    if (mode === 'keyboard' && selectedKey !== null) submit(selectedKey);
+    if (mode === 'keyboard' && selectedKeys[0] !== undefined) submit(selectedKeys[0]);
+    if (mode === 'chord' && chordKeys.length > 0) submit([...chordKeys].sort((a, b) => a - b));
     if (mode === 'sequence' && chain.length === chainLength) submit(chain);
-  }, [mode, selectedKey, chain, chainLength, submit]);
+  }, [mode, selectedKeys, chordKeys, chain, chainLength, submit]);
 
   // Tastenkürzel.
   useEffect(() => {
@@ -372,15 +398,15 @@ export function QuestionView({
         />
       ) : null}
 
-      {mode === 'keyboard' && keyboardView ? (
+      {(mode === 'keyboard' || mode === 'chord') && keyboardView ? (
         <KeyboardAnswer
           view={keyboardView}
           voice={q.voice}
-          selected={selectedKey}
-          onSelect={setSelectedKey}
+          selected={selectedKeys}
+          onSelect={selectKey}
           result={
-            result && typeof result.answer === 'number'
-              ? { answer: result.answer, correct: result.evaluation.correct }
+            result
+              ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }
               : null
           }
         />
@@ -433,7 +459,12 @@ export function QuestionView({
                   }
                 : null
             }
-            onHearCorrect={() => playMain('replay')}
+            onHearCorrect={() => {
+              if (playback.solution) {
+                setInteracted(true);
+                playMusical(playback.solution);
+              } else playMain('replay');
+            }}
             onNext={onNext}
             nextRef={nextRef}
           />

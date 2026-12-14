@@ -56,6 +56,9 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
       if (playback.prelude) {
         expect(render(playback.prelude).events.length).toBeGreaterThan(0);
       }
+      if (playback.solution) {
+        expect(render(playback.solution).events.length).toBeGreaterThan(0);
+      }
 
       expect(logic.rtThresholdMs(q)).toBeGreaterThan(0);
     }
@@ -98,8 +101,15 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
     const rng = createRng(1);
     for (let i = 0; i < 50; i++) {
       const q = logic.generate(config, rng);
-      if (answerModeOf(logic, q) === 'keyboard') {
+      const mode = answerModeOf(logic, q);
+      if (mode === 'keyboard') {
         expect(typeof logic.solution(q)).toBe('number');
+        continue;
+      }
+      if (mode === 'chord') {
+        const keys = logic.solution(q);
+        expect(Array.isArray(keys)).toBe(true);
+        for (const key of keys as unknown[]) expect(typeof key).toBe('number');
         continue;
       }
       const choices = logic.choices(config, q);

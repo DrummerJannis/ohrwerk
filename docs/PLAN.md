@@ -584,12 +584,14 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 **Abnahme:** 511 Unit-Tests (neu u. a. FSRS-Bewertung und „erste Abfrage pro Tag“, Meisterung, Verwechslungsmatrix, Staircase, Tagesplan und Tagestraining aus der Datenbank, Gold, Migration v1 → v2 und alte Backups, Vertragstest für 6 neue Übungen, Kurs-Vertragstest für 3 neue Kurse), 39 Audio-Tests in Chromium, 58 E2E-Tests (je 29 auf Desktop und Mobil, neu: erste Lektionen „Tonhöhe“ und „Musiklehre“, Tagestraining leer und nach einer Lektion, Verwechslung → Kontrast-Drill, komplette Hörschwellen-Messung, axe auf allen neuen Seiten). Kurse: „Tonhöhe“ 10 Einheiten mit 62 Lektionen, „Absolutes Gehör“ 12 Einheiten mit 71 Lektionen, „Musiklehre“ 4 Einheiten mit 23 Lektionen. Haupt-JS 125 KB gzip, Datenbank 39 KB gzip (nachgeladen). Entscheidungen D-040 bis D-049.
 
-### Phase 5 – Kurse „Akkorde“ und „Tonleitern und Modi“
+### Phase 5 – Kurse „Akkorde“ und „Tonleitern und Modi“ ✔ (14.12.2026)
 
-- [ ] Voicing-Generator (eng, weit, Drop-2, Shell, rootless) mit Tests
-- [ ] `chord.quality` (Dreiklänge, Vierklänge, Erweiterungen), `chord.inversion`, `chord.outerVoice`, `chord.play` (Multi-Touch-Eingabe)
-- [ ] `scale.identify` (auf/ab), `scale.modeOverDrone`, `scale.wrongNote` (falscher oder fehlender Ton)
-- [ ] Kurs „Akkorde“ (26 Einheiten ohne Singen) und Kurs „Tonleitern und Modi“ (19 Einheiten) mit Lernheften, Kontrastpaaren und Zeitzielen
+- [x] Voicing-Generator (eng, weit, Drop-2, Shell, rootless) mit Tests
+- [x] `chord.quality` (Dreiklänge, Vierklänge, Erweiterungen), `chord.inversion`, `chord.outerVoice`, `chord.play` (Multi-Touch-Eingabe)
+- [x] `scale.identify` (auf/ab), `scale.modeOverDrone`, `scale.wrongNote` (falscher oder fehlender Ton)
+- [x] Kurs „Akkorde“ (26 Einheiten ohne Singen) und Kurs „Tonleitern und Modi“ (19 Einheiten) mit Lernheften, Kontrastpaaren und Zeitzielen
+
+**Abnahme:** 659 Unit-Tests (neu u. a. Voicing-Generator mit Eigenschaftstest über alle Akkordtypen, Lagen und Umkehrungen, Vertragstest für 7 neue Übungen mit je 600 Fragen, Akkord-Eingabe auf der Klaviatur, Kurs-Vertragstest für beide neuen Kurse), 41 Audio-Tests in Chromium (neu: weite und rootless Voicings sowie Drone mit Tonleiter bleiben unter der Pegelgrenze), 64 E2E-Tests (je 32 auf Desktop und Mobil, neu: erste Lektionen „Akkorde“ und „Tonleitern“, Springen-Test mit Akkorden greifen auf der Klaviatur). Kurse: „Akkorde“ 26 Einheiten mit 152 Lektionen (Einheit 16, Singen, folgt in Phase 9), „Tonleitern und Modi“ 19 Einheiten mit 116 Lektionen. Haupt-JS 127 KB gzip, Übungen 11 KB gzip (nachgeladen). Entscheidungen D-050 bis D-056.
 
 ### Phase 6 – Kurse „Tonstufen“, „Harmonik“, Einstieg „Nach Gehör spielen“
 

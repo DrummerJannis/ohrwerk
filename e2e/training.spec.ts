@@ -46,9 +46,53 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Akkorde: erste Lektion Dur oder Moll', async ({ page, consoleErrors }) => {
+    await startFirstLesson(page, 'chords');
+    await expect(page.getByText('Welcher Akkord ist das?')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Arpeggiert' })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText('Bestanden');
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Akkorde greifen: Springen-Test mit Antworten auf der Klaviatur', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(120_000);
+    await page.goto('./#/lernen/chords');
+    const unit7 = page.locator('li', { has: page.getByText('Einheit 7 ·') }).first();
+    await unit7.locator('summary').click();
+    await unit7.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    const { chords } = await answerAllCorrectly(page);
+    expect(chords).toBeGreaterThan(0);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Tonleitern: erste Lektion Dur oder Moll', async ({ page, consoleErrors }) => {
+    await startFirstLesson(page, 'scales');
+    await expect(page.getByText('Welche Tonleiter ist das?')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerWrong(page);
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
-    for (const name of ['Intervalle', 'Tonhöhe', 'Musiklehre', 'Absolutes Gehör']) {
+    for (const name of [
+      'Intervalle',
+      'Tonhöhe',
+      'Musiklehre',
+      'Absolutes Gehör',
+      'Akkorde',
+      'Tonleitern und Modi',
+    ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
     await expectNoA11yViolations(page);

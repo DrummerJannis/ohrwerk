@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@/generators/rng';
 import { generateCadence, chordVoices } from '@/generators/cadence';
+import { placeVoicing, voicingKindsFor, voicingShape } from '@/generators/voicing';
+import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { keysUpTo, midiOf } from '@/theory';
 import {
   fundamentalNear,
@@ -299,5 +301,35 @@ describe('Kadenzen', () => {
       expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
       expect(toDb(peak(buffer))).toBeGreaterThan(-30);
     }
+  });
+});
+
+describe('Akkorde und Tonleitern (Phase 5)', () => {
+  it('weite Akkorde und Rootless-Voicings bleiben sauber', async () => {
+    const rng = createRng(5);
+    const types = ['13', '7alt', 'maj9', 'dim7'] as const;
+    for (const type of types) {
+      const kinds = voicingKindsFor(type);
+      const kind = kinds.includes('rootless') ? 'rootless' : 'close';
+      const placed = placeVoicing(rng, [{ low: 40, high: 84 }], voicingShape(type, kind, 0));
+      const plan = render(chordMusical(placed.pitches, 4), { tempo: 90, velocity: 0.95 });
+      const buffer = await renderOffline(plan.duration + 1, playPlan(plan), { piano: true });
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+    }
+  });
+
+  it('Orgelpunkt mit Tonleiter darüber bleibt unter der Grenze', async () => {
+    const plan = render(
+      scaleModeOverDrone.playback(scaleModeOverDrone.example('mode:dorisch')).main,
+      {
+        tempo: 100,
+        voice: 'organ',
+      },
+    );
+    const buffer = await renderOffline(plan.duration + 1, playPlan(plan));
+    expect(hasNaN(buffer)).toBe(false);
+    expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+    expect(toDb(peak(buffer))).toBeGreaterThan(-30);
   });
 });
