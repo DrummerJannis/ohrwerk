@@ -34,6 +34,7 @@ export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
         case 'song':
         case 'songfull':
         case 'hands':
+        case 'handslong':
           return t(`byEarQ.items.${melody.kind}`, { title: songTitle(melody.song) });
         case 'lead':
           return t('byEarQ.items.lead', { bars: melody.bars });
@@ -60,7 +61,7 @@ export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
       const mq = q as MelodyQuestion;
       const title = mq.song ? songTitle(mq.song) : '';
       const kind = parseMelodyItem(mq.item)?.kind;
-      if (kind === 'hands') return t('byEarQ.prompts.hands', { title });
+      if (kind === 'hands' || kind === 'handslong') return t('byEarQ.prompts.hands', { title });
       if (kind === 'lead') return t('byEarQ.prompts.lead');
       if (kind === 'song' || kind === 'songfull') return t(`byEarQ.prompts.${kind}`, { title });
       if (mq.heard) return t('byEarQ.prompts.transpose', { key: names.key(mq.key) });

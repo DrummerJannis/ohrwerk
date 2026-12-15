@@ -44,6 +44,8 @@ export function ChainAnswer({
 }: ChainAnswerProps) {
   const full = values.length >= length;
   const showing = expected !== null || judge !== null;
+  // Lange Folgen (Lieder): kleine Felder, damit die Klaviatur nicht aus dem Bild rutscht.
+  const compact = length + (first === null ? 0 : 1) > 8;
   // Mit vorgegebenem Startton zählt das erste eigene Feld als zweiter Ton.
   const offset = first === null ? 1 : 2;
   const heading =
@@ -77,14 +79,24 @@ export function ChainAnswer({
             </Button>
           )}
         </div>
-        <ol className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        <ol
+          className={cx(
+            'grid',
+            compact ? 'grid-cols-6 gap-1.5 sm:grid-cols-8' : 'grid-cols-3 gap-2 sm:grid-cols-6',
+          )}
+        >
           {first !== null ? (
             <li
               aria-label={t('session.startSlot')}
-              className="flex min-h-14 flex-col items-center justify-center rounded-control border border-border bg-surface px-1 text-center text-sm"
+              className={cx(
+                'flex flex-col items-center justify-center rounded-control border border-border bg-surface px-1 text-center',
+                compact ? 'min-h-10 text-xs' : 'min-h-14 text-sm',
+              )}
             >
               <span className="font-medium">{first}</span>
-              <span className="text-xs text-muted">{t('session.startSlot')}</span>
+              <span className={cx('text-muted', compact ? 'text-[0.625rem]' : 'text-xs')}>
+                {t('session.startSlot')}
+              </span>
             </li>
           ) : null}
           {Array.from({ length }, (_, i) => {
@@ -101,7 +113,8 @@ export function ChainAnswer({
                 key={i}
                 aria-label={slotName(i + offset)}
                 className={cx(
-                  'flex min-h-14 flex-col items-center justify-center rounded-control border px-1 text-center text-sm',
+                  'flex flex-col items-center justify-center rounded-control border px-1 text-center',
+                  compact ? 'min-h-10 text-xs' : 'min-h-14 text-sm',
                   right && 'border-success bg-success-soft text-success',
                   wrong && 'border-danger bg-danger-soft text-danger',
                   !showing && value !== undefined && 'border-accent bg-accent-soft font-medium',
@@ -111,7 +124,11 @@ export function ChainAnswer({
                 <span className="flex items-center gap-1">
                   {right ? <Check aria-hidden="true" className="size-3.5" /> : null}
                   {wrong ? <X aria-hidden="true" className="size-3.5" /> : null}
-                  {value !== undefined ? labelOf(value) : slotName(i + offset)}
+                  {value !== undefined
+                    ? labelOf(value)
+                    : compact
+                      ? String(i + offset)
+                      : slotName(i + offset)}
                 </span>
                 {wrong && want !== undefined ? (
                   <span className="text-xs text-fg">{want}</span>

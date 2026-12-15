@@ -1361,6 +1361,7 @@ export const de = {
       song: 'Liedanfang: {title}',
       songfull: 'Ganzes Lied: {title}',
       hands: 'Melodie und Grundtöne: {title}',
+      handslong: 'Melodie und Grundtöne, 8 Takte: {title}',
       lead: 'Neues Stück: Melodie und Grundtöne ({bars} Takte)',
       bass: 'Basslinie aus {chords} ({count} Akkorde)',
       chordsSong: 'Akkorde zum Lied: {title}',

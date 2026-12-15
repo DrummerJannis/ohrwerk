@@ -52,7 +52,8 @@ export async function answerWrong(page: Page) {
 }
 
 /** Art der zuletzt beantworteten Frage. */
-export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice' | 'notation' | 'sing';
+export type AnswerKind =
+  'key' | 'chord' | 'chords' | 'hands' | 'sequence' | 'choice' | 'notation' | 'sing';
 
 /** Lösung eines Melodiediktats im Testmodus (`data-solution`). */
 interface DictationSolution {
@@ -112,6 +113,15 @@ export async function writeDictation(page: Page, solution: DictationSolution, li
   }
 }
 
+function isHands(value: unknown): value is { melody: number[]; bass: number[] } {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    Array.isArray((value as { melody?: unknown }).melody) &&
+    Array.isArray((value as { bass?: unknown }).bass)
+  );
+}
+
 /**
  * Beantwortet die aktuelle Frage richtig (Auswahl, Klaviatur, Akkord, Kette, Bausteine oder
  * Noteneingabe).
@@ -133,6 +143,24 @@ export async function answerCurrent(page: Page): Promise<AnswerKind> {
     for (const midi of solution) await page.locator(`[data-midi="${String(midi)}"]`).click();
     await page.getByRole('button', { name: 'Prüfen' }).click();
     kind = 'chord';
+  } else if (Array.isArray(solution) && solution.length > 0 && solution.every(Array.isArray)) {
+    // Akkordfolge greifen: Töne eines Akkords antippen, dann „Akkord übernehmen“.
+    for (const chord of solution as number[][]) {
+      for (const midi of chord) await page.locator(`[data-midi="${String(midi)}"]`).click();
+      await page.getByRole('button', { name: 'Akkord übernehmen' }).click();
+    }
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'chords';
+  } else if (isHands(solution)) {
+    // Zwei Hände: rechts die Melodie, links die Grundtöne – jede auf ihrer Klaviatur.
+    for (const midi of solution.melody) {
+      await page.locator(`section[data-hand="right"] [data-midi="${String(midi)}"]`).click();
+    }
+    for (const midi of solution.bass) {
+      await page.locator(`section[data-hand="left"] [data-midi="${String(midi)}"]`).click();
+    }
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'hands';
   } else if (Array.isArray(solution)) {
     for (let left = solution.length; left > 0; left--) {
       await page.locator('[data-correct="true"]').first().click();

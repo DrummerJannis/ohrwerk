@@ -8,6 +8,7 @@ const penta = (length: 2 | 3 | 4 | 5 | 6) => melodyItem('penta', length);
 const song = (id: string) => songItem('song', id);
 const full = (id: string) => songItem('songfull', id);
 const hands = (id: string) => songItem('hands', id);
+const handsLong = (id: string) => songItem('handslong', id);
 const major2 = scaleMelodyItem('major', 2);
 const major4 = scaleMelodyItem('major', 4);
 const minor2 = scaleMelodyItem('minor', 2);
@@ -349,7 +350,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Jetzt spielst du mit beiden Händen: rechts die Melodie, links die Grundtöne der Akkorde. Genau so klingt ein Lied am Klavier schon richtig voll.',
-        'Es gibt zwei Klaviaturen: oben die Melodie, unten den Bass. Mit dem MIDI-Keyboard spielst du einfach mit beiden Händen – alles unter dem Teilungspunkt zählt als linke Hand. Die Grundtöne brauchst du nur bei jedem Akkordwechsel, die Oktave ist egal.',
+        'Es gibt zwei Klaviaturen: oben die Melodie, unten den Bass. Mit dem MIDI-Keyboard spielst du einfach mit beiden Händen – alles unter dem Teilungspunkt zählt als linke Hand. Gespielt wird die erste Phrase, vier Takte. Die Grundtöne brauchst du nur bei jedem Akkordwechsel, die Oktave ist egal.',
       ],
       examples: [
         { item: hands('mary'), note: 'Mary Had a Little Lamb' },
@@ -502,16 +503,28 @@ const UNITS: UnitDef[] = [
     section: 5,
     exercise: 'byEar.melody',
     kind: 'custom',
-    newItems: [LEAD_ITEM, ...['ode', 'jingle', 'stille-nacht', 'morgen'].map(hands)],
+    newItems: [LEAD_ITEM, ...['ode', 'jingle', 'stille-nacht', 'morgen'].map(handsLong)],
     stages: [
       stage('intro', 'Neue Stücke', [LEAD_ITEM], 4),
       stage('practice', 'In vielen Tonarten', [LEAD_ITEM], 5, { keys: 3 }),
-      stage('vary', 'Bekannte Lieder', ['ode', 'jingle', 'stille-nacht', 'morgen'].map(hands), 4, {
-        keys: 2,
-      }),
-      stage('mix', 'Gemischt', [LEAD_ITEM, ...['ode', 'jingle', 'stille-nacht'].map(hands)], 5, {
-        keys: 3,
-      }),
+      stage(
+        'vary',
+        'Bekannte Lieder',
+        ['ode', 'jingle', 'stille-nacht', 'morgen'].map(handsLong),
+        4,
+        {
+          keys: 2,
+        },
+      ),
+      stage(
+        'mix',
+        'Gemischt',
+        [LEAD_ITEM, ...['ode', 'jingle', 'stille-nacht'].map(handsLong)],
+        5,
+        {
+          keys: 3,
+        },
+      ),
       stage('milestone', 'Meilenstein', [LEAD_ITEM], 5, { keys: 4 }),
     ],
     milestoneReplays: 4,

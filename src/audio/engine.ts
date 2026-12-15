@@ -1,5 +1,5 @@
 import { midiToFrequency } from '@/theory/pitch';
-import { heardAudioTime } from './clock';
+import { eventTimeFor, heardAudioTime } from './clock';
 import { CANCEL_FADE, type Instrument, type VoiceHandle } from './instruments/common';
 import { createDrum } from './instruments/drums';
 import { createNoise } from './instruments/noise';
@@ -182,6 +182,12 @@ export class AudioEngine {
   heardTime(eventMs: number): number {
     if (!isRealtime(this.ctx)) return this.ctx.currentTime;
     return heardAudioTime(this.ctx, eventMs, performance.now()) - LIMITER_DELAY;
+  }
+
+  /** Umkehrung von `heardTime`: wann ein Tipp kommen muss, um bei `audioTime` zu liegen (Tests). */
+  eventMsFor(audioTime: number): number {
+    if (!isRealtime(this.ctx)) return performance.now();
+    return eventTimeFor(this.ctx, audioTime + LIMITER_DELAY, performance.now());
   }
 
   get tuning(): number {

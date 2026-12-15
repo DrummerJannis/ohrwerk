@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { heardAudioTime } from './clock';
+import { eventTimeFor, heardAudioTime } from './clock';
 
 describe('Audio-Uhr', () => {
   it('nutzt den Ausgabe-Zeitstempel, wenn er da ist', () => {
@@ -20,5 +20,19 @@ describe('Audio-Uhr', () => {
       getOutputTimestamp: () => ({ contextTime: 0, performanceTime: 0 }),
     };
     expect(heardAudioTime(unstarted, 1000, 1000)).toBeCloseTo(2.99);
+  });
+});
+
+describe('eventTimeFor', () => {
+  it('ist die Umkehrung von heardAudioTime (mit und ohne Ausgabe-Zeitstempel)', () => {
+    const stamped = {
+      currentTime: 10.2,
+      getOutputTimestamp: () => ({ contextTime: 10.1, performanceTime: 5100 }),
+    };
+    const plain = { currentTime: 3, outputLatency: 0.04 };
+    for (const ctx of [stamped, plain]) {
+      const at = eventTimeFor(ctx, 12.345, 5200);
+      expect(heardAudioTime(ctx, at, 5200)).toBeCloseTo(12.345, 9);
+    }
   });
 });

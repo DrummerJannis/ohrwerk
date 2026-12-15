@@ -5,10 +5,11 @@ import { skipHearing, solutionTaps, unlockAudio, useDebugMode } from './helpers'
 declare global {
   interface Window {
     __ohrwerkFakeMidi?: {
-      play(note: number, velocity?: number): void;
+      play(note: number, velocity?: number, at?: number): void;
       release(note: number): void;
       chord(notes: readonly number[]): void;
     };
+    __ohrwerkTapAt?: (seconds: number) => number;
   }
 }
 
@@ -140,9 +141,18 @@ test.describe('MIDI-Keyboard', () => {
       expect(taps.length).toBeGreaterThanOrEqual(16);
       await expect(page.getByText('Am MIDI-Keyboard zählt jede Taste.')).toBeVisible();
       await page.getByRole('button', { name: 'Tappen starten' }).click();
+      await page.waitForFunction(() => window.__ohrwerkTapAt !== undefined);
       await page.evaluate((seconds) => {
+        // Jede Note trägt ihren Zeitstempel wie bei einem echten Gerät, gerechnet ab dem
+        // tatsächlichen Start der Aufnahme: kein Versatz, auch wenn der Rechner ausgelastet ist.
+        const tapAt = window.__ohrwerkTapAt;
+        if (!tapAt) return;
         for (const time of seconds) {
-          window.setTimeout(() => window.__ohrwerkFakeMidi?.play(38, 100), time * 1000 + 20);
+          const at = tapAt(time + 0.02);
+          window.setTimeout(
+            () => window.__ohrwerkFakeMidi?.play(38, 100, at),
+            Math.max(0, at - performance.now()),
+          );
         }
       }, taps);
       await expect(page.getByText('Jetzt!')).toBeVisible({ timeout: 10_000 });

@@ -559,7 +559,7 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 
 ### D-107 · 15.12.2026 · Lieder zum Nachspielen: gemeinfrei, selbst gesetzt
 
-**Entscheidung:** 14 gemeinfreie Lieder (Kinder- und Volkslieder, Beethovens „Ode an die Freude“, „Jingle Bells“, „Stille Nacht“, „Greensleeves“, „Drunken Sailor“) sind in C-Dur bzw. a-Moll notiert, mit eigener, schlichter Begleitung aus I, IV, V (bei „Stille Nacht“ auch V7). Unit-Tests prüfen jedes Lied: volle Takte, Umfang, Schluss auf dem Grundton, Begleitung passt auf die betonten Zählzeiten. In Lektionen erklingen die Lieder in wechselnden Tonarten. „Liedanfang“ spielt die erste Phrase, „ganzes Lied“ alles mit Begleitung, „zwei Hände“ die ersten acht Takte.
+**Entscheidung:** 14 gemeinfreie Lieder (Kinder- und Volkslieder, Beethovens „Ode an die Freude“, „Jingle Bells“, „Stille Nacht“, „Greensleeves“, „Drunken Sailor“) sind in C-Dur bzw. a-Moll notiert, mit eigener, schlichter Begleitung aus I, IV, V (bei „Stille Nacht“ auch V7). Unit-Tests prüfen jedes Lied: volle Takte, Umfang, Schluss auf dem Grundton, Begleitung passt auf die betonten Zählzeiten. In Lektionen erklingen die Lieder in wechselnden Tonarten. „Liedanfang“ spielt die erste Phrase, „ganzes Lied“ alles mit Begleitung, „zwei Hände“ die erste Phrase (vier Takte, nur Lieder mit Akkordwechsel darin), im Lead-Sheet-Teil acht Takte.
 **Begründung:** Bekannte Melodien machen Spaß und sind das eigentliche Ziel des Kurses; geschützte Songs sind ausgeschlossen. Wechselnde Tonarten verhindern, dass man Tastenfolgen auswendig lernt statt hört.
 
 ### D-108 · 15.12.2026 · Transponieren: hören in einer, spielen in anderer Tonart

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { isBlackKey } from '@/theory/pitch';
-import { COMPACT_KEY_WIDTH, keyboardRows, MAX_ROWS, ROW_KEY_WIDTH } from './keyboard-rows';
+import {
+  COMPACT_KEY_WIDTH,
+  keyboardRows,
+  MAX_ROWS,
+  ROW_KEY_WIDTH,
+  ROW_SQUEEZE,
+} from './keyboard-rows';
 
 const whitesIn = ([low, high]: readonly [number, number]) => {
   let n = 0;
@@ -20,7 +26,7 @@ describe('keyboardRows', () => {
     expect(rows.length).toBeGreaterThan(1);
     expect(rows[0]?.[0]).toBe(46);
     expect(rows.at(-1)?.[1]).toBe(74);
-    const perRow = Math.floor(356 / ROW_KEY_WIDTH);
+    const perRow = Math.floor(356 / (ROW_KEY_WIDTH * ROW_SQUEEZE));
     rows.forEach((row, i) => {
       expect(whitesIn(row)).toBeLessThanOrEqual(perRow);
       const next = rows[i + 1];
@@ -44,6 +50,13 @@ describe('keyboardRows', () => {
   it('Querformat: schmalere Tasten, dafür eine Reihe', () => {
     expect(keyboardRows(48, 84, 760, COMPACT_KEY_WIDTH)).toEqual([[48, 84]]);
     expect(keyboardRows(48, 84, 760).length).toBeGreaterThan(1);
+  });
+
+  it('Akkord-Klaviatur (f bis g²) auf 358 px: zwei Reihen statt drei', () => {
+    expect(keyboardRows(53, 79, 358)).toEqual([
+      [53, 64],
+      [65, 79],
+    ]);
   });
 
   it('sehr große Umfänge bleiben eine scrollbare Reihe', () => {

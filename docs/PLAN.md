@@ -658,10 +658,13 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 ### Phase 10 – Web MIDI und Kurs „Nach Gehör spielen“ komplett
 
-- [ ] MIDI-Erkennung, Geräteauswahl, saubere Ausblendung ohne Web MIDI
-- [ ] MIDI als Eingabe für Antworten, Akkorde, Tonfolgen, Tap (Pad)
-- [ ] `byEar.melody` (Volkslieder, Loop, langsameres Tempo, Transponieren), `byEar.bass`, `byEar.chords` mit Feedback Ton für Ton
-- [ ] Kurs „Nach Gehör spielen“ Einheiten 4–14
+- [x] MIDI-Erkennung, Geräteauswahl, saubere Ausblendung ohne Web MIDI (D-104)
+- [x] MIDI als Eingabe für Antworten, Akkorde, Tonfolgen, Tap (Pad)
+- [x] `byEar.melody` (Volkslieder, Loop, langsameres Tempo, Transponieren), `byEar.bass`, `byEar.chords` mit Feedback Ton für Ton (D-105 bis D-108)
+- [x] Kurs „Nach Gehör spielen“ Einheiten 4–14
+- [x] Behoben (Rückmeldung): „Noch nicht ganz“ trotz 100 % in Tempo-Lektionen (D-102), Klaviatur auf dem Handy nicht ganz erreichbar (D-103); dazu gefunden: Die Hörschwellen-Messung spielte schon vor dem Tipp auf „Ton einschalten“ ab und übersprang so die Ton-Sperre (auf dem iPhone wäre sie dann stumm geblieben). Sie wartet jetzt auf den Tipp.
+
+**Abnahme Phase 10 (15.12.2026):** MIDI-Keyboard und „Nach Gehör spielen“ komplett. 1424 Unit-Tests (neu u. a. MIDI-Nachrichten, Geräte und Akkord-Erkennung, 14 Lieder mit Taktprüfung und passender Begleitung, Akkordwechsel, Akkordgriffe in jeder Lage inklusive Jazz-Griffen ohne Grundton, Bewertung zwei Hände, Bass und Akkordfolgen, Vertragstest für `byEar.bass` und `byEar.chords`, Kurs-Vertragstest mit allen 14 Einheiten, Reihen-Aufteilung der Klaviatur, getrennte Kriterien Ergebnis und Tempo), 51 Audio-Tests, 118 E2E-Tests (je 59, neu mit Test-Keyboard: Einstellungen, Melodie und Akkorde per MIDI, Rhythmus-Taps; neu ohne MIDI: Akkordfolge greifen, Grundtöne im Bass, zwei Hände mit falscher Antwort, alle Tasten am Handy ohne seitliches Scrollen). Kurs „Nach Gehör spielen“: 14 Einheiten mit 75 Lektionen. Haupt-JS 137 KB gzip. Entscheidungen D-102 bis D-108.
 
 ### Phase 11 – Mehrstimmiges und tontechnisches Hören
 

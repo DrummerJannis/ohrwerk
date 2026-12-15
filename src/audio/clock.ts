@@ -27,3 +27,21 @@ export function heardAudioTime(ctx: ClockSource, eventMs: number, nowMs: number)
   const latency = (ctx.outputLatency ?? 0) || (ctx.baseLatency ?? 0);
   return ctx.currentTime - latency - (nowMs - eventMs) / 1000;
 }
+
+/**
+ * Umkehrung von `heardAudioTime`: Zu welcher Ereigniszeit (`performance.now()`-Zeit) ein Tipp
+ * kommen muss, damit er bei `audioTime` gehört wird. Für Tests, die genau im Takt tippen.
+ */
+export function eventTimeFor(ctx: ClockSource, audioTime: number, nowMs: number): number {
+  const stamp = ctx.getOutputTimestamp?.();
+  if (
+    stamp?.contextTime !== undefined &&
+    stamp.performanceTime !== undefined &&
+    stamp.performanceTime > 0 &&
+    stamp.contextTime > 0
+  ) {
+    return stamp.performanceTime + (audioTime - stamp.contextTime) * 1000;
+  }
+  const latency = (ctx.outputLatency ?? 0) || (ctx.baseLatency ?? 0);
+  return nowMs - (ctx.currentTime - latency - audioTime) * 1000;
+}

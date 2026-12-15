@@ -1,0 +1,145 @@
+import type { Page } from '@playwright/test';
+import { expect, expectNoA11yViolations, test } from './fixtures';
+import { answerCurrent, skipHearing, summaryHeading, unlockAudio, useDebugMode } from './helpers';
+
+useDebugMode();
+
+const BY_EAR = [
+  'einen-ton-nachspielen',
+  'drei-ton-motive',
+  'melodien-fuenftonraum',
+  'volkslied-anfaenge',
+  'melodien-dur',
+  'grundtoene-bass',
+  'begleiten-145',
+  'pop-folgen',
+  'moll-melodien',
+  'melodie-und-akkorde',
+];
+
+/** Trägt abgeschlossene Einheiten direkt in die Datenbank ein (wie nach bestandenen Lektionen). */
+async function completeUnits(page: Page, units: readonly string[]) {
+  await page.goto('./#/lernen');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(
+    (ids) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('ohrwerk');
+        request.onerror = () => {
+          reject(new Error('Datenbank nicht geöffnet'));
+        };
+        request.onsuccess = () => {
+          const tx = request.result.transaction('unitProgress', 'readwrite');
+          const store = tx.objectStore('unitProgress');
+          const now = Date.now();
+          for (const id of ids) {
+            store.put({
+              unitId: id,
+              courseId: id.split('.')[0],
+              passed: ['meilenstein'],
+              completedAt: now,
+              skipped: true,
+              goldAt: null,
+              updatedAt: now,
+            });
+          }
+          tx.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+        };
+      }),
+    [...units],
+  );
+  await page.reload();
+}
+
+/** Beantwortet die Lektion richtig und zählt, welche Antwortarten vorkamen. */
+async function playLesson(page: Page) {
+  const kinds: string[] = [];
+  for (let i = 0; i < 20; i++) {
+    const question = page.locator('[data-solution]');
+    await expect(question.or(summaryHeading(page)).first()).toBeVisible();
+    if (await summaryHeading(page).isVisible()) break;
+    kinds.push(await answerCurrent(page));
+  }
+  await expect(page.getByRole('heading', { level: 2, name: 'Bestanden' })).toBeVisible();
+  return kinds;
+}
+
+test.describe('Nach Gehör spielen', () => {
+  test('Begleiten: Akkorde der Reihe nach greifen', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await completeUnits(
+      page,
+      BY_EAR.slice(0, 6).map((s) => `by-ear.${s}`),
+    );
+    await page.goto('./#/lernen/by-ear/begleiten-145/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+
+    // Erst ein falscher Griff, dann „Zurück“: Der Akkord verschwindet wieder.
+    await expect(page.getByText('Deine Akkorde')).toBeVisible();
+    await expectNoA11yViolations(page);
+    const take = page.getByRole('button', { name: 'Akkord übernehmen' });
+    await expect(take).toBeDisabled();
+    const firstKey = page.locator('[data-midi]').first();
+    await firstKey.click();
+    await take.click();
+    await expect(page.getByRole('button', { name: 'Prüfen' })).toBeDisabled();
+    await page.getByRole('button', { name: 'Zurück' }).click();
+
+    const kinds = await playLesson(page);
+    expect(kinds.every((k) => k === 'chords')).toBe(true);
+    expect(kinds.length).toBeGreaterThanOrEqual(6);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Grundtöne im Bass nach Gehör', async ({ page, consoleErrors }) => {
+    test.setTimeout(120_000);
+    await completeUnits(page, [
+      ...BY_EAR.slice(0, 5).map((s) => `by-ear.${s}`),
+      'harmony.basslinie-145',
+    ]);
+    await page.goto('./#/lernen/by-ear/grundtoene-bass/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+    const kinds = await playLesson(page);
+    expect(kinds.length).toBeGreaterThanOrEqual(8);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Melodie und Akkorde: zwei Hände', async ({ page, consoleErrors }) => {
+    test.setTimeout(150_000);
+    await completeUnits(
+      page,
+      BY_EAR.slice(0, 9).map((s) => `by-ear.${s}`),
+    );
+    await page.goto('./#/lernen/by-ear/melodie-und-akkorde/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.getByText('Rechte Hand: Melodie')).toBeVisible();
+    await expect(page.getByText('Linke Hand: Grundtöne (Oktave egal)')).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Eine falsche Antwort zeigt die Lösung für beide Hände.
+    const raw = await page.locator('[data-solution]').getAttribute('data-solution');
+    const solution = JSON.parse(raw ?? '{}') as { melody: number[]; bass: number[] };
+    for (const midi of solution.melody) {
+      await page.locator(`section[data-hand="right"] [data-midi="${String(midi)}"]`).click();
+    }
+    const wrongBass = (solution.bass[0] ?? 48) + 2;
+    for (const midi of solution.bass) {
+      const pick = midi === solution.bass[0] ? wrongBass : midi;
+      await page.locator(`section[data-hand="left"] [data-midi="${String(pick)}"]`).click();
+    }
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: 'Leider falsch' })).toBeVisible();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+
+    // Die falsche Frage kommt noch einmal; dank Teilpunkten (nur ein Grundton falsch) reicht es.
+    const kinds = await playLesson(page);
+    expect(kinds.filter((k) => k === 'hands').length).toBeGreaterThanOrEqual(3);
+    expect(consoleErrors).toEqual([]);
+  });
+});

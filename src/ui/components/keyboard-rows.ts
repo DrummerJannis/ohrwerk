@@ -4,6 +4,8 @@ import { isBlackKey } from '@/theory/pitch';
 export const ROW_KEY_WIDTH = 40;
 /** Querformat auf dem Handy: Höhe ist knapp, schmalere Tasten in einer Reihe sind besser. */
 export const COMPACT_KEY_WIDTH = 30;
+/** In Reihen dürfen Tasten etwas schmaler sein: zwei Reihen sind übersichtlicher als drei. */
+export const ROW_SQUEEZE = 0.92;
 /** Mehr Reihen werden zu hoch; dann lieber eine scrollbare Reihe. */
 export const MAX_ROWS = 4;
 
@@ -27,7 +29,7 @@ export function keyboardRows(
   const count = whites.length;
   if (width <= 0 || count * minKey <= width) return [[low, high]];
 
-  const perRow = Math.max(5, Math.floor(width / minKey));
+  const perRow = Math.max(5, Math.floor(width / (minKey * ROW_SQUEEZE)));
   const cuts: number[] = [];
   for (let i = 1; i < count; i++) {
     const pc = (whites[i] ?? 0) % 12;

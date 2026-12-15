@@ -32,8 +32,9 @@ export type MelodyBars = (typeof MELODY_BARS)[number];
 /** Halbtöne der Stufen 1–5 über dem Grundton. */
 const PENTACHORD = [0, 2, 4, 5, 7] as const;
 
-/** Wie viele Takte „Melodie und Grundtöne“ höchstens umfasst. */
-export const HANDS_BARS = 8;
+/** „Melodie und Grundtöne“: die erste Phrase (4 Takte); die lange Fassung hat 8 Takte. */
+export const HANDS_BARS = 4;
+export const HANDS_LONG_BARS = 8;
 
 /**
  * Karten:
@@ -41,12 +42,13 @@ export const HANDS_BARS = 8;
  * - `bymel:major:2`, `bymel:minor:4` – erfundene Melodie über die ganze Tonleiter
  * - `bymel:transpose:2` – in einer Tonart hören, in einer anderen spielen
  * - `bymel:song:entchen` – Anfang eines Volkslieds, `bymel:songfull:…` – ganzes Lied mit Begleitung
- * - `bymel:hands:…` – Melodie rechts und Grundtöne links, `bymel:lead:4` – neues Stück, beide Hände
+ * - `bymel:hands:…` – Melodie rechts und Grundtöne links (4 Takte), `bymel:handslong:…` (8 Takte)
+ * - `bymel:lead:4` – neues Stück, beide Hände
  */
 export type ByEarItem =
   | { kind: 'penta'; length: MelodyLength }
   | { kind: 'major' | 'minor' | 'transpose'; bars: MelodyBars }
-  | { kind: 'song' | 'songfull' | 'hands'; song: string }
+  | { kind: SongItemKind; song: string }
   | { kind: 'lead'; bars: 4 };
 
 export function melodyItem(range: MelodyRange, length: MelodyLength): ItemKey {
@@ -57,18 +59,22 @@ export function scaleMelodyItem(kind: 'major' | 'minor' | 'transpose', bars: Mel
   return `bymel:${kind}:${String(bars)}`;
 }
 
-export function songItem(kind: 'song' | 'songfull' | 'hands', song: string): ItemKey {
+export type SongItemKind = 'song' | 'songfull' | 'hands' | 'handslong';
+
+export function songItem(kind: SongItemKind, song: string): ItemKey {
   return `bymel:${kind}:${song}`;
 }
 
 export const LEAD_ITEM: ItemKey = 'bymel:lead:4';
 
-function songAllowed(kind: 'song' | 'songfull' | 'hands', id: string): boolean {
+function songAllowed(kind: SongItemKind, id: string): boolean {
   const song = songById(id);
   if (!song) return false;
   if (kind === 'song') return true;
   if (kind === 'songfull') return song.chords.length > 0;
-  return accompaniedSongs().some((s) => s.id === id);
+  if (kind === 'handslong') return accompaniedSongs().some((s) => s.id === id);
+  // Kurze Fassung nur, wenn schon die erste Phrase mindestens zwei Akkorde hat.
+  return changeTokens(songExcerpt(song, HANDS_BARS).chords).length >= 2;
 }
 
 export function parseMelodyItem(item: ItemKey): ByEarItem | null {
@@ -92,6 +98,7 @@ export function parseMelodyItem(item: ItemKey): ByEarItem | null {
     case 'song':
     case 'songfull':
     case 'hands':
+    case 'handslong':
       return songAllowed(kind, raw) ? { kind, song: raw } : null;
     case 'lead':
       return raw === '4' ? { kind, bars: 4 } : null;
@@ -249,9 +256,15 @@ function build(rng: Rng, item: ByEarItem, keys: number): Omit<MelodyQuestion, 'i
     }
     case 'song':
     case 'songfull':
-    case 'hands': {
+    case 'hands':
+    case 'handslong': {
       const full = requireSong(item.song);
-      const song = item.kind === 'hands' ? songExcerpt(full, HANDS_BARS) : full;
+      const song =
+        item.kind === 'hands'
+          ? songExcerpt(full, HANDS_BARS)
+          : item.kind === 'handslong'
+            ? songExcerpt(full, HANDS_LONG_BARS)
+            : full;
       const key = rng.pick(keysUpTo(keys, song.def.mode));
       const shift = shiftTo(song.tonic, key);
       const count = item.kind === 'song' ? song.def.phrase : song.notes.length;
@@ -389,7 +402,8 @@ export const byEarMelody: ExerciseLogic<MelodyQuestion, MelodyAnswer> = {
     ),
     ...SONGS.map((s) => songItem('song', s.id)),
     ...SONGS.filter((s) => s.chords !== undefined).map((s) => songItem('songfull', s.id)),
-    ...accompaniedSongs().map((s) => songItem('hands', s.id)),
+    ...SONGS.map((s) => songItem('hands', s.id)).filter((i) => parseMelodyItem(i) !== null),
+    ...accompaniedSongs().map((s) => songItem('handslong', s.id)),
     LEAD_ITEM,
   ],
   isItem: (item) => parseMelodyItem(item) !== null,
@@ -475,7 +489,11 @@ export const byEarMelody: ExerciseLogic<MelodyQuestion, MelodyAnswer> = {
     }
     if (x.kind === y.kind) return 0.6;
     const family = (i: ByEarItem) =>
-      i.kind === 'song' || i.kind === 'songfull' ? 'song' : i.kind === 'lead' ? 'hands' : i.kind;
+      i.kind === 'song' || i.kind === 'songfull'
+        ? 'song'
+        : i.kind === 'lead' || i.kind === 'handslong'
+          ? 'hands'
+          : i.kind;
     return family(x) === family(y) ? 0.5 : 0.1;
   },
 

@@ -6,6 +6,14 @@ import type { TapTask } from '@/exercises/types';
 import { getEngine } from '@/state/audio-store';
 import type { TapInput } from '@/theory/timing';
 import { onMidiNote } from '@/ui/midi/midi-store';
+import { isDebug } from '@/ui/session/keys';
+
+declare global {
+  interface Window {
+    /** Nur im Testmodus: Ereigniszeit, zu der ein Tipp bei `seconds` nach dem Start liegt. */
+    __ohrwerkTapAt?: (seconds: number) => number;
+  }
+}
 
 export type RecorderState = 'idle' | 'countIn' | 'recording' | 'done';
 
@@ -78,6 +86,10 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
         full: false,
       };
       run.current = current;
+      // Testmodus: Browser-Tests fragen, wann ein Tipp kommen muss, um bei Sekunde x zu liegen.
+      if (isDebug()) {
+        window.__ohrwerkTapAt = (seconds: number) => engine.eventMsFor(current.start + seconds);
+      }
       setCount(0);
       setLastTap(null);
       setCountBeat(task.countIn > 0 ? 1 : 0);

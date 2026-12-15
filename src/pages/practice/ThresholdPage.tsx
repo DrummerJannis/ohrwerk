@@ -16,6 +16,7 @@ import {
   type StaircaseState,
 } from '@/learning/staircase';
 import { AudioGate } from '@/ui/audio/AudioGate';
+import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Card, Kbd, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -82,6 +83,9 @@ function Measurement({
   onQuit: () => void;
 }) {
   const player = usePlayer();
+  // Erst abspielen, wenn Ton entsperrt ist: Ein Abspielen ohne Tipp würde den Ton
+  // außerhalb einer Geste starten (auf dem iPhone dann stumm) und die Sperre überspringen.
+  const engine = useEngine();
   const [rng] = useState(() => createRng(newSeed(Math.random)));
   const [state, setState] = useState(createStaircase);
   const [trial, setTrial] = useState(() => newTrial(rng));
@@ -104,12 +108,14 @@ function Measurement({
     void handle.finished.then(() => setReady(true));
   }, [player, trial, state.cents, timing.tempo]);
 
+  const hasEngine = engine !== null;
   useEffect(() => {
+    if (!hasEngine) return;
     const id = window.setTimeout(play, timing.startDelayMs);
     return () => window.clearTimeout(id);
-    // Nur bei einem neuen Durchgang automatisch abspielen.
+    // Nur bei einem neuen Durchgang (oder sobald Ton da ist) automatisch abspielen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [trial]);
+  }, [trial, hasEngine]);
 
   useEffect(
     () => () => {
