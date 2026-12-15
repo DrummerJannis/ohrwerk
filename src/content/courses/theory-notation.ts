@@ -5,7 +5,12 @@ import {
   theoryChordItem,
   TRIAD_TYPES,
 } from '@/exercises/theory/chord';
-import { CADENCE_TYPES, EXT_CODES, theoryFunctionItem } from '@/exercises/theory/function';
+import {
+  CADENCE_TYPES,
+  EXT_CODES,
+  FORM_TYPES,
+  theoryFunctionItem,
+} from '@/exercises/theory/function';
 import {
   ALTERED_INTERVALS,
   STANDARD_INTERVALS,
@@ -540,6 +545,7 @@ const tensionUnit: UnitDef = {
 // ── 22 Erweiterte Funktionstheorie ───────────────────────────────────────────
 
 const EXT_ALL = ext(EXT_CODES);
+const FORMS = FORM_TYPES.map((f) => theoryFunctionItem('form', f));
 
 const extUnit: UnitDef = {
   slug: 'erweiterte-funktionen',
@@ -548,25 +554,32 @@ const extUnit: UnitDef = {
   section: 5,
   exercise: 'theory.function',
   kind: 'custom',
-  newItems: EXT_ALL,
+  newItems: [...EXT_ALL, ...FORMS],
   fixed: FIXED,
   requires: [{ course: 'theory', unit: 'kadenzen-schluesse' }],
   stages: [
     stage('intro', 'D⁷ und Doppeldominante', ext(['D7', 'DD']), 8),
     stage('practice', 'Zwischendominanten', ext(['D7', 'DD', 'ZD']), 10),
     stage('practice', 'Neapolitaner und Đ⁷', ext(['sN', 'Dv', 'D7']), 10),
-    ...finish(EXT_ALL, false),
+    stage('mix', 'Alles gemischt', EXT_ALL, 12),
+    // Nach D-083 angehängt, damit die Nummern der Lektionen 1–4 gleich bleiben.
+    stage('practice', 'Periode und Satz', FORMS, 8),
+    stage('milestone', 'Meilenstein', [...EXT_ALL, ...FORMS], 14),
   ],
   booklet: {
     intro: [
       'Jeder Dur- oder Moll-Akkord kann für einen Moment selbst wie eine Tonika wirken, wenn seine eigene Dominante davor steht. Diese Zwischendominanten schreibt man in Klammern: (D). In C-Dur ist A7 die (D) zu d-Moll (Sp).',
       'Die wichtigste ist die Doppeldominante DD: die Dominante der Dominante, in C-Dur D-Dur bzw. D7 vor G. Sie bringt ein Kreuz in die Tonart (fis), das zur Dominante führt.',
       'Der Neapolitaner sN ist ein Dur-Akkord auf der tiefalterierten 2. Stufe (in a-Moll B-Dur), meist mit der Terz im Bass. Der verkürzte Dominantseptakkord Đ⁷ ist der verminderte Dreiklang auf dem Leitton: ein D⁷ ohne Grundton.',
+      'Zum Schluss geht es um die Form achttaktiger Melodien. Eine Periode hat zwei Hälften: Der Vordersatz (Takt 1–4) endet offen auf der Dominante, der Nachsatz (Takt 5–8) beginnt wie der Vordersatz und schließt auf der Tonika. Bei einer Periode wiederholen also Takt 5–6 die Takte 1–2.',
+      'Ein Satz stellt ein kurzes Motiv auf (Takt 1–2) und wiederholt es sofort (Takt 3–4). Danach folgt eine viertaktige Fortspinnung bis zum Schluss: Der Satz treibt nach vorn, die Periode wirkt wie Frage und Antwort.',
     ],
     examples: [
       { item: theoryFunctionItem('ext', 'DD'), note: 'DD: D-Dur vor G-Dur in C' },
       { item: theoryFunctionItem('ext', 'ZD'), note: '(D): Dominante eines Nebenakkords' },
       { item: theoryFunctionItem('ext', 'sN'), note: 'sN: Dur-Akkord auf ♭II' },
+      { item: theoryFunctionItem('form', 'period'), note: 'Periode: Takt 5–6 = Takt 1–2' },
+      { item: theoryFunctionItem('form', 'sentence'), note: 'Satz: Takt 3–4 = Takt 1–2' },
     ],
     tip: 'Ein Akkord mit fremdem Kreuz oder Auflösungszeichen? Prüf, ob er eine Quinte über dem nächsten Akkord liegt: Dann ist er eine (D) oder DD.',
     confusion:

@@ -123,6 +123,7 @@ export function createTheoryLabels(names: NoteNames) {
     if (f) {
       if (f.kind === 'cadence') return cadenceName(f.code);
       if (f.kind === 'ext') return extName(f.code);
+      if (f.kind === 'form') return t('theoryQ.items.form', { form: t(`theoryQ.forms.${f.code}`) });
       const ref: KeyRef = { tonic: f.mode === 'major' ? 'C' : 'A', mode: f.mode };
       return t(f.kind === 'degree' ? 'theoryQ.items.degree' : 'theoryQ.items.function', {
         label: degreeLabel(ref, f.degree, f.kind),
@@ -162,6 +163,8 @@ export function createTheoryLabels(names: NoteNames) {
         if (!fq) return value;
         if (fq.kind === 'cadence') return cadenceName(value);
         if (fq.kind === 'ext') return extName(value);
+        if (fq.kind === 'form')
+          return value === 'period' || value === 'sentence' ? t(`theoryQ.forms.${value}`) : value;
         return degreeLabel(fq.key, Number(value), fq.kind);
       }
       case 'theory.scale':
@@ -241,6 +244,10 @@ export function createTheoryLabels(names: NoteNames) {
             type: cadenceName(fq.code),
             chords: fq.chords.map(chordName).join(' – '),
           });
+        if (fq.kind === 'form')
+          return t(
+            fq.code === 'period' ? 'theoryQ.solutions.period' : 'theoryQ.solutions.sentence',
+          );
         const middle = fq.chords[1];
         return t('theoryQ.solutions.ext', {
           type: extName(fq.code),
@@ -310,6 +317,7 @@ export function createTheoryLabels(names: NoteNames) {
         if (fq.kind === 'degree') return t('theoryQ.prompts.degree', { key });
         if (fq.kind === 'function') return t('theoryQ.prompts.function', { key });
         if (fq.kind === 'cadence') return t('theoryQ.prompts.cadence', { key });
+        if (fq.kind === 'form') return t('theoryQ.prompts.form', { key });
         return t('theoryQ.prompts.ext', { key });
       }
       case 'theory.scale':

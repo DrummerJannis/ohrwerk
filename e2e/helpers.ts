@@ -52,14 +52,79 @@ export async function answerWrong(page: Page) {
 }
 
 /** Art der zuletzt beantworteten Frage. */
-export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice';
+export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice' | 'notation';
 
-/** Beantwortet die aktuelle Frage richtig (Auswahl, Klaviatur, Akkord, Kette oder Bausteine). */
+/** Lösung eines Melodiediktats im Testmodus (`data-solution`). */
+interface DictationSolution {
+  voices: { pitch: string | null; value: number; dots: number; tie: boolean }[][];
+}
+
+const LETTER_PC: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** MIDI-Nummer eines Notennamens wie `F#4` oder `Bb3`. */
+export function midiOf(name: string): number {
+  const match = /^([A-G])(bb|b|##|#)?(-?\d+)$/.exec(name);
+  if (!match) throw new Error(`Kein Notenname: ${name}`);
+  const [, letter = 'C', accidental = '', octave = '4'] = match;
+  const alter = { bb: -2, b: -1, '': 0, '#': 1, '##': 2 }[accidental] ?? 0;
+  return (Number(octave) + 1) * 12 + (LETTER_PC[letter] ?? 0) + alter;
+}
+
+function isDictation(solution: unknown): solution is DictationSolution {
+  return typeof solution === 'object' && solution !== null && 'voices' in solution;
+}
+
+/**
+ * Schreibt ein Melodiediktat über die echte Noteneingabe: Notenwerte, Punkt, Pause, Haltebogen
+ * und Klaviertasten, bei zwei Stimmen nacheinander. `limit` bricht nach so vielen Ereignissen ab.
+ */
+export async function writeDictation(page: Page, solution: DictationSolution, limit = Infinity) {
+  const mode = await page.locator('[data-notation-mode]').getAttribute('data-notation-mode');
+  let written = 0;
+  for (const [index, voice] of solution.voices.entries()) {
+    if (solution.voices.length > 1) {
+      const name = index === 0 ? /Oberstimme/ : /Unterstimme/;
+      await page.getByRole('radio', { name }).click();
+    }
+    let tied: string | null = null;
+    for (const event of voice) {
+      if (written >= limit) return;
+      written++;
+      if (mode === 'pitch') {
+        // Rhythmus ist vorgegeben: nur Tonhöhen, gebundene Töne zählen einmal.
+        if (event.pitch !== null && tied !== event.pitch) {
+          await page.locator(`[data-midi="${String(midiOf(event.pitch))}"]`).click();
+        }
+      } else if (mode === 'rhythm') {
+        if (event.dots) await page.locator('[data-dot]').click();
+        if (event.pitch === null) await page.locator('[data-rest]').click();
+        await page.locator(`[data-value="${String(event.value)}"]`).click();
+      } else {
+        await page.locator(`[data-value="${String(event.value)}"]`).click();
+        if (event.dots) await page.locator('[data-dot]').click();
+        if (event.pitch === null) await page.locator('[data-rest]').click();
+        else if (tied === event.pitch) {
+          await page.getByRole('button', { name: 'Letzten Ton mit Haltebogen verlängern' }).click();
+        } else await page.locator(`[data-midi="${String(midiOf(event.pitch))}"]`).click();
+      }
+      tied = event.tie ? event.pitch : null;
+    }
+  }
+}
+
+/**
+ * Beantwortet die aktuelle Frage richtig (Auswahl, Klaviatur, Akkord, Kette, Bausteine oder
+ * Noteneingabe).
+ */
 export async function answerCurrent(page: Page): Promise<AnswerKind> {
   const question = page.locator('[data-solution]');
   const solution = JSON.parse((await question.getAttribute('data-solution')) ?? 'null') as unknown;
   let kind: AnswerKind;
-  if (typeof solution === 'number') {
+  if (isDictation(solution)) {
+    await writeDictation(page, solution);
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    kind = 'notation';
+  } else if (typeof solution === 'number') {
     await page.locator(`[data-midi="${String(solution)}"]`).click();
     await page.getByRole('button', { name: 'Prüfen' }).click();
     kind = 'key';

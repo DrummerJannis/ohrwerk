@@ -231,5 +231,11 @@ export function melodyScore(melody: Melody, options: MelodyScoreOptions): Score 
     end: options.end ?? 'final',
   };
   if (options.signature) score.signature = options.signature;
+  // Lange Melodien zeilenweise in Phrasen (4 + 4 Takte), der Auftakt gehört zur ersten Phrase.
+  const lead = melody.pickup > 0 ? 1 : 0;
+  const full = scoreBars.length - lead;
+  if (full >= 4 && full % 4 === 0) score.phrase = 4;
+  else if (full >= 2 && full % 2 === 0) score.phrase = 2;
+  if (score.phrase && lead > 0) score.lead = lead;
   return score;
 }

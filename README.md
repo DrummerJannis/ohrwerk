@@ -4,7 +4,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 7 von 13 abgeschlossen: Kurse „Intervalle“ (27 von 28 Einheiten; die Sing-Einheiten kommen mit dem Mikrofon in Phase 9), „Tonhöhe“, „Musiklehre“ (alle 22 Einheiten; die Formfragen „Periode und Satz“ kommen mit dem Melodiediktat), „Rhythmus“, „Akkorde“ (26 von 27 Einheiten), „Tonleitern und Modi“, „Tonstufen“ (20 von 21 Einheiten), „Harmonik“, „Nach Gehör spielen“ (3 von 14 Einheiten, der Rest mit MIDI in Phase 10) und Zusatzkurs „Absolutes Gehör“, dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 8 von 13 abgeschlossen: Kurse „Intervalle“ (27 von 28 Einheiten; die Sing-Einheiten kommen mit dem Mikrofon in Phase 9), „Tonhöhe“, „Musiklehre“, „Rhythmus“, „Melodiediktat“ (mit Noteneingabe), „Akkorde“ (26 von 27 Einheiten), „Tonleitern und Modi“, „Tonstufen“ (20 von 21 Einheiten), „Harmonik“, „Nach Gehör spielen“ (3 von 14 Einheiten, der Rest mit MIDI in Phase 10) und Zusatzkurs „Absolutes Gehör“, dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 

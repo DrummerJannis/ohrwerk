@@ -16,6 +16,7 @@ import {
 import type { Score, ScoreBar, ScoreNote } from '@/theory/notation';
 import { parseNote } from '@/theory/pitch';
 import { accidentalMarks, signatureKeyName, type AccidentalMark } from '@/theory/spelling';
+import { barMinWidth, layoutLines } from './layout';
 
 /** Wird lazy geladen: VexFlow mit eingebetteter Bravura-Schrift (SIL OFL) ist groß. */
 
@@ -110,19 +111,6 @@ function buildNote(
 }
 
 /** Mindestbreite eines Takts in Pixeln (für Zeilenumbrüche). */
-function barMinWidth(bar: ScoreBar): number {
-  const weight = bar.notes.reduce(
-    (sum, n) =>
-      sum +
-      (n.value >= 16 ? 17 : n.value >= 8 ? 21 : 27) +
-      (n.dots ? 6 : 0) +
-      // Versetzungszeichen brauchen Platz (bei Akkorden versetzt nebeneinander).
-      Math.min(3, (n.names ?? []).filter((name) => parseNote(name).alt !== 0).length) * 9,
-    0,
-  );
-  return Math.max(70, weight + 24);
-}
-
 /**
  * Zeichnet ein Notenbild als SVG in `element` (Inhalt wird ersetzt).
  * Takte werden auf Zeilen verteilt, damit es auch auf schmalen Bildschirmen lesbar bleibt.
@@ -146,21 +134,14 @@ export function renderScore(
   const firstExtra = lineStart + (score.time ? 34 : 0) + 12;
   const usable = Math.max(120, width - 2);
 
-  // Takte auf Zeilen verteilen.
-  const lines: ScoreBar[][] = [];
-  let current: ScoreBar[] = [];
-  let used = firstExtra;
-  for (const bar of score.bars) {
-    const need = barMinWidth(bar);
-    if (current.length > 0 && used + need > usable) {
-      lines.push(current);
-      current = [];
-      used = lineStart;
-    }
-    current.push(bar);
-    used += need;
-  }
-  if (current.length > 0) lines.push(current);
+  // Takte auf Zeilen verteilen (möglichst ganze Phrasen je Zeile).
+  const lines: ScoreBar[][] = layoutLines(score.bars.map(barMinWidth), {
+    usable,
+    firstExtra,
+    lineStart,
+    ...(score.phrase ? { phrase: score.phrase } : {}),
+    ...(score.lead ? { lead: score.lead } : {}),
+  }).map((line) => line.flatMap((i) => score.bars[i] ?? []));
 
   const top = rhythm ? 0 : 10;
   const height = top + lines.length * lineHeight + (rhythm ? 0 : 10);
@@ -180,7 +161,8 @@ export function renderScore(
     const total = mins.reduce((a, b) => a + b, 0);
     const lastLine = lineIndex === lines.length - 1;
     // Letzte Zeile nicht künstlich strecken, wenn sie kurz ist.
-    const target = lastLine && lines.length > 1 ? Math.min(usable, total + extra) : usable;
+    const short = lastLine && lines.length > 1 && lineBars.length < (lines[0]?.length ?? 0);
+    const target = short ? Math.min(usable, total + extra) : usable;
     const scale = (target - extra) / total;
     let x = 0;
     lineBars.forEach((bar, i) => {

@@ -438,3 +438,38 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 
 **Entscheidung:** Musiklehre-Einheit 22 behandelt vorerst DD, (D), sN und Đ⁷. Die Formfragen zu Periode und Satz kommen in Phase 8b als zusätzliche Lektion am Ende der Einheit dazu, sobald der Melodie-Generator Vorder- und Nachsätze bauen kann.
 **Begründung:** Formfragen brauchen echte achttaktige Melodien. Eine angehängte Lektion ändert keine bestehenden Lektions-IDs.
+
+### D-084 · 15.12.2026 · Noteneingabe über Werte-Palette und Klaviatur
+
+**Entscheidung:** Melodien werden über eine Notenwert-Palette (Ganze bis Sechzehntel, Punkt, Pause, Haltebogen) und die Klaviatur geschrieben, nicht durch Tippen auf die Notenlinien. Auf der Tastatur setzen C–H Töne (H = B), ↑/↓ verschieben den letzten Ton (mit Umschalt eine Oktave), 1–5 wählen Notenwerte, die Punkt-Taste punktiert, P setzt eine Pause, U deutet um, die Rücktaste löscht. Es gibt drei Modi: nur Tonhöhen (Rhythmus vorgegeben), nur Rhythmus (auf einer Linie) und beides.
+**Begründung:** Hilfslinien und Zwischenräume sind auf 390 px zu kleine Ziele, die Klaviatur ist groß, eindeutig und klingt beim Antippen. Der Plan nennt „Klaviatur oder Notenlinien“; die Klaviatur deckt alle Töne ab.
+
+### D-085 · 15.12.2026 · Schreibweise und Bewertung eingegebener Töne
+
+**Entscheidung:** Ein Ton von der Klaviatur wird so geschrieben, wie er in der Tonart steht. Fremde Töne werden mit Kreuz geschrieben, sonst mit B, nie als Eis, His oder Doppelkreuz. „Umdeuten“ (U) wechselt zur enharmonischen Schreibweise. Die Auswertung vergleicht Tonhöhen nach MIDI-Nummer, die Schreibweise zählt nicht.
+**Begründung:** Wer richtig hört, soll nicht an der Rechtschreibung scheitern. Die Lösung zeigt trotzdem die korrekte Schreibweise.
+
+### D-086 · 15.12.2026 · Unfertige Eingabe mit unsichtbaren Platzhaltern
+
+**Entscheidung:** Die Live-Vorschau füllt die noch leeren Zählzeiten mit unsichtbaren Platzhaltern (VexFlow-GhostNote). So stehen alle Takte von Anfang an da, und die Abstände bleiben beim Schreiben gleich. Lange Melodien brechen nach Phrasen um: 4 + 4 Takte, auf schmalen Bildschirmen 2 + 2. Ein Auftakt gehört zur ersten Phrase.
+**Begründung:** Ohne Platzhalter würden wenige Noten über die ganze Breite gezogen und bei jeder Eingabe springen. Phrasen-Zeilen machen Vordersatz und Nachsatz sichtbar.
+
+### D-087 · 15.12.2026 · „Nochmal“ im Meilenstein des Melodiediktats
+
+**Entscheidung:** Lektionen erlauben beliebig viele Wiederholungen. Meilensteine des Melodiediktats erlauben 3 (Einheiten 1–8), 4 (Einheiten 9–15) bzw. 6 (acht Takte) Wiederholungen je Frage, der Springen-Test 3. Einheiten können das über `milestoneReplays` festlegen, Kurse über `jump.replays`.
+**Begründung:** Ein Diktat nach einmaligem Hören ist unfair, auch in Aufnahmeprüfungen wird ein Diktat mehrfach vorgespielt. Längere Melodien bekommen mehr Durchgänge.
+
+### D-088 · 15.12.2026 · Melodie-Generator: 12 Kandidaten statt 24
+
+**Entscheidung:** Der Generator baut 12 Kandidaten je Melodie und nimmt den besten nach `melodyQuality`. Tonleiter-Tabellen und Schreibweisen werden zwischengespeichert.
+**Begründung:** Mit 24 Kandidaten brauchte ein Diktat 5–20 ms und die Kursprüfungen liefen in die Zeitgrenze. Mit 12 Kandidaten dauert es etwa 1 ms; alle Generator-Tests (Regeln über viele Seeds) bleiben grün.
+
+### D-089 · 15.12.2026 · Periode und Satz als Art von `theory.function`
+
+**Entscheidung:** Die Formfragen sind eine weitere Art (`tfunc:form:period|sentence`) der Übung `theory.function`, keine eigene Übung. Sie stehen in Musiklehre-Einheit 22 als Lektion 5 „Periode und Satz“ vor dem Meilenstein, der sie mit abfragt. Die Lektionen 1–4 behalten ihre IDs. Jede Melodie wird geprüft: Erfüllt sie zufällig auch die andere Form, wird sie neu gebaut.
+**Begründung:** Eine Kurs-Einheit hat genau eine Übung. Die Prüfung verhindert zweideutige Fragen.
+
+### D-090 · 15.12.2026 · Hinweise warten bis nach der Lektion
+
+**Entscheidung:** Während einer Lektion (Fokus-Layout ohne Tab-Leiste) zeigt die App keine Hinweise an. „Offline verfügbar“ und „Neue Version“ erscheinen erst danach.
+**Begründung:** Auf dem Handy lag der Hinweis „Ohrwerk ist jetzt auch offline verfügbar“ über dem Weiter-Knopf (beim E2E-Lauf gefunden).

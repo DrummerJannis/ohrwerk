@@ -1,10 +1,13 @@
 import { progressionMusical, type Musical } from '@/audio/plan';
+import { generateMelody, type MelodyMeter } from '@/generators/melody';
 import { createRng, type Rng } from '@/generators/rng';
 import { chordPitchClasses, type ChordTypeId } from '@/theory/chords';
 import { functionLabel, romanNumeral, type ChordRef } from '@/theory/harmony';
 import { degreePitchClass, keySignature, keysUpTo, type KeyRef, type Mode } from '@/theory/keys';
+import { melodyBars, melodyScore, type Melody } from '@/theory/melody';
 import { spelledScore, type Score } from '@/theory/notation';
 import { midiOf, transpose, withOctave, type NoteName, type PitchClass } from '@/theory/pitch';
+import { melodyMusical } from '../melody/dictation';
 import { pickItem, pickVoice } from '../shared';
 import type { BaseQuestion, ExerciseConfig, ExerciseLogic, ItemKey } from '../types';
 
@@ -14,12 +17,16 @@ import type { BaseQuestion, ExerciseConfig, ExerciseLogic, ItemKey } from '../ty
  * - `tfunc:function:<major|minor>:<1–7>`: Funktion (T, S, D, Tp, Sp, Dp, t, s, tP, sP, Đ⁷)
  * - `tfunc:cadence:<ganz|halb|plagal|trug>`: Schlussform am Ende einer kurzen Folge
  * - `tfunc:ext:<D7|DD|ZD|sN|Dv>`: Funktion des mittleren Akkords (erweiterte Funktionstheorie)
+ * - `tfunc:form:<period|sentence>`: Form einer achttaktigen Melodie (Periode: Takt 5–6
+ *   wiederholen Takt 1–2; Satz: Takt 3–4 wiederholen Takt 1–2)
  */
-export type TheoryFunctionKind = 'degree' | 'function' | 'cadence' | 'ext';
+export type TheoryFunctionKind = 'degree' | 'function' | 'cadence' | 'ext' | 'form';
 export const CADENCE_TYPES = ['ganz', 'halb', 'plagal', 'trug'] as const;
 export type CadenceType = (typeof CADENCE_TYPES)[number];
 export const EXT_CODES = ['D7', 'DD', 'ZD', 'sN', 'Dv'] as const;
 export type ExtCode = (typeof EXT_CODES)[number];
+export const FORM_TYPES = ['period', 'sentence'] as const;
+export type FormType = (typeof FORM_TYPES)[number];
 
 /** Stufen, die je Tongeschlecht abgefragt werden (in Moll mit Leitton: V Dur, vii° auf ♯7). */
 export const FUNCTION_DEGREES: Record<Mode, readonly number[]> = {
@@ -40,9 +47,11 @@ export interface TheoryFunctionQuestion extends BaseQuestion {
   key: KeyRef;
   /** Gefragte Stufe (`degree`, `function`), sonst 0. */
   degree: number;
-  /** Schlussform oder erweiterte Funktion. */
+  /** Schlussform, erweiterte Funktion oder Form. */
   code: string;
   chords: FunctionChord[];
+  /** Nur bei Formfragen: die achttaktige Melodie. */
+  melody?: Melody;
 }
 
 export function theoryFunctionItem(kind: TheoryFunctionKind, code: string): ItemKey {
@@ -53,7 +62,8 @@ export type ParsedFunctionItem =
   | { kind: 'degree'; mode: Mode; degree: number }
   | { kind: 'function'; mode: Mode; degree: number }
   | { kind: 'cadence'; code: CadenceType }
-  | { kind: 'ext'; code: ExtCode };
+  | { kind: 'ext'; code: ExtCode }
+  | { kind: 'form'; code: FormType };
 
 export function parseTheoryFunctionItem(item: ItemKey): ParsedFunctionItem | null {
   const parts = item.split(':');
@@ -72,6 +82,8 @@ export function parseTheoryFunctionItem(item: ItemKey): ParsedFunctionItem | nul
     return { kind, code: code as CadenceType };
   if (kind === 'ext' && (EXT_CODES as readonly string[]).includes(code))
     return { kind, code: code as ExtCode };
+  if (kind === 'form' && (FORM_TYPES as readonly string[]).includes(code))
+    return { kind, code: code as FormType };
   return null;
 }
 
@@ -198,6 +210,18 @@ function pickKey(rng: Rng, mode: Mode): KeyRef {
   return rng.pick(keysUpTo(3, mode));
 }
 
+/**
+ * Welche Formen eine achttaktige Melodie erfüllt: Periode, wenn Takt 5–6 die Takte 1–2
+ * wiederholen, Satz, wenn Takt 3–4 sie wiederholen.
+ */
+export function formsOf(melody: Melody): FormType[] {
+  const bars = melodyBars(melody).map((bar) =>
+    JSON.stringify(bar.map((e) => [e.pitch, e.value, e.dots, e.at])),
+  );
+  const repeats = (from: number) => bars[0] === bars[from] && bars[1] === bars[from + 1];
+  return FORM_TYPES.filter((form) => repeats(form === 'period' ? 4 : 2));
+}
+
 function build(item: ItemKey, rng: Rng, config: ExerciseConfig | null): TheoryFunctionQuestion {
   const parsed = parseTheoryFunctionItem(item);
   if (!parsed) throw new Error(`Keine Funktions-Karte: ${item}`);
@@ -206,6 +230,26 @@ function build(item: ItemKey, rng: Rng, config: ExerciseConfig | null): TheoryFu
     const key = pickKey(rng, parsed.mode);
     const chords = voiceChords([degreeChord(key, parsed.degree)]);
     return { item, voice, kind: parsed.kind, key, degree: parsed.degree, code: '', chords };
+  }
+  if (parsed.kind === 'form') {
+    const key = pickKey(rng, rng.chance(0.75) ? 'major' : 'minor');
+    const meters: readonly MelodyMeter[] = ['4/4', '3/4'];
+    const meter = rng.pick(meters);
+    const make = () =>
+      generateMelody(rng, {
+        key,
+        meter,
+        bars: 8,
+        rhythm: 'basic',
+        range: 'octave',
+        maxLeap: 4,
+        stepShare: 0.75,
+        form: parsed.code,
+      }).melody;
+    // Die jeweils andere Form darf nicht zufällig auch passen (sonst wäre die Frage zweideutig).
+    let melody = make();
+    for (let tries = 0; tries < 8 && formsOf(melody).length !== 1; tries++) melody = make();
+    return { item, voice, kind: 'form', key, degree: 0, code: parsed.code, chords: [], melody };
   }
   if (parsed.kind === 'cadence') {
     const key = pickKey(rng, rng.chance(0.7) ? 'major' : 'minor');
@@ -234,7 +278,9 @@ function lessonValues(config: ExerciseConfig, q: TheoryFunctionQuestion): string
       ? CADENCE_TYPES
       : q.kind === 'ext'
         ? EXT_CODES
-        : ['1', '2', '3', '4', '5', '6', '7'];
+        : q.kind === 'form'
+          ? FORM_TYPES
+          : ['1', '2', '3', '4', '5', '6', '7'];
   return [...new Set(values)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 }
 
@@ -243,6 +289,9 @@ function answerOf(q: TheoryFunctionQuestion): string {
 }
 
 function functionScore(q: TheoryFunctionQuestion): Score {
+  if (q.melody) {
+    return melodyScore(q.melody, { clef: 'treble', signature: keySignature(q.key), end: 'final' });
+  }
   return spelledScore('treble', [q.chords.map((c) => ({ names: c.notes }))], {
     signature: keySignature(q.key),
     end: q.kind === 'cadence' ? 'final' : 'none',
@@ -268,6 +317,7 @@ export const theoryFunction: ExerciseLogic<TheoryFunctionQuestion, string> = {
     ),
     ...CADENCE_TYPES.map((c) => theoryFunctionItem('cadence', c)),
     ...EXT_CODES.map((c) => theoryFunctionItem('ext', c)),
+    ...FORM_TYPES.map((c) => theoryFunctionItem('form', c)),
   ],
   isItem: (item) => parseTheoryFunctionItem(item) !== null,
 
@@ -293,6 +343,9 @@ export const theoryFunction: ExerciseLogic<TheoryFunctionQuestion, string> = {
   },
 
   playback(q) {
+    if (q.melody) {
+      return { main: melodyMusical(q.melody), canArpeggiate: false, tempo: 104, autoPlay: false };
+    }
     // Einzelner Akkord: erst die Tonika als Bezug, dann der gefragte Akkord.
     const chords =
       q.kind === 'degree' || q.kind === 'function'
@@ -329,10 +382,12 @@ export const theoryFunction: ExerciseLogic<TheoryFunctionQuestion, string> = {
       const pair = [x.code, y.code].sort().join('-');
       return pair === 'ganz-trug' || pair === 'ganz-plagal' ? 0.8 : 0.5;
     }
+    if (x.kind === 'form' && y.kind === 'form') return 0.8;
     return 0.5;
   },
 
-  rtThresholdMs: (q) => (q.kind === 'cadence' || q.kind === 'ext' ? 10000 : 7000),
+  rtThresholdMs: (q) =>
+    q.kind === 'form' ? 20000 : q.kind === 'cadence' || q.kind === 'ext' ? 10000 : 7000,
 };
 
 export type { ChordRef };

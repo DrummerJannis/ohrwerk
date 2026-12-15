@@ -391,7 +391,7 @@ export function QuestionView({
           <Notation
             score={questionScore}
             label={t('session.noteImage')}
-            className="w-full max-w-lg"
+            className={cx('w-full', questionScore.bars.length > 4 ? 'max-w-2xl' : 'max-w-lg')}
             {...(questionScore.bars.reduce((n, b) => n + b.notes.length, 0) <= 1
               ? // Einzelne Note groß, damit sie gut lesbar ist.
                 { width: questionScore.clef === 'rhythm' ? 150 : 250, scale: 1.4 }

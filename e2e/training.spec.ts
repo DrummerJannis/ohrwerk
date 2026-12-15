@@ -8,7 +8,9 @@ import {
   solutionTaps,
   summaryHeading,
   unlockAudio,
+  midiOf,
   useDebugMode,
+  writeDictation,
 } from './helpers';
 
 useDebugMode();
@@ -447,6 +449,49 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Melodiediktat: Springen-Test über die Noteneingabe, Fehler im Notenbild', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(300_000);
+    // Springen bis „Acht Takte“: Tonhöhen zum Rhythmus, nur Rhythmus, beides, zwei Stimmen.
+    await page.goto('./#/lernen/melody');
+    const unit = page.locator('li', { has: page.getByText('Einheit 16 ·') }).first();
+    await unit.locator('summary').click();
+    await unit.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.locator('[data-notation-mode]')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await answerAllCorrectly(page, 30);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    // Erste Lektion: Rhythmus ist vorgegeben, ein falscher letzter Ton wird markiert.
+    await page.goto('./#/lernen/melody/drei-toene/1');
+    await skipHearing(page);
+    await expect(page.locator('[data-notation-mode="pitch"]')).toBeVisible();
+    await expect(page.getByRole('img', { name: 'Vorgegebener Rhythmus' })).toBeVisible();
+    const raw = await page.locator('[data-solution]').getAttribute('data-solution');
+    const solution = JSON.parse(raw ?? 'null') as {
+      voices: { pitch: string | null; value: number; dots: number; tie: boolean }[][];
+    };
+    const pitched = (solution.voices[0] ?? []).filter((e) => e.pitch !== null);
+    const check = page.getByRole('button', { name: 'Prüfen' });
+    await writeDictation(page, solution, pitched.length - 1);
+    await expect(check).toBeDisabled();
+    const lastPitch = midiOf(pitched.at(-1)?.pitch ?? 'C4');
+    const wrong = lastPitch < 80 ? lastPitch + 2 : lastPitch - 2;
+    await page.locator(`[data-midi="${String(wrong)}"]`).click();
+    await check.click();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
+    ).toBeHidden();
+    await expect(page.getByText('Lösung', { exact: true })).toBeVisible();
+    await expect(page.getByText('Deine Eingabe', { exact: true })).toBeVisible();
+    await expectNoA11yViolations(page);
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Kursübersicht zeigt alle Kurse, Absolutes Gehör als Zusatzkurs', async ({ page }) => {
     await page.goto('./#/lernen');
     for (const name of [
@@ -460,6 +505,7 @@ test.describe('Neue Kurse', () => {
       'Harmonik',
       'Nach Gehör spielen',
       'Rhythmus',
+      'Melodiediktat',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

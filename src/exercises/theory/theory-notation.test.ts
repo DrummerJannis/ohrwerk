@@ -3,6 +3,7 @@ import { createRng } from '@/generators/rng';
 import { chordNotes, chordType } from '@/theory/chords';
 import { describeInterval } from '@/theory/intervals';
 import { keySignature, relativeKey } from '@/theory/keys';
+import { melodyBars, type Melody, type MelodyEvent } from '@/theory/melody';
 import { midiOf, parseNote, pitchClassOf, transpose } from '@/theory/pitch';
 import { scaleDef } from '@/theory/scales';
 import { letterSteps } from '@/theory/spelling';
@@ -22,6 +23,7 @@ import {
   degreeChord,
   degreeLabel,
   EXT_CODES,
+  formsOf,
   parseTheoryFunctionItem,
   theoryFunction,
   theoryFunctionItem,
@@ -287,6 +289,42 @@ describe('theory.function', () => {
   it('Stimmführung: Grundstellung zuerst', () => {
     const [first] = voiceChords([{ root: 'C', type: 'dur' }]);
     expect(first?.notes).toEqual(['C4', 'E4', 'G4']);
+  });
+
+  it('Periode und Satz: die Wiederholung steht eindeutig an der richtigen Stelle', () => {
+    for (const form of ['period', 'sentence'] as const) {
+      for (const seed of SEEDS.slice(0, 60)) {
+        const q = theoryFunction.generate(
+          config([theoryFunctionItem('form', form)]),
+          createRng(seed),
+        );
+        const melody = q.melody;
+        if (!melody) throw new Error('Formfrage ohne Melodie');
+        expect(melody.pickup).toBe(0);
+        expect(melodyBars(melody)).toHaveLength(8);
+        expect(formsOf(melody)).toEqual([form]);
+        expect(theoryFunction.evaluate(q, form).correct).toBe(true);
+        expect(theoryFunction.evaluate(q, form === 'period' ? 'sentence' : 'period').correct).toBe(
+          false,
+        );
+        expect(theoryFunction.notation?.(q)).toBeTruthy();
+      }
+    }
+    const bar = (pitch: string): MelodyEvent[] => [
+      { pitch, value: 2, dots: 0, tie: false },
+      { pitch, value: 2, dots: 0, tie: false },
+    ];
+    const melodyOf = (pitches: string[]): Melody => ({
+      meter: '4/4',
+      pickup: 0,
+      events: pitches.flatMap((p) => bar(p)),
+    });
+    expect(formsOf(melodyOf(['C4', 'D4', 'E4', 'G4', 'C4', 'D4', 'B3', 'C4']))).toEqual(['period']);
+    expect(formsOf(melodyOf(['C4', 'D4', 'C4', 'D4', 'E4', 'F4', 'B3', 'C4']))).toEqual([
+      'sentence',
+    ]);
+    expect(parseTheoryFunctionItem('tfunc:form:period')).toEqual({ kind: 'form', code: 'period' });
+    expect(parseTheoryFunctionItem('tfunc:form:rondo')).toBeNull();
   });
 });
 

@@ -79,8 +79,8 @@ export function AppLayout() {
       </main>
       {focus ? null : <TabBar />}
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
-      <Toaster />
-      <UpdatePrompt />
+      <Toaster focus={focus} />
+      <UpdatePrompt paused={focus} />
     </div>
   );
 }

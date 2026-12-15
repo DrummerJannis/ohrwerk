@@ -293,6 +293,16 @@ describe('Harmonik-Beschriftungen', () => {
     const cadence = theoryFunction.example('tfunc:cadence:trug');
     expect(roman.solution('theory.function', cadence)).toMatch(/^Trugschluss \(V–vi\): /);
     expect(roman.choice('theory.function', 'plagal', cadence)).toBe('Plagalschluss (IV–I)');
+    const form = {
+      ...theoryFunction.example('tfunc:form:sentence'),
+      key: { tonic: 'D', mode: 'major' },
+    } as const;
+    expect(roman.prompt('theory.function', form)).toBe(
+      'Periode oder Satz? Such die Wiederholung. (D-Dur)',
+    );
+    expect(roman.choice('theory.function', 'period', form)).toBe('Periode');
+    expect(roman.solution('theory.function', form)).toMatch(/^Satz: Takt 3–4/);
+    expect(roman.item('tfunc:form:period')).toBe('Periode erkennen');
 
     const scale: TheoryScaleQuestion = {
       ...theoryScale.example('tscale:lokrisch'),

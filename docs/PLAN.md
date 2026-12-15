@@ -630,17 +630,19 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 ### Phase 8 – Kurs „Melodiediktat“, Musiklehre komplett
 
-- [ ] Melodie-Generator mit Harmonie-Gerüst und Regeln (Tests über viele Seeds)
-- [ ] Notationseingabe: Notenwert-Palette, Tonhöhe über Klaviatur oder Notenlinien, Vorzeichen, Punktierung, Pausen, Haltebögen, Rückgängig, Live-Vorschau mit VexFlow
-- [ ] Ablauf: Kadenz + Anfangston → Melodie (Wiederholungen einstellbar) → Eingabe → Auswertung
-- [ ] Auswertung Ton für Ton, Tonhöhe und Rhythmus getrennt, Alignment (gewichtete Levenshtein-Distanz) mit Tests
-- [ ] „Deine Version vs. Original“ nacheinander abspielbar
-- [ ] Varianten: nur Tonhöhe, nur Rhythmus, beides, Basslinie, zweistimmig
-- [ ] Kurs „Melodiediktat“ (16 Einheiten)
+- [x] Melodie-Generator mit Harmonie-Gerüst und Regeln (Tests über viele Seeds; 12 Kandidaten, D-088)
+- [x] Notationseingabe: Notenwert-Palette, Tonhöhe über die Klaviatur (statt Notenlinien, D-084) und die Tastatur, Vorzeichen mit Umdeuten (D-085), Punktierung, Pausen, Haltebögen, Rückgängig, Live-Vorschau mit VexFlow und Platzhaltern (D-086)
+- [x] Ablauf: Kadenz + Anfangston → Melodie (Wiederholungen frei, im Meilenstein begrenzt, D-087) → Eingabe → Auswertung
+- [x] Auswertung Ton für Ton, Tonhöhe und Rhythmus getrennt, Alignment (gewichtete Levenshtein-Distanz) mit Tests
+- [x] „Deine Version vs. Original“ nacheinander abspielbar
+- [x] Varianten: nur Tonhöhe, nur Rhythmus, beides, Basslinie, zweistimmig
+- [x] Kurs „Melodiediktat“ (16 Einheiten)
 - [x] `theory.interval`, `theory.key`, `theory.chord`, `theory.function`, `theory.scale` und Kurs „Musiklehre“ Einheiten 10–22, Notenbild mit Vorzeichen und Vorzeichnung (D-079 bis D-082)
-- [ ] Musiklehre-Einheit 22: Formfragen „Periode und Satz“ mit dem Melodie-Generator (D-083)
+- [x] Musiklehre-Einheit 22: Formfragen „Periode und Satz“ mit dem Melodie-Generator (D-083, D-089)
 
 **Zwischenstand 8a (15.12.2026):** Musiklehre mit Notenbild, Vorzeichen und Vorzeichnung. 1168 Unit-Tests (neu u. a. Vorzeichen-Regeln im Takt, Vorzeichnung von −7 bis +7, gespellte Intervalle, Quintenzirkel-Ablenker, Akkorde ohne Doppelvorzeichen, Stufen in Dur und Moll, Stimmführung der Kadenzen, Leitern über viele Seeds, Beschriftungen aller fünf Übungen, Vertragstest), 51 Audio-Tests, 88 E2E-Tests (je 44, neu: Springen-Test bis Einheit 22, Quintenzirkel, Kadenz-Lektion bis zum Ende, Jazz-Symbole; Notenlesen-Test ohne Zufall). Kurs „Musiklehre“: 22 Einheiten mit 134 Lektionen. Haupt-JS 132 KB gzip. Entscheidungen D-079 bis D-083.
+
+**Abnahme Phase 8 (15.12.2026):** Melodiediktat komplett, Musiklehre komplett. 1239 Unit-Tests (neu seit 8a u. a. Melodie-Generator mit Regeln über viele Seeds in Dur, Moll, mit Auftakt, Modulation und zwei Stimmen, Periode und Satz eindeutig, Vergleich mit gewichteter Levenshtein-Distanz und Teilpunkten, Eingabe-Logik mit Schreibweise je Tonart, Verlängern, Umdeuten und vorgegebenem Rhythmus, Platzhalter-Pausen, Zeilenumbruch nach Phrasen, Beschriftungen, Vertragstest für `melody.dictation`, Kurs-Vertragstest mit allen 16 Einheiten), 51 Audio-Tests, 90 E2E-Tests (je 45, neu: Springen-Test durch alle Diktat-Arten über die echte Noteneingabe, falscher Ton mit markierter Lösung). Kurse: „Melodiediktat“ 16 Einheiten mit 64 Lektionen, „Musiklehre“ 22 Einheiten mit 135 Lektionen. Behoben: Der Hinweis „offline verfügbar“ konnte auf dem Handy den Weiter-Knopf verdecken (D-090). Haupt-JS 134 KB gzip, Notenbild 476 KB gzip (nachgeladen). Entscheidungen D-084 bis D-090.
 
 ### Phase 9 – Mikrofon und Kurs „Singen“
 

@@ -56,6 +56,10 @@ export interface Score {
   end?: 'final' | 'single' | 'none';
   /** Tonart-Vorzeichnung: Anzahl Kreuze (positiv) oder Bs (negativ). */
   signature?: number;
+  /** Takte je Phrase: Zeilen brechen möglichst nach einer ganzen Phrase (z. B. 4). */
+  phrase?: number;
+  /** Takte vor der ersten Phrase, z. B. 1 für einen Auftakt. */
+  lead?: number;
 }
 
 /** Rhythmus als Notenbild auf einer Linie: Balken je Baustein, Taktangabe vorn. */

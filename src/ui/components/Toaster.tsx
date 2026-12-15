@@ -58,8 +58,11 @@ function ToastItem({ toast }: { toast: Toast }) {
   );
 }
 
-/** Ausgabebereich für Hinweise. Einmal im Layout einbinden. */
-export function Toaster() {
+/**
+ * Ausgabebereich für Hinweise. Einmal im Layout einbinden. `focus` (Lektion, ohne Tab-Leiste):
+ * Hinweise warten, bis die Lektion vorbei ist, damit sie keine Knöpfe verdecken.
+ */
+export function Toaster({ focus = false }: { focus?: boolean }) {
   const toasts = useToasts((s) => s.toasts);
   return (
     <div
@@ -69,9 +72,7 @@ export function Toaster() {
       className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-50 flex justify-center px-4 lg:inset-x-auto lg:right-6 lg:bottom-6 lg:px-0"
     >
       <ul className="flex w-full max-w-md flex-col gap-2">
-        {toasts.map((item) => (
-          <ToastItem key={item.id} toast={item} />
-        ))}
+        {focus ? null : toasts.map((item) => <ToastItem key={item.id} toast={item} />)}
       </ul>
     </div>
   );

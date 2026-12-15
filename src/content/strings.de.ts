@@ -1099,6 +1099,7 @@ export const de = {
       function: 'Welche Funktion hat dieser Akkord in {key}?',
       cadence: 'Welcher Schluss steht am Ende? ({key})',
       ext: 'Welche Funktion hat der mittlere Akkord? ({key})',
+      form: 'Periode oder Satz? Such die Wiederholung. ({key})',
       scale: 'Welche Tonleiter ist das?',
     },
     sizes: {
@@ -1132,6 +1133,7 @@ export const de = {
       sN: 'Neapolitaner (sN)',
       Dv: 'verkürzter Dominantseptakkord (Đ⁷)',
     },
+    forms: { period: 'Periode', sentence: 'Satz' },
     modes: { major: 'Dur', minor: 'Moll' },
     steps: { half: 'H', whole: 'G', augmented: '1½' },
     semitones: '{count} Halbtöne',
@@ -1150,6 +1152,10 @@ export const de = {
       cadence: '{type}: {chords}',
       ext: '{type}: {chord} in {key}',
       scale: '{name} auf {tonic}: {pattern}',
+      period:
+        'Periode: Takt 5–6 wiederholen Takt 1–2. Der Vordersatz (Takt 1–4) endet offen, der Nachsatz (Takt 5–8) schließt auf der Tonika.',
+      sentence:
+        'Satz: Takt 3–4 wiederholen Takt 1–2 (Basis), danach spinnen Takt 5–8 den Gedanken bis zum Schluss fort.',
     },
     below: 'tiefer',
     above: 'höher',
@@ -1167,6 +1173,7 @@ export const de = {
       degree: '{label} in {mode}',
       function: '{label} in {mode}',
       scale: '{name} im Notenbild',
+      form: '{form} erkennen',
     },
   },
   practice: {
