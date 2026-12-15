@@ -79,6 +79,7 @@ import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
 import { createByEarLabels } from './labels-by-ear';
 import { createMelodyLabels } from './labels-melody';
+import { createPolyLabels } from './labels-poly';
 import { createSingLabels } from './labels-sing';
 import { createRhythmLabels } from './labels-rhythm';
 import { createTheoryLabels } from './labels-theory';
@@ -237,6 +238,7 @@ export function createLabeler(
     degreeName(id, { context: mode, frame: 'cadence', tonic, cadence: null }),
   );
   const byEar = createByEarLabels(names, { chordList, templateLabel });
+  const poly = createPolyLabels(names);
 
   const item = (key: ItemKey): string => {
     const rhythmItem =
@@ -244,7 +246,8 @@ export function createLabeler(
       theory.item(key) ??
       melodyLabels.item(key) ??
       singLabels.item(key) ??
-      byEar.item(key);
+      byEar.item(key) ??
+      poly.item(key);
     if (rhythmItem !== null) return rhythmItem;
     const hdeg = parseChordDegreeItem(key);
     if (hdeg)
@@ -390,7 +393,10 @@ export function createLabeler(
   };
 
   const choice = (exercise: ExerciseId, value: string, q?: BaseQuestion): string => {
-    const rhythmChoice = rhythm.choice(exercise, value, q) ?? theory.choice(exercise, value, q);
+    const rhythmChoice =
+      rhythm.choice(exercise, value, q) ??
+      theory.choice(exercise, value, q) ??
+      poly.choice(exercise, value);
     if (rhythmChoice !== null) return rhythmChoice;
     switch (exercise) {
       case 'harmony.chordDegree':
@@ -453,7 +459,8 @@ export function createLabeler(
       theory.solution(exercise, q) ??
       melodyLabels.solution(exercise, q) ??
       singLabels.solution(exercise, q) ??
-      byEar.solution(exercise, q);
+      byEar.solution(exercise, q) ??
+      poly.solution(exercise, q);
     if (rhythmSolution !== null) return rhythmSolution;
     switch (exercise) {
       case 'interval.identify': {
@@ -717,7 +724,8 @@ export function createLabeler(
       theory.prompt(exercise, q) ??
       melodyLabels.prompt(exercise, q) ??
       singLabels.prompt(exercise, q) ??
-      byEar.prompt(exercise, q);
+      byEar.prompt(exercise, q) ??
+      poly.prompt(exercise, q);
     if (rhythmPrompt !== null) return rhythmPrompt;
     switch (exercise) {
       case 'interval.identify':

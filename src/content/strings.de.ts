@@ -1393,6 +1393,55 @@ export const de = {
       hands: 'Rechts: {melody} · Links: {bass}',
     },
   },
+  polyQ: {
+    items: {
+      count: '{count} Töne',
+      motionseq: 'Zweistimmiger Satz ({count} Bewegungen)',
+    },
+    motions: {
+      parallel: 'Parallel',
+      contrary: 'Gegenläufig',
+      oblique: 'Seitwärts',
+    },
+    motionNames: {
+      parallel: 'Parallelbewegung',
+      contrary: 'Gegenbewegung',
+      oblique: 'Seitenbewegung',
+    },
+    parts: {
+      s: 'Sopran',
+      a: 'Alt',
+      t: 'Tenor',
+      b: 'Bass',
+    },
+    partItem: '{part} bewegt sich',
+    middle: {
+      up: 'Hinauf',
+      same: 'Bleibt liegen',
+      down: 'Hinunter',
+    },
+    middleItem: {
+      up: 'Mittelstimme geht hinauf',
+      same: 'Mittelstimme bleibt liegen',
+      down: 'Mittelstimme geht hinunter',
+    },
+    prompts: {
+      count: 'Wie viele verschiedene Töne klingen?',
+      motion: 'Wie bewegen sich die beiden Stimmen?',
+      motionseq: 'Wie bewegen sich die beiden Stimmen? Benenne jede Bewegung der Reihe nach.',
+      whichVoice: 'Welche Stimme bewegt sich?',
+      whichOuter: 'Welche Außenstimme bewegt sich: Sopran oder Bass?',
+      middle: 'Wohin geht die Mittelstimme?',
+    },
+    solutions: {
+      count: '{count} Töne: {notes}',
+      motion: '{motion}: unten {lower}, oben {upper}',
+      motionseq: '{motions} (unten {lower}, oben {upper})',
+      part: '{part}: {from} → {to}',
+      partInner: '{part}: {from} → {to}. Dazu bewegt sich der {inner}: {innerFrom} → {innerTo}',
+      middle: '{direction}: {from} → {to}',
+    },
+  },
   singQ: {
     items: {
       matchOne: 'Einen Ton nachsingen',

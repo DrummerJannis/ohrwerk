@@ -672,7 +672,7 @@ export function QuestionView({
           expected={result && Array.isArray(solution) ? (solution as string[]) : null}
           labelOf={(value) => labeler.choice(exercise, value, q)}
           unit={
-            exercise === 'interval.chain'
+            exercise === 'interval.chain' || exercise === 'poly.motion'
               ? 'step'
               : exercise === 'harmony.dictation'
                 ? 'chord'

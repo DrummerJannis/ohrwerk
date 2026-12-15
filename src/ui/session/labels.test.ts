@@ -25,6 +25,10 @@ import { intervalSing, singInterval } from '@/exercises/sing/interval';
 import { singMatch } from '@/exercises/sing/match';
 import { singScaleTriad, type ScaleTriadQuestion } from '@/exercises/sing/scale-triad';
 import { singLowerVoice, singSightReading } from '@/exercises/sing/sight-reading';
+import { polyCount } from '@/exercises/poly/count';
+import { polyMiddleVoice } from '@/exercises/poly/middle-voice';
+import { polyMotion } from '@/exercises/poly/motion';
+import { polyWhichVoice } from '@/exercises/poly/which-voice';
 import {
   chordSymbol,
   intervalLabel,
@@ -405,6 +409,51 @@ describe('Harmonik-Beschriftungen', () => {
     expect(roman.solution('sing.sightReading', sight)).toContain(' | ');
     expect(roman.prompt('sing.lowerVoice', singLowerVoice.example('slv:2'))).toMatch(
       /^Sing die Unterstimme/,
+    );
+  });
+});
+
+describe('Beschriftungen mehrstimmiges Hören', () => {
+  it('benennt alle Karten, Antworten, Fragen und Lösungen', () => {
+    for (const logic of [polyCount, polyMotion, polyWhichVoice, polyMiddleVoice]) {
+      for (const item of logic.allItems()) {
+        expect(roman.item(item)).not.toBe(item);
+        const q = logic.example(item);
+        expect(roman.prompt(logic.id, q)).not.toBe('');
+        expect(roman.solution(logic.id, q)).not.toBe('');
+      }
+    }
+    expect(roman.item('count:4')).toBe('4 Töne');
+    expect(roman.choice('poly.count', 'count:3')).toBe('3 Töne');
+    expect(roman.item('motion:contrary')).toBe('Gegenbewegung');
+    expect(roman.choice('poly.motion', 'motion:oblique')).toBe('Seitwärts');
+    expect(roman.item('voice:t')).toBe('Tenor bewegt sich');
+    expect(roman.choice('poly.whichVoice', 'voice:s')).toBe('Sopran');
+    expect(roman.choice('poly.middleVoice', 'middle:same')).toBe('Bleibt liegen');
+  });
+
+  it('zeigt die Töne in der Lösung', () => {
+    expect(roman.solution('poly.count', polyCount.example('count:3'))).toBe('3 Töne: c¹ e¹ g¹');
+    expect(roman.solution('poly.motion', polyMotion.example('motion:contrary'))).toBe(
+      'Gegenbewegung: unten c¹ → h, oben e¹ → g¹',
+    );
+    const seq = polyMotion.example('motionseq:2');
+    expect(roman.prompt('poly.motion', seq)).toMatch(/jede Bewegung/);
+    expect(roman.solution('poly.motion', seq)).toBe(
+      'Gegenläufig – Parallel (unten c¹ → h → c¹, oben e¹ → g¹ → a¹)',
+    );
+    expect(roman.answer('poly.motion', seq, ['motion:contrary', 'motion:oblique'])).toBe(
+      'Gegenläufig – Seitwärts',
+    );
+    expect(roman.solution('poly.whichVoice', polyWhichVoice.example('voice:a'))).toBe(
+      'Alt: c¹ → d¹',
+    );
+    const outer = { ...polyWhichVoice.example('voice:s'), inner: 't' as const };
+    expect(roman.prompt('poly.whichVoice', outer)).toBe(
+      'Welche Außenstimme bewegt sich: Sopran oder Bass?',
+    );
+    expect(roman.solution('poly.middleVoice', polyMiddleVoice.example('middle:down'))).toBe(
+      'Hinunter: e¹ → d¹',
     );
   });
 });

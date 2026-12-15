@@ -48,6 +48,10 @@ import { intervalSing, singInterval } from './sing/interval';
 import { singMatch } from './sing/match';
 import { singScaleTriad } from './sing/scale-triad';
 import { singLowerVoice, singSightReading } from './sing/sight-reading';
+import { polyCount } from './poly/count';
+import { polyMiddleVoice } from './poly/middle-voice';
+import { polyMotion } from './poly/motion';
+import { polyWhichVoice } from './poly/which-voice';
 
 /** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
 const EXERCISES: readonly AnyExercise[] = [
@@ -104,6 +108,10 @@ const EXERCISES: readonly AnyExercise[] = [
   chordSingTones,
   singSightReading,
   singLowerVoice,
+  polyCount,
+  polyMotion,
+  polyWhichVoice,
+  polyMiddleVoice,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

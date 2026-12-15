@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
 import { createSession, type SessionSpec } from '@/exercises/runner/session';
-import { buildLessons, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
+import { buildLessons, INTRO_GROUP, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
 import type { LessonSpec } from '@/learning/courses/types';
 import { answerModeOf } from '@/exercises/types';
 import { COURSES } from './index';
@@ -88,8 +88,11 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
       expect(lessons.at(-1)?.passAt).toBe(unit.passAt?.milestone ?? 0.85);
       expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
       if (unit.kind === 'standard') {
-        const extra = unit.newItems.length >= LARGE_UNIT ? 2 : 0;
-        expect(lessons).toHaveLength(6 + extra);
+        // Kennenlernen je Gruppe, Üben (große Einheiten zweimal), Variieren, Mischen, Tempo, Meilenstein.
+        const large = unit.newItems.length >= LARGE_UNIT;
+        const groups =
+          unit.introGroups?.length ?? (large ? Math.ceil(unit.newItems.length / INTRO_GROUP) : 1);
+        expect(lessons).toHaveLength(groups + (large ? 2 : 1) + 4);
       }
       if (unit.kind === 'review') {
         expect(lessons.filter((l) => l.kind === 'mix')).toHaveLength(3);
@@ -549,5 +552,46 @@ describe('Kurs aus Phase 9: Singen', () => {
     for (const id of ['sing.interval', 'sing.sightReading', 'sing.lowerVoice']) {
       for (const item of exerciseLogic(id).allItems()) expect(items.has(item), item).toBe(true);
     }
+  });
+});
+
+describe('Kurs aus Phase 11: Mehrstimmiges Hören', () => {
+  const course = COURSES.find((c) => c.id === 'polyphony');
+  const units = course?.units ?? [];
+
+  it('7 Einheiten aus KURSE.md 3.13, ein Zusatzkurs', () => {
+    expect(course?.core).toBe(false);
+    expect(units.map((u) => [u.title, u.section, u.exercise])).toEqual([
+      ['Wie viele Töne? (2–3)', 3, 'poly.count'],
+      ['Wie bewegen sich die Stimmen?', 3, 'poly.motion'],
+      ['Wie viele Töne? (4–6)', 4, 'poly.count'],
+      ['Welche Stimme bewegt sich?', 4, 'poly.whichVoice'],
+      ['Die Mittelstimme', 4, 'poly.middleVoice'],
+      ['Außenstimmen im Satz', 5, 'poly.whichVoice'],
+      ['Zweistimmige Sätze', 5, 'poly.motion'],
+    ]);
+    const items = new Set(units.flatMap((u) => u.newItems));
+    for (const id of ['poly.count', 'poly.motion', 'poly.whichVoice', 'poly.middleVoice']) {
+      for (const item of exerciseLogic(id).allItems()) expect(items.has(item), item).toBe(true);
+    }
+  });
+
+  it('„Außenstimmen im Satz“ fragt nur Sopran und Bass, mit bewegter Mittelstimme', () => {
+    const index = units.findIndex((u) => u.slug === 'aussenstimmen');
+    for (const lesson of buildLessons(units, index, exerciseLogic)) {
+      expect([...lesson.items].sort()).toEqual(['voice:b', 'voice:s']);
+      expect(lesson.params?.inner).toBe('move');
+    }
+  });
+
+  it('„Welche Stimme“ stellt zuerst die Außen-, dann die Mittelstimmen vor', () => {
+    const index = units.findIndex((u) => u.slug === 'welche-stimme');
+    const intro = buildLessons(units, index, exerciseLogic).filter((l) => l.kind === 'intro');
+    expect(intro).toHaveLength(2);
+    expect(intro.map((l) => [...l.items].sort())).toEqual([
+      ['voice:b', 'voice:s'],
+      ['voice:a', 'voice:t'],
+    ]);
+    expect(intro.every((l) => l.hearing.length > 0)).toBe(true);
   });
 });
