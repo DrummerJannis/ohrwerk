@@ -124,7 +124,7 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
 });
 
 describe('Kurse aus Phase 4', () => {
-  it('Tonhöhe, Absolutes Gehör und Musiklehre (Einheiten 1–9, Phase 4 und 7)', () => {
+  it('Tonhöhe, Absolutes Gehör und Musiklehre (alle 22 Einheiten, Phase 4, 7 und 8)', () => {
     const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
     expect(titles('pitch')).toHaveLength(10);
     expect(titles('absolute')).toHaveLength(12);
@@ -138,7 +138,29 @@ describe('Kurse aus Phase 4', () => {
       'Die Durtonleiter',
       'Bassschlüssel',
       'Hilfslinien und Oktaven',
+      'Intervalle bestimmen',
+      'Rein, groß, klein',
+      'Quintenzirkel',
+      'Moll und Paralleltonarten',
+      'Dreiklänge bauen',
+      'Stufen und Funktionen',
+      'Übermäßig und vermindert',
+      'Umkehrungen und Generalbass',
+      'Septakkorde und Akkordsymbole',
+      'Kadenzen und Schlüsse',
+      'Modi und Skalen',
+      'Jazz-Symbole und Optionstöne',
+      'Erweiterte Funktionstheorie',
     ]);
+    const theory = COURSES.find((c) => c.id === 'theory')?.units ?? [];
+    // Abschnitte wie in KURSE.md 3.4.
+    expect(theory.map((u) => u.section)).toEqual([
+      1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
+    ]);
+    // Phase 8: fünf Wissensübungen mit Notenbild.
+    expect(new Set(theory.slice(9).map((u) => u.exercise))).toEqual(
+      new Set(['theory.interval', 'theory.key', 'theory.chord', 'theory.function', 'theory.scale']),
+    );
     expect(COURSES.find((c) => c.id === 'absolute')?.core).toBe(false);
   });
 

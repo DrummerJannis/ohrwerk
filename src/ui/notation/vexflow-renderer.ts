@@ -13,6 +13,8 @@ import {
   Voice,
 } from 'vexflow/bravura';
 import type { Score, ScoreBar, ScoreNote } from '@/theory/notation';
+import { parseNote } from '@/theory/pitch';
+import { accidentalMarks, signatureKeyName, type AccidentalMark } from '@/theory/spelling';
 
 /** Wird lazy geladen: VexFlow mit eingebetteter Bravura-Schrift (SIL OFL) ist groß. */
 
@@ -56,12 +58,35 @@ interface BuiltNote {
   line: number;
 }
 
-function buildNote(note: ScoreNote, score: Score, colors: ScoreColors): StaveNote {
+/** Gespellter Ton → VexFlow-Schlüssel, z. B. 'Eb4' → 'eb/4', 'F##3' → 'f##/3'. */
+export function vexKeyOf(name: string): string {
+  const note = parseNote(name);
+  const accidental = note.alt > 0 ? '#'.repeat(note.alt) : 'b'.repeat(-note.alt);
+  return `${note.letter.toLowerCase()}${accidental}/${String(note.oct)}`;
+}
+
+/** Versetzungszeichen je Note eines Takts (gespellte Noten nach Vorzeichnung, sonst Kreuze). */
+function barMarks(bar: ScoreBar, signature: number): (AccidentalMark | null)[][] {
+  const spelled = bar.notes.map((n) => (n.rest ? [] : (n.names ?? [])));
+  const marks = accidentalMarks(spelled, signature);
+  return bar.notes.map((n, i) =>
+    n.names && !n.rest ? (marks[i] ?? []) : n.pitches.map((p) => (vexKey(p).sharp ? '#' : null)),
+  );
+}
+
+function buildNote(
+  note: ScoreNote,
+  score: Score,
+  colors: ScoreColors,
+  marks: readonly (AccidentalMark | null)[],
+): StaveNote {
   const rhythm = score.clef === 'rhythm';
   const keys =
     rhythm || note.rest || note.pitches.length === 0
       ? [score.clef === 'bass' ? 'd/3' : 'b/4']
-      : note.pitches.map((p) => vexKey(p).key);
+      : note.names
+        ? note.names.map(vexKeyOf)
+        : note.pitches.map((p) => vexKey(p).key);
   const struct: ConstructorParameters<typeof StaveNote>[0] = {
     keys,
     duration: `${DURATION[note.value] ?? 'q'}${note.rest ? 'r' : ''}`,
@@ -72,8 +97,8 @@ function buildNote(note: ScoreNote, score: Score, colors: ScoreColors): StaveNot
   else struct.autoStem = true;
   const vf = new StaveNote(struct);
   if (!rhythm && !note.rest) {
-    note.pitches.forEach((p, i) => {
-      if (vexKey(p).sharp) vf.addModifier(new Accidental('#'), i);
+    marks.forEach((mark, i) => {
+      if (mark) vf.addModifier(new Accidental(mark), i);
     });
   }
   if (note.dots > 0) Dot.buildAndAttach([vf], { all: true });
@@ -86,7 +111,12 @@ function buildNote(note: ScoreNote, score: Score, colors: ScoreColors): StaveNot
 /** Mindestbreite eines Takts in Pixeln (für Zeilenumbrüche). */
 function barMinWidth(bar: ScoreBar): number {
   const weight = bar.notes.reduce(
-    (sum, n) => sum + (n.value >= 16 ? 17 : n.value >= 8 ? 21 : 27) + (n.dots ? 6 : 0),
+    (sum, n) =>
+      sum +
+      (n.value >= 16 ? 17 : n.value >= 8 ? 21 : 27) +
+      (n.dots ? 6 : 0) +
+      // Versetzungszeichen brauchen Platz (bei Akkorden versetzt nebeneinander).
+      Math.min(3, (n.names ?? []).filter((name) => parseNote(name).alt !== 0).length) * 9,
     0,
   );
   return Math.max(70, weight + 24);
@@ -109,7 +139,10 @@ export function renderScore(
   const width = physicalWidth / scale;
   const rhythm = score.clef === 'rhythm';
   const lineHeight = rhythm ? 84 : 120;
-  const firstExtra = (rhythm ? 0 : 40) + (score.time ? 34 : 0) + 12;
+  const signature = score.signature ?? 0;
+  const signatureWidth = signature === 0 ? 0 : Math.abs(signature) * 10 + 8;
+  const lineStart = (rhythm ? 0 : 40) + signatureWidth;
+  const firstExtra = lineStart + (score.time ? 34 : 0) + 12;
   const usable = Math.max(120, width - 2);
 
   // Takte auf Zeilen verteilen.
@@ -121,7 +154,7 @@ export function renderScore(
     if (current.length > 0 && used + need > usable) {
       lines.push(current);
       current = [];
-      used = rhythm ? 0 : 40;
+      used = lineStart;
     }
     current.push(bar);
     used += need;
@@ -141,7 +174,7 @@ export function renderScore(
   let barIndex = 0;
 
   lines.forEach((lineBars, lineIndex) => {
-    const extra = (lineIndex === 0 ? firstExtra : rhythm ? 0 : 40) + 10;
+    const extra = (lineIndex === 0 ? firstExtra : lineStart) + 10;
     const mins = lineBars.map(barMinWidth);
     const total = mins.reduce((a, b) => a + b, 0);
     const lastLine = lineIndex === lines.length - 1;
@@ -163,6 +196,7 @@ export function renderScore(
         ]);
       }
       if (isFirst && !rhythm) stave.addClef(score.clef);
+      if (isFirst && !rhythm && signature !== 0) stave.addKeySignature(signatureKeyName(signature));
       if (isFirst && lineIndex === 0 && score.time) stave.addTimeSignature(score.time);
       const isLast = barIndex === score.bars.length - 1;
       if (isLast) {
@@ -179,7 +213,8 @@ export function renderScore(
       stave.setStyle({ fillStyle: colors.fg, strokeStyle: colors.fg });
       stave.setContext(context).draw();
 
-      const notes = bar.notes.map((n) => buildNote(n, score, colors));
+      const marks = barMarks(bar, signature);
+      const notes = bar.notes.map((n, k) => buildNote(n, score, colors, marks[k] ?? []));
       bar.notes.forEach((n, k) => {
         const vf = notes[k];
         if (vf) built.push({ source: n, vf, line: lineIndex });
@@ -220,11 +255,14 @@ export function renderScore(
         );
       }
 
-      const voice = new Voice({ numBeats: 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
-      voice.addTickables(notes);
-      const available = Math.max(20, stave.getNoteEndX() - stave.getNoteStartX() - 14);
-      new Formatter().joinVoices([voice]).format([voice], available);
-      voice.draw(context, stave);
+      // Leerer Takt (z. B. nur die Vorzeichnung): nichts zu setzen.
+      if (notes.length > 0) {
+        const voice = new Voice({ numBeats: 4, beatValue: 4 }).setMode(Voice.Mode.SOFT);
+        voice.addTickables(notes);
+        const available = Math.max(20, stave.getNoteEndX() - stave.getNoteStartX() - 14);
+        new Formatter().joinVoices([voice]).format([voice], available);
+        voice.draw(context, stave);
+      }
       x += w;
       barIndex += 1;
     });

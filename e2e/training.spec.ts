@@ -2,7 +2,6 @@ import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
-  answerCurrent,
   answerWrong,
   scheduleSpaceTaps,
   skipHearing,
@@ -385,18 +384,66 @@ test.describe('Neue Kurse', () => {
     await unit.getByRole('link', { name: 'Springen' }).click();
     await unlockAudio(page);
     await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
-    // Der Test mischt alle Übungen der Einheiten davor (zufällige Reihenfolge, 20 Fragen):
-    // bis zum ersten Notenbild beantworten, höchstens bis zur letzten Frage.
+    // Der Test mischt alle Übungen der Einheiten davor zufällig – ob ein Notenbild darunter ist,
+    // ist Zufall. Deshalb danach gezielt eine Lektion im Bassschlüssel öffnen.
+    await answerAllCorrectly(page);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    await page.goto('./#/lernen/theory/bassschluessel/1');
+    await skipHearing(page);
     const image = page.getByRole('img', { name: 'Notenbild zur Frage' });
-    for (let i = 0; i < 19; i++) {
-      await page.locator('[data-solution]').waitFor();
-      if (await image.isVisible()) break;
-      await answerCurrent(page);
-    }
     await expect(image.locator('svg')).toBeVisible();
     await expectNoA11yViolations(page);
     await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText(/^(Bestanden|Geschafft)$/);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Musiklehre: Vorzeichen, Kadenzen und Jazz-Symbole nach dem Springen-Test', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(240_000);
+    // Springen bis vor „Erweiterte Funktionen“: Intervalle, Quintenzirkel, Akkorde, Stufen, Skalen.
+    await page.goto('./#/lernen/theory');
+    const unit = page.locator('li', { has: page.getByText('Einheit 22 ·') }).first();
+    await unit.locator('summary').click();
+    await unit.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await answerAllCorrectly(page, 60);
     await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    const image = page.getByRole('img', { name: 'Notenbild zur Frage' });
+    // Quintenzirkel: nur die Vorzeichnung im Notenbild, die Lösung nennt die Vorzeichen.
+    await page.goto('./#/lernen/theory/quintenzirkel/1');
+    await skipHearing(page);
+    await expect(page.getByText('Welche Dur-Tonart hat diese Vorzeichen?')).toBeVisible();
+    await expect(image.locator('svg')).toBeVisible();
+    await page.locator('button[data-value]:not([data-correct])').first().click();
+    await expect(
+      page.getByText(/^Richtig war: [A-H][a-z]*-Dur: (keine Vorzeichen|\d (Kreuz|Kreuze|B) \()/),
+    ).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Kadenzen: vier Akkorde in einem Takt, die Lösung nennt die Akkordfolge.
+    await page.goto('./#/lernen/theory/kadenzen-schluesse/1');
+    await skipHearing(page);
+    await expect(page.getByText(/^Welcher Schluss steht am Ende\? \(/)).toBeVisible();
+    await expect(image.locator('svg')).toBeVisible();
+    await page.locator('button[data-value]:not([data-correct])').first().click();
+    await expect(page.getByText(/^Richtig war: \S+schluss \(.+\): \S+( – \S+)+$/)).toBeVisible();
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toHaveText(/^(Bestanden|Geschafft)$/);
+
+    // Jazz-Symbole: Optionstöne mit Vorzeichen, Lösung mit allen Tönen.
+    await page.goto('./#/lernen/theory/jazz-symbole/1');
+    await skipHearing(page);
+    await expect(page.getByText('Welches Akkordsymbol passt?')).toBeVisible();
+    await expect(image.locator('svg')).toBeVisible();
+    await page.locator('button[data-value]:not([data-correct])').first().click();
+    await expect(page.getByText(/^Richtig war: \S+: \S+( – \S+){4,}/)).toBeVisible();
+    await expectNoA11yViolations(page);
     expect(consoleErrors).toEqual([]);
   });
 

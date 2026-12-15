@@ -406,3 +406,35 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 **Entscheidung:** `rhythm.subdivision`: ein Takt Klick, dann zwei Takte eine gleichmäßige Kette von 2 bis 7 Holzblock-Schlägen je Klick (erster betont). Das Tempo sinkt mit der Unterteilung, höchstens acht Noten pro Sekunde. `rhythm.swing`: Becken in Achteln, Bassdrum und Snare, Walking Bass und eine Klavierlinie in Pentatonik. Die erste Achtel bekommt 50 % (gerade), 58 % (leichter Swing), zwei Drittel (Triolen-Swing) oder 75 % (hart) des Schlags. `rhythm.polyrhythm`: oben Holzblock mit `a` Schlägen, unten ein tiefer Ton mit `b` Schlägen je Durchgang (3:2, 4:3, 5:4, 5:3, 7:4), die erste Zahl gehört immer zur hohen Stimme. Erkennen als Auswahl, mit `input: 'tap'` mit zwei Händen: links (F, linke Fläche) die tiefe, rechts (J, rechte Fläche) die hohe Stimme. Einzähler ist ein Durchgang mit beiden Stimmen, danach klickt nur die Eins, getappt werden drei Durchgänge und die Schluss-Eins. Bestanden, wenn jede Hand mindestens 85 % trifft und höchstens einen Tipp zu viel hat. „Deine Antwort“ spielt in allen drei Übungen dieselbe Musik in der gewählten Unterteilung, dem gewählten Gefühl bzw. Verhältnis.
 **Begründung:** Gleichmäßige Ketten trennen das Zählen vom Rhythmuslesen. Swing klingt in einem Ensemble am deutlichsten. Bei Polyrhythmen ist die Zuordnung „Zahl vorn = hoch = rechte Hand“ die übliche Lehrweise am Schlagzeug.
+
+### D-079 · 15.12.2026 · Notenbild mit Vorzeichen
+
+**Entscheidung:** Noten im Notenbild können gespellt sein (`names`: Tonnamen mit Buchstabe, z. B. „Fis4“ ≠ „Ges4“), nicht nur MIDI-Zahlen. Vorzeichen setzt Ohrwerk nach der üblichen Regel: Die Vorzeichnung gilt immer, ein Vorzeichen vor der Note gilt bis zum Taktende für denselben Buchstaben in derselben Oktave, ein Auflösungszeichen hebt beides auf. Ungespellte Noten (Rhythmus, Notenlesen) bekommen wie bisher Kreuze. Die Vorzeichnung steht am Anfang jeder Zeile. Der Schlüssel richtet sich nach der mittleren Tonhöhe (ab h: Violinschlüssel).
+**Begründung:** Musiklehre braucht die genaue Schreibweise: Übermäßige Quarte und verminderte Quinte klingen gleich, sehen aber verschieden aus. Mit MIDI-Zahlen allein ginge das verloren.
+
+### D-080 · 15.12.2026 · Musiklehre-Übungen mit Notenbild
+
+**Entscheidung:** Fünf neue Übungen, alle mit Auswahl-Antworten und ohne Hörphase. Ton gibt es nur auf Wunsch, denn hier wird gelesen, nicht gehört.
+- `theory.interval`: Größe zählen (Stammtöne), genau benennen, oder einen Ton bilden. Beim Bilden stehen vier Schreibweisen zur Wahl (z. B. D, Dis, Disis, Des).
+- `theory.key`: Dur- und Moll-Tonart an der Vorzeichnung erkennen, Vorzeichen zählen, Parallelen. Die Ablenker sind Nachbarn im Quintenzirkel, bei Parallelen zusätzlich die gleichnamige Tonart.
+- `theory.chord`: Klangart bestimmen, Töne bilden, Symbol lesen, Umkehrungen mit Generalbass-Bezifferung. Dreiklänge meiden Fes, Ces, Eis und His, Optionstöne (9, 13, ♭9, ♯9, ♯11, ♭13, alt) liegen zwischen a und e¹.
+- `theory.function`: Stufen und Funktionen (in Moll mit Dur-Dominante und vii° auf dem Leitton), vier Schlussarten, DD, (D), sN und Đ⁷ als mittlerer Akkord.
+- `theory.scale`: zwölf Leitern als ganze Noten ohne Vorzeichnung, höchstens ein Vorzeichen je Note und höchstens fünf alterierte Töne (kein Es-Phrygisch).
+
+In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkreuze gibt es nur als Ablenker. Die Lösung nennt immer die Töne mit Namen.
+**Begründung:** So bleibt die Aufgabe beim Lesen und Denken, nicht bei seltenen Schreibweisen. Die Ablenker sind die typischen Fehler: falsche Seite des Quintenzirkels, gleichnamig statt parallel, gleicher Buchstabe mit falschem Vorzeichen.
+
+### D-081 · 15.12.2026 · Akkordfolgen im Notenbild
+
+**Entscheidung:** Kadenzen und Funktionsfolgen stehen im Violinschlüssel in enger Lage, alle Akkorde in einem Takt als ganze Noten. Der erste Akkord steht in Grundstellung um d¹, danach bewegt sich jede Stimme so wenig wie möglich (Lage zwischen a und a²). Der Bass klingt nur (E bis e), er steht nicht im Notenbild.
+**Begründung:** Ein einzelnes System mit enger Lage ist für Anfänger lesbar. Der vierstimmige Satz mit Bass kommt im Polyphonie-Kurs.
+
+### D-082 · 15.12.2026 · Antwortknöpfe ohne Umbruch im Wort
+
+**Entscheidung:** Hat eine Beschriftung ein Wort ab 9 Zeichen („phrygisch“, „übermäßige“), stehen höchstens 2 bis 4 Knöpfe nebeneinander. Ab 12 Zeichen sind es wie bisher 2 bis 3. Tonfolgen wie „F – As – C“ und „auf V“ halten durch geschützte Leerzeichen zusammen.
+**Begründung:** Nach der Antwort braucht das Häkchen Platz im Knopf. Vorher brach „phrygisch“ dadurch mitten im Wort um.
+
+### D-083 · 15.12.2026 · Periode und Satz kommen mit dem Melodiediktat
+
+**Entscheidung:** Musiklehre-Einheit 22 behandelt vorerst DD, (D), sN und Đ⁷. Die Formfragen zu Periode und Satz kommen in Phase 8b als zusätzliche Lektion am Ende der Einheit dazu, sobald der Melodie-Generator Vorder- und Nachsätze bauen kann.
+**Begründung:** Formfragen brauchen echte achttaktige Melodien. Eine angehängte Lektion ändert keine bestehenden Lektions-IDs.

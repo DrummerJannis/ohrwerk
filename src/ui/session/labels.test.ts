@@ -12,7 +12,12 @@ import { rhythmPolyrhythm } from '@/exercises/rhythm/polyrhythm';
 import { rhythmSwing } from '@/exercises/rhythm/swing';
 import { rhythmTempo } from '@/exercises/rhythm/tempo';
 import { rhythmTempoMemory } from '@/exercises/rhythm/tempo-memory';
+import { theoryChord, type TheoryChordQuestion } from '@/exercises/theory/chord';
+import { theoryFunction } from '@/exercises/theory/function';
+import { theoryInterval, type TheoryIntervalQuestion } from '@/exercises/theory/interval';
+import { theoryKey } from '@/exercises/theory/key';
 import { theoryRhythm } from '@/exercises/theory/rhythm';
+import { theoryScale, type TheoryScaleQuestion } from '@/exercises/theory/scale';
 import { theoryStaff } from '@/exercises/theory/staff';
 import {
   chordSymbol,
@@ -214,5 +219,86 @@ describe('Harmonik-Beschriftungen', () => {
     expect(roman.answer('rhythm.polyrhythm', tapPoly, perfect)).toBe(
       'Links 10 von 10, rechts 13 von 13 getroffen',
     );
+  });
+
+  it('Musiklehre mit Notenbild: Intervalle, Tonarten, Akkorde, Funktionen, Leitern', () => {
+    const base = theoryInterval.example('tint:name:2m');
+    const second: TheoryIntervalQuestion = { ...base, low: 'D3', high: 'Eb3' };
+    expect(roman.solution('theory.interval', second)).toBe('kleine Sekunde: d bis es, 1 Halbton');
+    const tritone: TheoryIntervalQuestion = { ...base, code: '4A', low: 'F4', high: 'B4' };
+    expect(roman.solution('theory.interval', tritone)).toBe(
+      'übermäßige Quarte: f¹ bis h¹, 6 Halbtöne',
+    );
+    expect(roman.choice('theory.interval', '5d', second)).toBe('verminderte Quinte');
+    expect(roman.item('tint:size:3')).toBe('Terz im Notenbild zählen');
+    const size: TheoryIntervalQuestion = {
+      ...base,
+      kind: 'size',
+      code: '3',
+      low: 'F4',
+      high: 'A4',
+    };
+    expect(roman.solution('theory.interval', size)).toBe('Terz: f¹ bis a¹ – 3 Stammtöne gezählt');
+    const build: TheoryIntervalQuestion = {
+      ...base,
+      kind: 'build',
+      code: '6M',
+      low: 'F4',
+      high: 'D5',
+      options: ['D##', 'D#', 'Db', 'D'],
+    };
+    expect(roman.prompt('theory.interval', build)).toBe(
+      'Welcher Ton liegt eine große Sexte über f¹?',
+    );
+    expect(roman.choice('theory.interval', 'D##', build)).toBe('Disis');
+    expect(roman.solution('theory.interval', build)).toBe('D: eine große Sexte über f¹');
+
+    const read = theoryKey.example('tkey:read:D');
+    expect(roman.solution('theory.key', read)).toBe('D-Dur: 2 Kreuze (Fis, Cis)');
+    expect(roman.solution('theory.key', theoryKey.example('tkey:read:C'))).toBe(
+      'C-Dur: keine Vorzeichen',
+    );
+    const count = theoryKey.example('tkey:count:Eb');
+    expect(roman.prompt('theory.key', count)).toBe('Wie viele Vorzeichen hat Es-Dur?');
+    expect(roman.solution('theory.key', count)).toBe('Es-Dur: 3 B (B, Es, As)');
+    expect(roman.solution('theory.key', theoryKey.example('tkey:relativeMajor:G'))).toBe(
+      'B-Dur ist die Parallele zu g-Moll: gleiche Vorzeichen, Grundton eine kleine Terz höher',
+    );
+    expect(roman.item('tkey:relative:A')).toBe('Parallele zu A-Dur');
+
+    const chord = theoryChord.example('tchord:build:dom7');
+    const d7: TheoryChordQuestion = {
+      ...chord,
+      root: 'D4',
+      notes: ['D4', 'F#4', 'A4', 'C5'],
+      options: ['D-F#-A-C', 'D-F-A-C', 'D-F#-A-C#', 'D-F-Ab-C'],
+    };
+    expect(roman.prompt('theory.chord', d7)).toBe('Welche Töne hat D7?');
+    // Geschützte Leerzeichen halten die Tonfolge im Antwortknopf zusammen.
+    expect(roman.choice('theory.chord', 'D-F#-A-C', d7)).toBe(
+      'D\u00a0–\u00a0Fis\u00a0–\u00a0A\u00a0–\u00a0C',
+    );
+    expect(roman.solution('theory.chord', d7)).toBe('D7: d¹ – fis¹ – a¹ – c² (Dominantseptakkord)');
+    const inv = theoryChord.example('tchord:inv:triad:1');
+    expect(roman.choice('theory.chord', 'triad:2', inv)).toBe('Quartsextakkord (6/4)');
+    expect(roman.solution('theory.chord', inv)).toMatch(/^Sextakkord \(6\): \S+ im Bass \(/);
+
+    const fn = theoryFunction.example('tfunc:function:minor:6');
+    expect(roman.prompt('theory.function', fn)).toBe(
+      'Welche Funktion hat dieser Akkord in g-Moll?',
+    );
+    expect(roman.solution('theory.function', fn)).toBe('sP: Es auf der 6. Stufe von g-Moll');
+    expect(roman.item('tfunc:degree:major:5')).toBe('V in Dur');
+    const cadence = theoryFunction.example('tfunc:cadence:trug');
+    expect(roman.solution('theory.function', cadence)).toMatch(/^Trugschluss \(V–vi\): /);
+    expect(roman.choice('theory.function', 'plagal', cadence)).toBe('Plagalschluss (IV–I)');
+
+    const scale: TheoryScaleQuestion = {
+      ...theoryScale.example('tscale:lokrisch'),
+      notes: ['D4', 'Eb4', 'F4', 'G4', 'Ab4', 'Bb4', 'C5', 'D5'],
+    };
+    expect(roman.solution('theory.scale', scale)).toBe('lokrisch auf D: H–G–G–H–G–G–G');
+    expect(roman.choice('theory.scale', 'mollHarmonisch', scale)).toBe('harmonisches Moll');
+    expect(roman.item('tscale:blues')).toBe('Blues-Tonleiter im Notenbild');
   });
 });

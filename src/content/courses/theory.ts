@@ -2,10 +2,12 @@ import { BLACK_PCS, keysItem, WHITE_PCS } from '@/exercises/theory/keys';
 import { theoryRhythmItem } from '@/exercises/theory/rhythm';
 import { naturalsIn, staffItem } from '@/exercises/theory/staff';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { THEORY_NOTATION_UNITS } from './theory-notation';
 
 /**
  * Kurs „Musiklehre“ (KURSE.md, 3.4). Phase 4: die Einheiten an der Klaviatur (1–3 und 7);
- * Phase 7: Notenwerte, Takt, Violin- und Bassschlüssel, Hilfslinien (4–6, 8, 9); der Rest in Phase 8.
+ * Phase 7: Notenwerte, Takt, Violin- und Bassschlüssel, Hilfslinien (4–6, 8, 9); Phase 8: Intervalle,
+ * Tonarten, Akkorde, Funktionen und Tonleitern im Notenbild (10–22, `theory-notation.ts`).
  */
 const find = (pcs: readonly number[]) => pcs.map((pc) => keysItem('find', pc));
 const name = (pcs: readonly number[]) => pcs.map((pc) => keysItem('name', pc));
@@ -548,13 +550,14 @@ const UNITS: UnitDef[] = [
   },
   BASS_UNIT,
   OCTAVES_UNIT,
+  ...THEORY_NOTATION_UNITS,
 ];
 
 export const theoryCourse: CourseDef = {
   id: 'theory',
   title: 'Musiklehre',
   description:
-    'Das Wissen hinter dem Hören: Tasten, Notenwerte, Takt, Noten lesen und Tonleitern, später Tonarten und Akkorde. Jede Frage hat ein Hörbeispiel.',
+    'Das Wissen hinter dem Hören: Tasten, Notenwerte, Takt, Noten lesen, Intervalle, Tonarten, Akkorde und Funktionen bis zur Jazz-Harmonik. Jede Frage hat ein Hörbeispiel.',
   core: true,
   units: UNITS,
 };

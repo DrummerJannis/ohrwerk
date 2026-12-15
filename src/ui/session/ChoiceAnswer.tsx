@@ -19,12 +19,20 @@ export interface ChoiceAnswerProps {
   wide?: boolean;
 }
 
-/** Längstes Wort der Beschriftungen: lange Wörter („Subdominantparallele“) brauchen breitere Knöpfe. */
+/**
+ * Längstes Wort der Beschriftungen: lange Wörter („Subdominantparallele“) brauchen breitere
+ * Knöpfe. Getrennt wird nur an normalen Leerzeichen – geschützte Leerzeichen halten
+ * Tonfolgen wie „F – As – C“ zusammen.
+ */
 function longestWord(choices: readonly Choice[]): number {
-  return Math.max(0, ...choices.flatMap((c) => c.label.split(/\s+/).map((w) => w.length)));
+  return Math.max(0, ...choices.flatMap((c) => c.label.split(/[ \t\n]+/).map((w) => w.length)));
 }
 
-/** Ab dieser Wortlänge wird das Raster gröber, damit Wörter nicht mitten im Wort umbrechen. */
+/**
+ * Ab diesen Wortlängen wird das Raster gröber, damit Wörter nicht mitten im Wort umbrechen –
+ * auch nicht, wenn nach der Antwort das Häkchen im Knopf Platz braucht.
+ */
+const MEDIUM_WORD = 9;
 const LONG_WORD = 12;
 
 /** Antwortraster: Knöpfe mit Tastenkürzeln (1–0, Q–P). */
@@ -37,7 +45,7 @@ export function ChoiceAnswer({
   wide = false,
 }: ChoiceAnswerProps) {
   const answered = marks !== null;
-  const long = !wide && longestWord(choices) >= LONG_WORD;
+  const word = wide ? 0 : longestWord(choices);
   return (
     <div
       role="group"
@@ -46,9 +54,11 @@ export function ChoiceAnswer({
         'grid gap-2',
         wide
           ? 'grid-cols-2'
-          : long
+          : word >= LONG_WORD
             ? 'grid-cols-2 sm:grid-cols-3'
-            : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6',
+            : word >= MEDIUM_WORD
+              ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+              : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6',
       )}
     >
       {choices.map((choice, index) => {

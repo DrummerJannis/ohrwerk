@@ -1,3 +1,4 @@
+import { midiOf, type NoteName } from './pitch';
 import {
   cellNotes,
   meterDef,
@@ -30,6 +31,11 @@ export interface ScoreNote {
   beam: number | null;
   /** Hervorhebung nach der Antwort. */
   mark?: 'right' | 'wrong';
+  /**
+   * Schreibweise der Töne (parallel zu `pitches`), z. B. `['Eb4', 'G4']`. Ohne Angabe schreibt
+   * das Notenbild schwarze Tasten mit Kreuz.
+   */
+  names?: NoteName[];
 }
 
 export interface ScoreBar {
@@ -43,6 +49,8 @@ export interface Score {
   bars: ScoreBar[];
   /** Schlussstrich am Ende (Standard: ja). */
   end?: 'final' | 'single' | 'none';
+  /** Tonart-Vorzeichnung: Anzahl Kreuze (positiv) oder Bs (negativ). */
+  signature?: number;
 }
 
 /** Rhythmus als Notenbild auf einer Linie: Balken je Baustein, Taktangabe vorn. */
@@ -149,4 +157,56 @@ export function valueScore(value: NoteValue, dots: 0 | 1, rest: boolean): Score 
 /** Balken-Plätze eines Takts in Ticks (für Tests und die Bausteine-Eingabe). */
 export function slotTicks(meterId: string): number[] {
   return meterSlots(meterDef(meterId)).map((s) => SLOT_TICKS[s]);
+}
+
+/** Ein Notenzeichen mit gespellten Tönen (Einzelton oder Akkord). */
+export interface SpelledEvent {
+  names: readonly NoteName[];
+  value?: NoteValue;
+  dots?: 0 | 1;
+  mark?: 'right' | 'wrong';
+}
+
+/** Notenzeichen aus gespellten Tönen; ohne Töne eine Pause. */
+export function spelledNote(event: SpelledEvent): ScoreNote {
+  const names = [...event.names].sort((a, b) => midiOf(a) - midiOf(b));
+  const note: ScoreNote = {
+    pitches: names.map(midiOf),
+    names,
+    value: event.value ?? 1,
+    dots: event.dots ?? 0,
+    rest: names.length === 0,
+    tie: false,
+    tuplet: null,
+    tupletGroup: null,
+    beam: null,
+  };
+  if (event.mark) note.mark = event.mark;
+  return note;
+}
+
+/**
+ * Notenbild aus gespellten Tönen, Takt für Takt, mit Vorzeichnung. Für Musiklehre-Fragen
+ * (Intervalle, Akkorde, Tonleitern, Kadenzen) ohne Taktangabe.
+ */
+export function spelledScore(
+  clef: 'treble' | 'bass',
+  bars: readonly (readonly SpelledEvent[])[],
+  options: { signature?: number; time?: string | null; end?: Score['end'] } = {},
+): Score {
+  const score: Score = {
+    clef,
+    time: options.time ?? null,
+    end: options.end ?? 'single',
+    bars: bars.map((events) => ({ notes: events.map(spelledNote) })),
+  };
+  if (options.signature) score.signature = options.signature;
+  return score;
+}
+
+/** Passender Schlüssel: Violin, wenn die Töne im Mittel ab etwa h liegen, sonst Bass. */
+export function clefFor(names: readonly NoteName[]): 'treble' | 'bass' {
+  if (names.length === 0) return 'treble';
+  const mean = names.reduce((sum, n) => sum + midiOf(n), 0) / names.length;
+  return mean >= 59 ? 'treble' : 'bass';
 }

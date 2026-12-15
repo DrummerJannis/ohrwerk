@@ -637,7 +637,10 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 - [ ] „Deine Version vs. Original“ nacheinander abspielbar
 - [ ] Varianten: nur Tonhöhe, nur Rhythmus, beides, Basslinie, zweistimmig
 - [ ] Kurs „Melodiediktat“ (16 Einheiten)
-- [ ] `theory.interval`, `theory.key`, `theory.chord`, `theory.function`, `theory.scale` und Kurs „Musiklehre“ Einheiten 10–22
+- [x] `theory.interval`, `theory.key`, `theory.chord`, `theory.function`, `theory.scale` und Kurs „Musiklehre“ Einheiten 10–22, Notenbild mit Vorzeichen und Vorzeichnung (D-079 bis D-082)
+- [ ] Musiklehre-Einheit 22: Formfragen „Periode und Satz“ mit dem Melodie-Generator (D-083)
+
+**Zwischenstand 8a (15.12.2026):** Musiklehre mit Notenbild, Vorzeichen und Vorzeichnung. 1168 Unit-Tests (neu u. a. Vorzeichen-Regeln im Takt, Vorzeichnung von −7 bis +7, gespellte Intervalle, Quintenzirkel-Ablenker, Akkorde ohne Doppelvorzeichen, Stufen in Dur und Moll, Stimmführung der Kadenzen, Leitern über viele Seeds, Beschriftungen aller fünf Übungen, Vertragstest), 51 Audio-Tests, 88 E2E-Tests (je 44, neu: Springen-Test bis Einheit 22, Quintenzirkel, Kadenz-Lektion bis zum Ende, Jazz-Symbole; Notenlesen-Test ohne Zufall). Kurs „Musiklehre“: 22 Einheiten mit 134 Lektionen. Haupt-JS 132 KB gzip. Entscheidungen D-079 bis D-083.
 
 ### Phase 9 – Mikrofon und Kurs „Singen“
 
