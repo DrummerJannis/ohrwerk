@@ -25,6 +25,7 @@ import { harmonyProgression } from './harmony/progression';
 import { theoryKeys } from './theory/keys';
 import { byEarMelody } from './by-ear/melody';
 import { rhythmDictation } from './rhythm/dictation';
+import { rhythmTiming } from './rhythm/timing';
 import { theoryRhythm } from './theory/rhythm';
 import { theoryStaff } from './theory/staff';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
@@ -62,6 +63,7 @@ const EXERCISES: readonly AnyExercise[] = [
   harmonyModulation,
   byEarMelody,
   rhythmDictation,
+  rhythmTiming,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

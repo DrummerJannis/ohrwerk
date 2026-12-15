@@ -7,6 +7,7 @@ import { degreeSequence } from '@/exercises/degrees/sequence';
 import { byEarMelody, melodyWithChord } from '@/exercises/by-ear/melody';
 import { rhythmDictation } from '@/exercises/rhythm/dictation';
 import { rhythmMusical } from '@/exercises/rhythm/shared';
+import { rhythmTiming, TIMING_KINDS, timingBacking, timingItem } from '@/exercises/rhythm/timing';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
@@ -493,6 +494,29 @@ describe('Rhythmus (Phase 7)', () => {
       expect(hasNaN(buffer)).toBe(false);
       expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
       expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+    }
+  });
+
+  it('Timing-Begleitung (Klick, Groove, Achtel, Offbeat, Lücke) bleibt sauber, die Lücke still', async () => {
+    const sec = 0.6;
+    for (const kind of TIMING_KINDS) {
+      const generated = rhythmTiming.generate(
+        { items: [timingItem(kind)], voices: ['piano'], register: 'normal', params: {} },
+        createRng(7),
+      );
+      const q = { ...generated, tempo: 100 };
+      const plan = render(timingBacking(q), { tempo: q.tempo });
+      const buffer = await renderOffline(plan.duration + 0.5, playPlan(plan, 0.1));
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(toDb(peak(buffer))).toBeGreaterThan(-30);
+      if (kind === 'gap') {
+        // Letzter Klick auf Schlag 11, Schlussklick auf Schlag 20: dazwischen nichts.
+        const from = 0.1 + LIMITER_DELAY + 11 * sec + 0.3;
+        const to = 0.1 + LIMITER_DELAY + 20 * sec - 0.05;
+        expect(peak(buffer, from, to)).toBeLessThan(0.002);
+        expect(peak(buffer, to, to + 0.2)).toBeGreaterThan(0.01);
+      }
     }
   });
 });

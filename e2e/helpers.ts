@@ -104,3 +104,28 @@ export async function answerAllCorrectly(
   await expect(summaryHeading(page)).toBeVisible();
   return { chords, sequences };
 }
+
+/**
+ * Tippt per Leertaste mit: plant echte `keydown`-Ereignisse zu den gegebenen Zeiten (Sekunden ab
+ * jetzt, plus Versatz in ms). Läuft im Browser, damit die Abstände nicht vom Testlauf abhängen.
+ */
+export async function scheduleSpaceTaps(page: Page, seconds: readonly number[], shiftMs = 20) {
+  await page.evaluate(
+    ({ seconds, shiftMs }) => {
+      for (const time of seconds) {
+        setTimeout(
+          () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' })),
+          time * 1000 + shiftMs,
+        );
+      }
+    },
+    { seconds: [...seconds], shiftMs },
+  );
+}
+
+/** Ideale Tipp-Zeiten der aktuellen Tapp-Frage (Testmodus: steht in `data-solution`). */
+export async function solutionTaps(page: Page): Promise<number[]> {
+  const raw = await page.locator('[data-solution]').getAttribute('data-solution');
+  const solution = JSON.parse(raw ?? 'null') as { taps?: number[] } | null;
+  return solution?.taps ?? [];
+}

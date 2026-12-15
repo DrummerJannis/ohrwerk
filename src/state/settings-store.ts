@@ -7,6 +7,7 @@ import type { HarmonySystem } from '@/theory/harmony';
 import type { MinorSolfege } from '@/theory/solfege';
 import { DAILY_MINUTES, type DailyMinutes } from '@/learning/daily';
 import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
+import { TAP_INPUTS, TAP_LATENCY_RANGE, type TapInput } from '@/theory/timing';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -55,10 +56,15 @@ export interface Settings {
   autoAdvance: boolean;
   /** Länge des Tagestrainings in Minuten. */
   dailyMinutes: DailyMinutes;
+  /**
+   * Gemessene Tipp-Latenz in ms je Eingabeart (Latenz-Assistent): So viel später, als du
+   * den Klick hörst, kommt dein Tipp an. Wird von jedem Tipp abgezogen.
+   */
+  tapLatency: Partial<Record<TapInput, number>>;
 }
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 6;
+export const SETTINGS_VERSION = 7;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -81,6 +87,7 @@ export const DEFAULT_SETTINGS: Settings = {
   dailyGoal: 2,
   autoAdvance: true,
   dailyMinutes: 15,
+  tapLatency: {},
 };
 
 interface SettingsActions {
@@ -99,6 +106,8 @@ interface SettingsActions {
   setDailyGoal: (goal: DailyGoal) => void;
   setAutoAdvance: (on: boolean) => void;
   setDailyMinutes: (minutes: DailyMinutes) => void;
+  /** Speichert (oder löscht mit null) die Tipp-Latenz einer Eingabeart. */
+  setTapLatency: (input: TapInput, ms: number | null) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -125,6 +134,22 @@ function oneOf<T extends string>(value: unknown, allowed: readonly T[], fallback
   return typeof value === 'string' && (allowed as readonly string[]).includes(value)
     ? (value as T)
     : fallback;
+}
+
+export function clampTapLatency(ms: number): number {
+  if (!Number.isFinite(ms)) return 0;
+  return Math.min(TAP_LATENCY_RANGE.max, Math.max(TAP_LATENCY_RANGE.min, Math.round(ms)));
+}
+
+function sanitizeTapLatency(raw: unknown): Partial<Record<TapInput, number>> {
+  if (typeof raw !== 'object' || raw === null) return {};
+  const input = raw as Partial<Record<string, unknown>>;
+  const result: Partial<Record<TapInput, number>> = {};
+  for (const key of TAP_INPUTS) {
+    const value = input[key];
+    if (typeof value === 'number' && Number.isFinite(value)) result[key] = clampTapLatency(value);
+  }
+  return result;
 }
 
 function sanitizeVolumes(raw: unknown): VolumeSettings {
@@ -172,6 +197,7 @@ export function sanitizeSettings(raw: unknown): Settings {
     dailyMinutes: (DAILY_MINUTES as readonly unknown[]).includes(input.dailyMinutes)
       ? (input.dailyMinutes as DailyMinutes)
       : DEFAULT_SETTINGS.dailyMinutes,
+    tapLatency: sanitizeTapLatency(input.tapLatency),
   };
 }
 
@@ -192,6 +218,7 @@ function persisted(state: Settings): Settings {
     dailyGoal: state.dailyGoal,
     autoAdvance: state.autoAdvance,
     dailyMinutes: state.dailyMinutes,
+    tapLatency: state.tapLatency,
   };
 }
 
@@ -220,6 +247,15 @@ export const useSettings = create<Settings & SettingsActions>()(
       setDailyGoal: (dailyGoal) => set({ dailyGoal }),
       setAutoAdvance: (autoAdvance) => set({ autoAdvance }),
       setDailyMinutes: (dailyMinutes) => set({ dailyMinutes }),
+      setTapLatency: (input, ms) =>
+        set((s) => {
+          const next: Partial<Record<TapInput, number>> = {};
+          for (const key of TAP_INPUTS) {
+            const value = key === input ? ms : s.tapLatency[key];
+            if (value !== null && value !== undefined) next[key] = clampTapLatency(value);
+          }
+          return { tapLatency: next };
+        }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

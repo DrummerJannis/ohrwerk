@@ -33,7 +33,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(6);
+    expect(stored.version).toBe(7);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -139,5 +139,22 @@ describe('Einstellungen', () => {
     useSettings.getState().replaceAll({ theme: 'light', dailyGoal: 3, a4: 9999 });
     expect(useSettings.getState()).toMatchObject({ theme: 'light', dailyGoal: 3, a4: 466 });
     expect(currentSettings()).not.toHaveProperty('setTheme');
+  });
+
+  it('Tipp-Latenz je Eingabeart: speichern, begrenzen, löschen, aus alten Daten ergänzen', () => {
+    const s = useSettings.getState();
+    expect(s.tapLatency).toEqual({});
+    s.setTapLatency('touch', 41.6);
+    s.setTapLatency('keyboard', 9999);
+    expect(useSettings.getState().tapLatency).toEqual({ touch: 42, keyboard: 250 });
+    useSettings.getState().setTapLatency('touch', null);
+    expect(useSettings.getState().tapLatency).toEqual({ keyboard: 250 });
+    expect(currentSettings().tapLatency).toEqual({ keyboard: 250 });
+    expect(
+      sanitizeSettings({ tapLatency: { touch: 30, pedal: 5, mouse: 'x' } }).tapLatency,
+    ).toEqual({
+      touch: 30,
+    });
+    expect(sanitizeSettings({ theme: 'light' }).tapLatency).toEqual({});
   });
 });

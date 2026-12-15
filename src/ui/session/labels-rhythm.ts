@@ -1,5 +1,15 @@
 import { t } from '@/content/i18n';
-import { parseDictationItem, type RhythmDictationQuestion } from '@/exercises/rhythm/dictation';
+import {
+  parseDictationItem,
+  rhythmDictation,
+  type RhythmDictationQuestion,
+} from '@/exercises/rhythm/dictation';
+import { isTapAnswer } from '@/exercises/rhythm/tapping';
+import {
+  parseTimingItem,
+  timingResult,
+  type RhythmTimingQuestion,
+} from '@/exercises/rhythm/timing';
 import { parseTheoryRhythmItem, type TheoryRhythmQuestion } from '@/exercises/theory/rhythm';
 import { parseStaffItem, type StaffQuestion } from '@/exercises/theory/staff';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
@@ -106,6 +116,8 @@ export function createRhythmLabels(names: NoteNames) {
       const level = dict.id as Parameters<typeof levelName>[0];
       return t('session.items.rhythmDictation', { level: levelName(level) });
     }
+    const timing = parseTimingItem(key);
+    if (timing) return t(`session.items.timing.${timing}`);
     const staff = parseStaffItem(key);
     if (staff) {
       return t(staff.kind === 'name' ? 'session.items.staffName' : 'session.items.staffOctave', {
@@ -193,13 +205,50 @@ export function createRhythmLabels(names: NoteNames) {
       }
       case 'theory.staff':
         return names.midi((q as StaffQuestion).pitch);
+      case 'rhythm.timing': {
+        const tq = q as RhythmTimingQuestion;
+        return t('session.timingSolution', {
+          what: t(`session.items.timing.${tq.kind}`),
+          tempo: tq.tempo,
+        });
+      }
       default:
         return null;
     }
   };
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string | null => {
-    if (exercise === 'rhythm.dictation') return '';
+    if (exercise === 'rhythm.timing') {
+      if (!isTapAnswer(a)) return '';
+      if (a.taps.length === 0) return t('session.noTaps');
+      const result = timingResult(q as RhythmTimingQuestion, a);
+      const mean = Math.round(result.stats?.meanMs ?? 0);
+      const sd = Math.round(result.stats?.sdMs ?? 0);
+      if (result.tendency === 'steady' || result.tendency === null) {
+        return t('session.timingAnswerSteady', { hits: result.hits, total: result.total, sd });
+      }
+      return t('session.timingAnswer', {
+        hits: result.hits,
+        total: result.total,
+        mean: Math.abs(mean),
+        direction: mean < 0 ? t('session.tap.early') : t('session.tap.late'),
+        sd,
+      });
+    }
+    if (exercise === 'rhythm.dictation') {
+      if (!isTapAnswer(a)) return '';
+      if (a.taps.length === 0) return t('session.noTaps');
+      const review = rhythmDictation.tapReview?.(q as RhythmDictationQuestion, a);
+      const lane = review?.lanes[0];
+      if (!review || !lane) return '';
+      const within = lane.alignment.pairs.filter(
+        (p) => Math.abs(p.offset) <= review.tolerance,
+      ).length;
+      const extra = lane.alignment.extra.length;
+      return extra > 0
+        ? t('session.tapAnswerExtra', { within, total: lane.targets.length, extra })
+        : t('session.tapAnswer', { within, total: lane.targets.length });
+    }
     if (exercise === 'theory.rhythm' || exercise === 'theory.staff')
       return typeof a === 'string' ? (choice(exercise, a, q) ?? '') : '';
     return null;
@@ -209,11 +258,13 @@ export function createRhythmLabels(names: NoteNames) {
     switch (exercise) {
       case 'rhythm.dictation': {
         const dq = q as RhythmDictationQuestion;
-        return t('session.prompts.rhythmBuild', {
+        return t(dq.input === 'tap' ? 'session.prompts.rhythmTap' : 'session.prompts.rhythmBuild', {
           meter: dq.rhythm.meter.split(':')[0] ?? dq.rhythm.meter,
           bars: barsLabel(dq.rhythm.bars.length),
         });
       }
+      case 'rhythm.timing':
+        return t(`session.prompts.timing.${(q as RhythmTimingQuestion).kind}`);
       case 'theory.rhythm': {
         const rq = q as TheoryRhythmQuestion;
         switch (rq.kind) {

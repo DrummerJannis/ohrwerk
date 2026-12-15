@@ -4,7 +4,9 @@ import {
   answerAllCorrectly,
   answerCurrent,
   answerWrong,
+  scheduleSpaceTaps,
   skipHearing,
+  solutionTaps,
   summaryHeading,
   unlockAudio,
   useDebugMode,
@@ -228,13 +230,21 @@ test.describe('Neue Kurse', () => {
     page,
     consoleErrors,
   }) => {
-    test.setTimeout(150_000);
+    test.setTimeout(180_000);
+    // Einheit 1 („Den Puls finden“) per Springen-Test überspringen: Tapp-Fragen im Testmodus.
     await page.goto('./#/lernen/rhythm');
+    const unit2 = page.locator('li', { has: page.getByText('Einheit 2 ·') }).first();
+    await unit2.locator('summary').click();
+    await unit2.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
+    await answerAllCorrectly(page);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+    await page.getByRole('link', { name: 'Zum Kurs' }).click();
     await page
       .getByRole('link', { name: /: Starten$/ })
       .first()
       .click();
-    await unlockAudio(page);
     await skipHearing(page);
     await expect(page.getByText(/^Hör zu und bau den Rhythmus aus Bausteinen nach/)).toBeVisible();
     const palette = page.getByRole('group', { name: 'Bausteine' });
@@ -267,6 +277,57 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Rhythmus: zum Klick tappen, Auswertung mit Abweichungs-Grafik', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(90_000);
+    await page.goto('./#/lernen/rhythm/puls-finden/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.getByText('Tippe jeden Schlag zum Klick mit.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tappen starten' })).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Mit Enter starten, dann per Leertaste auf die Schläge tappen.
+    const taps = await solutionTaps(page);
+    expect(taps.length).toBeGreaterThanOrEqual(16);
+    await page.keyboard.press('Enter');
+    await scheduleSpaceTaps(page, taps);
+    await expect(page.getByText('Jetzt!')).toBeVisible({ timeout: 10_000 });
+    const result = page.getByRole('heading', { level: 2, name: /^(Richtig|Leider falsch)$/ });
+    await expect(result).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByText('Abweichung je Einsatz')).toBeVisible();
+    await expect(page.getByRole('img', { name: /^Grafik: Abweichung jedes Tipps/ })).toBeVisible();
+    await expect(page.getByText(/^Mittel [+\u22120-9]+ ms, Streuung \d+ ms/)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+
+    await answerAllCorrectly(page);
+    await expect(summaryHeading(page)).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Rhythmus: Latenz-Assistent in den Einstellungen', async ({ page, consoleErrors }) => {
+    test.setTimeout(60_000);
+    await page.goto('./#/einstellungen');
+    const card = page.locator('#rhythmus');
+    await expect(card.getByText('Noch nichts gemessen.', { exact: false })).toBeVisible();
+    // Der Klick entsperrt den Ton direkt (Nutzergeste), ohne Ton-Dialog.
+    await card.getByRole('button', { name: 'Latenz messen' }).click();
+    // 100 BPM: vier Klicks Einzähler, dann zwölf Klicks zum Mittappen (60 ms später als der Klick).
+    const clicks = Array.from({ length: 12 }, (_, i) => (4 + i) * 0.6);
+    await scheduleSpaceTaps(page, clicks, 60);
+    await expect(card.getByText(/^Gemessen: -?\d+ ms für Tastatur\. Gespeichert\.$/)).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(card.getByRole('button', { name: 'Wert für Tastatur löschen' })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await card.getByRole('button', { name: 'Wert für Tastatur löschen' }).click();
+    await expect(card.getByText('Noch nichts gemessen.', { exact: false })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Musiklehre: Noten lesen im Violin- und Bassschlüssel', async ({ page, consoleErrors }) => {
     test.setTimeout(150_000);
     await page.goto('./#/lernen/theory');
@@ -275,9 +336,10 @@ test.describe('Neue Kurse', () => {
     await unit.getByRole('link', { name: 'Springen' }).click();
     await unlockAudio(page);
     await expect(page.getByText(/^Springen-Test: /)).toBeVisible();
-    // Die ersten Fragen können noch Klaviatur-Fragen sein: bis zum ersten Notenbild beantworten.
+    // Der Test mischt alle Übungen der Einheiten davor (zufällige Reihenfolge, 20 Fragen):
+    // bis zum ersten Notenbild beantworten, höchstens bis zur letzten Frage.
     const image = page.getByRole('img', { name: 'Notenbild zur Frage' });
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 19; i++) {
       await page.locator('[data-solution]').waitFor();
       if (await image.isVisible()) break;
       await answerCurrent(page);

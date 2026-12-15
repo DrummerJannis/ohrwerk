@@ -112,6 +112,17 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         expect(typeof logic.solution(q)).toBe('number');
         continue;
       }
+      if (mode === 'tap') {
+        // Tappen: Die ideale Antwort ist richtig, keine Tipps sind falsch.
+        const task = logic.tapTask?.(q);
+        expect(task).toBeTruthy();
+        expect(task?.until).toBeGreaterThan(task?.from ?? Infinity);
+        expect(logic.evaluate(q, logic.solution(q)).correct).toBe(true);
+        expect(
+          logic.evaluate(q, { taps: [], hands: [], input: 'keyboard', latencyMs: 0 }).correct,
+        ).toBe(false);
+        continue;
+      }
       if (mode === 'chord' || mode === 'melody') {
         const keys = logic.solution(q);
         expect(Array.isArray(keys)).toBe(true);

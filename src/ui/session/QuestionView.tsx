@@ -15,6 +15,7 @@ import {
   cellFitsAt,
   type RhythmDictationQuestion,
 } from '@/exercises/rhythm/dictation';
+import { isTapAnswer } from '@/exercises/rhythm/tapping';
 import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
 import { nextSlot } from '@/theory/rhythm';
 import { useEngine } from '@/ui/audio/use-audio';
@@ -30,6 +31,7 @@ import { KeyboardAnswer } from './KeyboardAnswer';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
 import { RhythmBuilder } from './RhythmBuilder';
+import { TapAnswer } from './TapAnswer';
 import { Notation } from '@/ui/notation/Notation';
 
 /** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
@@ -84,7 +86,7 @@ export function QuestionView({
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
   const choices = useMemo(
     () =>
-      mode === 'keyboard' || mode === 'chord' || mode === 'melody'
+      mode === 'keyboard' || mode === 'chord' || mode === 'melody' || mode === 'tap'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -95,6 +97,10 @@ export function QuestionView({
   const solution = useMemo(() => logic.solution(q), [logic, q]);
   const questionScore = useMemo(() => logic.notation?.(q) ?? null, [logic, q]);
   const rhythmQ = mode === 'rhythm' ? (q as RhythmDictationQuestion) : null;
+  const tapTask = useMemo(
+    () => (mode === 'tap' ? (logic.tapTask?.(q) ?? null) : null),
+    [mode, logic, q],
+  );
   const [debug] = useState(isDebug);
 
   const [helps, setHelps] = useState<Helps>(NO_HELPS);
@@ -521,6 +527,20 @@ export function QuestionView({
         />
       ) : null}
 
+      {mode === 'tap' && tapTask ? (
+        <TapAnswer
+          task={tapTask}
+          voice={q.voice}
+          play={player.play}
+          answered={answered}
+          review={result ? (logic.tapReview?.(q, result.answer) ?? null) : null}
+          solutionScore={result ? (logic.review?.(q, result.answer)?.solution ?? null) : null}
+          given={result && isTapAnswer(result.answer) ? result.answer : null}
+          onSubmit={submit}
+          debugSolution={debug && isTapAnswer(solution) ? solution : null}
+        />
+      ) : null}
+
       {mode === 'sequence' ? (
         <ChainAnswer
           choices={choices}
@@ -543,7 +563,7 @@ export function QuestionView({
         />
       ) : null}
 
-      {!answered && mode !== 'choice' ? (
+      {!answered && mode !== 'choice' && mode !== 'tap' ? (
         <div className="flex justify-center">
           <Button
             variant="primary"

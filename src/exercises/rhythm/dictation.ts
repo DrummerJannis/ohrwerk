@@ -1,27 +1,49 @@
 import { generateRhythm } from '@/generators/rhythm';
 import { createRng, type Rng } from '@/generators/rng';
 import { rhythmScore, type Score } from '@/theory/notation';
+import type { MusicalNote } from '@/audio/plan';
 import {
+  barTicks,
   CELLS,
   cellDef,
   cellMarks,
   meterDef,
   meterSlots,
+  rhythmLength,
   sameSound,
   slotAgreement,
+  soundEvents,
   splitBars,
+  TPQ,
   type Rhythm,
 } from '@/theory/rhythm';
-import { listParam, pickItem, pickVoice } from '../shared';
-import type { BaseQuestion, ExerciseConfig, ExerciseLogic, ItemKey } from '../types';
+import { listParam, pickItem, pickVoice, stringParam } from '../shared';
+import type {
+  BaseQuestion,
+  ExerciseConfig,
+  ExerciseLogic,
+  ItemKey,
+  TapAnswer,
+  TapTask,
+} from '../types';
 import { DICTATION_LEVELS, dictationLevel, type DictationLevel } from './levels';
-import { pulseMusical, rhythmMusical } from './shared';
+import { pulseMusical, pulseNotes, RHYTHM_PITCH, rhythmMusical } from './shared';
+import {
+  beatSeconds,
+  gradeLane,
+  isTapAnswer,
+  laneScore,
+  perfectTaps,
+  tapReview,
+  type LaneGrade,
+} from './tapping';
 
 /**
- * Rhythmusdiktat (Kurs „Rhythmus“): Rhythmus hören und aus Bausteinen nachbauen.
+ * Rhythmusdiktat (Kurs „Rhythmus“): Rhythmus hören und aus Bausteinen nachbauen oder
+ * nach einem Einzähler zum leisen Puls nachtappen (Lektions-Parameter `input: 'tap'`).
  * Karten `rdict:<Stufe>`; Taktart, Taktzahl und Tempo kommen aus der Stufe.
  */
-export type RhythmInput = 'build';
+export type RhythmInput = 'build' | 'tap';
 
 export interface RhythmDictationQuestion extends BaseQuestion {
   level: string;
@@ -83,9 +105,69 @@ function build(
     rhythm,
     // Zusammengesetzte Takte: Tempo gilt für die punktierte Viertel.
     tempo: compound ? Math.round(base * 1.5) : base,
-    input: 'build',
+    input: config && stringParam(config, 'input', 'build') === 'tap' ? 'tap' : 'build',
     palette: paletteFor(level, meter),
   };
+}
+
+/** Schläge (Viertel) des Einzählers vor dem Rhythmus: ein Takt. */
+function countInBeats(q: RhythmDictationQuestion): number {
+  return barTicks(meterDef(q.rhythm.meter)) / TPQ;
+}
+
+/** Einsätze des Rhythmus in Schlägen ab dem Einzähler. */
+export function dictationTargets(q: RhythmDictationQuestion): number[] {
+  const offset = countInBeats(q);
+  return soundEvents(q.rhythm).map((e) => offset + e.at / TPQ);
+}
+
+/**
+ * Toleranz beim Nachtappen: ein Drittel des kürzesten Abstands zweier Einsätze,
+ * mindestens 50 ms, höchstens 100 ms.
+ */
+export function dictationTolerance(q: RhythmDictationQuestion): number {
+  const sec = beatSeconds(q.tempo);
+  const targets = dictationTargets(q);
+  let shortest = Infinity;
+  for (let k = 1; k < targets.length; k++) {
+    shortest = Math.min(shortest, ((targets[k] ?? 0) - (targets[k - 1] ?? 0)) * sec);
+  }
+  return Math.min(0.1, Math.max(0.05, shortest / 3));
+}
+
+/** Tappen: Einzähler und leiser Puls, der Rhythmus selbst klingt nicht mit. */
+export function dictationTapTask(q: RhythmDictationQuestion): TapTask {
+  const meter = meterDef(q.rhythm.meter);
+  const offset = barTicks(meter);
+  const notes: MusicalNote[] = [
+    ...pulseNotes(q.rhythm.meter, 1),
+    ...pulseNotes(q.rhythm.meter, q.rhythm.bars.length, offset, 0.5),
+  ];
+  const length = (offset + rhythmLength(q.rhythm)) / TPQ;
+  return {
+    backing: { notes, length },
+    tempo: q.tempo,
+    from: countInBeats(q) - 0.5,
+    until: length,
+    hands: 1,
+    countIn: notes.filter((n) => n.beat < offset / TPQ).length,
+  };
+}
+
+function gradeDictationTaps(q: RhythmDictationQuestion, answer: TapAnswer): LaneGrade {
+  const sec = beatSeconds(q.tempo);
+  return gradeLane(
+    dictationTargets(q).map((b) => b * sec),
+    answer.taps,
+    dictationTolerance(q),
+  );
+}
+
+/** Rasterweite der Tapp-Grafik in Schlägen: Zählzeiten der Taktart. */
+function beatStep(meterId: string): number {
+  const meter = meterDef(meterId);
+  if (meter.den === 4) return 1;
+  return meter.groups.every((g) => g === 3) ? 1.5 : 0.5;
 }
 
 /** Gegebene Bausteine als Rhythmus (null, wenn sie nicht genau passen). */
@@ -94,9 +176,10 @@ export function answerRhythm(q: RhythmDictationQuestion, answer: unknown): Rhyth
   return splitBars(q.rhythm.meter, answer, q.rhythm.bars.length);
 }
 
-export const rhythmDictation: ExerciseLogic<RhythmDictationQuestion, string[]> = {
+export const rhythmDictation: ExerciseLogic<RhythmDictationQuestion, string[] | TapAnswer> = {
   id: 'rhythm.dictation',
   answerMode: 'rhythm',
+  answerModeFor: (q) => (q.input === 'tap' ? 'tap' : 'rhythm'),
   supportsHearing: false,
 
   allItems: () => DICTATION_LEVELS.map((l) => dictationItem(l.id)),
@@ -113,9 +196,17 @@ export const rhythmDictation: ExerciseLogic<RhythmDictationQuestion, string[]> =
 
   choices: (_config, q) => [...q.palette],
 
-  solution: (q) => q.rhythm.bars.flat(),
+  solution: (q) =>
+    q.input === 'tap'
+      ? perfectTaps(dictationTargets(q).map((b) => b * beatSeconds(q.tempo)))
+      : q.rhythm.bars.flat(),
 
   evaluate(q, answer) {
+    if (isTapAnswer(answer)) {
+      const grade = gradeDictationTaps(q, answer);
+      const correct = grade.within === grade.total && grade.extra === 0;
+      return { correct, score: correct ? 1 : laneScore([grade]) };
+    }
     const given = answerRhythm(q, answer);
     if (!given) return { correct: false, score: 0 };
     if (sameSound(q.rhythm, given)) return { correct: true, score: 1 };
@@ -133,6 +224,14 @@ export const rhythmDictation: ExerciseLogic<RhythmDictationQuestion, string[]> =
   },
 
   answerPlayback(q, answer) {
+    if (isTapAnswer(answer)) {
+      const sec = beatSeconds(q.tempo);
+      const notes: MusicalNote[] = pulseNotes(q.rhythm.meter, 1);
+      for (const t of answer.taps) {
+        if (t >= 0) notes.push({ beat: t / sec, beats: 0.2, pitch: RHYTHM_PITCH, vel: 0.8 });
+      }
+      return { notes, length: Math.max(...notes.map((n) => n.beat)) + 0.5 };
+    }
     const given = answerRhythm(q, answer);
     return given ? rhythmMusical(given, { voice: q.voice }) : null;
   },
@@ -147,6 +246,24 @@ export const rhythmDictation: ExerciseLogic<RhythmDictationQuestion, string[]> =
   rtThresholdMs: (q) => 6000 + 4000 * q.rhythm.bars.length,
 
   review: (q, answer) => dictationReview(q, answer),
+
+  tapTask: (q) => (q.input === 'tap' ? dictationTapTask(q) : null),
+
+  tapReview(q, answer) {
+    if (!isTapAnswer(answer)) return null;
+    const task = dictationTapTask(q);
+    return tapReview(
+      {
+        tempo: q.tempo,
+        from: countInBeats(q),
+        until: task.until,
+        beatStep: beatStep(q.rhythm.meter),
+        barLength: countInBeats(q),
+      },
+      [gradeDictationTaps(q, answer)],
+      dictationTolerance(q),
+    );
+  },
 };
 
 /** Notenbild der Lösung und der gegebenen Antwort mit Markierungen je Baustein. */

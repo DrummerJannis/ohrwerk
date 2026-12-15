@@ -1,9 +1,10 @@
 import { dictationItem } from '@/exercises/rhythm/dictation';
+import { timingItem } from '@/exercises/rhythm/timing';
 import type { CourseDef, SectionNumber, UnitDef } from '@/learning/courses/types';
 
 /**
- * Kurs „Rhythmus“ (KURSE.md, 3.10). Teil 1 (Phase 7a): Rhythmusdiktat mit Bausteinen.
- * Mittappen, Taktarten, Tempo, Swing und Polyrhythmen folgen mit der Tap-Eingabe.
+ * Kurs „Rhythmus“ (KURSE.md, 3.10): Puls und Timing mittappen, Rhythmusdiktat mit Bausteinen
+ * und zum Nachtappen. Taktarten, Tempo, Swing, Unterteilung und Polyrhythmen folgen in Phase 7b.
  */
 const FIXED = { register: 'normal', voices: ['piano'] } as const;
 
@@ -17,6 +18,8 @@ interface DictationUnitSpec {
   related: readonly string[];
   /** Taktzahl der Lektion „Länger“ (Standard 3). */
   longer?: number;
+  /** Taktzahl der Lektion „Tappen“ (Standard 1). */
+  tapBars?: number;
   booklet: UnitDef['booklet'];
 }
 
@@ -44,13 +47,120 @@ function dictationUnit(spec: DictationUnitSpec): UnitDef {
         params: { bars: spec.longer ?? 3 },
       },
       { kind: 'mix', title: 'Mit Bekanntem', items: [item, ...related], questions: 6 },
+      // Nachtappen statt Bauen: hören, dann nach dem Einzähler zum leisen Puls tappen.
+      {
+        kind: 'vary',
+        title: 'Tappen',
+        items: [item],
+        questions: 4,
+        params: { bars: spec.tapBars ?? 1, input: 'tap' },
+      },
       { kind: 'milestone', title: 'Meilenstein', items: [item], questions: 6 },
     ],
     booklet: spec.booklet,
   };
 }
 
+const click = timingItem('click');
+const groove = timingItem('groove');
+const eighths = timingItem('eighths');
+const offbeat = timingItem('offbeat');
+const gap = timingItem('gap');
+const PULSE = { precision: 'pulse' } as const;
+const TIGHT = { precision: 'tight' } as const;
+
+/** Einheit 1: Den Puls finden (zum Klick und zum Groove mittappen). */
+const pulseUnit: UnitDef = {
+  slug: 'puls-finden',
+  title: 'Den Puls finden',
+  summary: 'Zum Klick und zum Schlagzeug gleichmäßig mittappen.',
+  section: 1,
+  exercise: 'rhythm.timing',
+  kind: 'custom',
+  newItems: [click, groove],
+  related: [],
+  fixed: FIXED,
+  stages: [
+    { kind: 'intro', title: 'Zum Klick', items: [click], questions: 4, params: PULSE },
+    { kind: 'practice', title: 'Zum Groove', items: [groove], questions: 4, params: PULSE },
+    { kind: 'mix', title: 'Klick und Groove', items: [click, groove], questions: 4, params: PULSE },
+    {
+      kind: 'milestone',
+      title: 'Meilenstein',
+      items: [click, groove],
+      questions: 4,
+      params: PULSE,
+    },
+  ],
+  booklet: {
+    intro: [
+      'Der Puls ist der gleichmäßige Schlag unter der Musik, auf den man mitklatscht oder mitwippt. Alles im Rhythmus bezieht sich auf ihn.',
+      'Du hörst erst vier Klicks zum Einzählen, dann tippst du vier Takte lang auf jeden Schlag: auf die große Fläche, mit der Leertaste oder mit F und J. Danach zeigt dir eine Grafik jeden Tipp: oben zu früh, unten zu spät, im grünen Band getroffen.',
+      'Wichtig für genaue Werte: Miss einmal deine Tipp-Latenz unter Einstellungen, Rhythmus. Bildschirm und Bluetooth-Kopfhörer verzögern etwas, Ohrwerk rechnet das dann heraus.',
+    ],
+    examples: [
+      { item: click, note: 'Ein Takt Einzähler, dann Klick' },
+      { item: groove, note: 'Ein Takt Einzähler, dann Bassdrum, Snare und Hi-Hat' },
+    ],
+    tip: 'Tipp nicht hinterher, sondern mit dem Klick: Hör auf den Abstand zwischen den Schlägen und lass den Tipp genau dort landen.',
+    confusion:
+      'Eilen oder schleppen? Wer aufgeregt ist, kommt meist zu früh. Die gestrichelte Linie in der Grafik zeigt deinen Mittelwert.',
+  },
+};
+
+/** Einheit 22: Timing-Präzision (streng, mit Achteln, Offbeats und Lücke). */
+const precisionUnit: UnitDef = {
+  slug: 'timing-praezision',
+  title: 'Timing-Präzision',
+  summary: 'Eilst oder schleppst du? Streuung in Millisekunden, Offbeats und Lücken.',
+  section: 4,
+  exercise: 'rhythm.timing',
+  kind: 'custom',
+  newItems: [eighths, offbeat, gap],
+  related: [click, groove],
+  fixed: FIXED,
+  stages: [
+    { kind: 'intro', title: 'Genau zum Klick', items: [click], questions: 4, params: TIGHT },
+    {
+      kind: 'practice',
+      title: 'Achtel und Offbeats',
+      items: [eighths, offbeat],
+      questions: 5,
+      params: TIGHT,
+    },
+    { kind: 'vary', title: 'Durch die Lücke', items: [gap], questions: 4, params: TIGHT },
+    {
+      kind: 'mix',
+      title: 'Alles gemischt',
+      items: [click, groove, eighths, offbeat, gap],
+      questions: 5,
+      params: TIGHT,
+    },
+    {
+      kind: 'milestone',
+      title: 'Meilenstein',
+      items: [groove, eighths, offbeat, gap],
+      questions: 5,
+      params: TIGHT,
+    },
+  ],
+  booklet: {
+    intro: [
+      'Jetzt zählt jede Millisekunde: Im Mittel höchstens 20 ms neben dem Schlag und eine Streuung bis 25 ms. Das ist das Niveau, auf dem eine Band „tight“ klingt.',
+      'Offbeats liegen genau zwischen den Klicks. Bei der Lücke verstummt der Klick nach zwei Takten: Du hältst das Tempo allein, bis er auf der nächsten Eins zurückkommt. So merkst du, ob du ohne Klick schneller oder langsamer wirst.',
+    ],
+    examples: [
+      { item: offbeat, note: 'Klick auf dem Schlag, du tappst das „und“' },
+      { item: gap, note: 'Zwei Takte Klick, zwei Takte Stille' },
+    ],
+    tip: 'Bei Offbeats hilft es, die Schläge innerlich mitzuzählen („eins und zwei und“) und nur auf „und“ zu tippen. In der Lücke: weiterzählen, nicht nachdenken.',
+    confusion:
+      'Große Streuung, aber Mittel nahe null? Dann schwankst du um den Schlag. Großes Mittel, kleine Streuung: Du liegst gleichmäßig daneben. Das lässt sich leichter korrigieren.',
+  },
+};
+
 const UNITS: UnitDef[] = [
+  pulseUnit,
   dictationUnit({
     slug: 'viertel-halbe',
     title: 'Viertel und Halbe',
@@ -242,6 +352,7 @@ const UNITS: UnitDef[] = [
         'Vierteltriole oder punktierte Viertel mit Achtel? Bei der Triole sind alle drei Töne gleich lang.',
     },
   }),
+  precisionUnit,
   dictationUnit({
     slug: 'quintolen-septolen',
     title: 'Quintolen und Septolen',
@@ -268,6 +379,8 @@ const UNITS: UnitDef[] = [
     level: 'exam',
     related: ['syncope', 'triplet', 'dotted8'],
     longer: 4,
+    // Vier Takte aus dem Gedächtnis zu tappen wäre eine Merk-, keine Rhythmusaufgabe.
+    tapBars: 2,
     booklet: {
       intro: [
         'Im Prüfungsdiktat kommen vier Takte mit allem bisher Gelernten: Punktierungen, Sechzehntel, Synkopen, Überbindungen und Triolen, im 4/4-, 3/4- oder 6/8-Takt.',

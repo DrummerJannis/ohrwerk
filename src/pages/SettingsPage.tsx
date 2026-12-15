@@ -38,6 +38,7 @@ import {
   type VolumeSettings,
 } from '@/state/settings-store';
 import { ensureEngine } from '@/ui/audio/use-audio';
+import { LatencyCard } from '@/ui/rhythm/LatencyCard';
 import { useLabeler } from '@/ui/session/labels';
 import {
   Button,
@@ -540,6 +541,7 @@ export function SettingsPage() {
         <AppearanceCard />
         <NamesCard />
         <SoundCard />
+        <LatencyCard />
         <DataCard />
         <MoreCard />
       </div>

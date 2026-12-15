@@ -2,6 +2,7 @@ import type { Musical } from '@/audio/plan';
 import type { PitchedVoice } from '@/audio/types';
 import type { Rng } from '@/generators/rng';
 import type { Score } from '@/theory/notation';
+import type { Alignment, TapInput, TimingStats } from '@/theory/timing';
 
 /** Kennung eines Übungstyps, z. B. `interval.identify`. */
 export type ExerciseId = string;
@@ -66,6 +67,54 @@ export interface Playback {
   afterAnswer?: Musical;
 }
 
+/** Antwortart `tap`: was beim Tappen erklingt und wann aufgenommen wird. */
+export interface TapTask {
+  /** Begleitung beim Tappen (Einzähler, Puls, Groove), Schlag 0 = Beginn. */
+  backing: Musical;
+  /** Tempo in BPM (Schläge = Viertel). */
+  tempo: number;
+  /** Tipps zählen ab diesem Schlag (davor liegt der Einzähler). */
+  from: number;
+  /** Aufnahme bis zu diesem Schlag, danach wird automatisch ausgewertet. */
+  until: number;
+  /** Eine Taste oder zwei (links: F oder linke Hälfte, rechts: J oder rechte Hälfte). */
+  hands: 1 | 2;
+  /** Schläge des Einzählers, zum Mitzählen angezeigt (0 = kein Einzähler). */
+  countIn: number;
+}
+
+/** Antwort beim Tappen: Zeiten in Sekunden ab Schlag 0, Latenz schon abgezogen. */
+export interface TapAnswer {
+  taps: number[];
+  /** Hand je Tipp: 0 = links, 1 = rechts. */
+  hands: number[];
+  input: TapInput;
+  /** Abgezogene Tipp-Latenz in ms (aus dem Latenz-Assistenten, sonst 0). */
+  latencyMs: number;
+}
+
+/** Eine Spur der Tapp-Grafik: Ziele und Tipps einer Hand. */
+export interface TapLane {
+  /** Zeiten in Sekunden ab Schlag 0. */
+  targets: number[];
+  taps: number[];
+  alignment: Alignment;
+}
+
+/** Nach dem Tappen: alles für die Grafik „eilt oder schleppt“. */
+export interface TapReview {
+  lanes: TapLane[];
+  /** Sichtbarer Bereich in Sekunden. */
+  from: number;
+  until: number;
+  /** Zählzeiten und Taktanfänge in Sekunden (Raster der Grafik). */
+  beats: number[];
+  bars: number[];
+  /** Bis zu dieser Abweichung (Sekunden) gilt ein Tipp als getroffen. */
+  tolerance: number;
+  stats: TimingStats | null;
+}
+
 export interface Evaluation {
   correct: boolean;
   /** 0–1, z. B. Anteil richtiger Schritte in einer Tonfolge. */
@@ -77,9 +126,10 @@ export interface Evaluation {
 /**
  * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
  * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
- * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen.
+ * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen,
+ * `tap`: im Takt tappen (Leertaste, Touch-Fläche).
  */
-export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm';
+export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.
@@ -109,6 +159,10 @@ export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknow
   notation?(q: Q): Score | null;
   /** Nach der Antwort: Notenbild der Lösung und der Antwort (z. B. Rhythmusdiktat). */
   review?(q: Q, a: unknown): { solution: Score; answer: Score | null } | null;
+  /** Antwortart `tap`: Begleitung, Tempo und Aufnahmefenster. */
+  tapTask?(q: Q): TapTask | null;
+  /** Nach dem Tappen: Ziele, Tipps und Kennzahlen für die Grafik. */
+  tapReview?(q: Q, a: unknown): TapReview | null;
   /** Ähnlichkeit zweier Karten (0–1) für Kontrastpaare und „verwandte“ Karten. */
   similarity(a: ItemKey, b: ItemKey): number;
   /** Reaktionszeit in ms, unter der eine richtige Antwort als „schnell“ gilt. */
