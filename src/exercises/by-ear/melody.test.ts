@@ -22,11 +22,14 @@ const PENTACHORD = [0, 2, 4, 5, 7];
 
 describe('byEar.melody', () => {
   it('liest und schreibt Karten', () => {
-    expect(parseMelodyItem(melodyItem('penta', 4))).toEqual({ range: 'penta', length: 4 });
+    expect(parseMelodyItem(melodyItem('penta', 4))).toEqual({ kind: 'penta', length: 4 });
     expect(parseMelodyItem('bymel:penta:7')).toBeNull();
     expect(parseMelodyItem('bymel:major:3')).toBeNull();
     expect(parseMelodyItem('bymel:penta:3:x')).toBeNull();
-    expect(byEarMelody.allItems()).toHaveLength(MELODY_LENGTHS.length);
+    expect(byEarMelody.allItems().filter((i) => i.startsWith('bymel:penta:'))).toHaveLength(
+      MELODY_LENGTHS.length,
+    );
+    for (const item of byEarMelody.allItems()) expect(parseMelodyItem(item)).not.toBeNull();
   });
 
   it('zwei Töne: vom Grundton zu einer anderen Stufe im Fünftonraum', () => {
@@ -65,7 +68,7 @@ describe('byEar.melody', () => {
   });
 
   it('Töne liegen im Fünftonraum der Tonart, Tonarten nach Parameter', () => {
-    const items = byEarMelody.allItems();
+    const items = MELODY_LENGTHS.map((n) => melodyItem('penta', n));
     for (const keys of [1, 3]) {
       const allowed = keysUpTo(keys, 'major').map((k) => k.tonic);
       for (let seed = 1; seed <= 150; seed++) {
@@ -83,7 +86,7 @@ describe('byEar.melody', () => {
 
   it('bewertet Ton für Ton', () => {
     const q = byEarMelody.example('bymel:penta:5');
-    const solution = byEarMelody.solution(q);
+    const solution = byEarMelody.solution(q) as number[];
     expect(byEarMelody.evaluate(q, solution)).toEqual({ correct: true, score: 1 });
     const half = solution.map((n, i) => (i % 2 === 0 ? n : n + 1));
     const evaluation = byEarMelody.evaluate(q, half);

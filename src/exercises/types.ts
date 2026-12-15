@@ -167,10 +167,21 @@ export interface Evaluation {
  * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
  * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen,
  * `tap`: im Takt tappen (Leertaste, Touch-Fläche), `notation`: Noten aufschreiben (Melodiediktat),
- * `sing`: ins Mikrofon singen.
+ * `sing`: ins Mikrofon singen, `hands`: Melodie rechts und Grundtöne links,
+ * `chords`: eine Folge von Akkorden greifen.
  */
 export type AnswerMode =
-  'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap' | 'notation' | 'sing';
+  | 'choice'
+  | 'keyboard'
+  | 'chord'
+  | 'sequence'
+  | 'melody'
+  | 'rhythm'
+  | 'tap'
+  | 'notation'
+  | 'sing'
+  | 'hands'
+  | 'chords';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.

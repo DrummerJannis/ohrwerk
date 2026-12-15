@@ -1,6 +1,5 @@
 import { useMemo } from 'react';
 import { t } from '@/content/i18n';
-import { parseMelodyItem, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { parseChordItem } from '@/exercises/chords/items';
 import { parseInversionItem, type InversionQuestion } from '@/exercises/chords/inversion';
 import {
@@ -78,6 +77,7 @@ import { isScaleId, scaleDef, type ScaleId } from '@/theory/scales';
 import { useSettings, type DegreeNaming } from '@/state/settings-store';
 import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
+import { createByEarLabels } from './labels-by-ear';
 import { createMelodyLabels } from './labels-melody';
 import { createSingLabels } from './labels-sing';
 import { createRhythmLabels } from './labels-rhythm';
@@ -236,10 +236,15 @@ export function createLabeler(
   const singLabels = createSingLabels(names, (id, tonic, mode) =>
     degreeName(id, { context: mode, frame: 'cadence', tonic, cadence: null }),
   );
+  const byEar = createByEarLabels(names, { chordList, templateLabel });
 
   const item = (key: ItemKey): string => {
     const rhythmItem =
-      rhythm.item(key) ?? theory.item(key) ?? melodyLabels.item(key) ?? singLabels.item(key);
+      rhythm.item(key) ??
+      theory.item(key) ??
+      melodyLabels.item(key) ??
+      singLabels.item(key) ??
+      byEar.item(key);
     if (rhythmItem !== null) return rhythmItem;
     const hdeg = parseChordDegreeItem(key);
     if (hdeg)
@@ -253,8 +258,6 @@ export function createLabeler(
         type: t(`session.cadenceTypes.${cad.type}`),
         mode: contextName(cad.mode),
       });
-    const melody = parseMelodyItem(key);
-    if (melody) return t('session.items.melody', { count: melody.length });
     const chrom = parseChromaticItem(key);
     if (chrom)
       return t('session.items.chromatic', {
@@ -449,7 +452,8 @@ export function createLabeler(
       rhythm.solution(exercise, q) ??
       theory.solution(exercise, q) ??
       melodyLabels.solution(exercise, q) ??
-      singLabels.solution(exercise, q);
+      singLabels.solution(exercise, q) ??
+      byEar.solution(exercise, q);
     if (rhythmSolution !== null) return rhythmSolution;
     switch (exercise) {
       case 'interval.identify': {
@@ -656,14 +660,6 @@ export function createLabeler(
           key: keyContextLabel(dq),
         });
       }
-      case 'byEar.melody': {
-        const mq = q as MelodyQuestion;
-        return t('session.melodySolution', {
-          degrees: mq.degrees.join(' – '),
-          key: names.key(mq.key),
-          notes: mq.notes.map((m) => names.midi(m)).join(' – '),
-        });
-      }
       case 'harmony.chromatic': {
         const cq = q as ChromaticQuestion;
         return t('session.chromaticSolution', {
@@ -694,12 +690,10 @@ export function createLabeler(
     const rhythmAnswer =
       rhythm.answer(exercise, q, a) ??
       melodyLabels.answer(exercise, q, a) ??
-      singLabels.answer(exercise, q, a);
+      singLabels.answer(exercise, q, a) ??
+      byEar.answer(exercise, q, a);
     if (rhythmAnswer !== null) return rhythmAnswer;
     if (typeof a === 'number') return names.midi(a);
-    if (exercise === 'byEar.melody' && Array.isArray(a)) {
-      return (a as number[]).map((m) => names.midi(m)).join(' – ');
-    }
     if (exercise === 'chord.play' && Array.isArray(a)) {
       const root = (q as ChordPlayQuestion).root;
       const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
@@ -722,7 +716,8 @@ export function createLabeler(
       rhythm.prompt(exercise, q) ??
       theory.prompt(exercise, q) ??
       melodyLabels.prompt(exercise, q) ??
-      singLabels.prompt(exercise, q);
+      singLabels.prompt(exercise, q) ??
+      byEar.prompt(exercise, q);
     if (rhythmPrompt !== null) return rhythmPrompt;
     switch (exercise) {
       case 'interval.identify':
@@ -818,10 +813,6 @@ export function createLabeler(
       }
       case 'harmony.modulation':
         return t('session.prompts.modulation');
-      case 'byEar.melody':
-        return (q as MelodyQuestion).notes.length === 2
-          ? t('session.prompts.melodyOne')
-          : t('session.prompts.melody');
       default:
         return '';
     }

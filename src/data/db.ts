@@ -66,6 +66,8 @@ export interface LessonResultRecord {
   score: number;
   medianRtMs: number | null;
   passed: boolean;
+  /** Alles stimmte, nur das Tempo-Ziel fehlte (ältere Einträge: nicht gesetzt). */
+  tempoMissed?: boolean;
 }
 
 export type UnitProgressRecord = UnitProgressData;

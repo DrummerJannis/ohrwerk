@@ -401,7 +401,7 @@ export const de = {
     assetsSynths:
       'Alle anderen Klänge (Sinus, E-Piano, Orgel, Pad, Bass, Schlagzeug, Rauschen) erzeugt Ohrwerk selbst.',
     assetsSongs:
-      'Melodie-Beispiele: Volkslieder und klassische Stücke, deren Rechte abgelaufen sind (gemeinfrei), von Ohrwerk selbst notiert. Neuere Songs in den Eselsbrücken stehen nur als Titel da.',
+      'Melodien: Volkslieder und klassische Stücke, deren Rechte abgelaufen sind (gemeinfrei), von Ohrwerk selbst notiert – als Hörbeispiele für Intervalle und als Lieder zum Nachspielen, mit selbst gesetzter Begleitung. Neuere Songs in den Eselsbrücken stehen nur als Titel da.',
     designLink: 'Gestaltung und Bedienelemente ansehen',
   },
   design: {
@@ -970,6 +970,14 @@ export const de = {
     },
     answers: 'Antworten',
     startNote: 'Startton: {note}',
+    keyHint: 'Tonart: {key}',
+    handRight: 'Rechte Hand: Melodie',
+    handLeft: 'Linke Hand: Grundtöne (Oktave egal)',
+    handsHint:
+      'Oben spielst du die Melodie, unten die Grundtöne der Akkorde – mit dem MIDI-Keyboard einfach mit beiden Händen (geteilt unter {note}).',
+    chordTake: 'Akkord übernehmen',
+    chordsHint:
+      'Tippe die Töne eines Akkords an und übernimm ihn. Am MIDI-Keyboard zählt jeder Anschlag als Akkord. Lage und Umkehrung sind egal.',
     keyboardReadonly: 'Klaviatur mit markierten Tasten',
     selectedNote: 'Gewählt: {note}',
     keyboard: 'Klaviatur',
@@ -1003,8 +1011,11 @@ export const de = {
       'Meilenstein: ohne „Langsamer“, „Nochmal“ nur einmal pro Frage. Bestanden ab {value} %.',
     milestoneRulesMany:
       'Meilenstein: ohne „Langsamer“, „Nochmal“ bis zu {count}-mal pro Frage. Bestanden ab {value} %.',
-    tempoRules: 'Tempo-Ziel: {value} s nach dem Abspielen. Nur „richtig und schnell“ zählt voll.',
-    tempoRulesDefault: 'Tempo-Ziel: Antworte zügig. Nur „richtig und schnell“ zählt voll.',
+    tempoRules:
+      'Tempo-Ziel: {value} s nach dem Abspielen. Mindestens die Hälfte der Antworten muss richtig und so schnell sein.',
+    tempoRulesDefault:
+      'Tempo-Ziel: Antworte zügig – das Ziel steht bei jeder Frage. Mindestens die Hälfte der Antworten muss richtig und so schnell sein.',
+    tempoGoal: 'Zeitziel {value} s',
     jumpRules:
       'Springen-Test: „Nochmal“ nur einmal pro Frage, ohne „Langsamer“. Bestanden ab 85 %.',
     jumpRulesMany:
@@ -1028,7 +1039,14 @@ export const de = {
       tempoValue: '{value} s',
       fastShare: '{value} % schnell',
       passAt: 'Bestanden ab {value} %.',
+      score: 'Ergebnis',
+      scoreCriterion: 'Ergebnis {value} % (nötig: {needed} %)',
+      tempoCriterion: 'Im Zeitziel: {fast} von {total} (nötig: {needed})',
+      criterionOk: 'erfüllt',
+      criterionMissing: 'fehlt noch',
       failText: 'Kein Problem: Wiederhole die Lektion einfach. Fehler kosten nichts.',
+      tempoFailText:
+        'Die Antworten stimmen – jetzt fehlt nur noch etwas Tempo. Vertrau deinem ersten Eindruck, dann klappt es beim nächsten Mal.',
       newItems: 'Neu dazugekommen',
       retries: '{correct} von {total} beim zweiten Mal richtig',
       unitDone: 'Einheit abgeschlossen. Die nächste ist jetzt frei.',
@@ -1335,6 +1353,45 @@ export const de = {
     quitText: 'Deine Antworten bis hier sind gespeichert.',
     again: 'Noch einmal',
   },
+  byEarQ: {
+    items: {
+      major: 'Melodie in Dur ({bars} Takte)',
+      minor: 'Melodie in Moll ({bars} Takte)',
+      transpose: 'Melodie in eine andere Tonart übertragen ({bars} Takte)',
+      song: 'Liedanfang: {title}',
+      songfull: 'Ganzes Lied: {title}',
+      hands: 'Melodie und Grundtöne: {title}',
+      lead: 'Neues Stück: Melodie und Grundtöne ({bars} Takte)',
+      bass: 'Basslinie aus {chords} ({count} Akkorde)',
+      chordsSong: 'Akkorde zum Lied: {title}',
+      chordsProg: 'Akkorde greifen: {name}',
+    },
+    sets: {
+      tdom: 'I und V',
+      tsd: 'I, IV und V',
+      pop: 'I, IV, V und vi',
+    },
+    prompts: {
+      song: 'Spiel den Anfang von „{title}“ nach. Der erste Ton ist markiert.',
+      songfull: 'Spiel die Melodie von „{title}“ nach. Der erste Ton ist markiert.',
+      transpose: 'Spiel die Melodie in {key} nach. Der erste Ton ist markiert.',
+      hands: '„{title}“: Spiel die Melodie rechts und die Grundtöne links.',
+      lead: 'Neues Stück: Spiel die Melodie rechts und die Grundtöne links.',
+      bass: 'Spiel die Grundtöne im Bass nach. Der erste ist markiert.',
+      chordsSong: 'Greif die {count} Akkorde zu „{title}“.',
+      chordsProg: 'Greif die {count} Akkorde der Folge.',
+    },
+    solutions: {
+      melody: 'In {key}: {notes}',
+      transpose: 'Gehört in {from}, gespielt in {key}: {notes}',
+      hands: 'Melodie: {notes}. Grundtöne: {bass} ({chords} in {key})',
+      bass: '{chords} in {key}: {notes}',
+      chords: '{symbols} ({chords} in {key})',
+    },
+    answers: {
+      hands: 'Rechts: {melody} · Links: {bass}',
+    },
+  },
   singQ: {
     items: {
       matchOne: 'Einen Ton nachsingen',
@@ -1539,6 +1596,7 @@ export const de = {
     recentEmpty: 'Noch keine Lektionen. Starte deine erste im Bereich „Lernen“.',
     passed: 'bestanden',
     failed: 'nicht bestanden',
+    failedTempo: 'alles richtig, Tempo-Ziel noch nicht erreicht',
     resultValue: '{accuracy} % richtig',
     week: 'Letzte 7 Tage',
     day: 'Tag',

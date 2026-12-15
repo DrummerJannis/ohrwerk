@@ -39,18 +39,21 @@ function rulesFor(plan: Plan): string | null {
   if (plan.kind === 'jump') {
     return replays > 1 ? t('session.jumpRulesMany', { count: replays }) : t('session.jumpRules');
   }
+  const tempo = plan.lesson.tempo
+    ? plan.lesson.rtGoalMs !== null
+      ? t('session.tempoRules', { value: formatSeconds(plan.lesson.rtGoalMs) })
+      : t('session.tempoRulesDefault')
+    : null;
   if (plan.lesson.kind === 'milestone') {
     const value = Math.round(plan.lesson.passAt * 100);
-    return replays > 1
-      ? t('session.milestoneRulesMany', { count: replays, value })
-      : t('session.milestoneRules', { value });
+    const rules =
+      replays > 1
+        ? t('session.milestoneRulesMany', { count: replays, value })
+        : t('session.milestoneRules', { value });
+    // Meilensteine mit Zeitziel nennen beide Regeln.
+    return tempo ? `${rules} ${tempo}` : rules;
   }
-  if (plan.lesson.tempo) {
-    return plan.lesson.rtGoalMs !== null
-      ? t('session.tempoRules', { value: formatSeconds(plan.lesson.rtGoalMs) })
-      : t('session.tempoRulesDefault');
-  }
-  return null;
+  return tempo;
 }
 
 /** Darf diese Lektion jetzt gestartet werden? */

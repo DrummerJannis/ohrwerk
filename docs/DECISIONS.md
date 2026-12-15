@@ -529,3 +529,40 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 
 **Entscheidung:** Gesangskarten kommen ins Tagestraining wie alle anderen. Die Einstellung „Singen im Tagestraining“ (Standard: an) nimmt sie heraus, zum Beispiel unterwegs ohne Kopfhörer. Im Testmodus gibt es bei Gesangsfragen den Knopf „Perfekt singen (Test)“.
 **Begründung:** Singen gehört zur Wiederholung dazu, aber nicht jede Umgebung erlaubt es. Der Testknopf macht Kurs- und Springen-Tests ohne Mikrofon möglich.
+
+### D-102 · 15.12.2026 · Bestehen: Ergebnis und Tempo getrennt und sichtbar
+
+**Problem:** Am Ende einer Tempo-Lektion (und im Meilenstein „Alle einfachen Intervalle“ mit Zeitziel) stand „Noch nicht ganz“, obwohl die Zusammenfassung „100 %“ zeigte. Langsame richtige Antworten zählten intern nur halb, angezeigt wurde aber die Trefferquote.
+**Entscheidung:** Richtig ist immer voll richtig; Teilpunkte gibt es nur noch für knapp falsche Antworten (z. B. 3 von 4 Tönen). In Tempo-Lektionen kommt ein zweites, eigenes Kriterium dazu: Mindestens die Hälfte aller Fragen muss richtig und im Zeitziel beantwortet sein. Die Zusammenfassung zeigt beide Kriterien mit Häkchen („Ergebnis 100 % (nötig: 80 %)“, „Im Zeitziel: 5 von 12 (nötig: 6)“) und sagt bei fehlendem Tempo genau das. Das Zeitziel steht bei jeder Tempo-Frage als Hinweis über der Antwort, Meilensteine mit Zeitziel nennen es vorab, und die Statistik schreibt „alles richtig, Tempo-Ziel noch nicht erreicht“. Angezeigte Prozente werden abgerundet, damit nie „80 %“ neben „nicht bestanden“ steht.
+**Begründung:** Wer alles richtig hat, soll sofort sehen, dass nur das Tempo fehlt – und vorher wissen, worauf es ankommt. Zwei klare Kriterien sind leichter zu verstehen als eine verrechnete Punktzahl.
+
+### D-103 · 15.12.2026 · Klaviatur auf dem Handy in Reihen
+
+**Problem:** Auf dem iPhone (hochkant) waren von drei Oktaven nur etwa sieben weiße Tasten zu sehen; der Rest ließ sich nur über einen schmalen Streifen oberhalb der Tasten seitlich scrollen. Gebrauchte Tasten waren so kaum erreichbar.
+**Entscheidung:** Die Klaviatur misst ihre Breite. Passt der Umfang nicht mit mindestens 40 px je weißer Taste hinein, bricht sie in zwei bis vier Reihen um: oben die hohen, unten die tiefen Töne, getrennt nur vor C oder F (dort liegt keine schwarze Taste dazwischen), möglichst gleich lang; die erste Taste jeder Reihe trägt ihren Namen. Im Querformat (wenig Höhe) bleibt es bei einer Reihe mit mindestens 30 px je Taste. Nur sehr große Umfänge, die selbst in vier Reihen nicht passen, scrollen wie bisher. Ein E2E-Test prüft am Handy, dass jede Taste ohne seitliches Scrollen im Bild liegt.
+**Begründung:** Beim Antworten soll man tippen, nicht suchen. Reihen sind auf schmalen Bildschirmen üblich (Klavier-Apps mit zwei Manualen) und halten die Tasten groß genug für den Finger.
+
+### D-104 · 15.12.2026 · MIDI-Keyboard: Eingabe wie auf dem Bildschirm
+
+**Entscheidung:** Web MIDI wird nur angeboten, wo der Browser es kann (Chrome, Edge, Firefox am Desktop); in Safari und auf dem iPhone fehlt die Karte in den Einstellungen ganz. Nach einmaligem Verbinden verbindet sich Ohrwerk beim Start selbst wieder; das Gerät ist wählbar („alle Eingänge“ als Standard). Gespielte Töne wirken wie Tipps auf die Bildschirmklaviatur (mit Anschlagstärke, wahlweise mit oder ohne Ohrwerk-Klang). Töne, die innerhalb von 60 ms zusammen angeschlagen werden, zählen als Akkord und ersetzen die bisherige Auswahl. Beim Tappen zählt jede Taste als Tap mit dem MIDI-Zeitstempel.
+**Begründung:** Ein echtes Keyboard ist für „Nach Gehör spielen“ das natürlichste Werkzeug; es soll ohne eigene Bedienlogik funktionieren. Ein fehlender Knopf ist besser als einer, der in Safari nichts tut.
+
+### D-105 · 15.12.2026 · Zwei Hände statt zweier Übungen pro Einheit
+
+**Entscheidung:** Die Einheiten „Melodie und Akkorde“ und „Lead Sheet nach Gehör“ (KURSE.md: `byEar.melody` + `byEar.chords`) nutzen eine eigene Antwortart von `byEar.melody`: rechte Hand Melodie, linke Hand die Grundtöne der Akkorde, auf zwei Klaviaturen (mit MIDI: alles unter dem Teilungspunkt eine Quinte unter dem Grundton zählt links). Die Melodie muss Ton für Ton stimmen, die Grundtöne nur als Tonname (Oktave egal); bewertet wird der Anteil richtiger Töne beider Hände. Jede Einheit bleibt bei einer Übung.
+**Begründung:** So wird genau das geübt, was man am Klavier tut, ohne das Kursmodell (eine Übung pro Einheit) aufzubrechen. Volle Akkorde mit links zu greifen, kommt in „Begleiten“ und „Pop-Folgen“ dran.
+
+### D-106 · 15.12.2026 · Akkorde greifen: jede Lage zählt
+
+**Entscheidung:** Bei `byEar.chords` zählt ein Griff, wenn er genau die Töne des Akkords enthält, egal in welcher Lage oder Umkehrung. Bei Vierklängen müssen Terz und Septime dabei sein (und die Quinte, wenn sie vermindert oder übermäßig ist); Grundton und reine Quinte dürfen fehlen, None und Tredezime dürfen dazu – so zählen auch Jazz-Griffe ohne Grundton. Die Lösung zeigt einen engen Griff ab einer Quarte unter dem Grundton.
+**Begründung:** Begleiten heißt den richtigen Klang treffen, nicht eine bestimmte Lage. Pianisten spielen Vierklänge selten vollständig.
+
+### D-107 · 15.12.2026 · Lieder zum Nachspielen: gemeinfrei, selbst gesetzt
+
+**Entscheidung:** 14 gemeinfreie Lieder (Kinder- und Volkslieder, Beethovens „Ode an die Freude“, „Jingle Bells“, „Stille Nacht“, „Greensleeves“, „Drunken Sailor“) sind in C-Dur bzw. a-Moll notiert, mit eigener, schlichter Begleitung aus I, IV, V (bei „Stille Nacht“ auch V7). Unit-Tests prüfen jedes Lied: volle Takte, Umfang, Schluss auf dem Grundton, Begleitung passt auf die betonten Zählzeiten. In Lektionen erklingen die Lieder in wechselnden Tonarten. „Liedanfang“ spielt die erste Phrase, „ganzes Lied“ alles mit Begleitung, „zwei Hände“ die ersten acht Takte.
+**Begründung:** Bekannte Melodien machen Spaß und sind das eigentliche Ziel des Kurses; geschützte Songs sind ausgeschlossen. Wechselnde Tonarten verhindern, dass man Tastenfolgen auswendig lernt statt hört.
+
+### D-108 · 15.12.2026 · Transponieren: hören in einer, spielen in anderer Tonart
+
+**Entscheidung:** `byEar.melody` mit „transponieren“ spielt die Melodie in einer Tonart und verlangt sie in einer anderen Tonart aus dem Tonartenkreis der Lektion, in der nächstgelegenen Lage (höchstens eine Quarte tiefer oder einen Tritonus höher). „Nur Referenz“ spielt den Grundakkord der Zieltonart, deren erster Ton markiert ist; „Richtige Antwort“ spielt die Lösung in der Zieltonart.
+**Begründung:** So muss man in Stufen denken statt Tasten nachzuahmen – genau die Fähigkeit, die man beim Begleiten von Sängerinnen und Sängern braucht.

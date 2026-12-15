@@ -254,14 +254,24 @@ export interface ItemStat {
   correct: number;
 }
 
+/** Tempo-Lektionen: Mindestens dieser Anteil aller Fragen muss richtig und im Zeitziel sein. */
+export const TEMPO_SHARE = 0.5;
+
 export interface SessionSummary {
   /** Beantwortete erste Versuche (ohne Wiederholungen). */
   answered: number;
   correct: number;
   /** Anteil richtiger erster Versuche. */
   accuracy: number;
-  /** Bewertung 0–1 mit Teilpunkten und Zeitziel; entscheidet über Bestehen. */
+  /**
+   * Ergebnis 0–1: Richtige Antworten zählen voll, falsche mit Teilpunkten (z. B. 3 von 4
+   * Tönen). Entscheidet zusammen mit dem Tempo-Ziel über Bestehen.
+   */
   score: number;
+  /** Richtige Antworten innerhalb des Zeitziels. */
+  fastCorrect: number;
+  /** Nur Tempo-Lektionen: So viele Antworten müssen richtig und schnell sein. */
+  tempoNeeded: number | null;
   passed: boolean;
   /** Median der Reaktionszeit richtiger Antworten. */
   medianRtMs: number | null;
@@ -302,8 +312,8 @@ export function summarize(state: SessionState): SessionSummary {
     answered += 1;
     const stat = (perItem[slot.q.item] ??= { asked: 0, correct: 0 });
     stat.asked += 1;
-    const tempoFactor = state.spec.tempo && !result.fast ? 0.5 : 1;
-    points += result.evaluation.score * tempoFactor;
+    // Richtig ist immer voll richtig; Teilpunkte gibt es nur für knapp daneben.
+    points += result.evaluation.correct ? 1 : Math.min(1, Math.max(0, result.evaluation.score));
     if (result.evaluation.correct) {
       correct += 1;
       stat.correct += 1;
@@ -316,12 +326,16 @@ export function summarize(state: SessionState): SessionSummary {
   const score = answered > 0 ? points / answered : 0;
   const expected = state.spec.sequence?.length ?? state.spec.count;
   const complete = state.phase === 'done' && answered >= Math.min(expected, state.slots.length);
+  const tempoNeeded = state.spec.tempo ? Math.ceil(answered * TEMPO_SHARE - 1e-9) : null;
+  const tempoOk = tempoNeeded === null || fastCount >= tempoNeeded;
   return {
     answered,
     correct,
     accuracy,
     score,
-    passed: complete && score >= state.spec.passAt - 1e-9,
+    fastCorrect: fastCount,
+    tempoNeeded,
+    passed: complete && score >= state.spec.passAt - 1e-9 && tempoOk,
     medianRtMs: median(rts),
     fastShare: correct > 0 ? fastCount / correct : 0,
     retries,

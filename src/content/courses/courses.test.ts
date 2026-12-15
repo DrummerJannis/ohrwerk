@@ -350,21 +350,36 @@ describe('Kurs aus Phase 6b/6c: Harmonik', () => {
   });
 });
 
-describe('Kurs aus Phase 6c: Nach Gehör spielen', () => {
+describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
   const byEar = COURSES.find((c) => c.id === 'by-ear');
   const units = byEar?.units ?? [];
 
-  it('Einheiten 1–3: Melodien im Fünftonraum', () => {
+  it('alle 14 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
     expect(byEar?.core).toBe(true);
-    expect(units.map((u) => u.slug)).toEqual([
-      'einen-ton-nachspielen',
-      'drei-ton-motive',
-      'melodien-fuenftonraum',
+    expect(units.map((u) => `${String(u.section)} ${u.title} ${u.exercise}`)).toEqual([
+      '1 Einen Ton nachspielen byEar.melody',
+      '1 Drei-Ton-Motive byEar.melody',
+      '2 Melodien im Fünftonraum byEar.melody',
+      '2 Volkslied-Anfänge byEar.melody',
+      '2 Melodien in Dur byEar.melody',
+      '3 Grundtöne im Bass byEar.bass',
+      '3 Begleiten mit I, IV, V byEar.chords',
+      '3 Pop-Folgen byEar.chords',
+      '3 Moll-Melodien byEar.melody',
+      '4 Melodie und Akkorde byEar.melody',
+      '4 Transponieren byEar.melody',
+      '4 Ganze Volkslieder byEar.melody',
+      '5 ii–V–I mit Voicings byEar.chords',
+      '5 Lead Sheet nach Gehör byEar.melody',
     ]);
-    expect(units.map((u) => u.section)).toEqual([1, 1, 2]);
-    expect(units.every((u) => u.exercise === 'byEar.melody')).toBe(true);
     expect(units[1]?.requires).toEqual([{ course: 'degrees', unit: 'dreiklangstoene' }]);
     expect(units[2]?.params).toEqual({ keys: 3 });
+    const harmony = COURSES.find((c) => c.id === 'harmony');
+    const harmonyAt = (n: number) => harmony?.units[n - 1]?.slug;
+    expect(units[5]?.requires).toEqual([{ course: 'harmony', unit: harmonyAt(4) }]);
+    expect(units[7]?.requires).toEqual([{ course: 'harmony', unit: harmonyAt(9) }]);
+    expect(units[12]?.requires).toEqual([{ course: 'harmony', unit: harmonyAt(20) }]);
+    expect(byEar?.jump).toEqual({ questions: 10, replays: 3 });
   });
 
   it('der Meilenstein von Einheit 3 mischt alle Längen', () => {
@@ -372,6 +387,37 @@ describe('Kurs aus Phase 6c: Nach Gehör spielen', () => {
     expect(lessons.at(-1)?.items).toEqual(
       expect.arrayContaining(['bymel:penta:4', 'bymel:penta:5', 'bymel:penta:6']),
     );
+  });
+
+  it('neue Einheiten führen Lieder, Bass, Akkorde, zwei Hände und Lead Sheet ein', () => {
+    const items = (i: number) => units[i]?.newItems ?? [];
+    expect(items(3).every((k) => k.startsWith('bymel:song:'))).toBe(true);
+    expect(items(3).length).toBeGreaterThanOrEqual(10);
+    expect(items(5).every((k) => k.startsWith('bybass:'))).toBe(true);
+    expect(items(6)).toContain('bychords:prog:basic');
+    expect(items(9).every((k) => k.startsWith('bymel:hands:'))).toBe(true);
+    expect(items(11).every((k) => k.startsWith('bymel:songfull:'))).toBe(true);
+    expect(items(13)).toContain('bymel:lead:4');
+    // Lange Aufgaben: weniger Fragen, dafür mehr Wiederholungen im Meilenstein.
+    for (const i of [6, 9, 11, 13]) {
+      expect(units[i]?.milestoneReplays ?? 1).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('jede Lektion lässt sich bauen und jede Frage auflösen', () => {
+    units.forEach((unit, index) => {
+      const lessons = buildLessons(units, index, exerciseLogic);
+      expect(lessons.length, unit.slug).toBeGreaterThanOrEqual(4);
+      expect(lessons.at(-1)?.kind, unit.slug).toBe('milestone');
+      const logic = exerciseLogic(unit.exercise);
+      for (const lesson of lessons) {
+        for (const item of lesson.items) {
+          expect(logic.isItem(item), `${unit.slug}: ${item}`).toBe(true);
+          const q = logic.example(item);
+          expect(logic.evaluate(q, logic.solution(q)).correct, `${unit.slug}: ${item}`).toBe(true);
+        }
+      }
+    });
   });
 });
 

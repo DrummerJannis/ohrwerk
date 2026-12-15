@@ -52,6 +52,7 @@ export async function saveLessonOutcome(input: {
       score: summary.score,
       medianRtMs: summary.medianRtMs,
       passed: summary.passed,
+      tempoMissed: tempoMissed(summary),
     },
     [next],
   );
@@ -91,10 +92,15 @@ export async function saveJumpOutcome(input: {
       score: summary.score,
       medianRtMs: summary.medianRtMs,
       passed: summary.passed,
+      tempoMissed: tempoMissed(summary),
     },
     changed,
   );
   askPersistOnce();
   await refreshGold(now).catch(() => undefined);
   return { unitCompleted: changed.length > 0 };
+}
+
+function tempoMissed(summary: SessionSummary): boolean {
+  return summary.tempoNeeded !== null && summary.fastCorrect < summary.tempoNeeded;
 }

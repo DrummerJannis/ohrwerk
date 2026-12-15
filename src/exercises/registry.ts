@@ -27,6 +27,8 @@ import { theoryFunction } from './theory/function';
 import { theoryInterval } from './theory/interval';
 import { theoryKey } from './theory/key';
 import { theoryKeys } from './theory/keys';
+import { byEarBass } from './by-ear/bass';
+import { byEarChords } from './by-ear/chords';
 import { byEarMelody } from './by-ear/melody';
 import { melodyDictation } from './melody/dictation';
 import { rhythmDictation } from './rhythm/dictation';
@@ -84,6 +86,8 @@ const EXERCISES: readonly AnyExercise[] = [
   harmonyChromatic,
   harmonyModulation,
   byEarMelody,
+  byEarBass,
+  byEarChords,
   melodyDictation,
   rhythmDictation,
   rhythmTiming,

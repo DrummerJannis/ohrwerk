@@ -321,7 +321,11 @@ export function StatsPage() {
                       </span>
                       <span className="block text-sm text-muted">
                         {dateTime.format(new Date(r.at))} ·{' '}
-                        {r.passed ? t('stats.passed') : t('stats.failed')}
+                        {r.passed
+                          ? t('stats.passed')
+                          : r.tempoMissed
+                            ? t('stats.failedTempo')
+                            : t('stats.failed')}
                       </span>
                     </span>
                     <span className="shrink-0 text-sm tabular-nums">

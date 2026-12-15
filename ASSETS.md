@@ -39,6 +39,8 @@ Alle anderen Klänge (Sinus, E-Piano, Orgel, Pad, Bass, Schlagzeug, Klick, Rausc
 |---|---|---|---|
 | `src/content/folk-songs.ts` | 13 Melodie-Anfänge als Hörbeispiele für Intervalle: Volks- und Kinderlieder (z. B. „Alle meine Entchen“, „Kuckuck, Kuckuck“, „O Tannenbaum“, „Greensleeves“) und klassische Stücke (Mozart „Eine kleine Nachtmusik“, Beethoven „Für Elise“, Joplin „The Entertainer“) und Hymnen wie „Amazing Grace“ und „Joy to the World“. Die Herkunft jeder Melodie steht im Feld `origin` | traditionelle bzw. vor 1923 veröffentlichte Melodien, Komponisten vor über 70 Jahren gestorben; von Ohrwerk selbst als Tonfolgen notiert und mit dem Klavier-Sample abgespielt | gemeinfrei |
 
+| `src/exercises/by-ear/songs.ts` | 14 Lieder zum Nachspielen im Kurs „Nach Gehör spielen“: „Alle meine Entchen“, „Hänschen klein“, „Bruder Jakob“, „Morgen kommt der Weihnachtsmann“, „Mary Had a Little Lamb“, „London Bridge“, „Old MacDonald“, „Yankee Doodle“, „Ode an die Freude“ (Beethoven, 1824), „Jingle Bells“ (Pierpont, 1857), „Stille Nacht“ (Gruber, 1818), „Row, Row, Row Your Boat“, „Greensleeves“, „Drunken Sailor“. Herkunft im Feld `origin` | traditionelle bzw. im 19. Jahrhundert veröffentlichte Melodien; Melodie und Akkordbegleitung von Ohrwerk selbst gesetzt (C-Dur bzw. a-Moll) und mit dem Klavier-Sample abgespielt | gemeinfrei |
+
 Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervallen zusätzlich bekannte neuere Songs. Davon steht nur der Titel in der App: kein Audio, keine Noten, keine Texte.
 
 ## Bibliotheken im ausgelieferten Code

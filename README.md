@@ -4,7 +4,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 9 von 13 abgeschlossen: Kurse „Intervalle“, „Tonhöhe“, „Musiklehre“, „Rhythmus“, „Melodiediktat“ (mit Noteneingabe), „Singen“ (mit Mikrofon, Stimmumfang-Assistent und Vom-Blatt-Singen), „Akkorde“, „Tonleitern und Modi“, „Tonstufen“, „Harmonik“, „Nach Gehör spielen“ (3 von 14 Einheiten, der Rest mit MIDI in Phase 10) und Zusatzkurs „Absolutes Gehör“, dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 10 von 13 abgeschlossen: Kurse „Intervalle“, „Tonhöhe“, „Musiklehre“, „Rhythmus“, „Melodiediktat“ (mit Noteneingabe), „Singen“ (mit Mikrofon, Stimmumfang-Assistent und Vom-Blatt-Singen), „Akkorde“, „Tonleitern und Modi“, „Tonstufen“, „Harmonik“, „Nach Gehör spielen“ (14 Einheiten: Melodien, Volkslieder, Bass, Begleitung, Pop-Folgen, Transponieren, zwei Hände, Jazz-Griffe und Lead Sheet; mit MIDI-Keyboard oder Bildschirmklaviatur) und Zusatzkurs „Absolutes Gehör“, dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
@@ -25,7 +25,8 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 - **Backup:** alle Lernstände als Datei sichern und wieder einlesen
 - App-Gerüst mit Seitenleiste (Mac) und Tab-Leiste (iPhone), Safe Areas für Notch und Home-Indikator
 - **Sound-Check:** Klavier (echte Flügel-Samples) und fünf weitere Klangfarben, Intervalle, Akkorde (zusammen, arpeggiert, gestrummt), Kadenzen mit Funktionsanalyse, Metronom (auch ungerade Takte, Swing), Drone, Rauschen, Pegel- und Latenzanzeige
-- **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar
+- **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar; auf dem Handy hochkant in Reihen umgebrochen, damit jede Taste ohne Scrollen erreichbar ist
+- **MIDI-Keyboard** (Chrome, Edge, Firefox am Desktop): Antworten, Akkorde (gemeinsam angeschlagen), Melodien mit zwei Händen und Rhythmus-Taps direkt am Keyboard, Geräteauswahl in den Einstellungen
 - Einstellungen: Farbschema (dunkel, hell, System), Textgröße, Bewegung reduzieren, Notennamen (deutsch, international, Solmisation), Oktavschreibweise (c¹ oder C4), Intervallnamen, Kammerton (415–466 Hz), Lautstärken, Standard-Klangfarbe, Tipp-Latenz je Eingabeart (Latenz-Assistent)
 - Audio auf dem iPhone: Start per Fingertipp, Wiedergabe als Medien-Audio (damit der Stummschalter nicht stummschaltet, wo Safari das unterstützt), erkennt Unterbrechungen durch Anrufe oder App-Wechsel
 - Installierbar und offline nutzbar

@@ -135,18 +135,36 @@ describe('Sitzung', () => {
     expect(summarize(state)).toMatchObject({ correct: 6, passed: false });
   });
 
-  it('zählt im Tempo-Modus langsame richtige Antworten halb', () => {
+  it('Tempo-Modus: besteht, wenn mindestens die Hälfte richtig und schnell ist', () => {
     let state = createSession(
       spec({ tempo: true, rtGoalMs: 1500, retryWrong: false }),
       exerciseLogic,
     );
     let i = 0;
-    while (state.phase !== 'done') state = step(state, true, i++ < 6 ? 1000 : 4000);
+    while (state.phase !== 'done') state = step(state, true, i++ < 4 ? 1000 : 4000);
     const summary = summarize(state);
-    expect(summary.accuracy).toBe(1);
-    expect(summary.score).toBeCloseTo(7 / 8);
-    expect(summary.fastShare).toBeCloseTo(6 / 8);
+    expect(summary).toMatchObject({ accuracy: 1, score: 1, fastCorrect: 4, tempoNeeded: 4 });
+    expect(summary.fastShare).toBeCloseTo(4 / 8);
     expect(summary.passed).toBe(true);
+  });
+
+  it('Tempo-Modus: 100 % richtig, aber zu langsam, ist sichtbar das Tempo', () => {
+    let state = createSession(
+      spec({ tempo: true, rtGoalMs: 1500, retryWrong: false }),
+      exerciseLogic,
+    );
+    let i = 0;
+    while (state.phase !== 'done') state = step(state, true, i++ < 3 ? 1000 : 4000);
+    const summary = summarize(state);
+    // Das Ergebnis bleibt 100 %; nur das Tempo-Kriterium fehlt.
+    expect(summary).toMatchObject({ accuracy: 1, score: 1, fastCorrect: 3, tempoNeeded: 4 });
+    expect(summary.passed).toBe(false);
+  });
+
+  it('ohne Tempo-Ziel gibt es kein Tempo-Kriterium', () => {
+    let state = createSession(spec(), exerciseLogic);
+    while (state.phase !== 'done') state = step(state, true, 60_000);
+    expect(summarize(state)).toMatchObject({ tempoNeeded: null, passed: true });
   });
 
   it('besteht nur vollständige Sitzungen', () => {

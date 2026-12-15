@@ -1,7 +1,9 @@
-import { AudioLines, Play, Snail, Target, Waves } from 'lucide-react';
+import { AudioLines, Play, Snail, Target, Timer, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { appendMusical, type Musical } from '@/audio/plan';
 import { t } from '@/content/i18n';
+import type { ChordsQuestion } from '@/exercises/by-ear/chords';
+import type { MelodyQuestion } from '@/exercises/by-ear/melody';
 import { exerciseLogic } from '@/exercises/registry';
 import {
   NO_HELPS,
@@ -33,6 +35,8 @@ import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
 import { keyboardViewOf } from './keyboard-view';
+import { ChordsInput } from './ChordsInput';
+import { HandsInput } from './HandsInput';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import { MelodyInput } from './MelodyInput';
 import { useLabeler } from './labels';
@@ -99,7 +103,9 @@ export function QuestionView({
       mode === 'melody' ||
       mode === 'tap' ||
       mode === 'notation' ||
-      mode === 'sing'
+      mode === 'sing' ||
+      mode === 'hands' ||
+      mode === 'chords'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -127,6 +133,8 @@ export function QuestionView({
   const [chain, setChain] = useState<string[]>([]);
   /** Melodiediktat: vollständige Eingabe (alle Takte voll) oder null. */
   const [written, setWritten] = useState<MelodyAnswer | null>(null);
+  /** Zwei Hände oder Akkordfolge: vollständige Antwort aus der Eingabe oder null. */
+  const [built, setBuilt] = useState<unknown>(null);
   const [interacted, setInteracted] = useState(false);
   /** Die Auflösung nach der Antwort ist verklungen (oder wurde übersprungen). */
   const [afterDone, setAfterDone] = useState(false);
@@ -264,7 +272,9 @@ export function QuestionView({
               ? answerRhythm(rhythmQ, chain) !== null
               : mode === 'notation'
                 ? written !== null
-                : false;
+                : mode === 'hands' || mode === 'chords'
+                  ? built !== null
+                  : false;
 
   /**
    * Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt).
@@ -301,7 +311,19 @@ export function QuestionView({
     if (mode === 'melody' && selectedKeys.length === melodyLength) submit([...selectedKeys]);
     if (mode === 'rhythm' && rhythmQ && answerRhythm(rhythmQ, chain) !== null) submit([...chain]);
     if (mode === 'notation' && written) submit(written);
-  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, rhythmQ, written, submit]);
+    if ((mode === 'hands' || mode === 'chords') && built !== null) submit(built);
+  }, [
+    mode,
+    selectedKeys,
+    chordKeys,
+    chain,
+    chainLength,
+    melodyLength,
+    rhythmQ,
+    written,
+    built,
+    submit,
+  ]);
 
   /** Rhythmus: Baustein anhängen, wenn er an die nächste Stelle passt. */
   const addCell = useCallback(
@@ -390,6 +412,7 @@ export function QuestionView({
   const answerMusical = result ? logic.answerPlayback(q, result.answer) : null;
   const tempoNote =
     result && evaluation?.correct && spec.tempo ? (result.fast ? 'fast' : 'slow') : null;
+  const tempoGoalMs = spec.tempo ? (spec.rtGoalMs ?? logic.rtThresholdMs(q)) : null;
   const partly =
     exercise === 'interval.chain' && evaluation
       ? { correct: Math.round(evaluation.score * chainLength), total: chainLength }
@@ -413,10 +436,24 @@ export function QuestionView({
               : {})}
           />
         ) : null}
-        {slot.retryOf !== null ? (
-          <span className="rounded-full bg-warning-soft px-3 py-0.5 text-xs font-medium text-warning">
-            {t('session.retry')}
-          </span>
+        {slot.retryOf !== null || tempoGoalMs !== null ? (
+          <div className="flex flex-wrap justify-center gap-2">
+            {slot.retryOf !== null ? (
+              <span className="rounded-full bg-warning-soft px-3 py-0.5 text-xs font-medium text-warning">
+                {t('session.retry')}
+              </span>
+            ) : null}
+            {tempoGoalMs !== null ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-accent-soft px-3 py-0.5 text-xs font-medium text-accent">
+                <Timer aria-hidden="true" className="size-3.5" />
+                {t('session.tempoGoal', {
+                  value: (tempoGoalMs / 1000).toLocaleString('de-DE', {
+                    maximumFractionDigits: 1,
+                  }),
+                })}
+              </span>
+            ) : null}
+          </div>
         ) : null}
         {listening ? (
           <>
@@ -545,6 +582,25 @@ export function QuestionView({
               ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }
               : null
           }
+        />
+      ) : null}
+
+      {mode === 'hands' ? (
+        <HandsInput
+          q={q as MelodyQuestion}
+          voice={q.voice}
+          result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
+          onChange={setBuilt}
+        />
+      ) : null}
+
+      {mode === 'chords' && keyboardView ? (
+        <ChordsInput
+          q={q as ChordsQuestion}
+          view={keyboardView}
+          voice={q.voice}
+          result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
+          onChange={setBuilt}
         />
       ) : null}
 

@@ -18,6 +18,13 @@ export interface ChainAnswerProps {
   unit?: 'step' | 'tone' | 'chord';
   /** Vorgegebenes erstes Feld (Startton beim Nachspielen), schon beschriftet. */
   first?: string | null;
+  /** Eigene Überschrift (z. B. „Rechte Hand: Melodie“). */
+  heading?: string;
+  /**
+   * Nach der Antwort: eigene Bewertung je Feld (z. B. Oktave egal, Akkord in jeder Lage),
+   * statt Gleichheit mit `expected`. `want` beschriftet die richtige Lösung.
+   */
+  judge?: { right: (index: number) => boolean; want: (index: number) => string } | null;
 }
 
 /** Intervallketten: Schritt für Schritt benennen, mit Zurück. */
@@ -32,16 +39,20 @@ export function ChainAnswer({
   debugNext = null,
   unit = 'step',
   first = null,
+  heading: customHeading,
+  judge = null,
 }: ChainAnswerProps) {
   const full = values.length >= length;
+  const showing = expected !== null || judge !== null;
   // Mit vorgegebenem Startton zählt das erste eigene Feld als zweiter Ton.
   const offset = first === null ? 1 : 2;
   const heading =
-    unit === 'tone'
+    customHeading ??
+    (unit === 'tone'
       ? t('session.toneSlots')
       : unit === 'chord'
         ? t('session.chordSlots')
-        : t('session.chainSlots');
+        : t('session.chainSlots'));
   const slotName = (number: number) =>
     unit === 'tone'
       ? t('session.toneEmpty', { number })
@@ -53,7 +64,7 @@ export function ChainAnswer({
       <div>
         <div className="mb-2 flex items-center justify-between gap-3">
           <h3 className="text-sm font-medium text-muted">{heading}</h3>
-          {expected ? null : (
+          {showing ? null : (
             <Button
               size="sm"
               variant="ghost"
@@ -78,9 +89,13 @@ export function ChainAnswer({
           ) : null}
           {Array.from({ length }, (_, i) => {
             const value = values[i];
-            const want = expected?.[i];
-            const right = expected !== null && value === want;
-            const wrong = expected !== null && value !== want;
+            const right = judge ? judge.right(i) : expected !== null && value === expected[i];
+            const wrong = showing && !right;
+            const want = judge
+              ? judge.want(i)
+              : expected?.[i] !== undefined
+                ? labelOf(expected[i])
+                : undefined;
             return (
               <li
                 key={i}
@@ -89,8 +104,8 @@ export function ChainAnswer({
                   'flex min-h-14 flex-col items-center justify-center rounded-control border px-1 text-center text-sm',
                   right && 'border-success bg-success-soft text-success',
                   wrong && 'border-danger bg-danger-soft text-danger',
-                  !expected && value !== undefined && 'border-accent bg-accent-soft font-medium',
-                  !expected && value === undefined && 'border-dashed border-border text-muted',
+                  !showing && value !== undefined && 'border-accent bg-accent-soft font-medium',
+                  !showing && value === undefined && 'border-dashed border-border text-muted',
                 )}
               >
                 <span className="flex items-center gap-1">
@@ -99,14 +114,14 @@ export function ChainAnswer({
                   {value !== undefined ? labelOf(value) : slotName(i + offset)}
                 </span>
                 {wrong && want !== undefined ? (
-                  <span className="text-xs text-fg">{labelOf(want)}</span>
+                  <span className="text-xs text-fg">{want}</span>
                 ) : null}
               </li>
             );
           })}
         </ol>
       </div>
-      {expected || choices.length === 0 ? null : (
+      {showing || choices.length === 0 ? null : (
         <ChoiceAnswer
           label={t('session.answers')}
           choices={choices}

@@ -1,4 +1,6 @@
 import { t } from '@/content/i18n';
+import type { BassQuestion } from '@/exercises/by-ear/bass';
+import type { ChordsQuestion } from '@/exercises/by-ear/chords';
 import type { MelodyQuestion } from '@/exercises/by-ear/melody';
 import type { ChordPlayQuestion } from '@/exercises/chords/play';
 import type { PlayQuestion } from '@/exercises/intervals/play';
@@ -23,6 +25,46 @@ export interface KeyboardView {
   hint: string | null;
   /** C-Beschriftungen zeigen? Bei Tastennamen-Fragen nicht, sonst wäre C verraten. */
   labels: 'none' | 'c';
+  /** Nur diese Töne vom MIDI-Keyboard annehmen (zwei Hände: Bass links, Melodie rechts). */
+  midiRange?: readonly [number, number];
+}
+
+/** Ausschnitt, der alle Töne mit etwas Luft zeigt (mindestens eine None). */
+function around(notes: readonly number[], padLow = 3, padHigh = 3, minSpan = 14) {
+  const low = Math.min(...notes) - padLow;
+  const high = Math.max(Math.max(...notes) + padHigh, low + minSpan);
+  return { low, high };
+}
+
+/** Zwei Hände: Bass links (bis zur Quinte unter dem Grundton), Melodie rechts darüber. */
+export function handsViews(q: MelodyQuestion): { melody: KeyboardView; bass: KeyboardView } {
+  const split = q.tonic - 7;
+  const melody = around([...q.notes, split + 1], 1, 2);
+  const bassNotes = q.bass ?? [q.tonic - 12];
+  const bass = { low: Math.min(...bassNotes) - 2, high: split - 1 };
+  return {
+    melody: {
+      ...melody,
+      low: Math.max(melody.low, split),
+      root: q.notes[0] ?? q.tonic,
+      marked: [],
+      targets: q.notes.slice(1),
+      matchBy: 'pitch',
+      hint: null,
+      labels: 'c',
+      midiRange: [split, 127],
+    },
+    bass: {
+      ...bass,
+      root: bassNotes[0] ?? null,
+      marked: [],
+      targets: bassNotes.slice(1),
+      matchBy: 'pitchClass',
+      hint: null,
+      labels: 'c',
+      midiRange: [0, split - 1],
+    },
+  };
 }
 
 const PLAY_SPAN = 14;
@@ -88,16 +130,41 @@ export function keyboardViewOf(
     }
     case 'byEar.melody': {
       const mq = q as MelodyQuestion;
+      if (mq.bass) return handsViews(mq).melody;
       const start = mq.notes[0] ?? mq.tonic;
       return {
-        low: mq.tonic - 5,
-        high: mq.tonic + 12,
+        ...around([...mq.notes, mq.tonic, mq.tonic + 12], 3, 2, 17),
         root: start,
         marked: [],
         targets: mq.notes.slice(1),
         matchBy: 'pitch',
         // Der Startton steht schon im ersten Feld über der Klaviatur.
         hint: null,
+        labels: 'c',
+      };
+    }
+    case 'byEar.bass': {
+      const bq = q as BassQuestion;
+      return {
+        ...around(bq.bass, 3, 4, 17),
+        root: bq.bass[0] ?? null,
+        marked: [],
+        targets: bq.bass.slice(1),
+        matchBy: 'pitchClass',
+        hint: null,
+        labels: 'c',
+      };
+    }
+    case 'byEar.chords': {
+      const cq = q as ChordsQuestion;
+      return {
+        low: cq.tonic - 7,
+        high: cq.tonic + 19,
+        root: null,
+        marked: [],
+        targets: [],
+        matchBy: 'pitchClass',
+        hint: t('session.keyHint', { key: names.key(cq.key) }),
         labels: 'c',
       };
     }

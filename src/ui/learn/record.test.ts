@@ -18,6 +18,8 @@ function summary(passed: boolean): SessionSummary {
     correct: passed ? 10 : 4,
     accuracy: passed ? 1 : 0.4,
     score: passed ? 1 : 0.4,
+    fastCorrect: passed ? 5 : 2,
+    tempoNeeded: null,
     passed,
     medianRtMs: 1200,
     fastShare: 0.5,

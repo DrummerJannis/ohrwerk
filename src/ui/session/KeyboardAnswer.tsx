@@ -173,6 +173,7 @@ export function KeyboardAnswer({
         onNoteOff={noteOff}
         label={readOnly ? t('session.keyboardReadonly') : t('session.keyboard')}
         centerOn={view.root ?? view.marked[0] ?? low + 5}
+        {...(view.midiRange ? { midiRange: view.midiRange } : {})}
       />
     </div>
   );

@@ -1,4 +1,4 @@
-import { CircleCheck, CircleDashed } from 'lucide-react';
+import { Check, CircleCheck, CircleDashed, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
@@ -23,6 +23,36 @@ function percent(value: number): number {
   return Math.round(value * 100);
 }
 
+/** Abgerundet, damit „80 %“ nie angezeigt wird, wenn 79,6 % nicht zum Bestehen reichen. */
+function percentDown(value: number): number {
+  return Math.floor(value * 100 + 1e-9);
+}
+
+function Criterion({ ok, text }: { ok: boolean; text: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <span
+        className={cx(
+          'flex size-5 shrink-0 items-center justify-center rounded-full',
+          ok ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning',
+        )}
+      >
+        {ok ? (
+          <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+        ) : (
+          <X aria-hidden="true" className="size-3.5" strokeWidth={3} />
+        )}
+      </span>
+      <span>
+        <span className="sr-only">
+          {ok ? t('session.summary.criterionOk') : t('session.summary.criterionMissing')}:{' '}
+        </span>
+        {text}
+      </span>
+    </li>
+  );
+}
+
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
   return (
     <div className="rounded-control border border-border bg-surface p-4">
@@ -45,6 +75,8 @@ export function SessionSummaryView({
 }: SessionSummaryViewProps) {
   const labeler = useLabeler();
   const passed = summary.passed;
+  const scoreOk = summary.score >= passAt - 1e-9;
+  const tempoOk = summary.tempoNeeded === null || summary.fastCorrect >= summary.tempoNeeded;
   const headline = graded
     ? passed
       ? t('session.summary.passed')
@@ -71,18 +103,41 @@ export function SessionSummaryView({
           {headline}
         </h2>
         {graded ? (
-          <p className="text-muted">
-            {passed
-              ? t('session.summary.passAt', { value: percent(passAt) })
-              : `${t('session.summary.passAt', { value: percent(passAt) })} ${t('session.summary.failText')}`}
-          </p>
+          <>
+            <ul className="flex flex-col items-start gap-1.5 text-sm">
+              <Criterion
+                ok={scoreOk}
+                text={t('session.summary.scoreCriterion', {
+                  value: percentDown(summary.score),
+                  needed: percent(passAt),
+                })}
+              />
+              {summary.tempoNeeded !== null ? (
+                <Criterion
+                  ok={tempoOk}
+                  text={t('session.summary.tempoCriterion', {
+                    fast: summary.fastCorrect,
+                    total: summary.answered,
+                    needed: summary.tempoNeeded,
+                  })}
+                />
+              ) : null}
+            </ul>
+            {passed ? null : (
+              <p className="text-muted">
+                {scoreOk && !tempoOk
+                  ? t('session.summary.tempoFailText')
+                  : t('session.summary.failText')}
+              </p>
+            )}
+          </>
         ) : null}
       </div>
 
       <dl className="grid gap-3 sm:grid-cols-3">
         <Stat
-          label={t('session.summary.accuracy')}
-          value={`${String(percent(summary.accuracy))} %`}
+          label={graded ? t('session.summary.score') : t('session.summary.accuracy')}
+          value={`${String(graded ? percentDown(summary.score) : percent(summary.accuracy))} %`}
           hint={t('session.summary.correctOf', {
             correct: summary.correct,
             total: summary.answered,

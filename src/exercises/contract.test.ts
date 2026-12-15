@@ -150,6 +150,25 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         if (mode === 'melody') expect(logic.evaluate(q, keys).correct).toBe(true);
         continue;
       }
+      if (mode === 'hands') {
+        // Zwei Hände: Melodie und Grundtöne als Tasten; die Lösung ist richtig, nichts ist falsch.
+        const hands = logic.solution(q) as { melody: unknown[]; bass: unknown[] };
+        for (const key of [...hands.melody, ...hands.bass]) expect(typeof key).toBe('number');
+        expect(logic.evaluate(q, hands).correct).toBe(true);
+        expect(logic.evaluate(q, { melody: [], bass: [] }).correct).toBe(false);
+        continue;
+      }
+      if (mode === 'chords') {
+        // Akkordfolge: je Akkord Tasten im Klavierumfang; die Lösung ist richtig, nichts ist falsch.
+        const chords = logic.solution(q) as unknown[][];
+        expect(chords.length).toBeGreaterThan(0);
+        for (const chord of chords) {
+          for (const key of chord) expect(typeof key).toBe('number');
+        }
+        expect(logic.evaluate(q, chords).correct).toBe(true);
+        expect(logic.evaluate(q, []).correct).toBe(false);
+        continue;
+      }
       const choices = logic.choices(config, q);
       const solution = logic.solution(q);
       const parts = Array.isArray(solution) ? (solution as unknown[]) : [solution];
