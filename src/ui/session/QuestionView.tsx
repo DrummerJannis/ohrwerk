@@ -11,6 +11,11 @@ import {
   type SlotResult,
 } from '@/exercises/runner/session';
 import {
+  dictationReview,
+  type MelodyAnswer,
+  type MelodyDictationQuestion,
+} from '@/exercises/melody/dictation';
+import {
   answerRhythm,
   cellFitsAt,
   type RhythmDictationQuestion,
@@ -28,6 +33,7 @@ import { FeedbackPanel } from './FeedbackPanel';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
 import { keyboardViewOf } from './keyboard-view';
 import { KeyboardAnswer } from './KeyboardAnswer';
+import { MelodyInput } from './MelodyInput';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
 import { RhythmBuilder } from './RhythmBuilder';
@@ -86,7 +92,11 @@ export function QuestionView({
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
   const choices = useMemo(
     () =>
-      mode === 'keyboard' || mode === 'chord' || mode === 'melody' || mode === 'tap'
+      mode === 'keyboard' ||
+      mode === 'chord' ||
+      mode === 'melody' ||
+      mode === 'tap' ||
+      mode === 'notation'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -97,6 +107,7 @@ export function QuestionView({
   const solution = useMemo(() => logic.solution(q), [logic, q]);
   const questionScore = useMemo(() => logic.notation?.(q) ?? null, [logic, q]);
   const rhythmQ = mode === 'rhythm' ? (q as RhythmDictationQuestion) : null;
+  const melodyQ = mode === 'notation' ? (q as MelodyDictationQuestion) : null;
   const tapTask = useMemo(
     () => (mode === 'tap' ? (logic.tapTask?.(q) ?? null) : null),
     [mode, logic, q],
@@ -107,6 +118,8 @@ export function QuestionView({
   const [played, setPlayed] = useState(false);
   const [selectedKeys, setSelectedKeys] = useState<readonly number[]>([]);
   const [chain, setChain] = useState<string[]>([]);
+  /** Melodiediktat: vollständige Eingabe (alle Takte voll) oder null. */
+  const [written, setWritten] = useState<MelodyAnswer | null>(null);
   const [interacted, setInteracted] = useState(false);
   /** Die Auflösung nach der Antwort ist verklungen (oder wurde übersprungen). */
   const [afterDone, setAfterDone] = useState(false);
@@ -242,7 +255,9 @@ export function QuestionView({
             ? selectedKeys.length === melodyLength
             : mode === 'rhythm' && rhythmQ
               ? answerRhythm(rhythmQ, chain) !== null
-              : false;
+              : mode === 'notation'
+                ? written !== null
+                : false;
 
   /**
    * Einzeltaste: ersetzen. Akkord: an- und abwählen (der vorgegebene Grundton bleibt).
@@ -270,7 +285,8 @@ export function QuestionView({
     if (mode === 'sequence' && chain.length === chainLength) submit(chain);
     if (mode === 'melody' && selectedKeys.length === melodyLength) submit([...selectedKeys]);
     if (mode === 'rhythm' && rhythmQ && answerRhythm(rhythmQ, chain) !== null) submit([...chain]);
-  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, rhythmQ, submit]);
+    if (mode === 'notation' && written) submit(written);
+  }, [mode, selectedKeys, chordKeys, chain, chainLength, melodyLength, rhythmQ, written, submit]);
 
   /** Rhythmus: Baustein anhängen, wenn er an die nächste Stelle passt. */
   const addCell = useCallback(
@@ -302,6 +318,8 @@ export function QuestionView({
         else check();
         return;
       }
+      // Beim Aufschreiben sind Buchstaben Töne (G, A …), keine Kürzel.
+      if (mode === 'notation' && /^Key[A-H]$/.test(event.code)) return;
       if (event.code === 'KeyL' && spec.allowSlower) {
         playMain('slower');
         return;
@@ -542,6 +560,19 @@ export function QuestionView({
           onSubmit={submit}
           onStart={markPlayed}
           debugSolution={debug && isTapAnswer(solution) ? solution : null}
+        />
+      ) : null}
+
+      {mode === 'notation' && melodyQ ? (
+        <MelodyInput
+          q={melodyQ}
+          voice={q.voice}
+          onChange={setWritten}
+          onListen={(draft) => {
+            const musical = logic.answerPlayback(q, draft);
+            if (musical) playMusical(musical);
+          }}
+          review={result ? dictationReview(melodyQ, result.answer) : null}
         />
       ) : null}
 

@@ -131,9 +131,10 @@ export interface Evaluation {
  * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
  * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
  * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen,
- * `tap`: im Takt tappen (Leertaste, Touch-Fläche).
+ * `tap`: im Takt tappen (Leertaste, Touch-Fläche), `notation`: Noten aufschreiben (Melodiediktat).
  */
-export type AnswerMode = 'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap';
+export type AnswerMode =
+  'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap' | 'notation';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.

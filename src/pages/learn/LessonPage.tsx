@@ -35,9 +35,15 @@ function formatSeconds(ms: number): string {
 }
 
 function rulesFor(plan: Plan): string | null {
-  if (plan.kind === 'jump') return t('session.jumpRules');
+  const replays = plan.spec.maxReplays ?? 1;
+  if (plan.kind === 'jump') {
+    return replays > 1 ? t('session.jumpRulesMany', { count: replays }) : t('session.jumpRules');
+  }
   if (plan.lesson.kind === 'milestone') {
-    return t('session.milestoneRules', { value: Math.round(plan.lesson.passAt * 100) });
+    const value = Math.round(plan.lesson.passAt * 100);
+    return replays > 1
+      ? t('session.milestoneRulesMany', { count: replays, value })
+      : t('session.milestoneRules', { value });
   }
   if (plan.lesson.tempo) {
     return plan.lesson.rtGoalMs !== null

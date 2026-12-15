@@ -135,7 +135,7 @@ function finish(drafts: readonly Draft[], exercise: ExerciseId, unit: UnitDef): 
       hearing: d.hearing ?? [],
       tempo: d.kind === 'tempo' || (milestone && d.rtGoalMs != null),
       rtGoalMs: d.rtGoalMs ?? (d.kind === 'tempo' ? (unit.tempoGoalMs ?? null) : null),
-      maxReplays: milestone ? 1 : null,
+      maxReplays: milestone ? (unit.milestoneReplays ?? 1) : null,
       allowSlower: !milestone,
     };
     if (d.answerItems) spec.answerItems = d.answerItems;

@@ -56,7 +56,7 @@ export function jumpSessionSpec(test: JumpTestSpec, seed: number): SessionSpec {
     passAt: test.passAt,
     tempo: false,
     rtGoalMs: null,
-    maxReplays: 1,
+    maxReplays: test.maxReplays,
     allowSlower: false,
   };
 }

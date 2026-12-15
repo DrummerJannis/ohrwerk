@@ -36,6 +36,11 @@ export interface ScoreNote {
    * das Notenbild schwarze Tasten mit Kreuz.
    */
   names?: NoteName[];
+  /**
+   * Platzhalter: nimmt den Platz seines Notenwerts ein, wird aber nicht gezeichnet
+   * (noch leere Zählzeiten bei der Eingabe).
+   */
+  hidden?: boolean;
 }
 
 export interface ScoreBar {

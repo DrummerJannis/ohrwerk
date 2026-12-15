@@ -123,6 +123,12 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         ).toBe(false);
         continue;
       }
+      if (mode === 'notation') {
+        // Noten aufschreiben: Die Lösung ist richtig, eine leere Antwort falsch.
+        expect(logic.evaluate(q, logic.solution(q)).correct).toBe(true);
+        expect(logic.evaluate(q, { voices: [] }).correct).toBe(false);
+        continue;
+      }
       if (mode === 'chord' || mode === 'melody') {
         const keys = logic.solution(q);
         expect(Array.isArray(keys)).toBe(true);

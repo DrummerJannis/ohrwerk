@@ -44,5 +44,5 @@ export function unitLessons(course: CourseDef, index: number): LessonSpec[] {
 }
 
 export function jumpTest(course: CourseDef, from: number, to: number): JumpTestSpec | null {
-  return buildJumpTest(availableUnits(course), from, to);
+  return buildJumpTest(availableUnits(course), from, to, course.jump);
 }

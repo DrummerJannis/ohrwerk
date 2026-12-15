@@ -4,6 +4,7 @@ import {
   BarlineType,
   Dot,
   Formatter,
+  GhostNote,
   Renderer,
   Stave,
   StaveNote,
@@ -214,10 +215,15 @@ export function renderScore(
       stave.setContext(context).draw();
 
       const marks = barMarks(bar, signature);
-      const notes = bar.notes.map((n, k) => buildNote(n, score, colors, marks[k] ?? []));
+      // Platzhalter nehmen nur Platz ein (unfertige Takte bei der Eingabe).
+      const notes = bar.notes.map((n, k) =>
+        n.hidden
+          ? new GhostNote({ duration: DURATION[n.value] ?? 'q', dots: n.dots })
+          : buildNote(n, score, colors, marks[k] ?? []),
+      );
       bar.notes.forEach((n, k) => {
         const vf = notes[k];
-        if (vf) built.push({ source: n, vf, line: lineIndex });
+        if (vf instanceof StaveNote) built.push({ source: n, vf, line: lineIndex });
       });
 
       // Balken: aufeinanderfolgende Noten mit gleicher Kennung.
@@ -231,7 +237,7 @@ export function renderScore(
         if (n.beam === null || n.beam !== runId) flush();
         runId = n.beam;
         const vf = notes[k];
-        if (n.beam !== null && vf) run.push(vf);
+        if (n.beam !== null && vf instanceof StaveNote) run.push(vf);
       });
       flush();
 
@@ -241,7 +247,7 @@ export function renderScore(
         if (n.tupletGroup === null || !n.tuplet) return;
         const g = groups.get(n.tupletGroup) ?? { notes: [], ...n.tuplet };
         const vf = notes[k];
-        if (vf) g.notes.push(vf);
+        if (vf instanceof StaveNote) g.notes.push(vf);
         groups.set(n.tupletGroup, g);
       });
       for (const g of groups.values()) {

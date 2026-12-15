@@ -75,6 +75,11 @@ export interface UnitDef {
    * Intonation nur mit gehaltenen Klängen.
    */
   fixed?: { register?: Register; voices?: readonly PitchedVoice[] };
+  /**
+   * Wie oft der Meilenstein wiederholt abgespielt werden darf (Standard: 1). Diktate brauchen
+   * mehr, wie in der Aufnahmeprüfung.
+   */
+  milestoneReplays?: number;
   /** Strengere Bestehensgrenzen (Standard: Lektion 80 %, Meilenstein 85 %). */
   passAt?: { lesson?: number; milestone?: number };
   /** Hinweis im Lernheft auf eine Messung (Tonhöhenschwelle). */
@@ -88,6 +93,11 @@ export interface CourseDef {
   description: string;
   /** Kernkurse werden auf der Startseite empfohlen, Zusatzkurse nicht. */
   core: boolean;
+  /**
+   * Springen-Test: Fragen (Standard: 15, über mehr als drei Einheiten 20) und Wiederholungen
+   * (Standard: 1). Diktate sind länger und brauchen mehr Wiederholungen.
+   */
+  jump?: { questions?: number; replays?: number };
   units: readonly UnitDef[];
 }
 

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { harmonyCadenceType } from '@/exercises/harmony/cadence-type';
 import { byEarMelody } from '@/exercises/by-ear/melody';
+import { melodyDictation, type MelodyDictationQuestion } from '@/exercises/melody/dictation';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
 import { harmonyModulation } from '@/exercises/harmony/modulation';
@@ -300,5 +301,43 @@ describe('Harmonik-Beschriftungen', () => {
     expect(roman.solution('theory.scale', scale)).toBe('lokrisch auf D: H–G–G–H–G–G–G');
     expect(roman.choice('theory.scale', 'mollHarmonisch', scale)).toBe('harmonisches Moll');
     expect(roman.item('tscale:blues')).toBe('Blues-Tonleiter im Notenbild');
+  });
+  it('Melodiediktat: Auftrag, Lösung Takt für Takt und Ergebnis', () => {
+    const q: MelodyDictationQuestion = {
+      ...melodyDictation.example('mdict:three'),
+      key: { tonic: 'C', mode: 'major' },
+      meter: '3/4',
+      bars: 2,
+      starts: ['E4'],
+      voices: [
+        {
+          clef: 'treble',
+          melody: {
+            meter: '3/4',
+            pickup: 0,
+            events: [
+              { pitch: 'E4', value: 4, dots: 0, tie: false },
+              { pitch: 'D4', value: 4, dots: 0, tie: false },
+              { pitch: 'C4', value: 4, dots: 0, tie: false },
+              { pitch: 'D4', value: 2, dots: 0, tie: false },
+              { pitch: null, value: 4, dots: 0, tie: false },
+            ],
+          },
+        },
+      ],
+    };
+    expect(roman.item('mdict:three')).toBe('Melodiediktat: drei Töne');
+    expect(roman.prompt('melody.dictation', q)).toBe(
+      'Schreib die Töne auf (C-Dur, 3/4, 2 Takte). Anfangston: e¹.',
+    );
+    expect(roman.solution('melody.dictation', q)).toBe('C-Dur, 3/4: e¹ d¹ c¹ | d¹ Pause');
+    expect(roman.answer('melody.dictation', q, { voices: [[]] })).toBe('Nichts aufgeschrieben');
+    expect(roman.answer('melody.dictation', q, melodyDictation.solution(q))).toBe(
+      'Tonhöhen 4 von 4 richtig',
+    );
+    const rhythm = { ...q, mode: 'rhythm' as const };
+    expect(roman.solution('melody.dictation', rhythm)).toBe(
+      '3/4: Viertel Viertel Viertel | Halbe Viertel Pause',
+    );
   });
 });

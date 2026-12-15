@@ -415,3 +415,40 @@ describe('Kurs aus Phase 7', () => {
     ]);
   });
 });
+
+describe('Kurs aus Phase 8', () => {
+  it('Melodiediktat: alle 16 Einheiten aus KURSE.md 3.11 mit ihren Voraussetzungen', () => {
+    const melody = COURSES.find((c) => c.id === 'melody');
+    expect(melody?.units.map((u) => `${String(u.section)} ${u.title}`)).toEqual([
+      '2 Drei Töne',
+      '2 Der Fünftonraum',
+      '2 Dreiklangssprünge',
+      '2 Die ganze Tonleiter',
+      '3 Nur Rhythmus',
+      '3 Tonhöhe und Rhythmus',
+      '3 Andere Tonarten',
+      '3 Moll',
+      '4 Vier Takte',
+      '4 Große Sprünge',
+      '4 Basslinien',
+      '4 Auftakt und Punktierungen',
+      '5 Chromatische Wechselnoten',
+      '5 Modulierende Melodien',
+      '5 Zweistimmig',
+      '5 Acht Takte',
+    ]);
+    const requires = Object.fromEntries(
+      (melody?.units ?? []).map((u) => [u.slug, (u.requires ?? []).map((r) => r.unit)]),
+    );
+    expect(requires['drei-toene']).toEqual(['violinschluessel', 'fuenftonraum']);
+    expect(requires['nur-rhythmus']).toEqual(['pausen']);
+    expect(requires['andere-tonarten']).toEqual(['quintenzirkel']);
+    expect(requires.basslinien).toEqual(['bassschluessel']);
+    // Diktate: Wiederholungen im Meilenstein wie in der Prüfung, kurzer Springen-Test.
+    const units = melody?.units ?? [];
+    const last = buildLessons(units, units.length - 1, exerciseLogic).at(-1);
+    expect(last?.maxReplays).toBe(6);
+    expect(melody?.jump).toEqual({ questions: 8, replays: 3 });
+    for (const unit of units) expect(unit.milestoneReplays).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -19,6 +19,7 @@ export interface JumpTestSpec {
   parts: TestPart[];
   questions: number;
   passAt: number;
+  maxReplays: number;
 }
 
 /** Parameter einer Einheit für Tests: die der letzten Lektion (Meilenstein). */
@@ -30,6 +31,7 @@ export function buildJumpTest(
   units: readonly UnitDef[],
   from: number,
   to: number,
+  options: { questions?: number; replays?: number } = {},
 ): JumpTestSpec | null {
   if (from < 0 || to <= from || to > units.length) return null;
   const byExercise = new Map<ExerciseId, TestPart>();
@@ -47,7 +49,8 @@ export function buildJumpTest(
     from,
     to,
     parts,
-    questions: to - from > 3 ? 20 : 15,
+    questions: options.questions ?? (to - from > 3 ? 20 : 15),
     passAt: PASS_MILESTONE,
+    maxReplays: options.replays ?? 1,
   };
 }
