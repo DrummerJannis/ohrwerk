@@ -7,7 +7,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from 'react';
+import type { MidiNoteEvent } from '@/audio/midi/messages';
 import { isBlackKey } from '@/theory/pitch';
+import { onMidiNote } from '@/ui/midi/midi-store';
 import { cx } from '../cx';
 
 export type KeyMark = 'active' | 'correct' | 'wrong' | 'hint' | 'root';
@@ -22,8 +24,11 @@ export interface PianoKeyboardProps {
   showLabels?: 'none' | 'c' | 'all';
   /** Hervorhebungen von außen (z. B. gerade klingende Töne, richtig/falsch). */
   marks?: ReadonlyMap<number, KeyMark>;
-  onNoteOn?: (midi: number) => void;
-  onNoteOff?: (midi: number) => void;
+  /** Taste gedrückt; `from` ist gesetzt, wenn der Ton vom MIDI-Keyboard kommt. */
+  onNoteOn?: (midi: number, from?: MidiNoteEvent) => void;
+  onNoteOff?: (midi: number, from?: MidiNoteEvent) => void;
+  /** Töne vom MIDI-Keyboard spiegeln (Standard: an). */
+  midi?: boolean;
   /** Name der Gruppe für Screenreader. */
   label: string;
   /** Diese Taste beim ersten Anzeigen mittig in den sichtbaren Bereich scrollen. */
@@ -53,6 +58,7 @@ export function PianoKeyboard({
   marks,
   onNoteOn,
   onNoteOff,
+  midi: listenMidi = true,
   label,
   centerOn,
   className,
@@ -80,25 +86,43 @@ export function PianoKeyboard({
     callbacks.current = { onNoteOn, onNoteOff };
   });
 
-  const press = useCallback((midi: number) => {
+  const press = useCallback((midi: number, from?: MidiNoteEvent) => {
     setPressed((prev) => {
       if (prev.has(midi)) return prev;
       const next = new Set(prev);
       next.add(midi);
       return next;
     });
-    callbacks.current.onNoteOn?.(midi);
+    callbacks.current.onNoteOn?.(midi, from);
   }, []);
 
-  const release = useCallback((midi: number) => {
+  const release = useCallback((midi: number, from?: MidiNoteEvent) => {
     setPressed((prev) => {
       if (!prev.has(midi)) return prev;
       const next = new Set(prev);
       next.delete(midi);
       return next;
     });
-    callbacks.current.onNoteOff?.(midi);
+    callbacks.current.onNoteOff?.(midi, from);
   }, []);
+
+  // MIDI-Keyboard: Tasten spiegeln und wie Bildschirm-Tasten melden (mit Anschlagstärke).
+  useEffect(() => {
+    if (!listenMidi) return;
+    const held = new Set<number>();
+    const off = onMidiNote((event) => {
+      if (event.type === 'on') {
+        held.add(event.note);
+        press(event.note, event);
+      } else if (held.delete(event.note)) {
+        release(event.note, event);
+      }
+    });
+    return () => {
+      off();
+      for (const note of held) callbacks.current.onNoteOff?.(note);
+    };
+  }, [listenMidi, press, release]);
 
   // Beim Verlassen der Seite alle gehaltenen Töne loslassen.
   useEffect(() => {

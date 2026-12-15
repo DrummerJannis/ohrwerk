@@ -5,6 +5,7 @@ import type { RawTap } from '@/exercises/rhythm/tapping';
 import type { TapTask } from '@/exercises/types';
 import { getEngine } from '@/state/audio-store';
 import type { TapInput } from '@/theory/timing';
+import { onMidiNote } from '@/ui/midi/midi-store';
 
 export type RecorderState = 'idle' | 'countIn' | 'recording' | 'done';
 
@@ -166,6 +167,14 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
     };
     window.addEventListener('keydown', onKeyDown, { capture: true });
     return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, [state, tap]);
+
+  // MIDI-Keyboard oder -Pad: jeder Anschlag ist ein Tipp (tiefe Töne linke, hohe rechte Hand).
+  useEffect(() => {
+    if (state !== 'countIn' && state !== 'recording') return;
+    return onMidiNote((event) => {
+      if (event.type === 'on') tap(event.time, 'midi', event.note < 60 ? 0 : 1);
+    });
   }, [state, tap]);
 
   useEffect(

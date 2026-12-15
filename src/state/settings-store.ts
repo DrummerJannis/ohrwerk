@@ -69,6 +69,12 @@ export interface Settings {
   singOctave: boolean;
   /** Gesangskarten im Tagestraining (aus: nur in Kursen). */
   singInDaily: boolean;
+  /** MIDI-Keyboard wurde verbunden: beim Start wieder verbinden (ohne neue Nachfrage). */
+  midiEnabled: boolean;
+  /** Gewählter MIDI-Eingang (ID); null = alle Geräte. */
+  midiDevice: string | null;
+  /** Töne vom MIDI-Keyboard über Ohrwerk abspielen (aus bei Keyboards mit eigenen Lautsprechern). */
+  midiSound: boolean;
 }
 
 export interface VoiceRange {
@@ -82,7 +88,7 @@ export const SING_TOLERANCES: readonly SingTolerance[] = [25, 50];
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 9;
+export const SETTINGS_VERSION = 10;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -110,6 +116,9 @@ export const DEFAULT_SETTINGS: Settings = {
   singTolerance: 50,
   singOctave: true,
   singInDaily: true,
+  midiEnabled: false,
+  midiDevice: null,
+  midiSound: true,
 };
 
 interface SettingsActions {
@@ -134,6 +143,9 @@ interface SettingsActions {
   setSingTolerance: (cents: SingTolerance) => void;
   setSingOctave: (on: boolean) => void;
   setSingInDaily: (on: boolean) => void;
+  setMidiEnabled: (on: boolean) => void;
+  setMidiDevice: (id: string | null) => void;
+  setMidiSound: (on: boolean) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -242,6 +254,15 @@ export function sanitizeSettings(raw: unknown): Settings {
       typeof input.singOctave === 'boolean' ? input.singOctave : DEFAULT_SETTINGS.singOctave,
     singInDaily:
       typeof input.singInDaily === 'boolean' ? input.singInDaily : DEFAULT_SETTINGS.singInDaily,
+    midiEnabled:
+      typeof input.midiEnabled === 'boolean' ? input.midiEnabled : DEFAULT_SETTINGS.midiEnabled,
+    midiDevice:
+      typeof input.midiDevice === 'string' &&
+      input.midiDevice.length > 0 &&
+      input.midiDevice.length < 200
+        ? input.midiDevice
+        : null,
+    midiSound: typeof input.midiSound === 'boolean' ? input.midiSound : DEFAULT_SETTINGS.midiSound,
   };
 }
 
@@ -267,6 +288,9 @@ function persisted(state: Settings): Settings {
     singTolerance: state.singTolerance,
     singOctave: state.singOctave,
     singInDaily: state.singInDaily,
+    midiEnabled: state.midiEnabled,
+    midiDevice: state.midiDevice,
+    midiSound: state.midiSound,
   };
 }
 
@@ -308,6 +332,9 @@ export const useSettings = create<Settings & SettingsActions>()(
       setSingTolerance: (singTolerance) => set({ singTolerance }),
       setSingOctave: (singOctave) => set({ singOctave }),
       setSingInDaily: (singInDaily) => set({ singInDaily }),
+      setMidiEnabled: (midiEnabled) => set({ midiEnabled }),
+      setMidiDevice: (midiDevice) => set({ midiDevice }),
+      setMidiSound: (midiSound) => set({ midiSound }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

@@ -191,6 +191,27 @@ export const de = {
       label: 'Singen im Tagestraining',
       hint: 'Gesangskarten kommen auch im Tagestraining dran. Aus: Du singst nur in den Kursen, zum Beispiel unterwegs ohne Kopfhörer.',
     },
+    midi: {
+      title: 'MIDI-Keyboard',
+      intro:
+        'Spiel Antworten auf einem echten Keyboard: einzelne Töne, Melodien, Akkorde und Rhythmen. Funktioniert in Chrome und Edge am Computer, per USB oder Bluetooth-MIDI.',
+      connect: 'MIDI-Keyboard verbinden',
+      asking: 'Warte auf die Erlaubnis …',
+      device: 'Gerät',
+      allDevices: 'Alle Geräte',
+      noDevice:
+        'Kein Gerät gefunden. Schließ dein Keyboard an – es erscheint dann hier von selbst.',
+      tryIt: 'Spiel einen Ton auf deinem Keyboard, um es auszuprobieren.',
+      lastNote: 'Zuletzt gespielt: {note}',
+      deniedTitle: 'Zugriff verweigert',
+      denied:
+        'Der Browser hat den Zugriff auf MIDI blockiert. Erlaube MIDI-Geräte in den Website-Einstellungen (Schloss-Symbol links neben der Adresse) und versuch es nochmal.',
+      failed: 'MIDI ließ sich nicht starten. Steck das Keyboard neu ein und versuch es nochmal.',
+      sound: {
+        label: 'Töne über Ohrwerk abspielen',
+        hint: 'Aus, wenn dein Keyboard selbst Lautsprecher hat – sonst hörst du jeden Ton doppelt.',
+      },
+    },
     rhythm: 'Rhythmus',
     rhythmIntro:
       'Bis ein Tipp ankommt, vergeht etwas Zeit: Bildschirm, Tastatur oder Bluetooth-Kopfhörer verzögern ein wenig. Miss diese Tipp-Latenz einmal je Eingabeart, dann rechnet Ohrwerk sie aus jedem Tipp heraus.',
@@ -834,6 +855,8 @@ export const de = {
       padRight: 'Rechts',
       keysOne: 'oder mit der Taste',
       keysTwo: 'oder mit den Tasten',
+      midiOne: 'Am MIDI-Keyboard zählt jede Taste.',
+      midiTwo: 'Am MIDI-Keyboard: Töne unter c¹ für links, ab c¹ für rechts.',
       taps: '{count} Tipps',
       chart: 'Abweichung je Einsatz',
       chartLabel: 'Grafik: Abweichung jedes Tipps vom Schlag. {summary}',

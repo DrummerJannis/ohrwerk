@@ -286,6 +286,14 @@ export function QuestionView({
     [mode, fixedRoot, melodyLength],
   );
 
+  /** Akkord vom MIDI-Keyboard: ersetzt die Auswahl (der vorgegebene Grundton bleibt außen vor). */
+  const selectChord = useCallback(
+    (notes: number[]) => {
+      setSelectedKeys(notes.filter((n) => n !== fixedRoot));
+    },
+    [fixedRoot],
+  );
+
   const check = useCallback(() => {
     if (mode === 'keyboard' && selectedKeys[0] !== undefined) submit(selectedKeys[0]);
     if (mode === 'chord' && chordKeys.length > 0) submit([...chordKeys].sort((a, b) => a - b));
@@ -531,6 +539,7 @@ export function QuestionView({
           selected={selectedKeys}
           showSelection={mode !== 'melody'}
           onSelect={selectKey}
+          {...(mode === 'chord' ? { onChord: selectChord } : {})}
           result={
             result
               ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }

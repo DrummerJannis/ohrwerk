@@ -1,10 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import type { HeldNote } from '@/audio/engine';
+import {
+  createChordCollector,
+  velocityGain,
+  type ChordCollector,
+  type MidiNoteEvent,
+} from '@/audio/midi/messages';
 import type { PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
 import { isBlackKey } from '@/theory/pitch';
 import { ensureEngine } from '@/ui/audio/use-audio';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
+import { useSettings } from '@/state/settings-store';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import type { KeyboardView } from './keyboard-view';
 
@@ -15,6 +22,11 @@ export interface KeyboardAnswerProps {
   selected?: readonly number[];
   /** Ohne Auswahl: Klaviatur nur zum Anschauen und Ausprobieren. */
   onSelect?: (midi: number) => void;
+  /**
+   * Akkorde vom MIDI-Keyboard: Alles, was innerhalb von 60 ms angeschlagen wird, ersetzt die
+   * Auswahl als Ganzes (statt Ton für Ton an- und abzuwählen).
+   */
+  onChord?: (notes: number[]) => void;
   /** Nach der Antwort: gegebene und richtige Tasten markieren. */
   result?: { answer: readonly number[]; correct: boolean } | null;
   /** „Gewählt: …“ über der Klaviatur zeigen (bei Melodien stehen die Töne in Feldern). */
@@ -64,11 +76,25 @@ export function KeyboardAnswer({
   voice,
   selected = NONE,
   onSelect,
+  onChord,
   result = null,
   showSelection = true,
 }: KeyboardAnswerProps) {
   const names = useNoteNames();
+  const midiSound = useSettings((s) => s.midiSound);
   const held = useRef(new Map<number, HeldNote>());
+  const chordRef = useRef(onChord);
+  useEffect(() => {
+    chordRef.current = onChord;
+  });
+  const collector = useRef<ChordCollector | null>(null);
+  useEffect(() => {
+    const c = createChordCollector((notes) => chordRef.current?.(notes));
+    collector.current = c;
+    return () => {
+      c.cancel();
+    };
+  }, []);
   const low = whiteBelow(Math.max(21, view.low));
   const high = whiteAbove(Math.min(108, view.high));
   const readOnly = !onSelect;
@@ -83,13 +109,21 @@ export function KeyboardAnswer({
   }, [view, selected, result]);
 
   const noteOn = useCallback(
-    (midi: number) => {
-      const engine = ensureEngine();
+    (midi: number, from?: MidiNoteEvent) => {
       held.current.get(midi)?.release();
-      if (engine) held.current.set(midi, engine.noteOn(midi, voice));
-      if (!result) onSelect?.(midi);
+      held.current.delete(midi);
+      if (!from || midiSound) {
+        const engine = ensureEngine();
+        if (engine) {
+          const vel = from ? velocityGain(from.velocity) : undefined;
+          held.current.set(midi, engine.noteOn(midi, voice, vel));
+        }
+      }
+      if (result) return;
+      if (from && chordRef.current) collector.current?.add(midi);
+      else onSelect?.(midi);
     },
-    [voice, result, onSelect],
+    [voice, result, onSelect, midiSound],
   );
 
   const noteOff = useCallback((midi: number) => {

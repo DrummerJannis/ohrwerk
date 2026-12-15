@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useMatches } from 'react-router';
 import { t } from '@/content/i18n';
+import { useSettings } from '@/state/settings-store';
 import { Toaster } from '../components';
 import { useHotkey } from '../hooks/useHotkey';
 import { UpdatePrompt } from '../pwa/UpdatePrompt';
@@ -32,6 +33,12 @@ export function AppLayout() {
       });
     }, 3000);
     return () => window.clearTimeout(timer);
+  }, []);
+
+  // MIDI-Keyboard war schon einmal verbunden: still wieder verbinden (die Erlaubnis ist erteilt).
+  useEffect(() => {
+    if (!useSettings.getState().midiEnabled) return;
+    void import('@/ui/midi/midi-store').then((m) => m.connectMidi());
   }, []);
 
   // Nach einem Seitenwechsel: nach oben scrollen und die Überschrift fokussieren.

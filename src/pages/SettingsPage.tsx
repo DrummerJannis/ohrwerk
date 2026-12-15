@@ -40,6 +40,7 @@ import {
   type VolumeSettings,
 } from '@/state/settings-store';
 import { ensureEngine } from '@/ui/audio/use-audio';
+import { MidiCard } from '@/ui/midi/MidiCard';
 import { LatencyCard } from '@/ui/rhythm/LatencyCard';
 import { useLabeler } from '@/ui/session/labels';
 import {
@@ -603,6 +604,7 @@ export function SettingsPage() {
         <AppearanceCard />
         <NamesCard />
         <SoundCard />
+        <MidiCard />
         <LatencyCard />
         <SingingCard />
         <DataCard />

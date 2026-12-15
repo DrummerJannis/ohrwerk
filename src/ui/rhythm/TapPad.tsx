@@ -3,6 +3,7 @@ import { t } from '@/content/i18n';
 import type { TapInput } from '@/theory/timing';
 import { Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { useMidiStore } from '@/ui/midi/midi-store';
 
 export interface TapPadProps {
   hands: 1 | 2;
@@ -20,6 +21,7 @@ function inputOf(event: PointerEvent): TapInput {
 /** Große Tipp-Fläche (eine oder zwei Hälften). Reagiert auf den ersten Kontakt, nicht aufs Loslassen. */
 export function TapPad({ hands, active, lastTap, onTap }: TapPadProps) {
   const pads = hands === 2 ? [0, 1] : [0];
+  const midiReady = useMidiStore((s) => s.status === 'ready');
   return (
     <div className="flex flex-col items-center gap-2">
       <div className={cx('grid w-full gap-3', hands === 2 ? 'grid-cols-2' : 'grid-cols-1')}>
@@ -57,6 +59,11 @@ export function TapPad({ hands, active, lastTap, onTap }: TapPadProps) {
           </button>
         ))}
       </div>
+      {midiReady ? (
+        <p className="text-sm text-muted" data-tap-midi>
+          {hands === 2 ? t('session.tap.midiTwo') : t('session.tap.midiOne')}
+        </p>
+      ) : null}
       <p className="hidden text-sm text-muted [@media(pointer:fine)]:block">
         {hands === 2 ? (
           <>

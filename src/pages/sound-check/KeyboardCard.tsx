@@ -1,10 +1,12 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { AudioEngine, HeldNote } from '@/audio/engine';
+import { velocityGain } from '@/audio/midi/messages';
 import type { PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
 import { Card, IconButton, Switch } from '@/ui/components';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
+import { useSettings } from '@/state/settings-store';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 
 const SPAN = 36;
@@ -26,6 +28,7 @@ export function KeyboardCard({
   const [low, setLow] = useState(48);
   const [allLabels, setAllLabels] = useState(false);
   const held = useRef(new Map<number, HeldNote>());
+  const midiSound = useSettings((s) => s.midiSound);
   const high = Math.min(HIGHEST, low + SPAN);
 
   useEffect(() => {
@@ -76,9 +79,12 @@ export function KeyboardCard({
         showLabels={allLabels ? 'all' : 'c'}
         marks={marks}
         centerOn={low + 12}
-        onNoteOn={(midi) => {
+        onNoteOn={(midi, from) => {
           held.current.get(midi)?.release();
-          held.current.set(midi, engine.noteOn(midi, voice));
+          held.current.delete(midi);
+          if (from && !midiSound) return;
+          const vel = from ? velocityGain(from.velocity) : undefined;
+          held.current.set(midi, engine.noteOn(midi, voice, vel));
         }}
         onNoteOff={(midi) => {
           held.current.get(midi)?.release();
