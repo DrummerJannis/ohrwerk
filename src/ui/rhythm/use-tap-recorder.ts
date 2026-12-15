@@ -45,6 +45,8 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
     taps: RawTap[];
     handle: PlaybackHandle;
     frame: number;
+    /** Tipp-Limit erreicht: Abbruch der Begleitung zählt als Ende. */
+    full: boolean;
   } | null>(null);
   const stateRef = useRef<RecorderState>('idle');
 
@@ -66,7 +68,14 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
       const engine = getEngine();
       if (!handle || !engine) return false;
       const sec = 60 / task.tempo;
-      const current = { start: handle.startTime, task, taps: [] as RawTap[], handle, frame: 0 };
+      const current = {
+        start: handle.startTime,
+        task,
+        taps: [] as RawTap[],
+        handle,
+        frame: 0,
+        full: false,
+      };
       run.current = current;
       setCount(0);
       setLastTap(null);
@@ -91,21 +100,24 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
 
       void handle.finished.then((reason) => {
         if (run.current !== current) return;
-        if (reason === 'cancelled') {
+        if (reason === 'cancelled' && !current.full) {
           cancelAnimationFrame(current.frame);
           run.current = null;
           setCountBeat(0);
           setBoth('idle');
           return;
         }
-        window.setTimeout(() => {
-          if (run.current !== current) return;
-          cancelAnimationFrame(current.frame);
-          run.current = null;
-          setCountBeat(0);
-          setBoth('done');
-          onDone(current.taps);
-        }, GRACE_MS);
+        window.setTimeout(
+          () => {
+            if (run.current !== current) return;
+            cancelAnimationFrame(current.frame);
+            run.current = null;
+            setCountBeat(0);
+            setBoth('done');
+            onDone(current.taps);
+          },
+          current.full ? 0 : GRACE_MS,
+        );
       });
       return true;
     },
@@ -117,9 +129,15 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
     const engine = getEngine();
     if (!current || !engine) return;
     const time = engine.heardTime(eventMs) - current.start;
+    if (current.full) return;
     current.taps.push({ time, hand, input });
     setCount(current.taps.length);
     setLastTap({ hand, n: current.taps.length });
+    const max = current.task.maxTaps;
+    if (max !== undefined && current.taps.length >= max) {
+      current.full = true;
+      current.handle.cancel();
+    }
   }, []);
 
   const cancel = useCallback(() => {

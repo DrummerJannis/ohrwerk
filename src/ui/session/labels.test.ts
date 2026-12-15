@@ -7,6 +7,11 @@ import { harmonyModulation } from '@/exercises/harmony/modulation';
 import { harmonyBassline, harmonyDictation } from '@/exercises/harmony/lines';
 import { harmonyProgression } from '@/exercises/harmony/progression';
 import { rhythmDictation } from '@/exercises/rhythm/dictation';
+import { rhythmMeter } from '@/exercises/rhythm/meter';
+import { rhythmPolyrhythm } from '@/exercises/rhythm/polyrhythm';
+import { rhythmSwing } from '@/exercises/rhythm/swing';
+import { rhythmTempo } from '@/exercises/rhythm/tempo';
+import { rhythmTempoMemory } from '@/exercises/rhythm/tempo-memory';
 import { theoryRhythm } from '@/exercises/theory/rhythm';
 import { theoryStaff } from '@/exercises/theory/staff';
 import {
@@ -19,6 +24,7 @@ import {
 } from '@/theory';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
 import { createLabeler, DEFAULT_DEGREE_DISPLAY } from './labels';
+import { meterCount, meterLabel } from './labels-rhythm';
 
 const opts = { naming: 'de' as const, octaves: 'helmholtz' as const };
 const names: NoteNames = {
@@ -160,5 +166,53 @@ describe('Harmonik-Beschriftungen', () => {
     const octave = theoryStaff.example('staff:octave:treble:84');
     expect(roman.choice('theory.staff', '72', octave)).toBe('c²');
     expect(roman.answer('theory.staff', octave, '72')).toBe('c²');
+  });
+
+  it('Taktart, Tempo, Unterteilung, Swing und Polyrhythmen', () => {
+    expect(meterLabel('7/8:322')).toBe('7/8 (3+2+2)');
+    expect(meterLabel('6/8')).toBe('6/8');
+    expect(meterLabel('9/8:2223')).toBe('9/8 (2+2+2+3)');
+    expect(meterCount('3/4')).toBe('1 2 3');
+    expect(meterCount('7/8')).toBe('1 2 · 3 4 · 5 6 7');
+    expect(roman.item('rmeter:5/8')).toBe('Taktart 5/8 (3+2) hören');
+    const m = rhythmMeter.example('rmeter:6/8');
+    expect(roman.solution('rhythm.meter', m)).toBe('6/8 · gezählt: 1 2 3 · 4 5 6');
+    expect(roman.answer('rhythm.meter', m, '3/4')).toBe('3/4');
+    expect(roman.prompt('rhythm.meter', m)).toBe('Welche Taktart hörst du?');
+
+    const tq = rhythmTempo.example('rtempo:moderate');
+    expect(roman.choice('rhythm.tempo', '96', tq)).toBe('96 BPM');
+    expect(roman.solution('rhythm.tempo', tq)).toMatch(/^\d+ BPM \((Andante|Moderato)\)$/);
+    expect(roman.item('rtempo:veryFast')).toBe('Tempo sehr schnell (152–192)');
+
+    const mq = rhythmTempoMemory.example('rtmem:slow');
+    const sec = 60 / mq.tempo;
+    const steady = Array.from({ length: 8 }, (_, k) => 0.5 + k * sec * 1.05);
+    const answer = { taps: steady, hands: steady.map(() => 0), input: 'keyboard', latencyMs: 0 };
+    expect(roman.answer('rhythm.tempoMemory', mq, answer)).toBe(
+      `Getappt: ${String(Math.round(mq.tempo / 1.05))} BPM (\u22125 %)`,
+    );
+
+    expect(roman.item('rsub:5')).toBe('Unterteilung: Quintolen (5)');
+    expect(roman.choice('rhythm.subdivision', '3')).toBe('Triolen (3)');
+    const sw = rhythmSwing.example('rswing:triplet');
+    expect(roman.choice('rhythm.swing', 'hard', sw)).toBe('harter Swing');
+    expect(roman.solution('rhythm.swing', sw)).toBe(
+      'Triolen-Swing: erste Achtel doppelt so lang (2:1)',
+    );
+
+    const poly = rhythmPolyrhythm.example('rpoly:4:3');
+    expect(roman.solution('rhythm.polyrhythm', poly)).toBe(
+      '4:3: oben 4, unten 3 Schläge je Durchgang',
+    );
+    expect(roman.item('rpoly:7:4')).toBe('Polyrhythmus 7:4');
+    const tapPoly = { ...poly, input: 'tap' as const };
+    expect(roman.prompt('rhythm.polyrhythm', tapPoly)).toBe(
+      'Tappe 4:3: links die 3 tiefen Schläge, rechts die 4 hohen, auf der Eins beide.',
+    );
+    const perfect = rhythmPolyrhythm.solution(tapPoly);
+    expect(roman.answer('rhythm.polyrhythm', tapPoly, perfect)).toBe(
+      'Links 10 von 10, rechts 13 von 13 getroffen',
+    );
   });
 });

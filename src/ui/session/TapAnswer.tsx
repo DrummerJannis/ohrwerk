@@ -28,6 +28,8 @@ export interface TapAnswerProps {
   /** Die gegebene Antwort (für den Hinweis zur Latenz). */
   given: TapAnswerData | null;
   onSubmit: (answer: TapAnswerData) => void;
+  /** Aufnahme gestartet (das automatische Vorspielen entfällt dann). */
+  onStart?: () => void;
   /** Testmodus: ideale Antwort zum direkten Abgeben. */
   debugSolution: TapAnswerData | null;
 }
@@ -42,6 +44,17 @@ function summaryOf(review: TapReview): string {
   });
 }
 
+/** Tempo-Aufgaben: „Getappt: 104 BPM, Ziel 96 BPM (+8 %)“. */
+function tempoLine(tempo: { target: number; tapped: number | null }): string {
+  if (tempo.tapped === null) return t('session.tap.tempoTooFew');
+  const percent = ((tempo.tapped - tempo.target) / tempo.target) * 100;
+  return t('session.tap.tempoResult', {
+    tapped: Math.round(tempo.tapped),
+    target: Math.round(tempo.target),
+    percent: signedMs(percent),
+  });
+}
+
 /** Antwortart „Tappen“: starten, Einzähler, mittappen, automatisch auswerten. */
 export function TapAnswer({
   task,
@@ -52,6 +65,7 @@ export function TapAnswer({
   solutionScore,
   given,
   onSubmit,
+  onStart,
   debugSolution,
 }: TapAnswerProps) {
   const recorder = useTapRecorder(play, voice);
@@ -60,10 +74,11 @@ export function TapAnswer({
 
   const start = useCallback(() => {
     if (answered || running) return;
-    recorder.start(task, (raw) => {
+    const started = recorder.start(task, (raw) => {
       onSubmit(buildTapAnswer(raw, task, useSettings.getState().tapLatency));
     });
-  }, [answered, running, recorder, task, onSubmit]);
+    if (started) onStart?.();
+  }, [answered, running, recorder, task, onSubmit, onStart]);
 
   // Enter startet (vor den Tastenkürzeln der Frage).
   useEffect(() => {
@@ -96,8 +111,12 @@ export function TapAnswer({
         ) : null}
         {review ? <TapChart review={review} summary={summary} /> : null}
         <div className="flex flex-col gap-1 text-sm">
-          {stats ? <p>{t(`session.tap.tendency.${tendency(stats.meanMs)}`)}</p> : null}
-          <p className="text-muted">{summary}</p>
+          {review?.tempo ? (
+            <p>{tempoLine(review.tempo)}</p>
+          ) : stats ? (
+            <p>{t(`session.tap.tendency.${tendency(stats.meanMs)}`)}</p>
+          ) : null}
+          {review?.tempo ? null : <p className="text-muted">{summary}</p>}
           {given && given.latencyMs !== 0 ? (
             <p className="text-muted">
               {t('session.tap.latencyUsed', {
@@ -141,7 +160,9 @@ export function TapAnswer({
               {t('session.tap.start')}
             </Button>
             <p className="text-sm text-muted">
-              {t('session.tap.startHint')}
+              {task.countIn > 0
+                ? t('session.tap.startHint')
+                : t('session.tap.startHintFree', { count: task.maxTaps ?? 8 })}
               <span className="ml-2 hidden [@media(pointer:fine)]:inline">
                 <Kbd>Enter</Kbd>
               </span>

@@ -6,6 +6,20 @@ import { scaleModeOverDrone } from '@/exercises/scales/mode-over-drone';
 import { degreeSequence } from '@/exercises/degrees/sequence';
 import { byEarMelody, melodyWithChord } from '@/exercises/by-ear/melody';
 import { rhythmDictation } from '@/exercises/rhythm/dictation';
+import { meterItem, meterMusical, rhythmMeter } from '@/exercises/rhythm/meter';
+import {
+  polyItem,
+  polyMusical,
+  polyTapTask,
+  rhythmPolyrhythm,
+} from '@/exercises/rhythm/polyrhythm';
+import {
+  rhythmSubdivision,
+  subdivisionItem,
+  subdivisionMusical,
+} from '@/exercises/rhythm/subdivision';
+import { rhythmSwing, SWING_FEELS, swingItem, swingMusical } from '@/exercises/rhythm/swing';
+import { rhythmTempo, tempoGroove, tempoItem } from '@/exercises/rhythm/tempo';
 import { rhythmMusical } from '@/exercises/rhythm/shared';
 import { rhythmTiming, TIMING_KINDS, timingBacking, timingItem } from '@/exercises/rhythm/timing';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
@@ -517,6 +531,40 @@ describe('Rhythmus (Phase 7)', () => {
         expect(peak(buffer, from, to)).toBeLessThan(0.002);
         expect(peak(buffer, to, to + 0.2)).toBeGreaterThan(0.01);
       }
+    }
+  });
+
+  it('Hör-Übungen klingen sauber: Taktart, Tempo, Unterteilung, Swing, Polyrhythmus', async () => {
+    const config = (item: string, params?: Record<string, string>) => ({
+      items: [item],
+      voices: ['piano' as const],
+      register: 'normal' as const,
+      ...(params ? { params } : {}),
+    });
+    const cases: { musical: ReturnType<typeof meterMusical>; tempo: number }[] = [];
+    for (const meter of ['3/4', '6/8', '7/8:322', '12/8']) {
+      const q = rhythmMeter.generate(config(meterItem(meter)), createRng(11));
+      cases.push({ musical: meterMusical(q), tempo: q.tempo });
+    }
+    const flat = rhythmMeter.generate(config(meterItem('5/4'), { accent: 'off' }), createRng(2));
+    cases.push({ musical: meterMusical(flat), tempo: flat.tempo });
+    const tempo = rhythmTempo.generate(config(tempoItem('veryFast')), createRng(3));
+    cases.push({ musical: tempoGroove(tempo), tempo: tempo.tempo });
+    const sub = rhythmSubdivision.generate(config(subdivisionItem(7)), createRng(4));
+    cases.push({ musical: subdivisionMusical({ ...sub, tempo: 66 }), tempo: 66 });
+    for (const feel of SWING_FEELS) {
+      const q = rhythmSwing.generate(config(swingItem(feel)), createRng(5));
+      cases.push({ musical: swingMusical(q), tempo: q.tempo });
+    }
+    const poly = rhythmPolyrhythm.generate(config(polyItem(7, 4), { input: 'tap' }), createRng(6));
+    cases.push({ musical: polyMusical(poly), tempo: poly.tempo });
+    cases.push({ musical: polyTapTask(poly).backing, tempo: poly.tempo });
+    for (const { musical, tempo: bpm } of cases) {
+      const plan = render(musical, { tempo: bpm });
+      const buffer = await renderOffline(plan.duration + 0.5, playPlan(plan));
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      expect(toDb(peak(buffer))).toBeGreaterThan(-30);
     }
   });
 });

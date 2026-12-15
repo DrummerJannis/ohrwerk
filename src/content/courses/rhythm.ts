@@ -1,10 +1,24 @@
 import { dictationItem } from '@/exercises/rhythm/dictation';
 import { timingItem } from '@/exercises/rhythm/timing';
+import {
+  meterCompoundUnit,
+  meterFiveUnit,
+  meterNineTwelveUnit,
+  meterOddUnit,
+  meterSimpleUnit,
+  polyHardUnit,
+  polyUnit,
+  subdivisionUnit,
+  swingUnit,
+  tempoMemoryUnit,
+  tempoUnit,
+} from './rhythm-hearing';
 import type { CourseDef, SectionNumber, UnitDef } from '@/learning/courses/types';
 
 /**
  * Kurs „Rhythmus“ (KURSE.md, 3.10): Puls und Timing mittappen, Rhythmusdiktat mit Bausteinen
- * und zum Nachtappen. Taktarten, Tempo, Swing, Unterteilung und Polyrhythmen folgen in Phase 7b.
+ * und zum Nachtappen; Taktarten, Tempo, Swing, Unterteilung und Polyrhythmen stehen in
+ * `rhythm-hearing.ts` und werden hier an ihrer Stelle eingereiht (26 Einheiten).
  */
 const FIXED = { register: 'normal', voices: ['piano'] } as const;
 
@@ -214,6 +228,7 @@ const UNITS: UnitDef[] = [
         'Viertel oder Achtel mit Achtelpause? Beide setzen auf dem Schlag ein, aber die Achtel hört nach einem halben Schlag auf.',
     },
   }),
+  meterSimpleUnit,
   dictationUnit({
     slug: 'punktierte-viertel',
     title: 'Punktierte Viertel',
@@ -334,6 +349,9 @@ const UNITS: UnitDef[] = [
         'Triole oder Achtel + zwei Sechzehntel? Bei der Triole sind alle drei Töne gleich lang, sie rollen gleichmäßig.',
     },
   }),
+  meterCompoundUnit,
+  tempoUnit,
+  swingUnit,
   dictationUnit({
     slug: 'triolen-alle-ebenen',
     title: 'Viertel- und Sechzehnteltriolen',
@@ -352,7 +370,13 @@ const UNITS: UnitDef[] = [
         'Vierteltriole oder punktierte Viertel mit Achtel? Bei der Triole sind alle drei Töne gleich lang.',
     },
   }),
+  meterNineTwelveUnit,
+  meterFiveUnit,
+  meterOddUnit,
+  tempoMemoryUnit,
+  subdivisionUnit,
   precisionUnit,
+  polyUnit,
   dictationUnit({
     slug: 'quintolen-septolen',
     title: 'Quintolen und Septolen',
@@ -371,6 +395,7 @@ const UNITS: UnitDef[] = [
         'Quintole oder Sechzehntel? Fünf Töne sind etwas dichter als vier. Zähl die Anschläge zwischen zwei Klicks.',
     },
   }),
+  polyHardUnit,
   dictationUnit({
     slug: 'rhythmusdiktat-4-takte',
     title: 'Rhythmusdiktat: 4 Takte',

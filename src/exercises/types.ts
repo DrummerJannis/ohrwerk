@@ -81,6 +81,8 @@ export interface TapTask {
   hands: 1 | 2;
   /** Schläge des Einzählers, zum Mitzählen angezeigt (0 = kein Einzähler). */
   countIn: number;
+  /** Nach so vielen Tipps sofort auswerten (z. B. Tempo-Gedächtnis), sonst am Ende. */
+  maxTaps?: number;
 }
 
 /** Antwort beim Tappen: Zeiten in Sekunden ab Schlag 0, Latenz schon abgezogen. */
@@ -113,6 +115,8 @@ export interface TapReview {
   /** Bis zu dieser Abweichung (Sekunden) gilt ein Tipp als getroffen. */
   tolerance: number;
   stats: TimingStats | null;
+  /** Tempo-Aufgaben: Zieltempo und getapptes Tempo in BPM (statt Eilen/Schleppen). */
+  tempo?: { target: number; tapped: number | null };
 }
 
 export interface Evaluation {

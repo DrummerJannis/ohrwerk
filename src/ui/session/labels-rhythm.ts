@@ -4,7 +4,21 @@ import {
   rhythmDictation,
   type RhythmDictationQuestion,
 } from '@/exercises/rhythm/dictation';
+import { parseMeterItem, type RhythmMeterQuestion } from '@/exercises/rhythm/meter';
+import {
+  parsePolyItem,
+  polyTapResult,
+  type RhythmPolyQuestion,
+} from '@/exercises/rhythm/polyrhythm';
+import { parseSubdivisionItem } from '@/exercises/rhythm/subdivision';
+import { parseSwingItem, type SwingFeel } from '@/exercises/rhythm/swing';
 import { isTapAnswer } from '@/exercises/rhythm/tapping';
+import { parseTempoItem, tempoTerm, type RhythmTempoQuestion } from '@/exercises/rhythm/tempo';
+import {
+  memoryResult,
+  parseTempoMemoryItem,
+  type RhythmTempoMemoryQuestion,
+} from '@/exercises/rhythm/tempo-memory';
 import {
   parseTimingItem,
   timingResult,
@@ -13,7 +27,16 @@ import {
 import { parseTheoryRhythmItem, type TheoryRhythmQuestion } from '@/exercises/theory/rhythm';
 import { parseStaffItem, type StaffQuestion } from '@/exercises/theory/staff';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
-import { cellNotes, isCellId, type RhythmNote } from '@/theory/rhythm';
+import {
+  cellNotes,
+  isCellId,
+  isCompound,
+  isMeterId,
+  meterDef,
+  timeSignature,
+  type RhythmNote,
+} from '@/theory/rhythm';
+import { signedMs } from '@/ui/rhythm/format';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
 
 /** Notenwert-Code (`q.`, `8` …) → Textschlüssel (Punkte sind in Textschlüsseln nicht erlaubt). */
@@ -102,6 +125,34 @@ function meterWhy(meter: string): string {
   }
 }
 
+/** Taktart mit Gruppierung, wo sie zählt: „7/8 (2+2+3)“, sonst „6/8“. */
+export function meterLabel(id: string): string {
+  if (!isMeterId(id)) return id;
+  const meter = meterDef(id);
+  const signature = timeSignature(meter);
+  if (meter.den === 8 && !isCompound(meter)) return `${signature} (${meter.groups.join('+')})`;
+  return signature;
+}
+
+/** Wie man den Takt zählt: „1 2 3“ oder in Gruppen „1 2 · 3 4 · 5 6 7“. */
+export function meterCount(id: string): string {
+  if (!isMeterId(id)) return id;
+  const meter = meterDef(id);
+  if (meter.den === 4) return Array.from({ length: meter.num }, (_, i) => String(i + 1)).join(' ');
+  let n = 0;
+  return meter.groups
+    .map((g) => Array.from({ length: g }, () => String(++n)).join(' '))
+    .join(' · ');
+}
+
+function subdivisionName(n: number): string {
+  return t(`session.subdivisionNames.n${String(n)}` as 'session.subdivisionNames.n2');
+}
+
+function swingName(feel: SwingFeel): string {
+  return t(`session.swingNames.${feel}`);
+}
+
 function barsLabel(count: number): string {
   return count === 1 ? t('session.barsOne') : t('session.barsMany', { count });
 }
@@ -118,6 +169,18 @@ export function createRhythmLabels(names: NoteNames) {
     }
     const timing = parseTimingItem(key);
     if (timing) return t(`session.items.timing.${timing}`);
+    const meterId = parseMeterItem(key);
+    if (meterId) return t('session.items.meterHeard', { meter: meterLabel(meterId) });
+    const zone = parseTempoItem(key);
+    if (zone) return t(`session.items.tempoZone.${zone}`);
+    const memory = parseTempoMemoryItem(key);
+    if (memory) return t(`session.items.tempoMemory.${memory}`);
+    const sub = parseSubdivisionItem(key);
+    if (sub !== null) return t('session.items.subdivision', { name: subdivisionName(sub) });
+    const feel = parseSwingItem(key);
+    if (feel) return t('session.items.swing', { name: swingName(feel) });
+    const poly = parsePolyItem(key);
+    if (poly) return t('session.items.poly', { ratio: `${String(poly.a)}:${String(poly.b)}` });
     const staff = parseStaffItem(key);
     if (staff) {
       return t(staff.kind === 'name' ? 'session.items.staffName' : 'session.items.staffOctave', {
@@ -153,6 +216,18 @@ export function createRhythmLabels(names: NoteNames) {
     switch (exercise) {
       case 'rhythm.dictation':
         return describeCell(value);
+      case 'rhythm.meter':
+        return meterLabel(value);
+      case 'rhythm.tempo':
+        return t('session.bpm', { bpm: value });
+      case 'rhythm.subdivision':
+        return subdivisionName(Number(value));
+      case 'rhythm.swing': {
+        const feel = parseSwingItem(`rswing:${value}`);
+        return feel ? swingName(feel) : value;
+      }
+      case 'rhythm.polyrhythm':
+        return value;
       case 'theory.rhythm': {
         const kind = (q as TheoryRhythmQuestion | undefined)?.kind;
         if (kind === 'rest') return restName(value);
@@ -205,6 +280,38 @@ export function createRhythmLabels(names: NoteNames) {
       }
       case 'theory.staff':
         return names.midi((q as StaffQuestion).pitch);
+      case 'rhythm.meter': {
+        const mq = q as RhythmMeterQuestion;
+        return t('session.meterHeardSolution', {
+          meter: meterLabel(mq.meter),
+          count: meterCount(mq.meter),
+        });
+      }
+      case 'rhythm.tempo': {
+        const tq = q as RhythmTempoQuestion;
+        return t('session.tempoSolution', { bpm: tq.tempo, term: tempoTerm(tq.tempo) });
+      }
+      case 'rhythm.tempoMemory': {
+        const mq = q as RhythmTempoMemoryQuestion;
+        return t('session.tempoMemorySolution', { bpm: mq.tempo, term: tempoTerm(mq.tempo) });
+      }
+      case 'rhythm.subdivision': {
+        const n = parseSubdivisionItem(q.item);
+        return n === null ? null : subdivisionName(n);
+      }
+      case 'rhythm.swing': {
+        const feel = parseSwingItem(q.item);
+        return feel ? t(`session.swingSolution.${feel}`) : null;
+      }
+      case 'rhythm.polyrhythm': {
+        const pq = q as RhythmPolyQuestion;
+        const ratio = `${String(pq.a)}:${String(pq.b)}`;
+        return t(pq.input === 'tap' ? 'session.polyTapSolution' : 'session.polySolution', {
+          ratio,
+          a: pq.a,
+          b: pq.b,
+        });
+      }
       case 'rhythm.timing': {
         const tq = q as RhythmTimingQuestion;
         return t('session.timingSolution', {
@@ -249,7 +356,35 @@ export function createRhythmLabels(names: NoteNames) {
         ? t('session.tapAnswerExtra', { within, total: lane.targets.length, extra })
         : t('session.tapAnswer', { within, total: lane.targets.length });
     }
-    if (exercise === 'theory.rhythm' || exercise === 'theory.staff')
+    if (exercise === 'rhythm.tempoMemory') {
+      if (!isTapAnswer(a)) return '';
+      if (a.taps.length === 0) return t('session.noTaps');
+      const result = memoryResult(q as RhythmTempoMemoryQuestion, a);
+      if (result.tapped === null || result.percent === null) return t('session.tempoMemoryTooFew');
+      return t('session.tempoMemoryAnswer', {
+        bpm: Math.round(result.tapped),
+        percent: signedMs(result.percent),
+      });
+    }
+    if (exercise === 'rhythm.polyrhythm' && isTapAnswer(a)) {
+      if (a.taps.length === 0) return t('session.noTaps');
+      const [left, right] = polyTapResult(q as RhythmPolyQuestion, a).grades;
+      return t('session.polyTapAnswer', {
+        left: left?.within ?? 0,
+        leftTotal: left?.total ?? 0,
+        right: right?.within ?? 0,
+        rightTotal: right?.total ?? 0,
+      });
+    }
+    if (
+      exercise === 'theory.rhythm' ||
+      exercise === 'theory.staff' ||
+      exercise === 'rhythm.meter' ||
+      exercise === 'rhythm.tempo' ||
+      exercise === 'rhythm.subdivision' ||
+      exercise === 'rhythm.swing' ||
+      exercise === 'rhythm.polyrhythm'
+    )
       return typeof a === 'string' ? (choice(exercise, a, q) ?? '') : '';
     return null;
   };
@@ -265,6 +400,33 @@ export function createRhythmLabels(names: NoteNames) {
       }
       case 'rhythm.timing':
         return t(`session.prompts.timing.${(q as RhythmTimingQuestion).kind}`);
+      case 'rhythm.meter':
+        return t(
+          (q as RhythmMeterQuestion).accent
+            ? 'session.prompts.meterHear'
+            : 'session.prompts.meterHearFlat',
+        );
+      case 'rhythm.tempo':
+        return t('session.prompts.tempo');
+      case 'rhythm.tempoMemory':
+        return t(
+          (q as RhythmTempoMemoryQuestion).distractor === null
+            ? 'session.prompts.tempoMemory'
+            : 'session.prompts.tempoMemoryDistract',
+        );
+      case 'rhythm.subdivision':
+        return t('session.prompts.subdivision');
+      case 'rhythm.swing':
+        return t('session.prompts.swing');
+      case 'rhythm.polyrhythm': {
+        const pq = q as RhythmPolyQuestion;
+        if (pq.input !== 'tap') return t('session.prompts.poly');
+        return t('session.prompts.polyTap', {
+          ratio: `${String(pq.a)}:${String(pq.b)}`,
+          a: pq.a,
+          b: pq.b,
+        });
+      }
       case 'theory.rhythm': {
         const rq = q as TheoryRhythmQuestion;
         switch (rq.kind) {

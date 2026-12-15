@@ -157,6 +157,9 @@ export function QuestionView({
     [answered, canReplay, listening, playMusical, playback.main, playback.prelude],
   );
 
+  // Tappen gestartet: Das automatische Vorspielen darf die Aufnahme nicht abbrechen.
+  const markPlayed = useCallback(() => setPlayed(true), []);
+
   const playReference = useCallback(() => {
     if (!playback.reference) return;
     if (!playMusical(playback.reference)) return;
@@ -537,6 +540,7 @@ export function QuestionView({
           solutionScore={result ? (logic.review?.(q, result.answer)?.solution ?? null) : null}
           given={result && isTapAnswer(result.answer) ? result.answer : null}
           onSubmit={submit}
+          onStart={markPlayed}
           debugSolution={debug && isTapAnswer(solution) ? solution : null}
         />
       ) : null}

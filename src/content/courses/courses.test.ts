@@ -348,3 +348,48 @@ describe('Kurs aus Phase 6c: Nach Gehör spielen', () => {
     );
   });
 });
+
+describe('Kurs aus Phase 7', () => {
+  it('Rhythmus: alle 26 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
+    const rhythm = COURSES.find((c) => c.id === 'rhythm');
+    expect(rhythm?.units.map((u) => `${String(u.section)} ${u.title}`)).toEqual([
+      '1 Den Puls finden',
+      '1 Viertel und Halbe',
+      '1 Achtel',
+      '2 Pausen',
+      '2 2/4, 3/4 oder 4/4?',
+      '2 Punktierte Viertel',
+      '2 Sechzehntel',
+      '2 Achtel und Sechzehntel',
+      '3 Punktierte Achtel',
+      '3 Synkopen',
+      '3 Überbindungen',
+      '3 Achteltriolen',
+      '3 6/8 oder 3/4?',
+      '3 Tempo schätzen',
+      '3 Swing oder gerade?',
+      '4 Viertel- und Sechzehnteltriolen',
+      '4 9/8 und 12/8',
+      '4 5/4 und 5/8',
+      '4 7/8, 9/8, 11/8',
+      '4 Tempo-Gedächtnis',
+      '4 Unterteilung erkennen',
+      '4 Timing-Präzision',
+      '4 Polyrhythmen 3:2 und 4:3',
+      '5 Quintolen und Septolen',
+      '5 5:4, 5:3, 7:4',
+      '5 Rhythmusdiktat: 4 Takte',
+    ]);
+    const exercises = new Set(rhythm?.units.map((u) => u.exercise));
+    expect([...exercises].sort()).toEqual([
+      'rhythm.dictation',
+      'rhythm.meter',
+      'rhythm.polyrhythm',
+      'rhythm.subdivision',
+      'rhythm.swing',
+      'rhythm.tempo',
+      'rhythm.tempoMemory',
+      'rhythm.timing',
+    ]);
+  });
+});

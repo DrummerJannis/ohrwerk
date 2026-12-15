@@ -308,6 +308,55 @@ test.describe('Neue Kurse', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('Rhythmus: Taktart, Tempo-Gedächtnis und Polyrhythmus nach dem Springen-Test', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(240_000);
+    // Springen bis vor „Quintolen“: prüft Taktarten, Tempo, Swing, Unterteilung, Polyrhythmen.
+    await page.goto('./#/lernen/rhythm');
+    const unit = page.locator('li', { has: page.getByText('Einheit 24 ·') }).first();
+    await unit.locator('summary').click();
+    await unit.getByRole('link', { name: 'Springen' }).click();
+    await unlockAudio(page);
+    await answerAllCorrectly(page, 60);
+    await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
+
+    // Taktart hören: falsch antworten, die Lösung nennt die Zählweise.
+    await page.goto('./#/lernen/rhythm/taktart-zwei-drei-vier/1');
+    await skipHearing(page);
+    await expect(page.getByText('Welche Taktart hörst du?')).toBeVisible();
+    await page.locator('button[data-value]:not([data-correct])').first().click();
+    await expect(page.getByText(/^Richtig war: \d\/4 · gezählt: 1 2/)).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Tempo-Gedächtnis: ohne Einzähler, nach acht Tipps sofort ausgewertet.
+    await page.goto('./#/lernen/rhythm/tempo-gedaechtnis/1');
+    await skipHearing(page);
+    await expect(page.getByText(/^Kein Einzähler: Tippe los/)).toBeVisible();
+    const taps = await solutionTaps(page);
+    expect(taps).toHaveLength(8);
+    await page.getByRole('button', { name: 'Tappen starten' }).click();
+    await scheduleSpaceTaps(page, taps);
+    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect(
+      page.getByText(/^Getappt: \d+ BPM, Ziel: \d+ BPM \([+\u22120-9]+ %\)\.$/),
+    ).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Polyrhythmus hören: zwei Antworten, die Lösung nennt beide Stimmen.
+    await page.goto('./#/lernen/rhythm/polyrhythmen-3-2-4-3/1');
+    await skipHearing(page);
+    await expect(page.getByText('Welcher Polyrhythmus ist das? (oben : unten)')).toBeVisible();
+    await page.locator('button[data-value]:not([data-correct])').first().click();
+    await expect(
+      page.getByText(/^Richtig war: \d:\d: oben \d, unten \d Schläge je Durchgang$/),
+    ).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Rhythmus: Latenz-Assistent in den Einstellungen', async ({ page, consoleErrors }) => {
     test.setTimeout(60_000);
     await page.goto('./#/einstellungen');

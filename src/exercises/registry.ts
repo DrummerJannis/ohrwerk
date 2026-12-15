@@ -25,6 +25,12 @@ import { harmonyProgression } from './harmony/progression';
 import { theoryKeys } from './theory/keys';
 import { byEarMelody } from './by-ear/melody';
 import { rhythmDictation } from './rhythm/dictation';
+import { rhythmMeter } from './rhythm/meter';
+import { rhythmPolyrhythm } from './rhythm/polyrhythm';
+import { rhythmSubdivision } from './rhythm/subdivision';
+import { rhythmSwing } from './rhythm/swing';
+import { rhythmTempo } from './rhythm/tempo';
+import { rhythmTempoMemory } from './rhythm/tempo-memory';
 import { rhythmTiming } from './rhythm/timing';
 import { theoryRhythm } from './theory/rhythm';
 import { theoryStaff } from './theory/staff';
@@ -64,6 +70,12 @@ const EXERCISES: readonly AnyExercise[] = [
   byEarMelody,
   rhythmDictation,
   rhythmTiming,
+  rhythmMeter,
+  rhythmTempo,
+  rhythmTempoMemory,
+  rhythmSubdivision,
+  rhythmSwing,
+  rhythmPolyrhythm,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));

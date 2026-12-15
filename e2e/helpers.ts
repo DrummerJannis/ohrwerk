@@ -114,7 +114,11 @@ export async function scheduleSpaceTaps(page: Page, seconds: readonly number[], 
     ({ seconds, shiftMs }) => {
       for (const time of seconds) {
         setTimeout(
-          () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' })),
+          // Wie eine echte Taste: am fokussierten Element, mit Bubbling (nicht direkt am window).
+          () =>
+            (document.activeElement ?? document.body).dispatchEvent(
+              new KeyboardEvent('keydown', { code: 'Space', key: ' ', bubbles: true }),
+            ),
           time * 1000 + shiftMs,
         );
       }
