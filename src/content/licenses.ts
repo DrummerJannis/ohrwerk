@@ -16,5 +16,7 @@ export const LICENSES: readonly LicenseEntry[] = [
   { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com' },
   { name: 'Workbox', license: 'MIT', url: 'https://developer.chrome.com/docs/workbox' },
   { name: 'VexFlow', license: 'MIT', url: 'https://www.vexflow.com' },
+  { name: 'pitchy', license: 'MIT', url: 'https://github.com/ianprime0509/pitchy' },
+  { name: 'fft.js', license: 'MIT', url: 'https://github.com/indutny/fft.js' },
   { name: 'Vite', license: 'MIT', url: 'https://vite.dev' },
 ];

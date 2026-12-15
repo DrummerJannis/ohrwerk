@@ -1,4 +1,4 @@
-import { ArrowRight, Gauge, GitCompareArrows } from 'lucide-react';
+import { ArrowRight, Gauge, GitCompareArrows, Mic } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
@@ -74,6 +74,19 @@ export function ThresholdCard() {
       <Link to="/ueben/hoerschwelle" className={buttonClasses('secondary')}>
         <Gauge aria-hidden="true" className="size-4" />
         {t('threshold.open')}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+    </Card>
+  );
+}
+
+/** Link zum Stimmumfang-Assistenten. */
+export function VoiceRangeCard() {
+  return (
+    <Card title={t('voiceRange.title')} description={t('voiceRange.cardText')}>
+      <Link to="/ueben/stimmumfang" className={buttonClasses('secondary')}>
+        <Mic aria-hidden="true" className="size-4" />
+        {t('voiceRange.open')}
         <ArrowRight aria-hidden="true" className="size-4" />
       </Link>
     </Card>

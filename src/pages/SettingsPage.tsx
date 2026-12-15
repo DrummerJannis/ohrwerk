@@ -2,6 +2,7 @@ import {
   AudioLines,
   Download,
   Info,
+  Mic,
   Monitor,
   Moon,
   Play,
@@ -33,6 +34,7 @@ import {
   A4_RANGE,
   currentSettings,
   FONT_SCALE,
+  SING_TOLERANCES,
   useSettings,
   type ThemePreference,
   type VolumeSettings,
@@ -381,6 +383,59 @@ function LearningCard() {
   );
 }
 
+function SingingCard() {
+  const voiceRange = useSettings((s) => s.voiceRange);
+  const tolerance = useSettings((s) => s.singTolerance);
+  const octave = useSettings((s) => s.singOctave);
+  const { setSingTolerance, setSingOctave } = useSettings.getState();
+  const names = useNoteNames();
+  return (
+    <Card title={t('settings.singing')} description={t('settings.singingIntro')}>
+      <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-2" data-voice-range-setting>
+          <p className="text-sm font-medium">{t('settings.voiceRangeLabel')}</p>
+          <p className={voiceRange ? 'text-lg font-semibold' : 'text-sm text-muted'}>
+            {voiceRange
+              ? t('voiceRange.rangeValue', {
+                  low: names.midi(voiceRange.low),
+                  high: names.midi(voiceRange.high),
+                  count: voiceRange.high - voiceRange.low,
+                })
+              : t('settings.voiceRangeNone')}
+          </p>
+          <div>
+            <Link to="/ueben/stimmumfang" className={buttonClasses('secondary')}>
+              <Mic aria-hidden="true" className="size-5" />
+              {voiceRange ? t('settings.voiceRangeRemeasure') : t('settings.voiceRangeMeasure')}
+            </Link>
+          </div>
+        </div>
+        <div>
+          <SegmentedControl<string>
+            label={t('settings.singTolerance.label')}
+            options={SING_TOLERANCES.map((v) => ({
+              value: String(v),
+              label: t('settings.singTolerance.value', { value: v }),
+            }))}
+            value={String(tolerance)}
+            onChange={(v) => {
+              const next = SING_TOLERANCES.find((x) => String(x) === v);
+              if (next) setSingTolerance(next);
+            }}
+          />
+          <p className="mt-2 text-sm text-muted">{t('settings.singTolerance.hint')}</p>
+        </div>
+        <Switch
+          label={t('settings.singOctave.label')}
+          description={t('settings.singOctave.hint')}
+          checked={octave}
+          onChange={setSingOctave}
+        />
+      </div>
+    </Card>
+  );
+}
+
 function download(name: string, text: string) {
   const blob = new Blob([text], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
@@ -542,6 +597,7 @@ export function SettingsPage() {
         <NamesCard />
         <SoundCard />
         <LatencyCard />
+        <SingingCard />
         <DataCard />
         <MoreCard />
       </div>

@@ -76,6 +76,12 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/stimmumfang',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/VoiceRangePage')).VoiceRangePage,
+            }),
+          },
+          {
             path: 'ueben/eselsbruecken',
             lazy: async () => ({
               Component: (await import('./pages/practice/MnemonicsPage')).MnemonicsPage,

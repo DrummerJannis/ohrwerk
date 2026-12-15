@@ -85,7 +85,7 @@ export interface MnemonicRecord {
 /** Lernkarte mit FSRS-Zustand (ab Version 2). */
 export type CardRecord = SrsCard;
 
-export type MeasurementKind = 'pitchThreshold';
+export type MeasurementKind = 'pitchThreshold' | 'voiceRange';
 
 /** Messungen wie die Tonhöhenschwelle, mit Verlauf (ab Version 2). */
 export interface MeasurementRecord {

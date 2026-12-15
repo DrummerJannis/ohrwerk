@@ -61,10 +61,26 @@ export interface Settings {
    * den Klick hörst, kommt dein Tipp an. Wird von jedem Tipp abgezogen.
    */
   tapLatency: Partial<Record<TapInput, number>>;
+  /** Bequemer Stimmumfang (MIDI, beide inklusive) aus dem Stimmumfang-Assistenten; null = offen. */
+  voiceRange: VoiceRange | null;
+  /** Singen: Toleranz in Cent (±25 streng, ±50 locker). */
+  singTolerance: SingTolerance;
+  /** Singen: Oktave egal (z. B. eine Oktave tiefer als das Klavier). */
+  singOctave: boolean;
 }
 
+export interface VoiceRange {
+  low: number;
+  high: number;
+}
+
+export type SingTolerance = 25 | 50;
+export const SING_TOLERANCES: readonly SingTolerance[] = [25, 50];
+/** Grenzen für gespeicherte Stimmumfänge (MIDI): C₁ bis c⁴. */
+export const VOICE_LIMITS = { low: 24, high: 96 } as const;
+
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 7;
+export const SETTINGS_VERSION = 8;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -88,6 +104,9 @@ export const DEFAULT_SETTINGS: Settings = {
   autoAdvance: true,
   dailyMinutes: 15,
   tapLatency: {},
+  voiceRange: null,
+  singTolerance: 50,
+  singOctave: true,
 };
 
 interface SettingsActions {
@@ -108,6 +127,9 @@ interface SettingsActions {
   setDailyMinutes: (minutes: DailyMinutes) => void;
   /** Speichert (oder löscht mit null) die Tipp-Latenz einer Eingabeart. */
   setTapLatency: (input: TapInput, ms: number | null) => void;
+  setVoiceRange: (range: VoiceRange | null) => void;
+  setSingTolerance: (cents: SingTolerance) => void;
+  setSingOctave: (on: boolean) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -150,6 +172,16 @@ function sanitizeTapLatency(raw: unknown): Partial<Record<TapInput, number>> {
     if (typeof value === 'number' && Number.isFinite(value)) result[key] = clampTapLatency(value);
   }
   return result;
+}
+
+/** Gültiger Stimmumfang: ganze MIDI-Zahlen in den Grenzen, mindestens eine Quinte. */
+export function sanitizeVoiceRange(raw: unknown): VoiceRange | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const { low, high } = raw as Partial<Record<'low' | 'high', unknown>>;
+  if (typeof low !== 'number' || typeof high !== 'number') return null;
+  if (!Number.isInteger(low) || !Number.isInteger(high)) return null;
+  if (low < VOICE_LIMITS.low || high > VOICE_LIMITS.high || high - low < 7) return null;
+  return { low, high };
 }
 
 function sanitizeVolumes(raw: unknown): VolumeSettings {
@@ -198,6 +230,12 @@ export function sanitizeSettings(raw: unknown): Settings {
       ? (input.dailyMinutes as DailyMinutes)
       : DEFAULT_SETTINGS.dailyMinutes,
     tapLatency: sanitizeTapLatency(input.tapLatency),
+    voiceRange: sanitizeVoiceRange(input.voiceRange),
+    singTolerance: (SING_TOLERANCES as readonly unknown[]).includes(input.singTolerance)
+      ? (input.singTolerance as SingTolerance)
+      : DEFAULT_SETTINGS.singTolerance,
+    singOctave:
+      typeof input.singOctave === 'boolean' ? input.singOctave : DEFAULT_SETTINGS.singOctave,
   };
 }
 
@@ -219,6 +257,9 @@ function persisted(state: Settings): Settings {
     autoAdvance: state.autoAdvance,
     dailyMinutes: state.dailyMinutes,
     tapLatency: state.tapLatency,
+    voiceRange: state.voiceRange,
+    singTolerance: state.singTolerance,
+    singOctave: state.singOctave,
   };
 }
 
@@ -256,6 +297,9 @@ export const useSettings = create<Settings & SettingsActions>()(
           }
           return { tapLatency: next };
         }),
+      setVoiceRange: (range) => set({ voiceRange: sanitizeVoiceRange(range) }),
+      setSingTolerance: (singTolerance) => set({ singTolerance }),
+      setSingOctave: (singOctave) => set({ singOctave }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

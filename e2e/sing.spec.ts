@@ -1,0 +1,112 @@
+import type { Page } from '@playwright/test';
+import { expect, expectNoA11yViolations, test } from './fixtures';
+import { unlockAudio, useDebugMode } from './helpers';
+
+declare global {
+  interface Window {
+    __ohrwerkFakeMic?: { sing(midi: number | null): void };
+  }
+}
+
+useDebugMode();
+
+// Test-Mikrofon: Ein Oszillator „singt“, was der Test über `__ohrwerkFakeMic` vorgibt.
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('ohrwerk.fakeMic', '1');
+  });
+});
+
+async function sing(page: Page, midi: number | null) {
+  await expect
+    .poll(() => page.evaluate(() => typeof window.__ohrwerkFakeMic === 'object'))
+    .toBe(true);
+  await page.evaluate((m) => window.__ohrwerkFakeMic?.sing(m), midi);
+}
+
+/** Einen Ton aufnehmen lassen, bis der Assistent ihn erkannt hat. */
+async function captureNote(page: Page, midi: number) {
+  await page.getByRole('button', { name: 'Aufnehmen' }).click();
+  await expect(page.getByText('Halte den Ton …')).toBeVisible();
+  await sing(page, midi);
+  await expect(page.locator(`[data-found="${midi}"]`)).toBeVisible({ timeout: 10_000 });
+  await sing(page, null);
+}
+
+test.describe('Singen', () => {
+  test('Stimmumfang messen, speichern und in den Einstellungen sehen', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(90_000);
+    await page.goto('./#/ueben');
+    await page.getByRole('link', { name: 'Stimmumfang messen' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Stimmumfang messen' })).toBeVisible();
+    await expect(page.getByText(/^Noch nicht gemessen\./)).toBeVisible();
+    await unlockAudio(page);
+    await expect(page.getByText('Am besten mit Kopfhörern')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Mikrofon einschalten' }).click();
+
+    // Tief: G (43), live angezeigt und nach einer Sekunde Halten erkannt.
+    await expect(page.getByRole('heading', { name: 'Dein tiefster bequemer Ton' })).toBeVisible();
+    await sing(page, 43.2);
+    await expect(page.locator('[data-sung="43"]')).toBeVisible();
+    await sing(page, null);
+    await captureNote(page, 43);
+    await expect(page.getByText(/^Erkannt: /)).toBeVisible();
+    await page.getByRole('button', { name: 'Übernehmen' }).click();
+
+    // Hoch: e¹ (64).
+    await expect(page.getByRole('heading', { name: 'Dein höchster bequemer Ton' })).toBeVisible();
+    await captureNote(page, 64);
+    await page.getByRole('button', { name: 'Übernehmen' }).click();
+
+    const result = page.locator('[data-range]');
+    await expect(result).toHaveAttribute('data-range', '43-64');
+    await expect(result).toContainText('21 Halbtöne');
+    await expect(page.getByText(/^Grob eingeordnet: /)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByText('Gespeichert.', { exact: false })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Bisherige Messungen' })).toBeVisible();
+
+    const stored = await page.evaluate(
+      () =>
+        (
+          JSON.parse(localStorage.getItem('ohrwerk.settings') ?? '{}') as {
+            state?: { voiceRange?: unknown };
+          }
+        ).state?.voiceRange,
+    );
+    expect(stored).toEqual({ low: 43, high: 64 });
+
+    await page.goto('./#/einstellungen');
+    const setting = page.locator('[data-voice-range-setting]');
+    await expect(setting).toContainText('21 Halbtöne');
+    await expect(setting.getByRole('link', { name: 'Neu messen' })).toBeVisible();
+    await page.getByRole('radio', { name: '± 25 Cent' }).click();
+    await expect(page.getByRole('radio', { name: '± 25 Cent' })).toBeChecked();
+    await page.getByRole('switch', { name: 'Oktave egal' }).click();
+    await expect(page.getByRole('switch', { name: 'Oktave egal' })).not.toBeChecked();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('zu enger Umfang: freundlicher Hinweis und neu anfangen', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(60_000);
+    await page.goto('./#/ueben/stimmumfang');
+    await unlockAudio(page);
+    await page.getByRole('button', { name: 'Mikrofon einschalten' }).click();
+    await captureNote(page, 55);
+    await page.getByRole('button', { name: 'Übernehmen' }).click();
+    await captureNote(page, 59);
+    await page.getByRole('button', { name: 'Übernehmen' }).click();
+    await expect(page.getByText('Das ist noch zu eng')).toBeVisible();
+    await page.getByRole('button', { name: 'Nochmal' }).click();
+    await expect(page.getByRole('heading', { name: 'Dein tiefster bequemer Ton' })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+});

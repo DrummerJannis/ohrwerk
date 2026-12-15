@@ -82,8 +82,8 @@ export interface UnitDef {
   milestoneReplays?: number;
   /** Strengere Bestehensgrenzen (Standard: Lektion 80 %, Meilenstein 85 %). */
   passAt?: { lesson?: number; milestone?: number };
-  /** Hinweis im Lernheft auf eine Messung (Tonhöhenschwelle). */
-  measurement?: 'pitchThreshold';
+  /** Hinweis im Lernheft auf eine Messung (Tonhöhenschwelle, Stimmumfang). */
+  measurement?: 'pitchThreshold' | 'voiceRange';
   booklet: Booklet;
 }
 

@@ -6,7 +6,9 @@ import {
   currentSettings,
   DEFAULT_SETTINGS,
   sanitizeSettings,
+  sanitizeVoiceRange,
   SETTINGS_STORAGE_KEY,
+  SETTINGS_VERSION,
   useSettings,
 } from './settings-store';
 
@@ -33,7 +35,7 @@ describe('Einstellungen', () => {
       state: Record<string, unknown>;
       version: number;
     };
-    expect(stored.version).toBe(7);
+    expect(stored.version).toBe(SETTINGS_VERSION);
     expect(stored.state).toMatchObject({
       theme: 'light',
       fontScale: 1.2,
@@ -156,5 +158,36 @@ describe('Einstellungen', () => {
       touch: 30,
     });
     expect(sanitizeSettings({ theme: 'light' }).tapLatency).toEqual({});
+  });
+
+  it('Singen: Stimmumfang prüfen, Toleranz und Oktave speichern, alte Daten ergänzen', () => {
+    expect(sanitizeVoiceRange({ low: 48, high: 67 })).toEqual({ low: 48, high: 67 });
+    expect(sanitizeVoiceRange({ low: 48, high: 54 })).toBeNull();
+    expect(sanitizeVoiceRange({ low: 48.5, high: 67 })).toBeNull();
+    expect(sanitizeVoiceRange({ low: 10, high: 67 })).toBeNull();
+    expect(sanitizeVoiceRange({ low: 60, high: 100 })).toBeNull();
+    expect(sanitizeVoiceRange('48-67')).toBeNull();
+    expect(sanitizeVoiceRange(null)).toBeNull();
+
+    const s = useSettings.getState();
+    expect(s.voiceRange).toBeNull();
+    expect(s.singTolerance).toBe(50);
+    expect(s.singOctave).toBe(true);
+    s.setVoiceRange({ low: 43, high: 64 });
+    s.setSingTolerance(25);
+    s.setSingOctave(false);
+    expect(currentSettings()).toMatchObject({
+      voiceRange: { low: 43, high: 64 },
+      singTolerance: 25,
+      singOctave: false,
+    });
+    useSettings.getState().setVoiceRange({ low: 60, high: 62 });
+    expect(useSettings.getState().voiceRange).toBeNull();
+
+    expect(sanitizeSettings({ singTolerance: 30, singOctave: 'ja' })).toMatchObject({
+      voiceRange: null,
+      singTolerance: 50,
+      singOctave: true,
+    });
   });
 });

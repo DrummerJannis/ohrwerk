@@ -170,6 +170,23 @@ export const de = {
       label: 'Automatisch weiter',
       hint: 'Nach einer richtigen Antwort geht es kurz darauf von selbst weiter. Nach Fehlern wartet Ohrwerk immer auf dich.',
     },
+    singing: 'Singen',
+    singingIntro:
+      'Beim Singen hört Ohrwerk über das Mikrofon zu. Die Aufnahme bleibt auf deinem Gerät und wird nicht gespeichert.',
+    voiceRangeLabel: 'Dein Stimmumfang',
+    voiceRangeMeasure: 'Stimmumfang messen',
+    voiceRangeRemeasure: 'Neu messen',
+    voiceRangeNone:
+      'Noch nicht gemessen. Bis dahin singst du Töne aus der Mittellage, und die Oktave ist egal.',
+    singTolerance: {
+      label: 'Genauigkeit',
+      hint: 'So weit darf ein gesungener Ton danebenliegen. 100 Cent sind ein Halbton.',
+      value: '± {value} Cent',
+    },
+    singOctave: {
+      label: 'Oktave egal',
+      hint: 'Ein Ton zählt auch in einer anderen Oktave als richtig, zum Beispiel wenn eine tiefe Stimme hohe Töne nachsingt.',
+    },
     rhythm: 'Rhythmus',
     rhythmIntro:
       'Bis ein Tipp ankommt, vergeht etwas Zeit: Bildschirm, Tastatur oder Bluetooth-Kopfhörer verzögern ein wenig. Miss diese Tipp-Latenz einmal je Eingabeart, dann rechnet Ohrwerk sie aus jedem Tipp heraus.',
@@ -1290,6 +1307,82 @@ export const de = {
       'Erst hörst du beide im Wechsel, dann {count} Fragen. Antworten gibt es nur diese beiden.',
     quitText: 'Deine Antworten bis hier sind gespeichert.',
     again: 'Noch einmal',
+  },
+  sing: {
+    silent: 'kein Ton',
+    cents: '{value} Cent',
+    targetIs: 'Ziel: {note}',
+    direction: {
+      low: 'Etwas zu tief',
+      high: 'Etwas zu hoch',
+      ok: 'Genau richtig',
+    },
+    headphonesTitle: 'Am besten mit Kopfhörern',
+    headphones:
+      'Dann hört das Mikrofon nur dich und nicht das Klavier. Ohne Kopfhörer geht es auch: Ohrwerk spielt nicht, während du singst.',
+    headphonesStrong:
+      'Hier spielt das Klavier, während du singst. Mit Lautsprechern hört das Mikrofon das Klavier mit, dann stimmt die Auswertung nicht. Bitte nimm kabelgebundene Kopfhörer.',
+    micStart: 'Mikrofon einschalten',
+    micAsking: 'Warte auf die Erlaubnis …',
+    micRetry: 'Nochmal versuchen',
+    micPrivacy: 'Der Ton bleibt auf deinem Gerät. Nichts wird hochgeladen oder gespeichert.',
+    micErrorTitle: 'Mikrofon nicht verfügbar',
+    micErrors: {
+      unsupported:
+        'Dieser Browser kann hier nicht aufs Mikrofon zugreifen. Öffne Ohrwerk in Safari oder Chrome über die https-Adresse.',
+      denied:
+        'Der Zugriff aufs Mikrofon ist blockiert. Erlaube ihn in den Website-Einstellungen des Browsers (beim iPhone: Einstellungen → Safari → Mikrofon) und versuch es dann nochmal.',
+      notFound: 'Kein Mikrofon gefunden. Schließ eins an oder prüf die Systemeinstellungen.',
+      failed: 'Das Mikrofon ließ sich nicht starten. Versuch es nochmal.',
+    },
+    curve: 'Tonhöhenkurve deines Gesangs',
+  },
+  voiceRange: {
+    title: 'Stimmumfang messen',
+    intro:
+      'Wir suchen deinen tiefsten und deinen höchsten bequemen Ton. Danach liegen alle Gesangsübungen in deinem Umfang. Das dauert eine Minute.',
+    open: 'Stimmumfang messen',
+    cardText:
+      'Tiefsten und höchsten bequemen Ton finden, damit alle Gesangsübungen zu deiner Stimme passen.',
+    currentTitle: 'Dein Stimmumfang',
+    none: 'Noch nicht gemessen. Bis dahin liegen die Übungen in einer mittleren Lage, und die Oktave ist egal.',
+    rangeValue: '{low} bis {high} ({count} Halbtöne)',
+    steps: {
+      low: {
+        title: 'Dein tiefster bequemer Ton',
+        text: 'Sing auf „a“ oder „mm“ einen tiefen Ton, der sich noch locker anfühlt, und halte ihn etwa zwei Sekunden. Nicht drücken: Es geht um bequem, nicht um das Äußerste.',
+      },
+      high: {
+        title: 'Dein höchster bequemer Ton',
+        text: 'Jetzt einen hohen Ton, den du ohne Anstrengung halten kannst. Wieder etwa zwei Sekunden, ruhig und gleichmäßig.',
+      },
+    },
+    record: 'Aufnehmen',
+    stop: 'Stopp',
+    recording: 'Halte den Ton …',
+    found: 'Erkannt: {note}',
+    notFound: 'Kein ruhiger Ton erkannt. Halte ihn etwas länger und gleichmäßig, dann nochmal.',
+    use: 'Übernehmen',
+    again: 'Nochmal',
+    resultTitle: 'Dein bequemer Umfang',
+    voiceType: 'Grob eingeordnet: {type}. Das ist nur eine Orientierung.',
+    types: {
+      bass: 'Bass',
+      baritone: 'Bariton',
+      tenor: 'Tenor',
+      alto: 'Alt',
+      mezzo: 'Mezzosopran',
+      soprano: 'Sopran',
+    },
+    listen: 'Anhören',
+    save: 'Speichern',
+    saved: 'Gespeichert. Die Gesangsübungen liegen jetzt in deinem Umfang.',
+    saveError: 'Der Verlauf konnte nicht gespeichert werden.',
+    tooSmallTitle: 'Das ist noch zu eng',
+    tooSmall:
+      'Zwischen deinem tiefsten und höchsten Ton sollte mindestens eine Quinte liegen. Versuch es nochmal, tiefer und höher.',
+    history: 'Bisherige Messungen',
+    historyItem: '{date}: {low} bis {high}',
   },
   threshold: {
     title: 'Hörschwelle messen',

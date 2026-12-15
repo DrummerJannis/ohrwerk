@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, CircleStop, Gauge, Play, Volume2 } from 'lucide-react';
+import { ChevronLeft, CircleStop, Gauge, Mic, Play, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
@@ -200,6 +200,15 @@ export function BookletPage() {
         ) : null}
 
         <Mnemonics items={unit.newItems} />
+
+        {unit.measurement === 'voiceRange' ? (
+          <Card title={t('voiceRange.title')} description={t('voiceRange.cardText')}>
+            <Link to="/ueben/stimmumfang" className={buttonClasses('secondary')}>
+              <Mic aria-hidden="true" className="size-4" />
+              {t('voiceRange.open')}
+            </Link>
+          </Card>
+        ) : null}
 
         {unit.measurement === 'pitchThreshold' ? (
           <Card title={t('threshold.title')} description={t('booklet.measurementHint')}>

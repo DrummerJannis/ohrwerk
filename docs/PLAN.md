@@ -646,9 +646,9 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 ### Phase 9 – Mikrofon und Kurs „Singen“
 
-- [ ] Mikrofonzugriff, Audio-Session-Umschaltung, Kopfhörer-Hinweis
-- [ ] Tonhöhenerkennung (pitchy), Live-Anzeige (Notenname, Cent, Kurve), Toleranz ±25/±50 Cent, Oktavfehler tolerieren
-- [ ] Segmentierung und Bewertung (Cent + Timing) mit Tests
+- [x] Mikrofonzugriff, Audio-Session-Umschaltung, Kopfhörer-Hinweis
+- [x] Tonhöhenerkennung (pitchy), Live-Anzeige (Notenname, Cent, Kurve), Toleranz ±25/±50 Cent, Oktavfehler tolerieren
+- [x] Segmentierung und Bewertung (Cent + Timing) mit Tests
 - [ ] Stimmumfang-Assistent, Transposition aller Gesangsübungen
 - [ ] `sing.match`, `sing.interval`, `interval.sing`, `sing.scaleTriad`, `chord.singTones`, `sing.sightReading` (Noten, Kadenz, Metronom), `sing.lowerVoice`
 - [ ] Eigene Aufnahme anhören

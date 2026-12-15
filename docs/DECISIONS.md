@@ -473,3 +473,29 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 
 **Entscheidung:** Während einer Lektion (Fokus-Layout ohne Tab-Leiste) zeigt die App keine Hinweise an. „Offline verfügbar“ und „Neue Version“ erscheinen erst danach.
 **Begründung:** Auf dem Handy lag der Hinweis „Ohrwerk ist jetzt auch offline verfügbar“ über dem Weiter-Knopf (beim E2E-Lauf gefunden).
+
+### D-091 · 15.12.2026 · Tonhöhenerkennung: pitchy, Glättung und Zerlegung in Noten
+
+**Entscheidung:** Erkannt wird mit pitchy (McLeod-Methode) auf Fenstern von 2048 Samples, etwa 60-mal pro Sekunde. Ein Punkt zählt nur bei Klarheit ≥ 0,86, 60–1400 Hz und hörbarem Pegel. Danach glättet ein Median über 5 Punkte; Oktavsprünge einzelner Punkte werden zur Mitte des Fensters zurückgeklappt, einzelne Ausreißer fallen weg. Die Zerlegung in Noten trennt bei Pausen über 100 ms oder wenn die Tonhöhe sich über 60 Cent stabil ändert. Die Tonhöhe einer Note ist der Median ihres mittleren Teils (20–85 %), damit Ansatz und Ausklang nicht zählen.
+**Begründung:** Gesungene Töne haben Vibrato, Schleifer und Atemgeräusche. Mit diesen Regeln erkennt der Test synthetische Stimmen mit Vibrato (±45 Cent) und Schleifer auf unter 12 Cent genau.
+
+### D-092 · 15.12.2026 · Mikrofon ohne Filter, offen für die ganze Lektion
+
+**Entscheidung:** Das Mikrofon läuft ohne Echo-Unterdrückung, Rauschfilter und automatische Lautstärke. Es hängt am Audio-Kontext der Engine, aber nicht am Ausgang (keine Rückkopplung). Ohrwerk fragt einmal pro Lektion. Nach der letzten Frage bleibt es 2 Sekunden offen und schließt dann, die Audio-Session geht zurück auf Wiedergabe. Kopfhörer werden empfohlen; wo das Klavier beim Singen mitspielt (zweite Stimme), steht der Hinweis als Warnung da.
+**Begründung:** Die Filter verbiegen gesungene Töne und schneiden gehaltene Töne ab. Einmal fragen statt bei jeder Frage spart Zeit, und auf dem iPhone kostet jedes Umschalten der Audio-Session hörbare Aussetzer.
+
+### D-093 · 15.12.2026 · Zeitausgleich beim Singen
+
+**Entscheidung:** Jeder gemessene Punkt wird um Eingangs- und Ausgangslatenz und ein halbes Analysefenster nach vorn verschoben. Einsätze zählen innerhalb von ±200 ms als pünktlich; ein richtiger Ton zu spät oder zu früh gibt halbe Punkte.
+**Begründung:** Ohne Ausgleich käme jeder Einsatz rund 60–100 ms zu spät an. 200 ms sind streng genug fürs Vom-Blatt-Singen und fair für Anfänger.
+
+### D-094 · 15.12.2026 · Stimmumfang, Toleranz und Oktave
+
+**Entscheidung:** Der Assistent sucht den tiefsten und höchsten bequemen Ton, je eine Sekunde ruhig gehalten. Der Umfang muss mindestens eine Quinte haben. Alle Gesangsübungen werden in diesen Umfang verschoben; ohne Messung nutzen sie eine mittlere Lage, und „Oktave egal“ ist an. Die Stimmlage (Bass bis Sopran) wird nur grob eingeordnet und als Orientierung bezeichnet. Toleranz ±50 Cent (Standard) oder ±25 Cent (streng).
+**Begründung:** Bequeme Töne statt Extremen schonen die Stimme. Ohne Messung soll niemand an der Oktave scheitern, etwa eine tiefe Stimme, die hohe Klaviertöne nachsingt.
+
+### D-095 · 15.12.2026 · Test-Mikrofon für Browser-Tests
+
+**Entscheidung:** Mit Debug-Schalter und `ohrwerk.fakeMic` ersetzt ein Sägezahn-Oszillator das Mikrofon. Der Test gibt über `window.__ohrwerkFakeMic.sing(midi)` vor, was „gesungen“ wird. Erkennung, Glättung, Zerlegung und Auswertung laufen unverändert.
+**Begründung:** So prüfen die E2E-Tests die ganze Kette, ohne dass ein echtes Mikrofon gebraucht wird.
+

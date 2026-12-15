@@ -55,5 +55,7 @@ Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervalle
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |
 | VexFlow (Notensatz, nachgeladen) | MIT |
+| pitchy (Tonhöhenerkennung, nachgeladen) | MIT |
+| fft.js (von pitchy benutzt) | MIT |
 
 Entwicklungswerkzeuge (Vite, TypeScript, ESLint, Prettier, Vitest, Playwright, axe-core) werden nicht mit ausgeliefert.
