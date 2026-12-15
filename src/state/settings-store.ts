@@ -67,6 +67,8 @@ export interface Settings {
   singTolerance: SingTolerance;
   /** Singen: Oktave egal (z. B. eine Oktave tiefer als das Klavier). */
   singOctave: boolean;
+  /** Gesangskarten im Tagestraining (aus: nur in Kursen). */
+  singInDaily: boolean;
 }
 
 export interface VoiceRange {
@@ -80,7 +82,7 @@ export const SING_TOLERANCES: readonly SingTolerance[] = [25, 50];
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 8;
+export const SETTINGS_VERSION = 9;
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -107,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   voiceRange: null,
   singTolerance: 50,
   singOctave: true,
+  singInDaily: true,
 };
 
 interface SettingsActions {
@@ -130,6 +133,7 @@ interface SettingsActions {
   setVoiceRange: (range: VoiceRange | null) => void;
   setSingTolerance: (cents: SingTolerance) => void;
   setSingOctave: (on: boolean) => void;
+  setSingInDaily: (on: boolean) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -236,6 +240,8 @@ export function sanitizeSettings(raw: unknown): Settings {
       : DEFAULT_SETTINGS.singTolerance,
     singOctave:
       typeof input.singOctave === 'boolean' ? input.singOctave : DEFAULT_SETTINGS.singOctave,
+    singInDaily:
+      typeof input.singInDaily === 'boolean' ? input.singInDaily : DEFAULT_SETTINGS.singInDaily,
   };
 }
 
@@ -260,6 +266,7 @@ function persisted(state: Settings): Settings {
     voiceRange: state.voiceRange,
     singTolerance: state.singTolerance,
     singOctave: state.singOctave,
+    singInDaily: state.singInDaily,
   };
 }
 
@@ -300,6 +307,7 @@ export const useSettings = create<Settings & SettingsActions>()(
       setVoiceRange: (range) => set({ voiceRange: sanitizeVoiceRange(range) }),
       setSingTolerance: (singTolerance) => set({ singTolerance }),
       setSingOctave: (singOctave) => set({ singOctave }),
+      setSingInDaily: (singInDaily) => set({ singInDaily }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

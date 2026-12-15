@@ -506,6 +506,7 @@ test.describe('Neue Kurse', () => {
       'Nach Gehör spielen',
       'Rhythmus',
       'Melodiediktat',
+      'Singen',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

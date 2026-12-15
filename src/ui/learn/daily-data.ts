@@ -76,10 +76,16 @@ export async function loadDailyTraining(input: {
   defaultVoice: PitchedVoice;
   now: number;
   seed: number;
+  /** Gesangskarten mitnehmen (Einstellung „Singen im Tagestraining“, Standard: ja). */
+  singing?: boolean;
 }): Promise<DailyTraining> {
   const { now } = input;
   const [cards, attempts] = await Promise.all([db.cards.toArray(), recentAttempts(now)]);
-  const usable = cards.filter((c) => hasExercise(c.exercise));
+  const usable = cards.filter(
+    (c) =>
+      hasExercise(c.exercise) &&
+      (input.singing !== false || exerciseLogic(c.exercise).answerMode !== 'sing'),
+  );
 
   const history = new Map<ItemKey, boolean[]>();
   for (const a of [...attempts].sort((x, y) => y.at - x.at)) {

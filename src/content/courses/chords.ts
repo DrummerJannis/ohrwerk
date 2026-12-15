@@ -2,10 +2,16 @@ import { chordItem, chordItems } from '@/exercises/chords/items';
 import { inversionItem, inversionItems } from '@/exercises/chords/inversion';
 import { outerItem, outerItems } from '@/exercises/chords/outer-voice';
 import { chordPlayItem, chordPlayItems } from '@/exercises/chords/play';
+import { CHORD_TONES, chordToneItem, type ChordTone } from '@/exercises/sing/chord-tones';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
 import type { ChordTypeId } from '@/theory/chords';
 
 const c = (type: ChordTypeId) => chordItem(type);
+
+/** Akkordtöne singen (Einheit 16): Dreiklangstöne in Dur und Moll, dazu alle vier im Septakkord. */
+const TRIAD_TONES: readonly ChordTone[] = ['root', 'third', 'fifth'];
+const singTones = (type: 'dur' | 'moll' | 'dom7', tones: readonly ChordTone[] = TRIAD_TONES) =>
+  tones.map((tone) => chordToneItem(type, tone));
 
 /** Prüfungsauswahl für die letzte Einheit: alles Wichtige, ohne seltene Spezialfälle. */
 const EXAM_TYPES: readonly ChordTypeId[] = [
@@ -371,6 +377,64 @@ const UNITS: UnitDef[] = [
       tip: 'Hell und ruhig: maj7. Hell und drängend: 7. Weich und ruhig: m7. Dunkel gespannt: m7♭5. Dramatisch: °7.',
       confusion:
         'Die häufigsten Paare: maj7 gegen 7 und m7♭5 gegen °7. Übe sie im Kontrast-Training.',
+    },
+  },
+
+  {
+    slug: 'akkordtoene-singen',
+    title: 'Akkordtöne singen',
+    summary: 'Grundton, Terz, Quinte und Septime aus einem gehörten Akkord singen.',
+    section: 3,
+    exercise: 'chord.singTones',
+    kind: 'custom',
+    newItems: [...singTones('dur'), ...singTones('moll'), ...singTones('dom7', CHORD_TONES)],
+    fixed: { register: 'normal', voices: ['piano'] },
+    requires: [{ course: 'singing', unit: 'ton-treffen' }],
+    stages: [
+      {
+        kind: 'intro',
+        title: 'Durdreiklang',
+        items: singTones('dur'),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Molldreiklang',
+        items: singTones('moll'),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Dominantseptakkord',
+        items: singTones('dom7', CHORD_TONES),
+        questions: 6,
+      },
+      {
+        kind: 'mix',
+        title: 'Alles gemischt',
+        items: [...singTones('dur'), ...singTones('moll'), ...singTones('dom7', CHORD_TONES)],
+        questions: 8,
+      },
+      {
+        kind: 'milestone',
+        title: 'Meilenstein',
+        items: [...singTones('dur'), ...singTones('moll'), ...singTones('dom7', CHORD_TONES)],
+        questions: 8,
+      },
+    ],
+    booklet: {
+      intro: [
+        'Ein Akkord erklingt, und du singst einen Ton daraus: Grundton, Terz, Quinte oder Septime. So hörst du Akkorde nicht nur als Farbe, sondern als einzelne Töne – genau das brauchst du, um Begleitungen nach Gehör zu greifen.',
+        'Die App hört über das Mikrofon zu (Kopfhörer auf!) und legt alle Töne in deinen Stimmumfang. Den Akkord kannst du auch gebrochen anhören.',
+      ],
+      examples: [
+        { item: chordToneItem('dur', 'third'), note: 'Durterz' },
+        { item: chordToneItem('moll', 'third'), note: 'Mollterz' },
+        { item: chordToneItem('dom7', 'seventh'), note: 'Septime' },
+      ],
+      tip: 'Sing den Akkord leise von unten durch – Grundton, Terz, Quinte, Septime – und bleib auf dem gefragten Ton stehen.',
+      confusion:
+        'Der Grundton ist nicht immer der höchste oder tiefste Ton, den du hörst. Such den Ton, auf dem der Akkord ruht.',
     },
   },
 

@@ -21,6 +21,7 @@ import {
   type RhythmDictationQuestion,
 } from '@/exercises/rhythm/dictation';
 import { isTapAnswer } from '@/exercises/rhythm/tapping';
+import { isSingAnswer } from '@/exercises/sing/shared';
 import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
 import { nextSlot } from '@/theory/rhythm';
 import { useEngine } from '@/ui/audio/use-audio';
@@ -39,6 +40,7 @@ import { usePlayer } from './use-player';
 import { RhythmBuilder } from './RhythmBuilder';
 import { TapAnswer } from './TapAnswer';
 import { Notation } from '@/ui/notation/Notation';
+import { SingAnswer } from '@/ui/sing/SingAnswer';
 
 /** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
 function answerKeys(answer: unknown): number[] {
@@ -96,7 +98,8 @@ export function QuestionView({
       mode === 'chord' ||
       mode === 'melody' ||
       mode === 'tap' ||
-      mode === 'notation'
+      mode === 'notation' ||
+      mode === 'sing'
         ? []
         : logic.choices(config, q).map((value) => ({
             value,
@@ -110,6 +113,10 @@ export function QuestionView({
   const melodyQ = mode === 'notation' ? (q as MelodyDictationQuestion) : null;
   const tapTask = useMemo(
     () => (mode === 'tap' ? (logic.tapTask?.(q) ?? null) : null),
+    [mode, logic, q],
+  );
+  const singTask = useMemo(
+    () => (mode === 'sing' ? (logic.singTask?.(q) ?? null) : null),
     [mode, logic, q],
   );
   const [debug] = useState(isDebug);
@@ -563,6 +570,20 @@ export function QuestionView({
         />
       ) : null}
 
+      {mode === 'sing' && singTask ? (
+        <SingAnswer
+          task={singTask}
+          voice={q.voice}
+          play={player.play}
+          stopPlayback={player.stop}
+          answered={answered}
+          given={result && isSingAnswer(result.answer) ? result.answer : null}
+          onSubmit={submit}
+          onStart={markPlayed}
+          debugSolution={debug && isSingAnswer(solution) ? solution : null}
+        />
+      ) : null}
+
       {mode === 'notation' && melodyQ ? (
         <MelodyInput
           q={melodyQ}
@@ -598,7 +619,7 @@ export function QuestionView({
         />
       ) : null}
 
-      {!answered && mode !== 'choice' && mode !== 'tap' ? (
+      {!answered && mode !== 'choice' && mode !== 'tap' && mode !== 'sing' ? (
         <div className="flex justify-center">
           <Button
             variant="primary"

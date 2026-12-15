@@ -387,7 +387,8 @@ function SingingCard() {
   const voiceRange = useSettings((s) => s.voiceRange);
   const tolerance = useSettings((s) => s.singTolerance);
   const octave = useSettings((s) => s.singOctave);
-  const { setSingTolerance, setSingOctave } = useSettings.getState();
+  const inDaily = useSettings((s) => s.singInDaily);
+  const { setSingTolerance, setSingOctave, setSingInDaily } = useSettings.getState();
   const names = useNoteNames();
   return (
     <Card title={t('settings.singing')} description={t('settings.singingIntro')}>
@@ -430,6 +431,12 @@ function SingingCard() {
           description={t('settings.singOctave.hint')}
           checked={octave}
           onChange={setSingOctave}
+        />
+        <Switch
+          label={t('settings.singInDaily.label')}
+          description={t('settings.singInDaily.hint')}
+          checked={inDaily}
+          onChange={setSingInDaily}
         />
       </div>
     </Card>

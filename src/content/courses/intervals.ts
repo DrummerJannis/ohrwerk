@@ -2,12 +2,16 @@ import { chainItem } from '@/exercises/intervals/chain';
 import { compareItem } from '@/exercises/intervals/compare';
 import { ALL_IDS, intervalItems, SIMPLE_IDS, STEP_IDS } from '@/exercises/intervals/items';
 import { playItems } from '@/exercises/intervals/play';
+import { singIntervalItem } from '@/exercises/sing/interval';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
 import type { IntervalId } from '@/theory/intervals';
 
 const up = (...ids: IntervalId[]) => intervalItems(ids, ['up']);
 const down = (...ids: IntervalId[]) => intervalItems(ids, ['down']);
 const harm = (...ids: IntervalId[]) => intervalItems(ids, ['harmonic']);
+/** Zielton zu einem gehörten Startton singen (Einheit 23). */
+const sing = (direction: 'up' | 'down', ...ids: IntervalId[]) =>
+  ids.map((id) => singIntervalItem('target', id, direction));
 
 const SIMPLE_ALL = intervalItems(SIMPLE_IDS, ['up', 'down', 'harmonic']);
 const COMPOUND_IDS = ALL_IDS.filter((id) => !SIMPLE_IDS.includes(id));
@@ -555,6 +559,69 @@ const UNITS: UnitDef[] = [
       examples: [{ item: chainItem(3) }, { item: chainItem(4) }],
       tip: 'Merk dir immer nur den letzten Ton. Jeder Schritt ist ein eigenes Intervall, aufwärts oder abwärts.',
       confusion: 'Bei schnellen Folgen geht leicht ein Ton verloren. Nutze „Langsamer“.',
+    },
+  },
+  {
+    slug: 'singen',
+    title: 'Intervalle singen',
+    summary: 'Zum gehörten Startton den Zielton eines Intervalls singen.',
+    section: 3,
+    exercise: 'interval.sing',
+    kind: 'custom',
+    newItems: [...sing('up', ...STEP_IDS), ...sing('down', ...STEP_IDS)],
+    fixed: { register: 'normal', voices: ['piano'] },
+    requires: [{ course: 'singing', unit: 'ton-treffen' }],
+    stages: [
+      {
+        kind: 'intro',
+        title: 'Oktave, Quinte, Terzen',
+        items: sing('up', 'r8', 'r5', 'g3', 'k3'),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Sekunden und Quarte',
+        items: sing('up', 'k2', 'g2', 'r4', 'r5'),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Sexten, Septimen, Tritonus',
+        items: sing('up', 'k6', 'g6', 'k7', 'g7', 'tt'),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Abwärts',
+        items: sing('down', 'r8', 'r5', 'r4', 'g3', 'k3', 'g2'),
+        questions: 6,
+      },
+      {
+        kind: 'mix',
+        title: 'Alles gemischt',
+        items: [...sing('up', ...STEP_IDS), ...sing('down', ...STEP_IDS)],
+        questions: 8,
+      },
+      {
+        kind: 'milestone',
+        title: 'Meilenstein',
+        items: [...sing('up', ...STEP_IDS), ...sing('down', ...STEP_IDS)],
+        questions: 8,
+      },
+    ],
+    booklet: {
+      intro: [
+        'Jetzt drehst du das Hören um: Du hörst einen Startton, siehst ein Intervall und singst den Zielton. Wer ein Intervall singen kann, hat es wirklich verstanden – und kann später Melodien auf dem Klavier viel schneller finden.',
+        'Die App hört über das Mikrofon zu (Kopfhörer auf!) und legt alle Töne in deinen Stimmumfang. Falls du ihn noch nicht gemessen hast, mach das zuerst im Kurs „Singen“.',
+      ],
+      examples: [
+        { item: singIntervalItem('target', 'r5', 'up'), note: 'Quinte aufwärts' },
+        { item: singIntervalItem('target', 'g3', 'up'), note: 'große Terz aufwärts' },
+        { item: singIntervalItem('target', 'r4', 'down'), note: 'Quarte abwärts' },
+      ],
+      tip: 'Deine Eselsbrücken funktionieren auch beim Singen: Sing den Anfang des Liedes innerlich und bleib auf dem zweiten Ton stehen.',
+      confusion:
+        'Große Intervalle werden gern zu klein gesungen. Wenn du zu tief landest, nimm dir beim nächsten Mal mehr Schwung.',
     },
   },
   {

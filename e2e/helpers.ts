@@ -52,7 +52,7 @@ export async function answerWrong(page: Page) {
 }
 
 /** Art der zuletzt beantworteten Frage. */
-export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice' | 'notation';
+export type AnswerKind = 'key' | 'chord' | 'sequence' | 'choice' | 'notation' | 'sing';
 
 /** Lösung eines Melodiediktats im Testmodus (`data-solution`). */
 interface DictationSolution {
@@ -139,6 +139,10 @@ export async function answerCurrent(page: Page): Promise<AnswerKind> {
     }
     await page.getByRole('button', { name: 'Prüfen' }).click();
     kind = 'sequence';
+  } else if (typeof solution === 'object' && solution !== null && 'notes' in solution) {
+    // Singen: Im Testmodus gibt es „Perfekt singen (Test)“ statt des Mikrofons.
+    await page.getByRole('button', { name: 'Perfekt singen (Test)' }).click();
+    kind = 'sing';
   } else {
     await page.locator('[data-correct="true"]').click();
     kind = 'choice';

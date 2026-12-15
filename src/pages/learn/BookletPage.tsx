@@ -33,7 +33,10 @@ function Examples({
   const play = (index: number, item: ItemKey) => {
     const q = logic.example(item);
     const playback = logic.playback(q);
-    const handle = player.play(playback.main, { voice: q.voice, tempo: playback.tempo });
+    // Beim Singen gibt es nichts zu raten: Das Beispiel spielt vor, was gesungen werden soll.
+    const music =
+      logic.answerMode === 'sing' ? (playback.solution ?? playback.main) : playback.main;
+    const handle = player.play(music, { voice: q.voice, tempo: playback.tempo });
     if (!handle) return;
     setActive(index);
     void handle.finished.then(() => setActive((a) => (a === index ? null : a)));

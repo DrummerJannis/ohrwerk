@@ -1,4 +1,6 @@
 import type { Musical } from '@/audio/plan';
+import type { SungNote } from '@/audio/pitch/analysis';
+import type { SingTarget } from '@/audio/pitch/match';
 import type { PitchedVoice } from '@/audio/types';
 import type { Rng } from '@/generators/rng';
 import type { Score } from '@/theory/notation';
@@ -34,9 +36,17 @@ export interface ExerciseConfig {
   params?: Readonly<Record<string, ParamValue>>;
 }
 
+/** Bequemer Stimmumfang (MIDI, beide inklusive) für Gesangsübungen. */
+export interface VoiceSpan {
+  low: number;
+  high: number;
+}
+
 export interface GenContext {
   /** Diese Karte muss gefragt werden (Hörphase, Wiederholung, Gewichtung). */
   target?: ItemKey;
+  /** Gemessener Stimmumfang; Gesangsübungen legen ihre Töne hinein. */
+  voiceRange?: VoiceSpan;
 }
 
 export interface BaseQuestion {
@@ -119,6 +129,31 @@ export interface TapReview {
   tempo?: { target: number; tapped: number | null };
 }
 
+export type { SingTarget };
+
+/** Antwortart `sing`: was gesungen werden soll und wie aufgenommen wird. */
+export interface SingTask {
+  targets: SingTarget[];
+  /**
+   * Mit Zeitwertung: Begleitung beim Singen (Einzähler, Metronom, Oberstimme), Schlag 0 = Beginn,
+   * Aufnahme bis Schlag `until`. Ohne: frei singen, Ende nach einer Pause oder per Knopf.
+   */
+  timed: { backing: Musical; tempo: number; until: number; countIn: number } | null;
+  /** Den Zielton in der Live-Anzeige zeigen (nur beim Nachsingen eines Tons). */
+  showTarget: boolean;
+  /** Klavier klingt beim Singen mit: Kopfhörer sind Pflicht. */
+  strongHeadphones: boolean;
+}
+
+/** Antwort beim Singen: erkannte Töne und die Bewertungsregeln, die beim Singen galten. */
+export interface SingAnswer {
+  notes: SungNote[];
+  /** Toleranz in Cent. */
+  tolerance: number;
+  /** Oktave egal. */
+  octave: boolean;
+}
+
 export interface Evaluation {
   correct: boolean;
   /** 0–1, z. B. Anteil richtiger Schritte in einer Tonfolge. */
@@ -131,10 +166,11 @@ export interface Evaluation {
  * Wie geantwortet wird; die Oberfläche wählt danach das Eingabefeld.
  * `keyboard`: eine Taste, `chord`: mehrere Tasten zugleich, `sequence`: eine Folge von Auswahlen,
  * `melody`: Tasten der Reihe nach (eine Melodie nachspielen), `rhythm`: Rhythmus aus Bausteinen bauen,
- * `tap`: im Takt tappen (Leertaste, Touch-Fläche), `notation`: Noten aufschreiben (Melodiediktat).
+ * `tap`: im Takt tappen (Leertaste, Touch-Fläche), `notation`: Noten aufschreiben (Melodiediktat),
+ * `sing`: ins Mikrofon singen.
  */
 export type AnswerMode =
-  'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap' | 'notation';
+  'choice' | 'keyboard' | 'chord' | 'sequence' | 'melody' | 'rhythm' | 'tap' | 'notation' | 'sing';
 
 /**
  * Reine Logik eines Übungstyps: weiß nichts von React, DOM oder AudioContext.
@@ -168,6 +204,8 @@ export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknow
   tapTask?(q: Q): TapTask | null;
   /** Nach dem Tappen: Ziele, Tipps und Kennzahlen für die Grafik. */
   tapReview?(q: Q, a: unknown): TapReview | null;
+  /** Antwortart `sing`: Zieltöne und Aufnahme. */
+  singTask?(q: Q): SingTask | null;
   /** Ähnlichkeit zweier Karten (0–1) für Kontrastpaare und „verwandte“ Karten. */
   similarity(a: ItemKey, b: ItemKey): number;
   /** Reaktionszeit in ms, unter der eine richtige Antwort als „schnell“ gilt. */

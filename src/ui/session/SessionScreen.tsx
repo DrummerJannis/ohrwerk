@@ -20,7 +20,7 @@ import {
   type SessionSummary,
 } from '@/exercises/runner/session';
 import type { ExerciseId, ItemKey } from '@/exercises/types';
-import { useSettings } from '@/state/settings-store';
+import { currentSettings, useSettings } from '@/state/settings-store';
 import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
@@ -75,7 +75,11 @@ export function SessionScreen({
   onFinish,
 }: SessionScreenProps) {
   const autoAdvance = useSettings((s) => s.autoAdvance);
-  const [state, setState] = useState(() => createSession(spec, exerciseLogic));
+  const [state, setState] = useState(() => {
+    // Gesangsübungen liegen im gemessenen Stimmumfang.
+    const voiceRange = currentSettings().voiceRange;
+    return createSession(voiceRange ? { ...spec, voiceRange } : spec, exerciseLogic);
+  });
   const [stage, setStage] = useState<'hearing' | 'questions'>(() =>
     hearing && hearing.items.length > 0 ? 'hearing' : 'questions',
   );

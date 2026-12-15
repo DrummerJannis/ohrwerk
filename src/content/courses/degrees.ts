@@ -1,11 +1,15 @@
 import { DEGREE_IDS, DIATONIC, degreeItem, degreeItems } from '@/exercises/degrees/items';
 import type { DegreeContext, DegreeId } from '@/exercises/degrees/items';
 import { degreeSequenceItem, type SequenceLength } from '@/exercises/degrees/sequence';
+import { scaleTriadItem } from '@/exercises/sing/scale-triad';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
 
 const maj = (id: DegreeId) => degreeItem('major', id);
 const min = (id: DegreeId) => degreeItem('minor', id);
 const seq = (context: DegreeContext, n: SequenceLength) => degreeSequenceItem(context, n);
+/** Stufe nach der Kadenz singen (Einheit 14). */
+const sing = (mode: 'major' | 'minor', ids: readonly DegreeId[]) =>
+  ids.map((degree) => scaleTriadItem({ kind: 'degree', mode, degree }));
 
 /** Alle zwölf Stufen in Dur und die neun Moll-Stufen (natürlich plus 6 und 7). */
 const ALL_MAJOR = degreeItems('major', [...DEGREE_IDS]);
@@ -280,6 +284,65 @@ const UNITS: UnitDef[] = [
       ],
       examples: [{ item: maj('3') }, { item: maj('7') }],
       tip: 'Über dem Drone kannst du jeden Ton als Intervall zum Grundton spüren: Die 7 reibt sich scharf, die 5 verschmilzt fast mit dem Drone.',
+    },
+  },
+
+  {
+    slug: 'stufen-singen',
+    title: 'Stufen singen',
+    summary: 'Nach der Kadenz eine angezeigte Stufe singen.',
+    section: 3,
+    exercise: 'sing.scaleTriad',
+    kind: 'custom',
+    newItems: [...sing('major', DIATONIC.major), ...sing('minor', DIATONIC.minor)],
+    fixed: { register: 'normal', voices: ['piano'] },
+    requires: [{ course: 'singing', unit: 'ton-treffen' }],
+    stages: [
+      {
+        kind: 'intro',
+        title: 'Grundton und Dreiklang',
+        items: sing('major', ['1', '3', '5']),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Der Fünftonraum',
+        items: sing('major', ['1', '2', '3', '4', '5']),
+        questions: 6,
+      },
+      {
+        kind: 'practice',
+        title: 'Alle Stufen in Dur',
+        items: sing('major', DIATONIC.major),
+        questions: 6,
+      },
+      { kind: 'practice', title: 'Moll', items: sing('minor', DIATONIC.minor), questions: 6 },
+      {
+        kind: 'milestone',
+        title: 'Meilenstein',
+        items: [...sing('major', DIATONIC.major), ...sing('minor', ['b3', 'b6', 'b7'])],
+        questions: 8,
+      },
+    ],
+    booklet: {
+      intro: [
+        'Bisher hast du Stufen erkannt. Jetzt singst du sie: Nach der Kadenz siehst du eine Stufe und singst den passenden Ton, ohne dass er vorher erklingt. Das ist der Schritt vom Hören zum inneren Hören – du stellst dir den Ton vor, bevor er da ist.',
+        'Die App hört über das Mikrofon zu (Kopfhörer auf!) und legt alle Töne in deinen Stimmumfang.',
+      ],
+      examples: [
+        {
+          item: scaleTriadItem({ kind: 'degree', mode: 'major', degree: '5' }),
+          note: 'sol in Dur',
+        },
+        { item: scaleTriadItem({ kind: 'degree', mode: 'major', degree: '7' }), note: 'ti in Dur' },
+        {
+          item: scaleTriadItem({ kind: 'degree', mode: 'minor', degree: 'b3' }),
+          note: 'me in Moll',
+        },
+      ],
+      tip: 'Sing nach der Kadenz innerlich den Grundton und geh die Leiter bis zur Stufe. Mit der Zeit springst du direkt.',
+      confusion:
+        'Nach der Kadenz bleibt oft der Ton der Oberstimme im Ohr. Lass dich nicht von ihm leiten, sondern vom Grundton.',
     },
   },
 

@@ -181,12 +181,14 @@ describe('Kurse aus Phase 4', () => {
 describe('Kurs Intervalle', () => {
   const course = COURSES.find((c) => c.id === 'intervals');
 
-  it('enthält die Einheiten aus KURSE.md (ohne „Intervalle singen“, das kommt in Phase 9)', () => {
-    expect(course?.units).toHaveLength(27);
+  it('enthält alle 28 Einheiten aus KURSE.md, Einheit 23 ist „Intervalle singen“', () => {
+    expect(course?.units).toHaveLength(28);
     expect(course?.units.map((u) => u.section)).toEqual([
-      1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5,
+      1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5,
     ]);
     expect(course?.units[0]?.title).toBe('Oktave und Quinte');
+    expect(course?.units[22]?.exercise).toBe('interval.sing');
+    expect(course?.units[22]?.requires).toEqual([{ course: 'singing', unit: 'ton-treffen' }]);
     expect(course?.units.at(-1)?.title).toBe('Prüfungsrunde');
   });
 });
@@ -195,18 +197,19 @@ describe('Kurse aus Phase 5', () => {
   const chords = COURSES.find((c) => c.id === 'chords');
   const scales = COURSES.find((c) => c.id === 'scales');
 
-  it('Akkorde: 26 Einheiten (ohne „Akkordtöne singen“, das kommt in Phase 9)', () => {
-    expect(chords?.units).toHaveLength(26);
+  it('Akkorde: 27 Einheiten, Einheit 16 ist „Akkordtöne singen“', () => {
+    expect(chords?.units).toHaveLength(27);
     expect(chords?.units.map((u) => u.section)).toEqual([
-      1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+      1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
     ]);
-    expect(chords?.units.some((u) => u.exercise === 'chord.singTones')).toBe(false);
+    expect(chords?.units[15]?.exercise).toBe('chord.singTones');
     const exercises = new Set(chords?.units.map((u) => u.exercise));
     expect([...exercises].sort()).toEqual([
       'chord.inversion',
       'chord.outerVoice',
       'chord.play',
       'chord.quality',
+      'chord.singTones',
     ]);
   });
 
@@ -245,13 +248,14 @@ describe('Kurs aus Phase 6: Tonstufen', () => {
   const degrees = COURSES.find((c) => c.id === 'degrees');
   const units = degrees?.units ?? [];
 
-  it('20 Einheiten (ohne „Stufen singen“, das kommt in Phase 9) in fünf Abschnitten', () => {
-    expect(units).toHaveLength(20);
+  it('21 Einheiten in fünf Abschnitten, Einheit 14 ist „Stufen singen“', () => {
+    expect(units).toHaveLength(21);
     expect(units.map((u) => u.section)).toEqual([
-      1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
+      1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
     ]);
+    expect(units[13]?.exercise).toBe('sing.scaleTriad');
     expect(new Set(units.map((u) => u.exercise))).toEqual(
-      new Set(['degree.single', 'degree.sequence']),
+      new Set(['degree.single', 'degree.sequence', 'sing.scaleTriad']),
     );
   });
 
@@ -450,5 +454,54 @@ describe('Kurs aus Phase 8', () => {
     expect(last?.maxReplays).toBe(6);
     expect(melody?.jump).toEqual({ questions: 8, replays: 3 });
     for (const unit of units) expect(unit.milestoneReplays).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('Kurs aus Phase 9: Singen', () => {
+  const course = COURSES.find((c) => c.id === 'singing');
+  const units = course?.units ?? [];
+
+  it('15 Einheiten aus KURSE.md 3.12, ein Kernkurs ohne Tempo-Lektionen', () => {
+    expect(course?.core).toBe(true);
+    expect(units).toHaveLength(15);
+    expect(units.map((u) => u.section)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5]);
+    expect(units.map((u) => u.exercise)).toEqual([
+      'sing.match',
+      'sing.match',
+      'sing.match',
+      'sing.interval',
+      'sing.interval',
+      'sing.interval',
+      'sing.scaleTriad',
+      'chord.singTones',
+      'sing.scaleTriad',
+      'sing.sightReading',
+      'sing.sightReading',
+      'sing.sightReading',
+      'sing.lowerVoice',
+      'sing.sightReading',
+      'sing.sightReading',
+    ]);
+    expect(units[0]?.measurement).toBe('voiceRange');
+    units.forEach((unit, index) => {
+      for (const lesson of buildLessons(units, index, exerciseLogic)) {
+        expect(lesson.tempo, `${unit.slug}: ${lesson.title}`).toBe(false);
+        expect(lesson.kind).not.toBe('tempo');
+      }
+    });
+  });
+
+  it('„Einen Ton treffen“ blendet die Zielanzeige nach der ersten Lektion aus', () => {
+    const index = units.findIndex((u) => u.slug === 'ton-treffen');
+    const lessons = buildLessons(units, index, exerciseLogic);
+    expect(lessons[0]?.params?.guide).toBeUndefined();
+    expect(lessons.slice(1).every((l) => l.params?.guide === false)).toBe(true);
+  });
+
+  it('jede Gesangsübung kommt im Kurs vor, alle Intervalle und Vom-Blatt-Stufen auch', () => {
+    const items = new Set(units.flatMap((u) => u.newItems));
+    for (const id of ['sing.interval', 'sing.sightReading', 'sing.lowerVoice']) {
+      for (const item of exerciseLogic(id).allItems()) expect(items.has(item), item).toBe(true);
+    }
   });
 });

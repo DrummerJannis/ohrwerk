@@ -79,6 +79,7 @@ import { useSettings, type DegreeNaming } from '@/state/settings-store';
 import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
 import { createMelodyLabels } from './labels-melody';
+import { createSingLabels } from './labels-sing';
 import { createRhythmLabels } from './labels-rhythm';
 import { createTheoryLabels } from './labels-theory';
 
@@ -232,9 +233,13 @@ export function createLabeler(
   const rhythm = createRhythmLabels(names);
   const theory = createTheoryLabels(names);
   const melodyLabels = createMelodyLabels(names);
+  const singLabels = createSingLabels(names, (id, tonic, mode) =>
+    degreeName(id, { context: mode, frame: 'cadence', tonic, cadence: null }),
+  );
 
   const item = (key: ItemKey): string => {
-    const rhythmItem = rhythm.item(key) ?? theory.item(key) ?? melodyLabels.item(key);
+    const rhythmItem =
+      rhythm.item(key) ?? theory.item(key) ?? melodyLabels.item(key) ?? singLabels.item(key);
     if (rhythmItem !== null) return rhythmItem;
     const hdeg = parseChordDegreeItem(key);
     if (hdeg)
@@ -443,7 +448,8 @@ export function createLabeler(
     const rhythmSolution =
       rhythm.solution(exercise, q) ??
       theory.solution(exercise, q) ??
-      melodyLabels.solution(exercise, q);
+      melodyLabels.solution(exercise, q) ??
+      singLabels.solution(exercise, q);
     if (rhythmSolution !== null) return rhythmSolution;
     switch (exercise) {
       case 'interval.identify': {
@@ -685,7 +691,10 @@ export function createLabeler(
   };
 
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string => {
-    const rhythmAnswer = rhythm.answer(exercise, q, a) ?? melodyLabels.answer(exercise, q, a);
+    const rhythmAnswer =
+      rhythm.answer(exercise, q, a) ??
+      melodyLabels.answer(exercise, q, a) ??
+      singLabels.answer(exercise, q, a);
     if (rhythmAnswer !== null) return rhythmAnswer;
     if (typeof a === 'number') return names.midi(a);
     if (exercise === 'byEar.melody' && Array.isArray(a)) {
@@ -710,7 +719,10 @@ export function createLabeler(
 
   const prompt = (exercise: ExerciseId, q: BaseQuestion): string => {
     const rhythmPrompt =
-      rhythm.prompt(exercise, q) ?? theory.prompt(exercise, q) ?? melodyLabels.prompt(exercise, q);
+      rhythm.prompt(exercise, q) ??
+      theory.prompt(exercise, q) ??
+      melodyLabels.prompt(exercise, q) ??
+      singLabels.prompt(exercise, q);
     if (rhythmPrompt !== null) return rhythmPrompt;
     switch (exercise) {
       case 'interval.identify':

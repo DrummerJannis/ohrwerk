@@ -173,21 +173,27 @@ describe('Einstellungen', () => {
     expect(s.voiceRange).toBeNull();
     expect(s.singTolerance).toBe(50);
     expect(s.singOctave).toBe(true);
+    expect(s.singInDaily).toBe(true);
     s.setVoiceRange({ low: 43, high: 64 });
     s.setSingTolerance(25);
     s.setSingOctave(false);
+    s.setSingInDaily(false);
     expect(currentSettings()).toMatchObject({
       voiceRange: { low: 43, high: 64 },
       singTolerance: 25,
       singOctave: false,
+      singInDaily: false,
     });
     useSettings.getState().setVoiceRange({ low: 60, high: 62 });
     expect(useSettings.getState().voiceRange).toBeNull();
 
-    expect(sanitizeSettings({ singTolerance: 30, singOctave: 'ja' })).toMatchObject({
-      voiceRange: null,
-      singTolerance: 50,
-      singOctave: true,
-    });
+    expect(sanitizeSettings({ singTolerance: 30, singOctave: 'ja', singInDaily: 1 })).toMatchObject(
+      {
+        voiceRange: null,
+        singTolerance: 50,
+        singOctave: true,
+        singInDaily: true,
+      },
+    );
   });
 });

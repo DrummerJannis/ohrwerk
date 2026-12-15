@@ -88,7 +88,16 @@ export default defineConfig([
               message: 'Übungslogik darf UI, State und Datenbank nicht importieren.',
             },
             {
-              group: ['@/audio/*', '!@/audio/plan', '!@/audio/types'],
+              // Erlaubt: Abspielpläne, Klangfarben und die reine Auswertung gesungener Töne.
+              group: [
+                '@/audio/*',
+                '!@/audio/plan',
+                '!@/audio/types',
+                '!@/audio/pitch',
+                '@/audio/pitch/*',
+                '!@/audio/pitch/analysis',
+                '!@/audio/pitch/match',
+              ],
               message:
                 'Übungslogik beschreibt Musik nur (plan, types) und spielt sie nicht selbst.',
             },

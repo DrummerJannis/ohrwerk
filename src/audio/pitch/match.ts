@@ -26,6 +26,8 @@ export interface NoteMatch {
   target: number;
   /** Gesungene Tonhöhe (MIDI mit Nachkommastellen); null = nicht gesungen. */
   sung: number | null;
+  /** Index des zugeordneten gesungenen Tons; null = nicht gesungen. */
+  index: number | null;
   /** Abweichung in Cent (nach Oktav-Faltung); null = nicht gesungen. */
   cents: number | null;
   /** Tonhöhe innerhalb der Toleranz. */
@@ -108,6 +110,7 @@ export function matchFree(
         notes.unshift({
           target: t,
           sung: s.midi,
+          index: j - 1,
           cents: Math.round(cents),
           pitchOk: Math.abs(cents) <= options.tolerance,
           onsetMs: null,
@@ -127,6 +130,7 @@ export function matchFree(
       notes.unshift({
         target: t,
         sung: null,
+        index: null,
         cents: null,
         pitchOk: false,
         onsetMs: null,
@@ -166,6 +170,7 @@ export function matchTimed(
       return {
         target: target.midi,
         sung: null,
+        index: null,
         cents: null,
         pitchOk: false,
         onsetMs: null,
@@ -180,6 +185,7 @@ export function matchTimed(
     return {
       target: target.midi,
       sung: best.midi,
+      index: sung.indexOf(best),
       cents: Math.round(cents),
       pitchOk: Math.abs(cents) <= options.tolerance,
       onsetMs,

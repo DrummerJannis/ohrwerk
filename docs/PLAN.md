@@ -649,10 +649,12 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 - [x] Mikrofonzugriff, Audio-Session-Umschaltung, Kopfhörer-Hinweis
 - [x] Tonhöhenerkennung (pitchy), Live-Anzeige (Notenname, Cent, Kurve), Toleranz ±25/±50 Cent, Oktavfehler tolerieren
 - [x] Segmentierung und Bewertung (Cent + Timing) mit Tests
-- [ ] Stimmumfang-Assistent, Transposition aller Gesangsübungen
-- [ ] `sing.match`, `sing.interval`, `interval.sing`, `sing.scaleTriad`, `chord.singTones`, `sing.sightReading` (Noten, Kadenz, Metronom), `sing.lowerVoice`
-- [ ] Eigene Aufnahme anhören
-- [ ] Kurs „Singen“ (15 Einheiten) und die Sing-Einheiten in den Kursen Intervalle (23), Akkorde (16) und Tonstufen (14)
+- [x] Stimmumfang-Assistent, Transposition aller Gesangsübungen (D-094, D-096)
+- [x] `sing.match`, `sing.interval`, `interval.sing`, `sing.scaleTriad`, `chord.singTones`, `sing.sightReading` (Noten, Kadenz, Metronom), `sing.lowerVoice` (D-097 bis D-099)
+- [x] Eigene Aufnahme anhören
+- [x] Kurs „Singen“ (15 Einheiten) und die Sing-Einheiten in den Kursen Intervalle (23), Akkorde (16) und Tonstufen (14)
+
+**Abnahme Phase 9 (15.12.2026):** Mikrofon und Singen komplett. 1353 Unit-Tests (neu u. a. Hz → Ton und Cent, Glättung, Zerlegung in Noten mit Vibrato und Schleifern, Abgleich frei und im Takt mit Zeitausgleich, Stimmumfang, Platzierung aller sieben Gesangsübungen in drei Stimmumfängen, Schlüsselwahl, Bewertung mit ±25/±50 Cent und Oktave, Vertragstest für die neuen Übungen, Kurs-Vertragstest für „Singen“ und die drei neuen Einheiten, Gesangskarten im Tagestraining), 51 Audio-Tests, 100 E2E-Tests (je 50, neu mit Test-Mikrofon: Stimmumfang messen und speichern, zu enger Umfang, Ton nachsingen richtig und daneben, drei Töne der Reihe nach, Unterstimme mit Einzähler und „Nichts gehört“). Kurse: „Singen“ 15 Einheiten mit 69 Lektionen; Intervalle jetzt 28, Akkorde 27, Tonstufen 21 Einheiten. Haupt-JS 137 KB gzip, Tonhöhenerkennung 9 KB gzip (nachgeladen). Entscheidungen D-091 bis D-101.
 
 ### Phase 10 – Web MIDI und Kurs „Nach Gehör spielen“ komplett
 

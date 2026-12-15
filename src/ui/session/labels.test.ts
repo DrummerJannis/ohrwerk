@@ -20,6 +20,11 @@ import { theoryKey } from '@/exercises/theory/key';
 import { theoryRhythm } from '@/exercises/theory/rhythm';
 import { theoryScale, type TheoryScaleQuestion } from '@/exercises/theory/scale';
 import { theoryStaff } from '@/exercises/theory/staff';
+import { chordSingTones } from '@/exercises/sing/chord-tones';
+import { intervalSing, singInterval } from '@/exercises/sing/interval';
+import { singMatch } from '@/exercises/sing/match';
+import { singScaleTriad, type ScaleTriadQuestion } from '@/exercises/sing/scale-triad';
+import { singLowerVoice, singSightReading } from '@/exercises/sing/sight-reading';
 import {
   chordSymbol,
   intervalLabel,
@@ -348,6 +353,58 @@ describe('Harmonik-Beschriftungen', () => {
     const rhythm = { ...q, mode: 'rhythm' as const };
     expect(roman.solution('melody.dictation', rhythm)).toBe(
       '3/4: Viertel Viertel Viertel | Halbe Viertel Pause',
+    );
+  });
+
+  it('Singen: Karten, Aufträge, Lösung und Ergebnis', () => {
+    expect(roman.item('smatch:1')).toBe('Einen Ton nachsingen');
+    expect(roman.item('smatch:3')).toBe('3 Töne nachsingen');
+    expect(roman.item('sint:g3:up')).toBe('große Terz aufwärts singen');
+    expect(roman.item('isng:r5:down')).toBe('Zielton: reine Quinte abwärts');
+    expect(roman.item('sst:scale:minor:down')).toBe('Molltonleiter abwärts');
+    expect(roman.item('sst:degree:major:5')).toBe('Stufe 5 in Dur');
+    expect(roman.item('cst:dom7:seventh')).toBe('Septime im Dominantseptakkord');
+    expect(roman.item('ssr:exam')).toBe('Vom Blatt: acht Takte');
+    expect(roman.item('slv:2')).toBe('Unterstimme, 2 Takte');
+
+    const match = { ...singMatch.example('smatch:3'), notes: [60, 62, 64] };
+    expect(roman.prompt('sing.match', match)).toBe('Hör zu und sing die 3 Töne nach.');
+    expect(roman.solution('sing.match', match)).toBe('c¹ – d¹ – e¹');
+    expect(roman.answer('sing.match', match, singMatch.solution(match))).toBe(
+      '3 von 3 Tönen getroffen',
+    );
+    expect(roman.answer('sing.match', match, { notes: [], tolerance: 50, octave: true })).toBe(
+      'Nichts gesungen',
+    );
+
+    const iv = singInterval.example('sint:k6:down');
+    expect(roman.prompt('sing.interval', iv)).toBe(
+      'Sing den Ton, den du hörst, und dann eine kleine Sexte abwärts.',
+    );
+    const target = intervalSing.example('isng:r4:up');
+    expect(roman.prompt('interval.sing', target)).toBe(
+      'Sing den Ton, der eine reine Quarte über dem gehörten Ton liegt.',
+    );
+
+    const degree: ScaleTriadQuestion = {
+      ...singScaleTriad.example('sst:degree:major:3'),
+      key: { tonic: 'G', mode: 'major' },
+      tonic: 'G3',
+    };
+    expect(roman.prompt('sing.scaleTriad', degree)).toBe(
+      'Hör die Kadenz in G-Dur und sing die Stufe 3.',
+    );
+    expect(roman.prompt('sing.scaleTriad', singScaleTriad.example('sst:triad:minor:up'))).toBe(
+      'Sing ab diesem Ton den Molldreiklang aufwärts: 1 – 3 – 5 – 8.',
+    );
+    expect(roman.prompt('chord.singTones', chordSingTones.example('cst:dur:third'))).toBe(
+      'Sing die Terz des Durakkords.',
+    );
+    const sight = singSightReading.example('ssr:steps');
+    expect(roman.prompt('sing.sightReading', sight)).toMatch(/^Sing die Melodie vom Blatt \(/);
+    expect(roman.solution('sing.sightReading', sight)).toContain(' | ');
+    expect(roman.prompt('sing.lowerVoice', singLowerVoice.example('slv:2'))).toMatch(
+      /^Sing die Unterstimme/,
     );
   });
 });

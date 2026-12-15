@@ -123,6 +123,19 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         ).toBe(false);
         continue;
       }
+      if (mode === 'sing') {
+        // Singen: Die ideale Antwort ist richtig, Stille ist falsch, Zieltöne liegen im Klavierumfang.
+        const task = logic.singTask?.(q);
+        expect(task?.targets.length).toBeGreaterThan(0);
+        for (const target of task?.targets ?? []) {
+          expect(Number.isInteger(target.midi)).toBe(true);
+          expect(target.midi).toBeGreaterThanOrEqual(21);
+          expect(target.midi).toBeLessThanOrEqual(108);
+        }
+        expect(logic.evaluate(q, logic.solution(q)).correct).toBe(true);
+        expect(logic.evaluate(q, { notes: [], tolerance: 50, octave: true }).correct).toBe(false);
+        continue;
+      }
       if (mode === 'notation') {
         // Noten aufschreiben: Die Lösung ist richtig, eine leere Antwort falsch.
         expect(logic.evaluate(q, logic.solution(q)).correct).toBe(true);

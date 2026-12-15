@@ -5,7 +5,9 @@ import type {
   Evaluation,
   ExerciseConfig,
   ExerciseId,
+  GenContext,
   ItemKey,
+  VoiceSpan,
 } from '../types';
 
 /** Gezählte Hilfen pro Frage. */
@@ -54,6 +56,12 @@ export interface SessionSpec {
   /** Höchstzahl „Nochmal“ pro Frage; null = unbegrenzt. */
   maxReplays: number | null;
   allowSlower: boolean;
+  /** Stimmumfang für Gesangsübungen (aus den Einstellungen). */
+  voiceRange?: VoiceSpan;
+}
+
+function genContext(spec: SessionSpec, target: ItemKey): GenContext {
+  return spec.voiceRange ? { target, voiceRange: spec.voiceRange } : { target };
 }
 
 export interface Slot {
@@ -167,7 +175,7 @@ export function createSession(spec: SessionSpec, lookup: LogicLookup): SessionSt
     if (!part) throw new Error('Sitzung ohne Teile');
     if (!part.config.items.includes(item))
       throw new Error(`${item} fehlt in Teil ${String(index)}`);
-    const q = lookup(part.exercise).generate(part.config, rng.fork(), { target: item });
+    const q = lookup(part.exercise).generate(part.config, rng.fork(), genContext(spec, item));
     return { exercise: part.exercise, part: index, q, retryOf: null };
   });
   return {
@@ -218,7 +226,7 @@ export function answerCurrent(
     const rng = createRng((state.spec.seed + 7919 * (state.pos + 1)) >>> 0);
     const offset = rng.int(3, 5);
     const at = Math.min(state.pos + 1 + offset, slots.length);
-    const q = logic.generate(partFor(state, slot).config, rng, { target: slot.q.item });
+    const q = logic.generate(partFor(state, slot).config, rng, genContext(state.spec, slot.q.item));
     slots.splice(at, 0, { exercise: slot.exercise, part: slot.part, q, retryOf: state.pos });
     results.splice(at, 0, null);
   }

@@ -499,3 +499,33 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 **Entscheidung:** Mit Debug-Schalter und `ohrwerk.fakeMic` ersetzt ein Sägezahn-Oszillator das Mikrofon. Der Test gibt über `window.__ohrwerkFakeMic.sing(midi)` vor, was „gesungen“ wird. Erkennung, Glättung, Zerlegung und Auswertung laufen unverändert.
 **Begründung:** So prüfen die E2E-Tests die ganze Kette, ohne dass ein echtes Mikrofon gebraucht wird.
 
+
+### D-096 · 15.12.2026 · Gesangsübungen im Stimmumfang
+
+**Entscheidung:** Jede Gesangsübung baut ihre Töne im gespeicherten Stimmumfang (ohne Messung: f bis a¹). Einzelne Töne und Tonfolgen werden zufällig in den Umfang gelegt. Tonleitern, Dreiklänge und Melodien bekommen eine Tonart, deren Grundton so liegt, dass alles hineinpasst. Vom-Blatt-Melodien werden bei Bedarf um Oktaven verschoben oder mit neuer Tonart neu gebaut (bis zu 12 Versuche). Die Kadenz bleibt immer in mittlerer Klavierlage, egal wie hoch oder tief gesungen wird.
+**Begründung:** Niemand soll an Tönen scheitern, die die eigene Stimme nicht erreicht. Eine Kadenz in Bass- oder Sopranlage klänge dumpf oder schrill.
+
+### D-097 · 15.12.2026 · Zwei Arten, Intervalle zu singen
+
+**Entscheidung:** `sing.interval` (Kurs „Singen“) singt Startton und Zielton, `interval.sing` (Kurs „Intervalle“, Einheit 23) nur den Zielton zum gehörten Startton. „Einen Ton treffen“ blendet die Zielanzeige ab der zweiten Lektion aus (Parameter `guide: false`): Die Anzeige zeigt dann nur noch den eigenen Ton.
+**Begründung:** Im Gesangskurs soll der Startton mitgeübt werden; im Intervallkurs geht es nur um den Abstand. Ohne Zielanzeige lernt man, sich auf das Ohr zu verlassen.
+
+### D-098 · 15.12.2026 · Aufnahme: frei oder mit Einzähler
+
+**Entscheidung:** Ohne Rhythmus (Nachsingen, Intervalle, Leitern, Stufen, Vom Blatt „Schritte“ und „Sprünge“) startet die Aufnahme mit „Singen“ und endet, sobald genug Töne da sind und eine Sekunde Stille folgt (spätestens nach 6 s plus 2,5 s je Ton; „Fertig“ und Enter beenden sofort). Ab „Rhythmus und Moll“ gibt es einen Takt Einzähler, das Metronom läuft weiter, und die Aufnahme endet nach dem letzten Takt. Hört Ohrwerk gar nichts, wird nicht abgegeben: Man kann es nochmal versuchen oder die Frage als falsch werten lassen. Die eigene Aufnahme kann man sich nach der Antwort anhören; sie bleibt nur bis zur nächsten Frage im Speicher.
+**Begründung:** Frei singen ist für den Anfang entspannter; Einsätze im Takt gehören erst zum Vom-Blatt-Singen mit Rhythmus. Ein stummes Mikrofon soll nicht als Fehler zählen.
+
+### D-099 · 15.12.2026 · Vom Blatt: Schlüssel nach Stimmlage
+
+**Entscheidung:** Liegt die Mitte des Stimmumfangs unter h, steht die Melodie im Bassschlüssel, sonst im Violinschlüssel. Die Unterstimme singt halbe Noten (meist Akkordgrundtöne), das Klavier spielt die Oberstimme dazu; dort warnt der Kopfhörer-Hinweis.
+**Begründung:** Tiefe Stimmen lesen in der Praxis im Bassschlüssel; Melodien mit vielen Hilfslinien wären unnötig schwer.
+
+### D-100 · 15.12.2026 · Gesangseinheiten: wenige Fragen, kein Tempo
+
+**Entscheidung:** Gesangsübungen haben keine Hörphase und keine Tempo-Lektionen; das Zeitziel liegt bei 60 Sekunden, es zählt nur die Genauigkeit. Lektionen haben 3–8 Fragen. Die Sing-Einheiten in den Kursen Intervalle (23), Akkorde (16) und Tonstufen (14) brauchen „Einen Ton treffen“ aus dem Kurs „Singen“ (oder den Springen-Test).
+**Begründung:** Singen dauert pro Frage länger als Antippen, und unter Zeitdruck singt niemand sauber. Erst wer weiß, wie das Mikrofon funktioniert, soll in anderen Kursen singen müssen.
+
+### D-101 · 15.12.2026 · Singen im Tagestraining abschaltbar
+
+**Entscheidung:** Gesangskarten kommen ins Tagestraining wie alle anderen. Die Einstellung „Singen im Tagestraining“ (Standard: an) nimmt sie heraus, zum Beispiel unterwegs ohne Kopfhörer. Im Testmodus gibt es bei Gesangsfragen den Knopf „Perfekt singen (Test)“.
+**Begründung:** Singen gehört zur Wiederholung dazu, aber nicht jede Umgebung erlaubt es. Der Testknopf macht Kurs- und Springen-Tests ohne Mikrofon möglich.

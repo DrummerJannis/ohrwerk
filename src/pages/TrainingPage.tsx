@@ -20,6 +20,7 @@ export function TrainingPage() {
   const navigate = useNavigate();
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
+  const singing = useSettings((s) => s.singInDaily);
   const [round, setRound] = useState(0);
   const [training, setTraining] = useState<{ round: number; data: DailyTraining } | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
@@ -27,7 +28,13 @@ export function TrainingPage() {
 
   useEffect(() => {
     let cancelled = false;
-    loadDailyTraining({ minutes, defaultVoice, now: Date.now(), seed: newSeed(Math.random) })
+    loadDailyTraining({
+      minutes,
+      defaultVoice,
+      singing,
+      now: Date.now(),
+      seed: newSeed(Math.random),
+    })
       .then((data) => {
         if (!cancelled) setTraining({ round, data });
       })

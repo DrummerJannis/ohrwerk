@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { absoluteCourse } from '@/content/courses/absolute';
 import { intervalsCourse } from '@/content/courses/intervals';
+import { singingCourse } from '@/content/courses/singing';
 import { db } from '@/data/db';
 import { recordAttempt } from '@/data/repos';
 import { exerciseLogic } from '@/exercises/registry';
@@ -109,5 +110,22 @@ describe('Tagestraining aus der Datenbank', () => {
       b: [expected, given].sort()[1],
     });
     expect(training.plan.counts.contrast).toBeGreaterThan(0);
+  });
+
+  it('nimmt Gesangskarten nur mit, wenn „Singen im Tagestraining“ an ist', async () => {
+    const intervalUnit = availableUnits(intervalsCourse)[0];
+    const singUnit = availableUnits(singingCourse).find((u) => u.slug === 'fuenftonraum');
+    if (!intervalUnit || !singUnit) throw new Error('Testdaten fehlen');
+    await learn('intervals', intervalUnit.exercise, unitItems(intervalUnit), NOW - 10 * DAY);
+    await learn('singing', singUnit.exercise, unitItems(singUnit), NOW - 10 * DAY);
+    const base = { minutes: 15, defaultVoice: 'piano', now: NOW, seed: 7 } as const;
+
+    const withSinging = await loadDailyTraining(base);
+    expect(withSinging.spec?.parts.map((p) => p.exercise)).toContain('sing.match');
+
+    const without = await loadDailyTraining({ ...base, singing: false });
+    expect(without.cards).toBe(unitItems(intervalUnit).length);
+    expect(without.spec?.parts.map((p) => p.exercise)).not.toContain('sing.match');
+    expect(without.spec?.parts.length).toBeGreaterThan(0);
   });
 });

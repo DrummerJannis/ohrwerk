@@ -41,6 +41,11 @@ import { theoryRhythm } from './theory/rhythm';
 import { theoryScale } from './theory/scale';
 import { theoryStaff } from './theory/staff';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
+import { chordSingTones } from './sing/chord-tones';
+import { intervalSing, singInterval } from './sing/interval';
+import { singMatch } from './sing/match';
+import { singScaleTriad } from './sing/scale-triad';
+import { singLowerVoice, singSightReading } from './sing/sight-reading';
 
 /** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
 const EXERCISES: readonly AnyExercise[] = [
@@ -88,6 +93,13 @@ const EXERCISES: readonly AnyExercise[] = [
   rhythmSubdivision,
   rhythmSwing,
   rhythmPolyrhythm,
+  singMatch,
+  singInterval,
+  intervalSing,
+  singScaleTriad,
+  chordSingTones,
+  singSightReading,
+  singLowerVoice,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
