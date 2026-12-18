@@ -61,6 +61,11 @@ export function jumpSessionSpec(test: JumpTestSpec, seed: number): SessionSpec {
   };
 }
 
+/** Einstufung: wie ein Springen-Test, aber ohne Wiederholung falscher Fragen. */
+export function placementSessionSpec(test: JumpTestSpec, seed: number): SessionSpec {
+  return { ...jumpSessionSpec(test, seed), retryWrong: false };
+}
+
 /** Zufälliger Startwert für eine neue Sitzung. */
 export function newSeed(random: () => number): number {
   return Math.floor(random() * 0x1_0000_0000) >>> 0;

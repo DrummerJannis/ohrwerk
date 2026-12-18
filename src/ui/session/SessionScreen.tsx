@@ -11,6 +11,7 @@ import {
   currentResult,
   currentSlot,
   partFor,
+  partMaxReplays,
   progress,
   summarize,
   totalHelps,
@@ -22,6 +23,7 @@ import {
 import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { currentSettings, useSettings } from '@/state/settings-store';
 import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components';
+import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
 import { HearingPhase } from './HearingPhase';
@@ -32,7 +34,20 @@ export interface FinishedSession {
   summary: SessionSummary;
   /** Kennung der gespeicherten Sitzung (null, wenn das Speichern fehlschlug). */
   sessionId: number | null;
+  /** Prüfung: Die Zeit ist abgelaufen, bevor alle Fragen beantwortet waren. */
+  timedOut: boolean;
 }
+
+/**
+ * Prüfungsbedingungen: Rückmeldung erst am Ende (nach der Antwort geht es sofort weiter)
+ * und ein Zeitlimit für die ganze Sitzung.
+ */
+export interface SessionMode {
+  feedback: 'immediate' | 'end';
+  timeLimitMs: number | null;
+}
+
+const NORMAL_MODE: SessionMode = { feedback: 'immediate', timeLimitMs: null };
 
 export interface SessionScreenProps {
   title: string;
@@ -41,9 +56,18 @@ export interface SessionScreenProps {
   /** Regeln für Tests (Meilenstein, Tempo, Springen), am Anfang eingeblendet. */
   rules: string | null;
   meta: SessionMeta;
+  /** Titel des Abbrechen-Dialogs (Standard: „Lektion beenden?“). */
+  quitTitle?: string;
   quitText: string;
   onQuit: () => void;
   onFinish: (finished: FinishedSession) => void;
+  mode?: SessionMode;
+}
+
+function clock(seconds: number): string {
+  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
+  const ss = String(seconds % 60).padStart(2, '0');
+  return `${mm}:${ss}`;
 }
 
 function Elapsed() {
@@ -53,13 +77,53 @@ function Elapsed() {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  const seconds = Math.floor((now - start) / 1000);
-  const mm = String(Math.floor(seconds / 60)).padStart(2, '0');
-  const ss = String(seconds % 60).padStart(2, '0');
   return (
     <span aria-hidden="true" className="w-12 text-right text-sm text-muted tabular-nums">
-      {mm}:{ss}
+      {clock(Math.floor((now - start) / 1000))}
     </span>
+  );
+}
+
+/** Restzeit einer Prüfung; ruft `onTimeUp` einmal auf, wenn sie abgelaufen ist. */
+function Countdown({ limitMs, onTimeUp }: { limitMs: number; onTimeUp: () => void }) {
+  const [start] = useState(() => Date.now());
+  const [now, setNow] = useState(start);
+  const timeUp = useRef(onTimeUp);
+  useEffect(() => {
+    timeUp.current = onTimeUp;
+  });
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      const current = Date.now();
+      setNow(current);
+      if (current - start >= limitMs) {
+        window.clearInterval(timer);
+        timeUp.current();
+      }
+    }, 500);
+    return () => window.clearInterval(timer);
+  }, [start, limitMs]);
+  const left = Math.max(0, Math.ceil((limitMs - (now - start)) / 1000));
+  const lastMinute = left <= 60;
+  return (
+    <>
+      <span
+        aria-hidden="true"
+        className={cx(
+          'rounded-full px-2.5 py-0.5 text-sm font-medium tabular-nums',
+          lastMinute ? 'bg-warning-soft text-warning' : 'bg-surface-2 text-fg',
+        )}
+      >
+        {clock(left)}
+      </span>
+      <span className="sr-only" aria-live="polite">
+        {left === 300
+          ? t('exam.timeLeft', { minutes: 5 })
+          : left === 60
+            ? t('exam.timeLeftOne')
+            : ''}
+      </span>
+    </>
   );
 }
 
@@ -70,9 +134,11 @@ export function SessionScreen({
   hearing,
   rules,
   meta,
+  quitTitle,
   quitText,
   onQuit,
   onFinish,
+  mode = NORMAL_MODE,
 }: SessionScreenProps) {
   const autoAdvance = useSettings((s) => s.autoAdvance);
   const [state, setState] = useState(() => {
@@ -90,6 +156,10 @@ export function SessionScreen({
   const pendingCleanup = useRef<number | null>(null);
   // Pro Sitzung fest; über eine Ref, damit `onAnswer` stabil bleibt.
   const metaRef = useRef(meta);
+  const modeRef = useRef(mode);
+  const goNext = useRef<() => void>(() => undefined);
+  /** Prüfung: Zahl gespeicherter Antworten (für die Ansage „Antwort gespeichert“). */
+  const [saved, setSaved] = useState(0);
 
   useWakeLock(true);
 
@@ -137,6 +207,8 @@ export function SessionScreen({
   const slot = currentSlot(state);
   const result = currentResult(state);
   const { done, total } = progress(state);
+  const part = slot ? partFor(state, slot) : null;
+  const partLabel = part?.label ?? null;
 
   const onAnswer = useCallback((answer: unknown, rtMs: number | null, helps: Helps) => {
     const current = stateRef.current;
@@ -148,6 +220,10 @@ export function SessionScreen({
     stateRef.current = next;
     setState(next);
     if (!res) return;
+    if (modeRef.current.feedback === 'end') {
+      setSaved((n) => n + 1);
+      goNext.current();
+    }
     const { type, courseId } = metaRef.current;
     const config = partFor(current, answeredSlot).config;
     const card = {
@@ -158,8 +234,9 @@ export function SessionScreen({
         helps: totalHelps(helps),
         replays: helps.replays + helps.slower + helps.arpeggio,
       }),
-      // Neue Karten entstehen nur in Lektionen und Springen-Tests (Tagestraining fragt sie ab).
-      create: type === 'lesson' || type === 'jump',
+      // Neue Karten entstehen nur in Lektionen, Springen-Tests und der Einstufung
+      // (das Tagestraining fragt sie ab).
+      create: type === 'lesson' || type === 'jump' || type === 'placement',
       courseId: courseId ?? null,
       params: config.params ?? null,
     };
@@ -194,10 +271,27 @@ export function SessionScreen({
     if (next.phase === 'done' && !finished.current) {
       finished.current = true;
       const summary = summarize(next);
-      void closeSession(summary).then((id) => onFinish({ state: next, summary, sessionId: id }));
+      void closeSession(summary).then((id) =>
+        onFinish({ state: next, summary, sessionId: id, timedOut: false }),
+      );
       return;
     }
     window.scrollTo({ top: 0 });
+  }, [closeSession, onFinish]);
+
+  useEffect(() => {
+    goNext.current = onNext;
+  });
+
+  /** Zeit abgelaufen: mit dem bisherigen Stand beenden, offene Fragen zählen nicht. */
+  const onTimeUp = useCallback(() => {
+    if (finished.current) return;
+    finished.current = true;
+    const current = stateRef.current;
+    const summary = summarize(current);
+    void closeSession(summary).then((id) =>
+      onFinish({ state: current, summary, sessionId: id, timedOut: true }),
+    );
   }, [closeSession, onFinish]);
 
   const quit = useCallback(() => {
@@ -233,13 +327,23 @@ export function SessionScreen({
             >
               {title}
             </h1>
-            <p className="text-sm text-muted tabular-nums">
+            <p className="truncate text-sm text-muted tabular-nums">
               {stage === 'hearing'
                 ? t('session.hearing.title')
-                : t('session.progress', { current: Math.min(done + 1, total), total })}
+                : partLabel
+                  ? t('exam.partProgress', {
+                      part: partLabel,
+                      current: Math.min(done + 1, total),
+                      total,
+                    })
+                  : t('session.progress', { current: Math.min(done + 1, total), total })}
             </p>
           </div>
-          <Elapsed />
+          {mode.timeLimitMs !== null ? (
+            <Countdown limitMs={mode.timeLimitMs} onTimeUp={onTimeUp} />
+          ) : (
+            <Elapsed />
+          )}
         </div>
         <ProgressBar
           className="mt-3"
@@ -249,6 +353,12 @@ export function SessionScreen({
           valueText={t('session.progress', { current: done, total })}
         />
       </header>
+
+      {mode.feedback === 'end' ? (
+        <p className="sr-only" aria-live="polite">
+          {saved > 0 ? t('exam.saved', { count: saved }) : ''}
+        </p>
+      ) : null}
 
       {rules && stage === 'questions' && done === 0 && !result ? (
         <Notice tone="info">{rules}</Notice>
@@ -266,8 +376,10 @@ export function SessionScreen({
         <QuestionView
           key={state.pos}
           slot={slot}
-          config={partFor(state, slot).config}
+          config={part?.config ?? partFor(state, slot).config}
           spec={state.spec}
+          maxReplays={part ? partMaxReplays(state.spec, part) : state.spec.maxReplays}
+          {...(part?.prepSeconds ? { prepSeconds: part.prepSeconds } : {})}
           result={result}
           willRetry={willRetry}
           autoAdvance={autoAdvance}
@@ -279,7 +391,7 @@ export function SessionScreen({
       <Dialog
         open={quitOpen}
         onClose={() => setQuitOpen(false)}
-        title={t('session.quitTitle')}
+        title={quitTitle ?? t('session.quitTitle')}
         footer={
           <>
             <Button onClick={() => setQuitOpen(false)}>{t('session.keepGoing')}</Button>

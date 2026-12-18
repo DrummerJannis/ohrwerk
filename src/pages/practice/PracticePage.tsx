@@ -1,4 +1,4 @@
-import { ArrowRight, Music, Play } from 'lucide-react';
+import { ArrowRight, GraduationCap, Music, Play } from 'lucide-react';
 import { useNavigate, Link } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
 import type { ChainLength } from '@/exercises/intervals/chain';
@@ -205,6 +205,14 @@ export function PracticePage() {
             {t('practice.start')}
           </Button>
         </div>
+
+        <Card title={t('exam.cardTitle')} description={t('exam.cardText')}>
+          <Link to="/ueben/pruefung" className={buttonClasses('secondary')}>
+            <GraduationCap aria-hidden="true" className="size-4" />
+            {t('exam.cardLink')}
+            <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </Card>
 
         <ContrastCard />
         <ThresholdCard />

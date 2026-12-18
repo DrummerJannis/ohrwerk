@@ -2,10 +2,16 @@ import { describe, expect, it } from 'vitest';
 import type { AbTask } from '@/audio/effects';
 import { createRng } from '@/generators/rng';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
+import { examSessionSpec } from '@/exercises/exam';
 import { createSession, type SessionSpec } from '@/exercises/runner/session';
+import { EXAM_CONDITIONS, EXAM_UNIT_PASS, TRIAL_CONDITIONS } from '@/learning/exam';
 import { buildLessons, INTRO_GROUP, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
+import { placementSteps } from '@/learning/courses/placement';
+import { placementSessionSpec } from '@/learning/courses/session-spec';
 import type { LessonSpec } from '@/learning/courses/types';
 import { answerModeOf } from '@/exercises/types';
+import { CLASSICAL_EXAM, JAZZ_EXAM } from '../exams';
+import { EXAM_PREP_ID, sectionFourRefs } from './exam-prep';
 import { COURSES } from './index';
 
 function toSession(lesson: LessonSpec, count: number, seed: number): SessionSpec {
@@ -32,6 +38,32 @@ function toSession(lesson: LessonSpec, count: number, seed: number): SessionSpec
     maxReplays: lesson.maxReplays,
     allowSlower: lesson.allowSlower,
   };
+}
+
+/** Prüfungslektionen: Teile mit gültigen Karten, Sitzungen lösbar, Meilenstein unter Prüfung. */
+function expectExamLessons(milestonePass: number, lessons: readonly LessonSpec[]) {
+  expect(lessons.at(-1)?.id).toBe(MILESTONE_ID);
+  expect(lessons.at(-1)?.passAt).toBe(milestonePass);
+  expect(lessons.at(-1)?.exam?.conditions).toEqual(EXAM_CONDITIONS);
+  expect(new Set(lessons.map((l) => l.id)).size).toBe(lessons.length);
+  lessons.forEach((lesson, li) => {
+    const exam = lesson.exam;
+    if (!exam) throw new Error(`${lesson.title}: keine Prüfungslektion`);
+    expect(exam.parts.length).toBeGreaterThan(0);
+    for (let seed = 0; seed < 8; seed++) {
+      const spec = examSessionSpec(exam.parts, {
+        seed: 500 + li * 10 + seed,
+        voices: ['piano'],
+        conditions: exam.conditions,
+      });
+      const session = createSession(spec, exerciseLogic);
+      expect(session.slots).toHaveLength(lesson.questions);
+      for (const slot of session.slots) {
+        const logic = exerciseLogic(slot.exercise);
+        expect(logic.evaluate(slot.q, logic.solution(slot.q)).correct).toBe(true);
+      }
+    }
+  });
 }
 
 /**
@@ -78,12 +110,42 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
     }
   });
 
+  it('Einstufung: Abschnitt für Abschnitt bis zum Kursende, mit lösbaren Fragen', () => {
+    const steps = placementSteps(units, 0, course.jump);
+    if (course.id === EXAM_PREP_ID) {
+      // Prüfungseinheiten lassen sich nicht überspringen.
+      expect(steps).toEqual([]);
+      return;
+    }
+    expect(steps.length).toBeGreaterThan(0);
+    expect(steps[0]?.test.from).toBe(0);
+    expect(steps.at(-1)?.test.to).toBe(units.length);
+    steps.forEach((step, i) => {
+      if (i > 0) expect(step.test.from).toBe(steps[i - 1]?.test.to);
+      expect(step.section).toBe(units[step.test.from]?.section);
+      expect(step.test.questions).toBeGreaterThanOrEqual(course.jump?.questions ? 1 : 6);
+      expect(step.test.questions).toBeLessThanOrEqual(10);
+      const spec = placementSessionSpec(step.test, 77 + i);
+      expect(spec.retryWrong).toBe(false);
+      const session = createSession(spec, exerciseLogic);
+      expect(session.slots).toHaveLength(step.test.questions);
+      for (const slot of session.slots) {
+        const logic = exerciseLogic(slot.exercise);
+        expect(logic.evaluate(slot.q, logic.solution(slot.q)).correct).toBe(true);
+      }
+    });
+  });
+
   it.each(units.map((u, i) => [u.slug, i] as const))(
     'Einheit %s: Lektionen sind vollständig und liefern 200 gültige Fragen',
     (_slug, index) => {
       const unit = units[index];
       if (!unit) throw new Error('Einheit fehlt');
       const lessons = buildLessons(units, index, exerciseLogic);
+      if (unit.exam) {
+        expectExamLessons(unit.passAt?.milestone ?? EXAM_UNIT_PASS, lessons);
+        return;
+      }
       const logic = exerciseLogic(unit.exercise);
 
       expect(lessons.at(-1)?.id).toBe(MILESTONE_ID);
@@ -686,5 +748,76 @@ describe('Kurs aus Phase 11: Tontechnisches Hören', () => {
       positions.add(choices.indexOf('eq:third:1000:up'));
     }
     expect(positions.size).toBe(6);
+  });
+});
+
+describe('Kurs aus Phase 12: Prüfungsvorbereitung', () => {
+  const course = COURSES.find((c) => c.id === EXAM_PREP_ID);
+  if (!course) throw new Error('Kurs fehlt');
+
+  it('10 Einheiten aus KURSE.md 3.15, ein Kernkurs in Abschnitt 5', () => {
+    expect(course.core).toBe(true);
+    expect(course.units.map((u) => u.slug)).toEqual([
+      'pruefungsformat',
+      'intervalle-akkorde',
+      'kadenzen-funktionen',
+      'rhythmusdiktat',
+      'melodiediktat',
+      'akkorddiktat',
+      'zweistimmig',
+      'vom-blatt-singen',
+      'generalprobe-klassik',
+      'generalprobe-jazz',
+    ]);
+    expect(course.units.every((u) => u.section === 5 && u.exam)).toBe(true);
+  });
+
+  it('erscheint, wenn alle Kernkurse in Abschnitt 4 angekommen sind', () => {
+    const refs = course.units[0]?.requires ?? [];
+    expect(refs).toEqual(sectionFourRefs());
+    const core = COURSES.filter((c) => c.core && c.id !== EXAM_PREP_ID);
+    expect(refs.map((r) => r.course).sort()).toEqual(core.map((c) => c.id).sort());
+    for (const ref of refs) {
+      const units = COURSES.find((c) => c.id === ref.course)?.units ?? [];
+      const index = units.findIndex((u) => u.slug === ref.unit);
+      expect(units[index]?.section).toBeLessThanOrEqual(3);
+      expect(units[index + 1]?.section ?? 4).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('Probeläufe mit Rückmeldung, Prüfungen ohne; Generalproben prüfen das ganze Profil', () => {
+    const units = course.units;
+    units.forEach((unit, index) => {
+      const lessons = buildLessons(units, index, exerciseLogic);
+      for (const lesson of lessons) {
+        expect(lesson.passAt).toBe(EXAM_UNIT_PASS);
+        const trial = lesson.title.startsWith('Probelauf');
+        expect(lesson.exam?.conditions, `${unit.slug}: ${lesson.title}`).toEqual(
+          trial ? TRIAL_CONDITIONS : EXAM_CONDITIONS,
+        );
+      }
+    });
+    const classical = buildLessons(units, 8, exerciseLogic).at(-1);
+    expect(classical?.exam?.parts.map((p) => p.id)).toEqual(CLASSICAL_EXAM.parts.map((p) => p.id));
+    const jazz = buildLessons(units, 9, exerciseLogic).at(-1);
+    expect(jazz?.exam?.profile).toBe('jazz');
+    expect(jazz?.exam?.parts.map((p) => p.id)).toEqual(JAZZ_EXAM.parts.map((p) => p.id));
+    // Die Hälften der Generalproben ergeben zusammen die ganze Prüfung.
+    for (const at of [8, 9]) {
+      const [first, second, full] = buildLessons(units, at, exerciseLogic);
+      const halves = [...(first?.exam?.parts ?? []), ...(second?.exam?.parts ?? [])];
+      expect(halves.map((p) => p.id).sort()).toEqual(full?.exam?.parts.map((p) => p.id).sort());
+    }
+  });
+
+  it('Diktate mit vier und acht Takten, Vom-Blatt-Singen mit Vorbereitungszeit', () => {
+    const units = course.units;
+    const parts = units.flatMap((_, i) =>
+      buildLessons(units, i, exerciseLogic).flatMap((l) => l.exam?.parts ?? []),
+    );
+    expect(parts.find((p) => p.id === 'rhythmusdiktat-8')?.params).toEqual({ bars: 8 });
+    expect(parts.find((p) => p.id === 'melodiediktat-8')?.items).toEqual(['mdict:eight']);
+    expect(parts.find((p) => p.id === 'zweistimmig')?.params).toEqual({ bars: 4 });
+    expect(parts.find((p) => p.id === 'blattsingen')?.prepSeconds).toBe(60);
   });
 });

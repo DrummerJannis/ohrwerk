@@ -1,4 +1,5 @@
 import type { PitchedVoice } from '@/audio/types';
+import type { ExamConditions, ExamPart, ExamProfile } from '@/learning/exam';
 import type { ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 
 export type CourseId = string;
@@ -35,6 +36,31 @@ export interface StageDef {
   rtGoalMs?: number;
   /** Diese Karten zuerst mit Namen vorspielen. */
   hearing?: boolean;
+}
+
+/** Eine Lektion einer Prüfungs-Einheit: Probelauf oder Prüfung über (einige) Teile. */
+export interface ExamLessonDef {
+  title: string;
+  /** Probelauf: Rückmeldung nach jeder Frage, kein Zeitlimit, eine Wiederholung mehr. */
+  trial: boolean;
+  /** Nur diese Teile (Kennungen); Standard: alle Teile der Einheit. */
+  parts?: readonly string[];
+  /** Weniger Fragen je Teil als in der Prüfung (z. B. ein kurzer Probelauf). */
+  questions?: Readonly<Record<string, number>>;
+}
+
+/** Prüfungs-Einheit im Kurs „Prüfungsvorbereitung“: Teile und Lektionen (die letzte prüft). */
+export interface ExamUnitDef {
+  profile: ExamProfile;
+  parts: readonly ExamPart[];
+  lessons: readonly ExamLessonDef[];
+}
+
+/** Fertig gebaute Prüfungslektion. */
+export interface ExamLessonSpec {
+  profile: ExamProfile;
+  parts: readonly ExamPart[];
+  conditions: ExamConditions;
 }
 
 export interface UnitRef {
@@ -84,6 +110,8 @@ export interface UnitDef {
   passAt?: { lesson?: number; milestone?: number };
   /** Hinweis im Lernheft auf eine Messung (Tonhöhenschwelle, Stimmumfang). */
   measurement?: 'pitchThreshold' | 'voiceRange';
+  /** Prüfungs-Einheit: Lektionen sind Probeläufe und Prüfungen mit Note (Phase 12). */
+  exam?: ExamUnitDef;
   booklet: Booklet;
 }
 
@@ -126,6 +154,8 @@ export interface LessonSpec {
   rtGoalMs: number | null;
   maxReplays: number | null;
   allowSlower: boolean;
+  /** Prüfungslektion: mehrere Teile, eigene Bedingungen und Note. */
+  exam?: ExamLessonSpec;
 }
 
 /** Was der Lektions-Baukasten über eine Übung wissen muss. */

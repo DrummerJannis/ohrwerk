@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildJumpTest } from './jump';
+import { placementEntry, placementQuestions, placementSteps } from './placement';
 import {
   buildLessons,
   findLesson,
@@ -264,6 +265,59 @@ describe('Fortschritt und Freischaltung', () => {
     expect(buildJumpTest(UNITS, 0, 2)?.questions).toBe(15);
     expect(buildJumpTest(UNITS, 2, 2)).toBeNull();
     expect(buildJumpTest(UNITS, 0, 9)).toBeNull();
+  });
+});
+
+describe('Einstufungstest', () => {
+  it('prüft Abschnitt für Abschnitt ab der aktuellen Einheit', () => {
+    const steps = placementSteps(UNITS, 0);
+    expect(steps.map((s) => [s.section, s.test.from, s.test.to])).toEqual([
+      [1, 0, 2],
+      [2, 2, 4],
+      [3, 4, 5],
+    ]);
+    expect(steps.map((s) => s.test.questions)).toEqual([6, 6, 6]);
+    // Mitten im Abschnitt: Der erste Schritt beginnt bei der aktuellen Einheit.
+    expect(placementSteps(UNITS, 3).map((s) => [s.section, s.test.from, s.test.to])).toEqual([
+      [2, 3, 4],
+      [3, 4, 5],
+    ]);
+    expect(placementSteps(UNITS, 5)).toEqual([]);
+  });
+
+  it('zählt Fragen nach Einheiten und hält die Grenzen des Kurses ein', () => {
+    expect(placementQuestions(1)).toBe(6);
+    expect(placementQuestions(4)).toBe(8);
+    expect(placementQuestions(9)).toBe(10);
+    expect(placementQuestions(9, 8)).toBe(8);
+    expect(placementQuestions(2, 3)).toBe(3);
+    expect(placementSteps(UNITS, 0, { questions: 4, replays: 3 })[0]?.test).toMatchObject({
+      questions: 4,
+      maxReplays: 3,
+    });
+  });
+
+  it('nennt den Einstieg nach bestandenen Abschnitten', () => {
+    const steps = placementSteps(UNITS, 0);
+    expect(placementEntry(steps, 0, UNITS.length)).toBe(0);
+    expect(placementEntry(steps, 1, UNITS.length)).toBe(2);
+    expect(placementEntry(steps, 2, UNITS.length)).toBe(4);
+    // Alles bestanden: Der Kurs ist erledigt.
+    expect(placementEntry(steps, 3, UNITS.length)).toBeNull();
+    expect(placementEntry([], 0, UNITS.length)).toBeNull();
+  });
+
+  it('lässt Abschnitte ohne abfragbare Bausteine aus', () => {
+    const units = [
+      unit('x1', 1, { newItems: ['a1'] }),
+      unit('x2', 2, { kind: 'review', pool: [] }),
+      unit('x3', 3, { newItems: ['a2'] }),
+    ];
+    const steps = placementSteps(units, 0);
+    expect(steps.map((s) => s.section)).toEqual([1, 3]);
+    // Wer Abschnitt 3 besteht, hat auch den leeren Abschnitt 2 erledigt.
+    expect(placementEntry(steps, 1, units.length)).toBe(1);
+    expect(placementEntry(steps, 2, units.length)).toBeNull();
   });
 });
 

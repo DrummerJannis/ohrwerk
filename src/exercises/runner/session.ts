@@ -30,6 +30,17 @@ export interface SessionPart {
   config: ExerciseConfig;
   /** Gewicht je Karte (Standard 1), z. B. neue Karten häufiger. */
   weights?: Readonly<Record<ItemKey, number>>;
+  /** Name des Teils in Prüfungen, z. B. „Melodiediktat“. */
+  label?: string;
+  /** Eigene Höchstzahl „Nochmal“ für diesen Teil (sonst die der Sitzung). */
+  maxReplays?: number | null;
+  /** Vorbereitungszeit in Sekunden, bevor gesungen wird (Vom-Blatt-Singen). */
+  prepSeconds?: number;
+}
+
+/** Höchstzahl „Nochmal“ für eine Frage aus diesem Teil. */
+export function partMaxReplays(spec: SessionSpec, part: SessionPart): number | null {
+  return part.maxReplays !== undefined ? part.maxReplays : spec.maxReplays;
 }
 
 /** Feste Frage im Ablauf: Karte und Teil der Sitzung (Tagestraining). */

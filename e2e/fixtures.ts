@@ -18,7 +18,10 @@ export { expect };
 
 export async function expectNoA11yViolations(page: Page): Promise<void> {
   // Laufende Einblendungen abwarten, sonst misst axe Kontraste mitten in der Animation.
-  await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  // Abgebrochene Animationen (Element ersetzt) zählen als fertig.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined))),
+  );
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

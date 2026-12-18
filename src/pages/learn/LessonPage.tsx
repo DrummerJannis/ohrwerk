@@ -6,7 +6,13 @@ import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
 import { MILESTONE_ID } from '@/learning/courses/lessons';
 import type { CourseState } from '@/learning/courses/progress';
-import { jumpSessionSpec, lessonSessionSpec, newSeed } from '@/learning/courses/session-spec';
+import { examSessionSpec } from '@/exercises/exam';
+import {
+  jumpSessionSpec,
+  lessonSessionSpec,
+  newSeed,
+  TEST_VOICES,
+} from '@/learning/courses/session-spec';
 import { unitId, type CourseDef, type LessonSpec, type UnitDef } from '@/learning/courses/types';
 import { useSettings } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
@@ -19,6 +25,7 @@ import { saveJumpOutcome, saveLessonOutcome } from '@/ui/learn/record';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { ExamLessonRun } from './ExamLessonRun';
 
 type Plan =
   | { kind: 'lesson'; lesson: LessonSpec; spec: SessionSpec }
@@ -74,7 +81,14 @@ function planFor(
   const lesson = unitLessons(course, index).find((l) => l.id === lessonId);
   const status = unitState?.lessons.find((l) => l.id === lessonId)?.status;
   if (!lesson || !status || status === 'locked') return null;
-  return { kind: 'lesson', lesson, spec: lessonSessionSpec(lesson, defaultVoice, seed) };
+  const spec = lesson.exam
+    ? examSessionSpec(lesson.exam.parts, {
+        seed,
+        voices: TEST_VOICES,
+        conditions: lesson.exam.conditions,
+      })
+    : lessonSessionSpec(lesson, defaultVoice, seed);
+  return { kind: 'lesson', lesson, spec };
 }
 
 function LessonRun({
@@ -94,6 +108,18 @@ function LessonRun({
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const unit = units[index];
   if (!unit) return null;
+  if (plan.kind === 'lesson' && plan.lesson.exam) {
+    return (
+      <ExamLessonRun
+        course={course}
+        units={units}
+        index={index}
+        lesson={plan.lesson}
+        spec={plan.spec}
+        onRestart={onRestart}
+      />
+    );
+  }
   const title =
     plan.kind === 'jump'
       ? `${t('lesson.jump')} · ${unit.title}`

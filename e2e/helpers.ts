@@ -127,6 +127,14 @@ function isHands(value: unknown): value is { melody: number[]; bass: number[] } 
  * Noteneingabe).
  */
 export async function answerCurrent(page: Page): Promise<AnswerKind> {
+  const kind = await submitCurrent(page);
+  await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  return kind;
+}
+
+/** Gibt die richtige Antwort ab, ohne auf die Rückmeldung zu warten (Prüfungen). */
+export async function submitCurrent(page: Page): Promise<AnswerKind> {
   const question = page.locator('[data-solution]');
   const solution = JSON.parse((await question.getAttribute('data-solution')) ?? 'null') as unknown;
   let kind: AnswerKind;
@@ -175,8 +183,6 @@ export async function answerCurrent(page: Page): Promise<AnswerKind> {
     await page.locator('[data-correct="true"]').click();
     kind = 'choice';
   }
-  await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
-  await page.getByRole('button', { name: 'Weiter' }).click();
   return kind;
 }
 

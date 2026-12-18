@@ -1,4 +1,4 @@
-import { ArrowRight, CircleCheck } from 'lucide-react';
+import { ArrowRight, CircleCheck, Compass } from 'lucide-react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { buttonClasses, ProgressBar } from '@/ui/components';
@@ -15,6 +15,22 @@ export function LearnPage() {
   return (
     <>
       <PageHeader title={t('learn.title')} intro={t('learn.intro')} />
+      <section
+        aria-labelledby="placement-card"
+        className="mb-5 flex flex-wrap items-center gap-4 rounded-card border border-accent/30 bg-accent-soft p-5 sm:p-6"
+      >
+        <Compass aria-hidden="true" className="size-8 shrink-0 text-accent" />
+        <div className="min-w-0 flex-1 basis-60">
+          <h2 id="placement-card" className="text-lg font-semibold">
+            {t('placement.cardTitle')}
+          </h2>
+          <p className="mt-1 text-muted">{t('placement.cardText')}</p>
+        </div>
+        <Link to="/lernen/einstufung" className={buttonClasses('secondary')}>
+          {t('placement.cardLink')}
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </section>
       {states ? (
         <ul className="grid gap-4">
           {states.map((state) => {
@@ -73,7 +89,6 @@ export function LearnPage() {
       ) : (
         <PageFallback />
       )}
-      <p className="mt-6 text-sm text-muted">{t('learn.moreCourses')}</p>
     </>
   );
 }

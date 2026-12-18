@@ -222,11 +222,38 @@ describe('Lernkarten', () => {
     old.close();
 
     await db.open();
-    expect(db.verno).toBe(2);
+    expect(db.verno).toBe(3);
     expect(await db.attempts.count()).toBe(3);
     const cards = await db.cards.toArray();
     expect(cards.map((c) => c.item).sort()).toEqual(['interval:r4:up', 'interval:r5:up']);
     expect(cards.every((c) => c.reps === 1)).toBe(true);
+  });
+
+  it('Migration von Version 2: Daten bleiben, Prüfungen und eigene Übungen kommen dazu', async () => {
+    db.close();
+    await db.delete();
+    const old = new Dexie(DB_NAME);
+    old.version(2).stores({
+      attempts: '++id, at, day, sessionId, exercise, item',
+      sessions: '++id, startedAt, type',
+      daily: 'day',
+      lessonResults: '++id, at, day, courseId, unitId',
+      unitProgress: 'unitId, courseId',
+      mnemonics: '++id, [interval+direction]',
+      cards: 'item, exercise, due, introducedAt',
+      measurements: '++id, kind, at',
+    });
+    await old.open();
+    await old.table('attempts').add({ ...attempt(true, 1), day: TODAY });
+    await old.table('measurements').add({ kind: 'pitchThreshold', at: NOW, day: TODAY, value: 9 });
+    old.close();
+
+    await db.open();
+    expect(db.verno).toBe(3);
+    expect(await db.attempts.count()).toBe(1);
+    expect(await db.measurements.count()).toBe(1);
+    expect(await db.exams.count()).toBe(0);
+    expect(await db.customExercises.count()).toBe(0);
   });
 });
 
@@ -236,7 +263,7 @@ describe('Backup', () => {
     await recordAttempt(attempt(true, id));
     await addMnemonic({ interval: 'g6', direction: 'up', title: 'Eigenes', note: '' }, NOW);
     const backup = await createBackup({ theme: 'light' }, '1.2.3');
-    expect(backup).toMatchObject({ format: BACKUP_FORMAT, version: 1, schema: 2, app: '1.2.3' });
+    expect(backup).toMatchObject({ format: BACKUP_FORMAT, version: 1, schema: 3, app: '1.2.3' });
     expect(backup.data.attempts).toHaveLength(1);
 
     // Daten ändern, dann zurückspielen.

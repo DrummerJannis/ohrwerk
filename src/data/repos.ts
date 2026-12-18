@@ -9,6 +9,7 @@ import {
   type MeasurementKind,
   type MeasurementRecord,
   type DailyRecord,
+  type ExamRecord,
   type LessonResultRecord,
   type MnemonicRecord,
   type SessionRecord,
@@ -173,6 +174,19 @@ export async function recordLessonResult(
     await db.lessonResults.add({ ...result, day });
     if (progress.length > 0) await db.unitProgress.bulkPut([...progress]);
     await bumpDaily(day, { lessons: 1 });
+  });
+}
+
+export type ExamInput = Omit<ExamRecord, 'id' | 'day'>;
+
+/** Speichert ein Prüfungsergebnis und trägt „bestanden“ in die Sitzung ein. */
+export async function recordExam(input: ExamInput): Promise<number> {
+  const day = dayKey(new Date(input.at));
+  return db.transaction('rw', db.exams, db.sessions, async () => {
+    const id = await db.exams.add({ ...input, day });
+    if (input.sessionId > 0) await db.sessions.update(input.sessionId, { passed: input.passed });
+    if (id === undefined) throw new Error('Prüfung konnte nicht gespeichert werden');
+    return id;
   });
 }
 

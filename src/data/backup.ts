@@ -74,14 +74,34 @@ const REQUIRED: Record<TableName, readonly (readonly [string, 'string' | 'number
       ['at', 'number'],
       ['value', 'number'],
     ],
+    exams: [
+      ['at', 'number'],
+      ['examId', 'string'],
+      ['profile', 'string'],
+      ['share', 'number'],
+      ['grade', 'number'],
+      ['passed', 'boolean'],
+    ],
+    customExercises: [
+      ['name', 'string'],
+      ['questions', 'number'],
+      ['createdAt', 'number'],
+    ],
   };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Listen, die eine Zeile zusätzlich braucht (Teile einer Prüfung oder eigenen Übung). */
+const REQUIRED_LISTS: Partial<Record<TableName, readonly string[]>> = {
+  exams: ['parts'],
+  customExercises: ['parts', 'voices'],
+};
+
 function validRow(table: TableName, row: unknown): row is Record<string, unknown> {
   if (!isRecord(row)) return false;
+  if (!(REQUIRED_LISTS[table] ?? []).every((key) => Array.isArray(row[key]))) return false;
   return REQUIRED[table].every(([key, type]) => typeof row[key] === type);
 }
 

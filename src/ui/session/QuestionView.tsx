@@ -34,6 +34,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { ChainAnswer } from './ChainAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { FeedbackPanel } from './FeedbackPanel';
+import { PrepTimer } from './PrepTimer';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
 import { keyboardViewOf } from './keyboard-view';
 import { ChordsInput } from './ChordsInput';
@@ -68,6 +69,10 @@ export interface QuestionViewProps {
   slot: Slot;
   config: ExerciseConfig;
   spec: SessionSpec;
+  /** Höchstzahl „Nochmal“ für diese Frage (aus Sitzung oder Prüfungsteil); null = unbegrenzt. */
+  maxReplays: number | null;
+  /** Vorbereitungszeit in Sekunden (Vom-Blatt-Singen in Prüfungen). */
+  prepSeconds?: number;
   result: SlotResult | null;
   willRetry: boolean;
   autoAdvance: boolean;
@@ -80,6 +85,8 @@ export function QuestionView({
   slot,
   config,
   spec,
+  maxReplays,
+  prepSeconds,
   result,
   willRetry,
   autoAdvance,
@@ -146,9 +153,9 @@ export function QuestionView({
 
   const answered = result !== null;
   const replaysUsed = helps.replays + helps.slower + helps.arpeggio;
-  const canReplay = answered || spec.maxReplays === null || replaysUsed < spec.maxReplays;
+  const canReplay = answered || maxReplays === null || replaysUsed < maxReplays;
   const replaysLeft =
-    !answered && spec.maxReplays !== null ? Math.max(0, spec.maxReplays - replaysUsed) : null;
+    !answered && maxReplays !== null ? Math.max(0, maxReplays - replaysUsed) : null;
 
   const playMusical = useCallback(
     (musical: Musical, options: { slower?: boolean; arpeggiate?: boolean } = {}) =>
@@ -725,6 +732,10 @@ export function QuestionView({
           onStart={markPlayed}
           debugSolution={debug && isTapAnswer(solution) ? solution : null}
         />
+      ) : null}
+
+      {mode === 'sing' && singTask && prepSeconds && !answered ? (
+        <PrepTimer seconds={prepSeconds} />
       ) : null}
 
       {mode === 'sing' && singTask ? (

@@ -37,6 +37,7 @@ function view(result: SlotResult | null, onAnswer = vi.fn()) {
       slot={slot}
       config={config}
       spec={spec}
+      maxReplays={null}
       result={result}
       willRetry={false}
       autoAdvance={false}
@@ -108,6 +109,7 @@ describe('Tonstufen', () => {
         slot={{ exercise, part: 0, q: question, retryOf: null }}
         config={cfg}
         spec={{ ...spec, parts: [{ exercise, config: cfg }] }}
+        maxReplays={null}
         result={result}
         willRetry={false}
         autoAdvance

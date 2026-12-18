@@ -1,8 +1,16 @@
 import type { PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
 import { hearingItems, hearingSequence, mostSimilar } from '../hearing';
+import {
+  EXAM_CONDITIONS,
+  EXAM_UNIT_PASS,
+  partQuestions,
+  TRIAL_CONDITIONS,
+  type ExamPart,
+} from '../exam';
 import type { ExerciseId, ItemKey, ParamValue } from '@/exercises/types';
 import type {
+  ExamUnitDef,
   ExerciseInfo,
   ExerciseInfoLookup,
   LessonKind,
@@ -59,6 +67,8 @@ function chunk<T>(items: readonly T[], size: number): T[][] {
 
 /** Alle Karten, die eine Einheit abdeckt (für Springen-Tests und Gold). */
 export function unitItems(unit: UnitDef): ItemKey[] {
+  // Prüfungs-Einheiten führen keine eigenen Karten ein: Gold gibt es dort nicht.
+  if (unit.exam) return [];
   if (unit.kind === 'custom') return unique((unit.stages ?? []).flatMap((s) => s.items));
   return unique([...unit.newItems, ...(unit.pool ?? [])]);
 }
@@ -188,6 +198,50 @@ function introDrafts(
 }
 
 /**
+ * Prüfungs-Einheit: Probeläufe und Prüfungen über die Teile der Einheit. Die letzte Lektion
+ * ist der Meilenstein und läuft immer unter Prüfungsbedingungen.
+ */
+function examLessons(unit: UnitDef, exam: ExamUnitDef): LessonSpec[] {
+  if (exam.lessons.length === 0) throw new Error(`${unit.slug}: Prüfungs-Einheit ohne Lektionen`);
+  let n = 0;
+  return exam.lessons.map((def, i) => {
+    const milestone = i === exam.lessons.length - 1;
+    if (!milestone) n += 1;
+    const chosen = def.parts ? exam.parts.filter((p) => def.parts?.includes(p.id)) : exam.parts;
+    const parts: ExamPart[] = chosen.map((p) => {
+      const questions = def.questions?.[p.id];
+      return questions === undefined ? p : { ...p, questions };
+    });
+    const first = parts[0];
+    if (!first) throw new Error(`${unit.slug}: Lektion „${def.title}“ ohne Teile`);
+    const trial = def.trial && !milestone;
+    return {
+      id: milestone ? MILESTONE_ID : String(n),
+      kind: milestone ? 'milestone' : trial ? 'practice' : 'mix',
+      title: def.title,
+      exercise: first.exercise,
+      items: unique(parts.flatMap((p) => p.items)),
+      voices: MILESTONE_VOICES,
+      register: 'normal',
+      questions: partQuestions(parts),
+      passAt: milestone
+        ? (unit.passAt?.milestone ?? EXAM_UNIT_PASS)
+        : (unit.passAt?.lesson ?? EXAM_UNIT_PASS),
+      hearing: [],
+      tempo: false,
+      rtGoalMs: null,
+      maxReplays: null,
+      allowSlower: false,
+      exam: {
+        profile: exam.profile,
+        parts,
+        conditions: trial ? TRIAL_CONDITIONS : EXAM_CONDITIONS,
+      },
+    };
+  });
+}
+
+/**
  * Lektions-Baukasten: baut aus einer Einheit die Lektionen samt Meilenstein.
  * `units` sind die verfügbaren Einheiten des Kurses in Reihenfolge.
  */
@@ -198,6 +252,7 @@ export function buildLessons(
 ): LessonSpec[] {
   const unit = units[index];
   if (!unit) throw new Error(`Keine Einheit an Position ${String(index)}`);
+  if (unit.exam) return examLessons(unit, unit.exam);
   const info = lookup(unit.exercise);
   const known = knownItems(units, index);
   const fresh = [...unit.newItems];

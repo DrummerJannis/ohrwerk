@@ -68,11 +68,14 @@ export async function saveJumpOutcome(input: {
   summary: SessionSummary;
   sessionId: number | null;
   title: string;
+  /** Springen-Test oder Einstufung. */
+  lessonId?: string;
   now?: number;
 }): Promise<SavedOutcome> {
   const { course, units, test, summary } = input;
   const now = input.now ?? Date.now();
-  const target = units[test.to];
+  // Ziel ist die Einheit nach dem Test; endet er mit dem Kurs, die letzte geprüfte.
+  const target = units[test.to] ?? units[test.to - 1];
   if (!target) throw new Error('Springen-Ziel fehlt');
   let changed: UnitProgressData[] = [];
   if (summary.passed) {
@@ -86,7 +89,7 @@ export async function saveJumpOutcome(input: {
       sessionId: input.sessionId ?? 0,
       courseId: course.id,
       unitId: unitId(course.id, target.slug),
-      lessonId: JUMP_ID,
+      lessonId: input.lessonId ?? JUMP_ID,
       title: input.title,
       accuracy: summary.accuracy,
       score: summary.score,

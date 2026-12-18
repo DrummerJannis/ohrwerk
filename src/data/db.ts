@@ -1,8 +1,10 @@
 import { Dexie, type EntityTable } from 'dexie';
 import { MNEMONIC_SEEDS } from '@/content/mnemonics';
-import type { Evaluation, ExerciseId, ItemKey } from '@/exercises/types';
+import type { PitchedVoice } from '@/audio/types';
+import type { Evaluation, ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
 import type { UnitProgressData } from '@/learning/courses/types';
+import type { ExamProfile, PartScore } from '@/learning/exam';
 import { replayAttempts, type SrsCard } from '@/learning/srs/srs';
 import type { IntervalId } from '@/theory/intervals';
 
@@ -26,7 +28,8 @@ export interface AttemptRecord {
   retry: boolean;
 }
 
-export type SessionType = 'lesson' | 'jump' | 'practice' | 'daily' | 'contrast';
+export type SessionType =
+  'lesson' | 'jump' | 'practice' | 'daily' | 'contrast' | 'exam' | 'custom' | 'placement';
 
 export interface SessionRecord {
   id?: number;
@@ -101,6 +104,52 @@ export interface MeasurementRecord {
   details: Record<string, unknown>;
 }
 
+/** Ergebnis einer Prüfung (frei oder im Kurs „Prüfungsvorbereitung“), ab Version 3. */
+export interface ExamRecord {
+  id?: number;
+  at: number;
+  day: string;
+  sessionId: number;
+  /** Profil der freien Prüfung oder Kennung der Kurslektion. */
+  examId: string;
+  profile: ExamProfile;
+  title: string;
+  courseId: string | null;
+  unitId: string | null;
+  lessonId: string | null;
+  /** Probelauf (mit Rückmeldung) oder echte Prüfungsbedingungen. */
+  conditions: 'exam' | 'trial';
+  share: number;
+  grade: number;
+  passed: boolean;
+  timedOut: boolean;
+  durationMs: number;
+  parts: PartScore[];
+}
+
+/** Ein Teil einer eigenen Übung: eine Übung mit ausgewählten Karten. */
+export interface CustomPart {
+  exercise: ExerciseId;
+  items: ItemKey[];
+  params?: Record<string, ParamValue>;
+}
+
+/** Eigene, gespeicherte Übung (ab Version 3). */
+export interface CustomExerciseRecord {
+  id?: number;
+  name: string;
+  createdAt: number;
+  updatedAt: number;
+  lastUsedAt: number | null;
+  parts: CustomPart[];
+  questions: number;
+  /** Höchstzahl „Nochmal“ je Frage; null = unbegrenzt. */
+  maxReplays: number | null;
+  retryWrong: boolean;
+  voices: PitchedVoice[];
+  register: Register;
+}
+
 export type OhrwerkDb = Dexie & {
   attempts: EntityTable<AttemptRecord, 'id'>;
   sessions: EntityTable<SessionRecord, 'id'>;
@@ -110,10 +159,12 @@ export type OhrwerkDb = Dexie & {
   mnemonics: EntityTable<MnemonicRecord, 'id'>;
   cards: EntityTable<CardRecord, 'item'>;
   measurements: EntityTable<MeasurementRecord, 'id'>;
+  exams: EntityTable<ExamRecord, 'id'>;
+  customExercises: EntityTable<CustomExerciseRecord, 'id'>;
 };
 
 export const DB_NAME = 'ohrwerk';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 /** Tabellen in Backup-Reihenfolge. */
 export const TABLES = [
@@ -125,6 +176,8 @@ export const TABLES = [
   'mnemonics',
   'cards',
   'measurements',
+  'exams',
+  'customExercises',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
@@ -156,6 +209,13 @@ const SCHEMA_V2 = {
   measurements: '++id, kind, at',
 };
 
+/** Version 3 (Phase 12): Prüfungsergebnisse und eigene Übungen. */
+const SCHEMA_V3 = {
+  ...SCHEMA_V2,
+  exams: '++id, at, examId',
+  customExercises: '++id, updatedAt',
+};
+
 /** Karten aus den Versuchen von Phase 3 nachbauen, damit der Fortschritt nicht verloren geht. */
 export function cardsFromAttempts(attempts: readonly AttemptRecord[]): CardRecord[] {
   const cards = replayAttempts(
@@ -184,6 +244,8 @@ function createDb(): OhrwerkDb {
       const attempts = await tx.table<AttemptRecord, number>('attempts').toArray();
       await tx.table<CardRecord, string>('cards').bulkPut(cardsFromAttempts(attempts));
     });
+  // Version 3 fügt nur leere Tabellen hinzu, vorhandene Daten bleiben unverändert.
+  db.version(3).stores(SCHEMA_V3);
   db.on('populate', (tx) => {
     void tx.table<MnemonicRecord, number>('mnemonics').bulkAdd(seedMnemonics(Date.now()));
   });

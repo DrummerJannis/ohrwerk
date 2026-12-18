@@ -3,6 +3,7 @@ import {
   ChevronLeft,
   CircleCheck,
   CirclePlay,
+  Compass,
   Diamond,
   FastForward,
   Lock,
@@ -168,18 +169,41 @@ function UnitCard({
           <p className="text-muted">{unit.unit.summary}</p>
           {unit.missing.length > 0 ? (
             <Notice tone="info" className="mt-3">
-              {t('learn.requiresLead')}{' '}
-              {unit.missing.map((ref, i) => (
-                <span key={`${ref.course}.${ref.unit}`}>
-                  {i > 0 ? ', ' : null}
-                  <Link
-                    to={unitPath(ref.course, ref.unit)}
-                    className="font-medium underline underline-offset-2"
-                  >
-                    {requirementName(ref.course, ref.unit)}
-                  </Link>
-                </span>
-              ))}
+              {unit.missing.length > 1 ? (
+                <>
+                  {t('learn.requiresLeadMany')}
+                  <ul className="mt-1.5 list-disc pl-5">
+                    {unit.missing.map((ref) => (
+                      <li key={`${ref.course}.${ref.unit}`}>
+                        <Link
+                          to={unitPath(ref.course, ref.unit)}
+                          className="inline-block py-0.5 font-medium underline underline-offset-2"
+                        >
+                          {requirementName(ref.course, ref.unit)}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              ) : (
+                unit.missing.map((ref) => (
+                  <span key={`${ref.course}.${ref.unit}`}>
+                    {t('learn.requiresLead')}{' '}
+                    <Link
+                      to={unitPath(ref.course, ref.unit)}
+                      className="font-medium underline underline-offset-2"
+                    >
+                      {requirementName(ref.course, ref.unit)}
+                    </Link>
+                  </span>
+                ))
+              )}
+              <span className="mt-2 block">
+                {t('learn.requiresPlacement')}{' '}
+                <Link to="/lernen/einstufung" className="font-medium underline underline-offset-2">
+                  {t('placement.cardLink')}
+                </Link>
+              </span>
             </Notice>
           ) : null}
           <div className="mt-4 flex flex-wrap gap-2">
@@ -288,7 +312,18 @@ export function CoursePage() {
   return (
     <>
       <BackLink />
-      <PageHeader title={course.title} intro={course.description} />
+      <PageHeader
+        title={course.title}
+        intro={course.description}
+        actions={
+          state?.current != null && jumpTest(course, 0, 1) ? (
+            <Link to="/lernen/einstufung" className={buttonClasses('ghost', 'sm')}>
+              <Compass aria-hidden="true" className="size-4" />
+              {t('learn.placementLink')}
+            </Link>
+          ) : null
+        }
+      />
       {state ? (
         <>
           <div className="mb-8">
@@ -307,7 +342,9 @@ export function CoursePage() {
           {SECTION_NUMBERS.map((section) => (
             <SectionBlock key={section} state={state} section={section} />
           ))}
-          <p className="text-sm text-muted">{t('learn.goldHint')}</p>
+          {state.units.some((u) => !u.unit.exam) ? (
+            <p className="text-sm text-muted">{t('learn.goldHint')}</p>
+          ) : null}
         </>
       ) : (
         <PageFallback />
