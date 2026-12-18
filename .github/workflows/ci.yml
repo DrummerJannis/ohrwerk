@@ -44,7 +44,11 @@ jobs:
         run: npm run build
 
       - name: Playwright-Browser installieren
-        run: npx playwright install --with-deps chromium
+        run: |
+          # Fremde Paketquellen des Runners (z. B. packages.microsoft.com) fallen manchmal aus
+          # und lassen apt scheitern. Ohrwerk braucht sie nicht.
+          sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+          npx playwright install --with-deps chromium
 
       - name: Audio-Tests im Browser
         run: npm run test:audio
