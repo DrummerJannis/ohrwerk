@@ -238,6 +238,21 @@ export const de = {
     importConfirmText:
       'Alle Daten und Einstellungen auf diesem Gerät werden durch das Backup vom {date} ersetzt. Das lässt sich nicht rückgängig machen.',
     importConfirm: 'Ersetzen',
+    importSummary:
+      'Backup vom {date}: {attempts} Versuche, {lessons} Lektionen, {cards} Lernkarten.',
+    importDropped: '{count} beschädigte Einträge werden übersprungen.',
+    importMode: 'Wie laden?',
+    importMerge: 'Zusammenführen',
+    importReplace: 'Ersetzen',
+    importMergeText:
+      'Alles auf diesem Gerät bleibt, Neues aus dem Backup kommt dazu. Ideal, wenn du auf iPhone und Mac übst. Deine Einstellungen bleiben, wie sie sind.',
+    mergeDone:
+      'Backup zusammengeführt: {attempts} neue Versuche, {lessons} neue Lektionen, {cards} Lernkarten neu oder aktualisiert.',
+    exportCsv: 'Versuche als CSV',
+    exportCsvDone: 'CSV-Datei gespeichert.',
+    exportCsvEmpty: 'Noch keine Versuche zum Exportieren.',
+    csvHint:
+      'Die CSV-Datei enthält jeden einzelnen Versuch und lässt sich in Excel, Numbers oder Google Tabellen öffnen.',
     importDone: 'Backup geladen.',
     importError: 'Das Backup konnte nicht geladen werden: {reason}',
     cancel: 'Abbrechen',

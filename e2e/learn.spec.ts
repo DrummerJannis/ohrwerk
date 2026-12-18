@@ -203,21 +203,38 @@ test.describe('Daten', () => {
     expect(download.suggestedFilename()).toMatch(/^ohrwerk-backup-\d{4}-\d{2}-\d{2}\.json$/);
     const path = await download.path();
 
-    // Daten löschen, dann aus dem Backup zurückholen.
-    await page.evaluate(
-      () =>
-        new Promise<void>((resolve) => {
-          const request = indexedDB.open('ohrwerk');
-          request.onsuccess = () => {
-            const tx = request.result.transaction('mnemonics', 'readwrite');
-            tx.objectStore('mnemonics').clear();
-            tx.oncomplete = () => resolve();
-          };
-        }),
-    );
+    // Daten löschen, dann aus dem Backup zurückholen: erst zusammenführen, dann ersetzen.
+    const clearMnemonics = () =>
+      page.evaluate(
+        () =>
+          new Promise<void>((resolve) => {
+            const request = indexedDB.open('ohrwerk');
+            request.onsuccess = () => {
+              const tx = request.result.transaction('mnemonics', 'readwrite');
+              tx.objectStore('mnemonics').clear();
+              tx.oncomplete = () => resolve();
+            };
+          }),
+      );
+    await clearMnemonics();
     await page.getByTestId('backup-file').setInputFiles(path);
     const dialog = page.getByRole('dialog', { name: 'Backup laden?' });
     await expect(dialog).toBeVisible();
+    await expect(dialog.getByText(/^Backup vom .*: \d+ Versuche/)).toBeVisible();
+    await expect(dialog.getByRole('radio', { name: 'Zusammenführen' })).toBeChecked();
+    await expectNoA11yViolations(page);
+    await dialog.getByRole('button', { name: 'Zusammenführen' }).click();
+    await expect(page.getByRole('status', { name: 'Hinweise' })).toContainText(
+      'Backup zusammengeführt',
+    );
+    await page.goto('./#/ueben/eselsbruecken');
+    await expect(page.getByText('Backup-Lied')).toBeVisible();
+
+    await page.goto('./#/einstellungen');
+    await clearMnemonics();
+    await page.getByTestId('backup-file').setInputFiles(path);
+    await dialog.getByRole('radio', { name: 'Ersetzen' }).click();
+    await expect(dialog.getByText(/werden durch das Backup vom/)).toBeVisible();
     await dialog.getByRole('button', { name: 'Ersetzen' }).click();
     await expect(page.getByRole('status', { name: 'Hinweise' })).toContainText('Backup geladen.');
 

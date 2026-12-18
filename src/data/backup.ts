@@ -47,6 +47,7 @@ const REQUIRED: Record<TableName, readonly (readonly [string, 'string' | 'number
     ],
     lessonResults: [
       ['at', 'number'],
+      ['day', 'string'],
       ['courseId', 'string'],
       ['unitId', 'string'],
       ['lessonId', 'string'],
@@ -95,12 +96,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** Listen, die eine Zeile zusätzlich braucht (Teile einer Prüfung oder eigenen Übung). */
 const REQUIRED_LISTS: Partial<Record<TableName, readonly string[]>> = {
+  unitProgress: ['passed'],
   exams: ['parts'],
   customExercises: ['parts', 'voices', 'units', 'excluded'],
 };
 
+/** Objekte, die eine Zeile zusätzlich braucht. */
+const REQUIRED_RECORDS: Partial<Record<TableName, readonly string[]>> = {
+  attempts: ['helps'],
+};
+
 function validRow(table: TableName, row: unknown): row is Record<string, unknown> {
   if (!isRecord(row)) return false;
+  if (!(REQUIRED_RECORDS[table] ?? []).every((key) => isRecord(row[key]))) return false;
   if (!(REQUIRED_LISTS[table] ?? []).every((key) => Array.isArray(row[key]))) return false;
   return REQUIRED[table].every(([key, type]) => typeof row[key] === type);
 }
@@ -128,8 +136,13 @@ export async function createBackup(settings: unknown, app: string): Promise<Back
   };
 }
 
+/** Geprüftes Backup, dazu die Zahl verworfener (beschädigter) Zeilen. */
+export interface ParsedBackup extends BackupFile {
+  dropped: number;
+}
+
 /** Liest und prüft eine Backup-Datei. Wirft BackupError bei ungültigem Inhalt. */
-export function parseBackup(text: string): BackupFile {
+export function parseBackup(text: string): ParsedBackup {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
@@ -148,9 +161,11 @@ export function parseBackup(text: string): BackupFile {
   if (!isRecord(raw.data)) throw new BackupError('Im Backup fehlen die Daten.');
   const source = raw.data;
   const data = {} as BackupFile['data'];
+  let dropped = 0;
   for (const table of TABLES) {
-    const rows = source[table];
+    const rows: unknown = source[table];
     data[table] = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
+    if (Array.isArray(rows)) dropped += rows.length - data[table].length;
   }
   // Backups aus Phase 3 (Schema 1) haben noch keine Lernkarten: aus den Versuchen nachbauen.
   if (raw.schema < 2 && data.cards.length === 0) {
@@ -165,6 +180,7 @@ export function parseBackup(text: string): BackupFile {
     exportedAt: typeof raw.exportedAt === 'string' ? raw.exportedAt : '',
     settings: raw.settings,
     data,
+    dropped,
   };
 }
 

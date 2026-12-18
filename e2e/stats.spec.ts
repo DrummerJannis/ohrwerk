@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, expectNoA11yViolations, test } from './fixtures';
 import { seedStats } from './stats-seed';
 
@@ -80,6 +81,20 @@ test.describe('Statistik-Dashboard', () => {
     await expect(page.getByRole('tab', { name: 'Karten' })).toHaveAttribute(
       'aria-selected',
       'true',
+    );
+
+    // Alle Versuche als CSV-Datei.
+    await page.goto('./#/einstellungen');
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: 'Versuche als CSV' }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toMatch(/^ohrwerk-versuche-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csv = readFileSync(await download.path(), 'utf8');
+    const lines = csv.trimEnd().split('\r\n');
+    expect(lines[0]).toMatch(/^\uFEFFZeitpunkt;Tag;Übung;/);
+    expect(lines).toHaveLength(71);
+    expect(csv).toContain(
+      'Intervalle bestimmen;interval.identify;kleine Terz aufwärts;interval:k3:up;nein',
     );
   });
 });

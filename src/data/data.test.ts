@@ -11,6 +11,7 @@ import {
   restoreBackup,
 } from './backup';
 import { Dexie } from 'dexie';
+import { mergeBackup, mergeProgress, pickCard } from './merge';
 import { db, DB_NAME, TABLES } from './db';
 import {
   addMeasurement,
@@ -351,6 +352,156 @@ describe('Backup', () => {
     );
     expect(parsed.data.cards).toHaveLength(1);
     expect(parsed.data.cards[0]).toMatchObject({ item: 'interval:r5:up', reps: 1 });
+  });
+
+  it('zählt verworfene Zeilen und verlangt die Hilfen eines Versuchs', () => {
+    const noHelps: Partial<ReturnType<typeof attempt>> = attempt(true, 1);
+    delete noHelps.helps;
+    const parsed = parseBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        schema: 3,
+        data: {
+          attempts: [
+            { ...attempt(true, 1), day: TODAY },
+            { ...noHelps, day: TODAY },
+          ],
+        },
+      }),
+    );
+    expect(parsed.data.attempts).toHaveLength(1);
+    expect(parsed.dropped).toBe(1);
+  });
+
+  it('führt ein Backup von einem anderen Gerät zusammen, ohne etwas doppelt zu zählen', async () => {
+    const progress = (passed: string[], completedAt: number | null, skipped = false) => ({
+      unitId: 'intervals.r8-r5-up',
+      courseId: 'intervals',
+      passed,
+      completedAt,
+      skipped,
+      goldAt: null,
+      updatedAt: NOW,
+    });
+    const lesson = (at: number, sessionId: number, lessonId: string) => ({
+      at,
+      sessionId,
+      courseId: 'intervals',
+      unitId: 'intervals.r8-r5-up',
+      lessonId,
+      title: `Lektion ${lessonId}`,
+      accuracy: 1,
+      score: 1,
+      medianRtMs: 1000,
+      passed: true,
+    });
+
+    // Gerät A (z. B. iPhone): eine Lektion mit zwei Versuchen, Meilenstein bestanden.
+    const a = await startSession({ type: 'lesson', courseId: 'intervals' }, NOW);
+    await recordAttempt(attempt(true, a, NOW + 1000), {
+      rating: 'good',
+      create: true,
+      courseId: 'intervals',
+      params: null,
+    });
+    await recordAttempt(attempt(false, a, NOW + 2000));
+    await finishSession(a, { questions: 2, correct: 1, accuracy: 0.5, passed: true }, NOW + 60_000);
+    await recordLessonResult(lesson(NOW + 60_000, a, 'meilenstein'), [
+      progress(['1', 'meilenstein'], NOW + 60_000),
+    ]);
+    await addMeasurement('pitchThreshold', 25, {}, NOW);
+    const fromA = parseBackup(JSON.stringify(await createBackup({ theme: 'light' }, 'A')));
+
+    // Gerät B (z. B. Mac): eigene Sitzung am selben Tag, Lektion 2 bestanden.
+    db.close();
+    await db.delete();
+    await db.open();
+    await startSession({ type: 'practice' }, NOW - 50_000);
+    const b = await startSession({ type: 'lesson', courseId: 'intervals' }, NOW - 40_000);
+    await recordAttempt(attempt(true, b, NOW - 30_000));
+    await finishSession(b, { questions: 1, correct: 1, accuracy: 1, passed: true }, NOW - 20_000);
+    await recordLessonResult(lesson(NOW - 20_000, b, '2'), [progress(['2'], null)]);
+    const before = await db.daily.get(TODAY);
+    expect(before).toMatchObject({ questions: 1, lessons: 1 });
+
+    const report = await mergeBackup(fromA);
+    expect(report.added).toMatchObject({
+      sessions: 1,
+      attempts: 2,
+      lessonResults: 1,
+      measurements: 1,
+      cards: 1,
+      mnemonics: 0,
+    });
+    expect(report.updated.unitProgress).toBe(1);
+    expect(report.updated.daily).toBe(1);
+
+    // Versuche zeigen auf die neue Nummer der übernommenen Sitzung.
+    const imported = await db.sessions.where('startedAt').equals(NOW).first();
+    const ids = new Set((await db.attempts.toArray()).map((x) => x.sessionId));
+    expect(imported?.id).toBeDefined();
+    expect(ids).toEqual(new Set([b, imported?.id]));
+    expect(imported?.id).not.toBe(a);
+
+    // Tag: eigene Werte plus die neuen Einträge von Gerät A.
+    expect(await db.daily.get(TODAY)).toMatchObject({
+      questions: 3,
+      correct: 2,
+      lessons: 2,
+      seconds: (before?.seconds ?? 0) + 60,
+    });
+    expect(await db.unitProgress.get('intervals.r8-r5-up')).toMatchObject({
+      passed: ['2', '1', 'meilenstein'],
+      completedAt: NOW + 60_000,
+      skipped: false,
+    });
+
+    // Ein zweites Mal einlesen ändert nichts.
+    const again = await mergeBackup(fromA);
+    expect(Object.values(again.added).every((n) => n === 0)).toBe(true);
+    expect(Object.values(again.updated).every((n) => n === 0)).toBe(true);
+    expect((await db.daily.get(TODAY))?.questions).toBe(3);
+  });
+
+  it('nimmt beim Zusammenführen den zuletzt wiederholten Kartenstand', () => {
+    const card = {
+      item: 'interval:r5:up',
+      exercise: 'interval.identify',
+      courseId: 'intervals',
+      params: null,
+      introducedAt: NOW,
+      due: NOW,
+      stability: 1,
+      difficulty: 5,
+      scheduledDays: 1,
+      reps: 1,
+      lapses: 0,
+      state: 'review' as const,
+      lastReview: NOW,
+      lastReviewDay: TODAY,
+      paused: false,
+    };
+    const newer = { ...card, introducedAt: NOW + 5, lastReview: NOW + 10, reps: 2 };
+    expect(pickCard(card, newer)).toMatchObject({ reps: 2, introducedAt: NOW });
+    expect(pickCard(newer, card)).toMatchObject({ reps: 2, introducedAt: NOW });
+    const skipped = {
+      unitId: 'x.y',
+      courseId: 'x',
+      passed: [],
+      completedAt: NOW,
+      skipped: true,
+      goldAt: null,
+      updatedAt: NOW,
+    };
+    expect(
+      mergeProgress(skipped, { ...skipped, skipped: false, completedAt: NOW + 1 }),
+    ).toMatchObject({ completedAt: NOW, skipped: false });
+    expect(mergeProgress(skipped, { ...skipped, completedAt: null, skipped: false })).toMatchObject(
+      {
+        skipped: true,
+      },
+    );
   });
 
   it('benennt Dateien nach dem Datum', () => {
