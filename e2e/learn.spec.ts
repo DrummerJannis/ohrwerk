@@ -77,7 +77,14 @@ test.describe('Lernen', () => {
     await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Letzte Lektionen' })).toBeVisible();
     await expect(page.getByText(/Oktave und Quinte · Kennenlernen/)).toBeVisible();
-    await expect(page.getByRole('cell').first()).toBeVisible();
+    await page.getByRole('tab', { name: 'Details' }).click();
+    await expect(
+      page
+        .getByRole('region', { name: 'Trefferquote je Intervall' })
+        .last()
+        .getByRole('cell')
+        .first(),
+    ).toBeVisible();
     await expectNoA11yViolations(page);
 
     await mainNav(page).getByRole('link', { name: 'Start' }).click();

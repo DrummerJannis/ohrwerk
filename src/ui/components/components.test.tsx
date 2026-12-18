@@ -6,6 +6,7 @@ import { isEditableTarget } from '../hooks/useHotkey';
 import { ProgressBar } from './ProgressBar';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
+import { Tabs } from './Tabs';
 import { toast, useToasts } from './toast-store';
 
 const OPTIONS = [
@@ -18,6 +19,33 @@ function SegmentedHarness() {
   const [value, setValue] = useState<'a' | 'b' | 'c'>('a');
   return <SegmentedControl label="Auswahl" options={OPTIONS} value={value} onChange={setValue} />;
 }
+
+function TabsHarness() {
+  const [value, setValue] = useState<'a' | 'b' | 'c'>('a');
+  return (
+    <Tabs label="Ansicht" options={OPTIONS} value={value} onChange={setValue}>
+      <p>Inhalt {value}</p>
+    </Tabs>
+  );
+}
+
+describe('Tabs', () => {
+  it('verbindet Reiter und Inhalt und wechselt mit Pfeiltasten', async () => {
+    const user = userEvent.setup();
+    render(<TabsHarness />);
+    expect(screen.getByRole('tablist', { name: 'Ansicht' })).toBeInTheDocument();
+    const tabs = screen.getAllByRole('tab');
+    expect(tabs.map((t) => t.tabIndex)).toEqual([0, -1, -1]);
+    expect(screen.getByRole('tabpanel', { name: 'Eins' })).toHaveTextContent('Inhalt a');
+    await user.click(screen.getByRole('tab', { name: 'Eins' }));
+    await user.keyboard('{ArrowLeft}');
+    expect(screen.getByRole('tab', { name: 'Drei' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('tab', { name: 'Drei' })).toHaveFocus();
+    expect(screen.getByRole('tabpanel', { name: 'Drei' })).toHaveTextContent('Inhalt c');
+    await user.keyboard('{Home}');
+    expect(screen.getByRole('tabpanel', { name: 'Eins' })).toBeInTheDocument();
+  });
+});
 
 describe('SegmentedControl', () => {
   it('ist eine Radiogruppe mit genau einem Tab-Stopp', () => {

@@ -684,7 +684,7 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 - [x] Einstufungstest über alle Kurse (setzt Startpunkte in jedem Kurs) (D-114)
 - [x] Eigene Übungen erstellen, speichern, starten (D-115)
 - [ ] Alle Kurse gegenlesen: Reihenfolge, Schwierigkeit, Zeitziele, Lernhefte
-- [ ] Dashboard: Übungszeit, Streak, Kursfortschritt, Genauigkeit je Kurs, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine
+- [x] Dashboard: Übungszeit, Streak, Kursfortschritt, Genauigkeit je Kurs, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine (D-116)
 - [ ] Export/Import vollständig (ersetzen/zusammenführen, Validierung, Migration), CSV-Export
 
 ### Phase 13 – Feinschliff
