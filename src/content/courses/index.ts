@@ -3,6 +3,7 @@ import { absoluteCourse } from './absolute';
 import { byEarCourse } from './by-ear';
 import { chordsCourse } from './chords';
 import { degreesCourse } from './degrees';
+import { engineeringCourse } from './engineering';
 import { harmonyCourse } from './harmony';
 import { intervalsCourse } from './intervals';
 import { melodyCourse } from './melody';
@@ -31,4 +32,5 @@ export const COURSES: readonly CourseDef[] = [
   melodyCourse,
   singingCourse,
   polyphonyCourse,
+  engineeringCourse,
 ];

@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest';
+import type { AbTask } from '@/audio/effects';
+import { createRng } from '@/generators/rng';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
 import { createSession, type SessionSpec } from '@/exercises/runner/session';
 import { buildLessons, INTRO_GROUP, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
@@ -593,5 +595,96 @@ describe('Kurs aus Phase 11: Mehrstimmiges Hören', () => {
       ['voice:a', 'voice:t'],
     ]);
     expect(intro.every((l) => l.hearing.length > 0)).toBe(true);
+  });
+});
+
+describe('Kurs aus Phase 11: Tontechnisches Hören', () => {
+  const course = COURSES.find((c) => c.id === 'engineering');
+  const units = course?.units ?? [];
+  const lessonsOf = (slug: string) =>
+    buildLessons(
+      units,
+      units.findIndex((u) => u.slug === slug),
+      exerciseLogic,
+    );
+  const configOf = (lesson: LessonSpec) => {
+    const config = toSession(lesson, 1, 1).parts[0]?.config;
+    if (!config) throw new Error('Config fehlt');
+    return config;
+  };
+
+  it('10 Einheiten aus KURSE.md 3.14, ein Zusatzkurs', () => {
+    expect(course?.core).toBe(false);
+    expect(units.map((u) => [u.title, u.section, u.exercise])).toEqual([
+      ['Lauter oder leiser?', 2, 'eng.level'],
+      ['Links, Mitte, rechts', 2, 'eng.pan'],
+      ['Feine Pegel', 3, 'eng.level'],
+      ['EQ: Oktavbänder (Rauschen)', 3, 'eng.eq'],
+      ['EQ: Oktavbänder (Musik)', 3, 'eng.eq'],
+      ['EQ: Absenkungen', 4, 'eng.eq'],
+      ['Hall', 4, 'eng.reverb'],
+      ['Kompression', 4, 'eng.compression'],
+      ['Terzbänder', 5, 'eng.eq'],
+      ['Verzerrung und Mix', 5, 'eng.distortion'],
+    ]);
+    // Alles wird gelernt, nur abgesenkte Terzbänder bleiben dem freien Üben vorbehalten (D-110).
+    const items = new Set(units.flatMap((u) => [...u.newItems, ...(u.pool ?? [])]));
+    for (const id of [
+      'eng.level',
+      'eng.pan',
+      'eng.eq',
+      'eng.reverb',
+      'eng.compression',
+      'eng.distortion',
+    ]) {
+      for (const item of exerciseLogic(id).allItems()) {
+        if (/^eq:third:\d+:down$/.test(item)) continue;
+        expect(items.has(item), item).toBe(true);
+      }
+    }
+  });
+
+  it('EQ: Kennenlernen in kleinen Gruppen, nur deren Bänder stehen zur Wahl', () => {
+    const intro = lessonsOf('eq-oktaven-rauschen').filter((l) => l.kind === 'intro');
+    expect(intro.map((l) => l.items)).toEqual([
+      ['eq:oct:125:up', 'eq:oct:1000:up', 'eq:oct:8000:up'],
+      ['eq:oct:250:up', 'eq:oct:500:up'],
+      ['eq:oct:2000:up', 'eq:oct:4000:up'],
+      ['eq:oct:63:up', 'eq:oct:16000:up'],
+    ]);
+    const logic = exerciseLogic('eng.eq');
+    const first = intro[0];
+    if (!first) throw new Error('Lektion fehlt');
+    const q = logic.generate(configOf(first), createRng(3));
+    expect(logic.choices(configOf(first), q)).toEqual(first.items);
+  });
+
+  it('Quellen je Einheit: Rauschen, Loop, gemischt', () => {
+    const source = (slug: string) => units.find((u) => u.slug === slug)?.params?.source;
+    expect(source('eq-oktaven-rauschen')).toBe('noise');
+    expect(source('eq-oktaven-musik')).toBe('loop');
+    expect(source('eq-absenkungen')).toBe('mixed');
+    const logic = exerciseLogic('eng.eq');
+    for (const lesson of lessonsOf('eq-oktaven-musik')) {
+      const q = logic.generate(configOf(lesson), createRng(5)) as unknown as { task: AbTask };
+      expect(q.task.source.kind).toBe('loop');
+    }
+  });
+
+  it('Terzbänder: höchstens sechs benachbarte Bänder zur Auswahl, Lösung überall möglich', () => {
+    const logic = exerciseLogic('eng.eq');
+    const mix = lessonsOf('terzbaender').find((l) => l.kind === 'mix');
+    if (!mix) throw new Error('Lektion fehlt');
+    const config = configOf(mix);
+    const rng = createRng(11);
+    const positions = new Set<number>();
+    for (let i = 0; i < 300; i++) {
+      const q = logic.generate(config, rng, { target: 'eq:third:1000:up' });
+      const choices = logic.choices(config, q);
+      expect(choices).toHaveLength(6);
+      expect(choices).toContain('eq:third:1000:up');
+      positions.add(choices.indexOf('eq:third:1000:up'));
+    }
+    expect(positions.size).toBe(6);
   });
 });

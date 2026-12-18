@@ -1,5 +1,6 @@
 import { AudioLines, Play, Snail, Target, Timer, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { AbSide } from '@/audio/effects';
 import { appendMusical, type Musical } from '@/audio/plan';
 import { t } from '@/content/i18n';
 import type { ChordsQuestion } from '@/exercises/by-ear/chords';
@@ -93,6 +94,8 @@ export function QuestionView({
   const engine = useEngine();
   const player = usePlayer();
   const playback = useMemo(() => logic.playback(q), [logic, q]);
+  // Tontechnik: A/B-Vergleich statt einfachem Abspielen.
+  const ab = playback.ab;
   // Wissensfragen (z. B. Tasten benennen) klingen erst nach der Antwort.
   const listening = playback.autoPlay !== false;
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
@@ -153,10 +156,35 @@ export function QuestionView({
     [player, q.voice, playback.tempo],
   );
 
+  /** Reaktionszeit ab dem Ende des ersten vollständigen Abspielens. */
+  const startRtOnEnd = useCallback((finished: Promise<'ended' | 'cancelled'>) => {
+    void finished.then((reason) => {
+      if (reason === 'ended' && rtStart.current === null) rtStart.current = performance.now();
+    });
+  }, []);
+
+  const { playAB, switchSide, prepare } = player;
+
+  // Vergleich vorbereiten, sobald Ton läuft: Dann startet das Vorspielen ohne Wartezeit.
+  useEffect(() => {
+    if (ab && engine) prepare(ab);
+  }, [ab, engine, prepare]);
+
   const playMain = useCallback(
     (kind: PlayKind) => {
       if (kind !== 'first' && !canReplay) return;
       if (!listening && !answered) return;
+      if (ab) {
+        if (kind === 'slower' || kind === 'arpeggio') return;
+        const pending = playAB(ab);
+        setPlayed(true);
+        if (!answered && kind === 'replay') setHelps((h) => ({ ...h, replays: h.replays + 1 }));
+        if (answered) setInteracted(true);
+        void pending.then((handle) => {
+          if (handle) startRtOnEnd(handle.finished);
+        });
+        return;
+      }
       // Störtöne (z. B. beim absoluten Hören) nur beim ersten Abspielen.
       const musical =
         kind === 'first' && playback.prelude
@@ -177,12 +205,39 @@ export function QuestionView({
         }));
       }
       if (answered) setInteracted(true);
-      // Reaktionszeit zählt ab dem Ende des ersten vollständigen Abspielens.
-      void handle.finished.then((reason) => {
-        if (reason === 'ended' && rtStart.current === null) rtStart.current = performance.now();
+      startRtOnEnd(handle.finished);
+    },
+    [
+      ab,
+      answered,
+      canReplay,
+      listening,
+      playAB,
+      playMusical,
+      playback.main,
+      playback.prelude,
+      startRtOnEnd,
+    ],
+  );
+
+  /**
+   * A/B-Schalter: schaltet einen laufenden Vergleich um (zählt nicht als Wiederholung) oder
+   * startet freies Hören ab dieser Seite.
+   */
+  const chooseSide = useCallback(
+    (side: AbSide) => {
+      if (!ab) return;
+      if (answered) setInteracted(true);
+      if (switchSide(side)) return;
+      if (!canReplay) return;
+      const pending = playAB(ab, { side });
+      if (!answered && played) setHelps((h) => ({ ...h, replays: h.replays + 1 }));
+      setPlayed(true);
+      void pending.then((handle) => {
+        if (handle) startRtOnEnd(handle.finished);
       });
     },
-    [answered, canReplay, listening, playMusical, playback.main, playback.prelude],
+    [ab, answered, canReplay, playAB, played, startRtOnEnd, switchSide],
   );
 
   // Tappen gestartet: Das automatische Vorspielen darf die Aufnahme nicht abbrechen.
@@ -357,7 +412,12 @@ export function QuestionView({
       }
       // Beim Aufschreiben sind Buchstaben Töne (G, A …), keine Kürzel.
       if (mode === 'notation' && /^Key[A-H]$/.test(event.code)) return;
-      if (event.code === 'KeyL' && spec.allowSlower) {
+      if (ab && (event.code === 'KeyA' || event.code === 'KeyB')) {
+        event.preventDefault();
+        chooseSide(event.code === 'KeyA' ? 'a' : 'b');
+        return;
+      }
+      if (event.code === 'KeyL' && spec.allowSlower && !ab) {
         playMain('slower');
         return;
       }
@@ -393,10 +453,12 @@ export function QuestionView({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [
+    ab,
     addCell,
     answered,
     check,
     chainLength,
+    chooseSide,
     choices,
     mode,
     onNext,
@@ -483,17 +545,47 @@ export function QuestionView({
               )}
             </button>
             <p className="min-h-5 text-sm text-muted" aria-live="polite">
-              {player.playing
-                ? t('session.listening')
-                : replaysLeft !== null && played
-                  ? t('session.replaysLeft', { count: replaysLeft })
-                  : null}
+              {player.preparing
+                ? t('session.ab.preparing')
+                : player.playing
+                  ? player.abSide
+                    ? t('session.ab.now', { side: player.abSide.toUpperCase() })
+                    : t('session.listening')
+                  : replaysLeft !== null && played
+                    ? t('session.replaysLeft', { count: replaysLeft })
+                    : null}
               <span className="ml-2 hidden [@media(pointer:fine)]:inline">
                 <Kbd>{t('session.spaceKey')}</Kbd>
               </span>
             </p>
+            {ab ? (
+              <div className="flex flex-col items-center gap-2">
+                <div role="group" aria-label={t('session.ab.label')} className="flex gap-3">
+                  {(['a', 'b'] as const).map((side) => (
+                    <button
+                      key={side}
+                      type="button"
+                      onClick={() => chooseSide(side)}
+                      disabled={!canReplay && !player.playing}
+                      aria-pressed={player.abSide === side}
+                      aria-keyshortcuts={side.toUpperCase()}
+                      data-side={side}
+                      className={cx(
+                        'flex h-14 w-20 items-center justify-center rounded-control border text-2xl font-semibold transition-colors duration-150 disabled:opacity-50',
+                        player.abSide === side
+                          ? 'border-accent bg-accent text-accent-fg'
+                          : 'border-border bg-surface-2 hover:bg-surface-3',
+                      )}
+                    >
+                      {side.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
+                <p className="max-w-sm text-sm text-pretty text-muted">{t('session.ab.hint')}</p>
+              </div>
+            ) : null}
             <div className="flex flex-wrap justify-center gap-2">
-              {spec.allowSlower ? (
+              {spec.allowSlower && !ab ? (
                 <Button
                   size="sm"
                   variant="ghost"

@@ -1,8 +1,22 @@
 import { midiToFrequency } from '@/theory/pitch';
 import { eventTimeFor, heardAudioTime } from './clock';
+import {
+  AB_CROSSFADE,
+  AB_MAX_SECONDS,
+  abSideAt,
+  abTimeline,
+  dbToGain,
+  loopable,
+  meanSquareDb,
+  type AbSide,
+  type AbStep,
+  type AbTask,
+  type EffectSpec,
+} from './effects';
+import { connectEffects, kWeighting } from './effects-graph';
 import { CANCEL_FADE, type Instrument, type VoiceHandle } from './instruments/common';
 import { createDrum } from './instruments/drums';
-import { createNoise } from './instruments/noise';
+import { createNoise, noiseData } from './instruments/noise';
 import {
   PIANO_SAMPLE_NAMES,
   createSampledPiano,
@@ -18,7 +32,7 @@ import {
   createSynthPiano,
 } from './instruments/synths';
 import { metronomeBar, type MetronomeConfig, type Tick } from './metronome-pattern';
-import type { PlaybackPlan } from './plan';
+import { render, type Musical, type PlaybackPlan } from './plan';
 import { Ticker } from './ticker';
 import { VOICE_TRIMS } from './trims';
 import type { BusId, PitchedVoice, VoiceId } from './types';
@@ -71,6 +85,34 @@ export const RELEASE_FADE: Record<PitchedVoice, number> = {
 export interface DroneHandle {
   stop(fade?: number): void;
 }
+
+/** Vorbereiteter A/B-Vergleich: Quelle als Schleife und Lautheitsausgleich je Seite. */
+export interface PreparedAB {
+  buffer: AudioBuffer;
+  /** Linearer Ausgleich je Seite (1 = unverändert). */
+  trims: Record<AbSide, number>;
+}
+
+export interface AbHandle {
+  readonly startTime: number;
+  /** Audio-Zeit des Endes; verschiebt sich, wenn `setSide` ins freie Hören wechselt. */
+  readonly endTime: number;
+  readonly finished: Promise<'ended' | 'cancelled'>;
+  /** Geplante Umschaltungen (Audio-Zeit), bei freiem Hören nur der Start. */
+  readonly switches: readonly { time: number; side: AbSide }[];
+  /** Welche Seite gerade klingt. */
+  side(): AbSide;
+  /**
+   * Sofort umschalten (überblendet). Beendet einen geplanten Ablauf: Danach läuft der Vergleich
+   * frei weiter, höchstens `AB_MAX_SECONDS` ab jetzt. `false`, wenn der Vergleich schon (fast)
+   * vorbei ist: Dann einen neuen starten.
+   */
+  setSide(side: AbSide): boolean;
+  cancel(): void;
+}
+
+/** Spitzenpegel der Vergleichsquellen (−12 dBFS): Platz für EQ-Anhebungen und +6 dB. */
+export const AB_SOURCE_PEAK = 0.25;
 
 export type PianoState = 'idle' | 'loading' | 'ready' | 'fallback';
 
@@ -125,6 +167,8 @@ export class AudioEngine {
   private readonly drones = new Set<DroneHandle>();
   private readonly held = new Set<VoiceHandle>();
   private readonly metronomes = new Set<MetronomeHandle>();
+  private readonly comparisons = new Set<AbHandle>();
+  private noiseLoopBuffer: AudioBuffer | null = null;
   private readonly stopListeners = new Set<() => void>();
   private pianoSamples: PianoSample[] = [];
   private pianoLoad: Promise<PianoState> | null = null;
@@ -314,6 +358,217 @@ export class AudioEngine {
     };
   }
 
+  // ── A/B-Vergleich (Tontechnik) ─────────────────────────────────────────────
+
+  /** Rosa Rauschen als nahtlose Schleife (4 s), pro Engine einmal erzeugt. */
+  private noiseLoop(): AudioBuffer {
+    if (this.noiseLoopBuffer) return this.noiseLoopBuffer;
+    const sr = this.ctx.sampleRate;
+    const fade = Math.round(0.5 * sr);
+    const data = loopable(noiseData('pink', Math.round(4 * sr) + fade, 11), fade);
+    const buffer = this.ctx.createBuffer(1, data.length, sr);
+    // Die Überblendung kann über 1 hinausgehen: neu auf die Zielspitze normieren.
+    let max = 0;
+    for (const v of data) max = Math.max(max, Math.abs(v));
+    const scale = max > 0 ? AB_SOURCE_PEAK / max : 1;
+    for (let i = 0; i < data.length; i++) data[i] = (data[i] ?? 0) * scale;
+    buffer.copyToChannel(data, 0);
+    this.noiseLoopBuffer = buffer;
+    return buffer;
+  }
+
+  /**
+   * Rendert einen Loop offline (zweimal hintereinander) und nimmt den zweiten Durchgang:
+   * Er enthält das Ausklingen des ersten, so schließt die Schleife nahtlos.
+   */
+  async renderLoop(music: Musical, tempo: number): Promise<AudioBuffer> {
+    const plan = render(music, { tempo });
+    const sr = this.ctx.sampleRate;
+    const length = Math.round(plan.duration * sr);
+    const offline = new OfflineAudioContext(2, length * 2, sr);
+    const engine = new AudioEngine(offline, {
+      a4: this.a4,
+      volumes: { music: 1, metronome: 1, feedback: 1 },
+    });
+    engine.play(plan, { at: 0 });
+    engine.play(plan, { at: length / sr });
+    const rendered = await offline.startRendering();
+    const out = this.ctx.createBuffer(2, length, sr);
+    let peak = 0;
+    const channels = [0, 1].map((ch) => rendered.getChannelData(ch).slice(length, length * 2));
+    for (const data of channels) for (const v of data) peak = Math.max(peak, Math.abs(v));
+    const scale = peak > 0 ? AB_SOURCE_PEAK / peak : 1;
+    channels.forEach((data, ch) => {
+      for (let i = 0; i < data.length; i++) data[i] = (data[i] ?? 0) * scale;
+      out.copyToChannel(data, ch);
+    });
+    return out;
+  }
+
+  /** Lautheit (K-bewertet, ohne Gating) einer Bearbeitung der Quelle in dB. */
+  private async loudness(buffer: AudioBuffer, specs: readonly EffectSpec[]): Promise<number> {
+    const offline = new OfflineAudioContext(2, buffer.length, buffer.sampleRate);
+    const source = offline.createBufferSource();
+    source.buffer = buffer;
+    const { output } = connectEffects(offline, specs, source);
+    kWeighting(offline, output).connect(offline.destination);
+    source.start(0);
+    const rendered = await offline.startRendering();
+    // Die ersten 0,3 s auslassen: Kompressor und Hall schwingen sich ein.
+    const skip = Math.min(rendered.length - 1, Math.round(0.3 * rendered.sampleRate));
+    return meanSquareDb([0, 1].map((ch) => rendered.getChannelData(ch).subarray(skip)));
+  }
+
+  /** Bereitet einen Vergleich vor: Quelle erzeugen, bei Bedarf B an die Lautheit von A angleichen. */
+  async prepareAB(task: AbTask): Promise<PreparedAB> {
+    const buffer =
+      task.source.kind === 'noise'
+        ? this.noiseLoop()
+        : await this.renderLoop(task.source.music, task.source.tempo);
+    if (!task.matchLoudness) return { buffer, trims: { a: 1, b: 1 } };
+    const [a, b] = await Promise.all([
+      this.loudness(buffer, task.a),
+      this.loudness(buffer, task.b),
+    ]);
+    return { buffer, trims: { a: 1, b: dbToGain(a - b) } };
+  }
+
+  /**
+   * Spielt einen Vergleich: dieselbe Quelle läuft durch beide Bearbeitungen, umgeschaltet wird
+   * mit kurzer Überblendung. Mit `steps` als fester Ablauf (A, B, A, B), sonst frei ab `side`.
+   */
+  playAB(
+    prepared: PreparedAB,
+    task: AbTask,
+    options: { steps?: readonly AbStep[]; side?: AbSide; seconds?: number; at?: number } = {},
+  ): AbHandle {
+    const ctx = this.ctx;
+    const start = options.at ?? ctx.currentTime + SCHEDULE_LEAD;
+    const timeline = options.steps
+      ? abTimeline(options.steps, start)
+      : {
+          switches: [{ time: start, side: options.side ?? 'a' }],
+          end: start + Math.min(options.seconds ?? AB_MAX_SECONDS, AB_MAX_SECONDS),
+        };
+    const { switches } = timeline;
+    let end = timeline.end;
+
+    const source = ctx.createBufferSource();
+    source.buffer = prepared.buffer;
+    source.loop = true;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, start);
+    out.gain.linearRampToValueAtTime(1, start + 0.02);
+    out.gain.setValueAtTime(1, Math.max(start + 0.02, end - 0.04));
+    out.gain.linearRampToValueAtTime(0, end);
+    out.connect(this.buses.music);
+
+    const nodes: AudioNode[] = [source, out];
+    const gains = {} as Record<AbSide, GainNode>;
+    const firstSide = switches[0]?.side ?? 'a';
+    for (const side of ['a', 'b'] as const) {
+      const chain = connectEffects(ctx, task[side], source);
+      const trim = ctx.createGain();
+      trim.gain.value = prepared.trims[side];
+      const gate = ctx.createGain();
+      gate.gain.setValueAtTime(side === firstSide ? 1 : 0, start);
+      chain.output.connect(trim);
+      trim.connect(gate);
+      gate.connect(out);
+      nodes.push(...chain.nodes, trim, gate);
+      gains[side] = gate;
+    }
+    let current = firstSide;
+    for (const s of switches.slice(1)) {
+      if (s.side === current) continue;
+      for (const side of ['a', 'b'] as const) {
+        const param = gains[side].gain;
+        param.setValueAtTime(side === current ? 1 : 0, s.time);
+        param.linearRampToValueAtTime(side === s.side ? 1 : 0, s.time + AB_CROSSFADE);
+      }
+      current = s.side;
+    }
+    source.start(start);
+    source.stop(end + 0.05);
+
+    let manual: AbSide | null = null;
+    let done = false;
+    let resolve: (value: 'ended' | 'cancelled') => void = () => undefined;
+    const finished = new Promise<'ended' | 'cancelled'>((r) => {
+      resolve = r;
+    });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const armTimer = () => {
+      if (!isRealtime(ctx)) return;
+      if (timer !== undefined) clearTimeout(timer);
+      timer = setTimeout(
+        () => {
+          finish('ended');
+        },
+        Math.max(0, (end - ctx.currentTime) * 1000),
+      );
+    };
+    const finish = (reason: 'ended' | 'cancelled') => {
+      if (done) return;
+      done = true;
+      if (timer !== undefined) clearTimeout(timer);
+      this.comparisons.delete(handle);
+      resolve(reason);
+      // Knoten erst nach dem Ausblenden trennen.
+      const disconnect = () => {
+        for (const node of nodes) node.disconnect();
+      };
+      if (isRealtime(ctx)) setTimeout(disconnect, 200);
+    };
+
+    const handle: AbHandle = {
+      startTime: start,
+      get endTime() {
+        return end;
+      },
+      finished,
+      switches,
+      side: () => manual ?? abSideAt(switches, ctx.currentTime),
+      setSide: (side) => {
+        if (done || ctx.currentTime >= end - 0.06) return false;
+        const now = Math.max(ctx.currentTime, start);
+        for (const s of ['a', 'b'] as const) {
+          const param = gains[s].gain;
+          param.cancelScheduledValues(now);
+          param.setValueAtTime(param.value, now);
+          param.linearRampToValueAtTime(s === side ? 1 : 0, now + AB_CROSSFADE);
+        }
+        manual = side;
+        // Freies Hören: Ende neu planen (eine Ausblendung, die schon läuft, wird zurückgenommen).
+        end = now + AB_MAX_SECONDS;
+        out.gain.cancelScheduledValues(now);
+        out.gain.setValueAtTime(out.gain.value, now);
+        out.gain.linearRampToValueAtTime(1, now + AB_CROSSFADE);
+        out.gain.setValueAtTime(1, end - 0.04);
+        out.gain.linearRampToValueAtTime(0, end);
+        source.stop(end + 0.05);
+        armTimer();
+        return true;
+      },
+      cancel: () => {
+        if (done) return;
+        const now = ctx.currentTime;
+        out.gain.cancelScheduledValues(now);
+        out.gain.setValueAtTime(out.gain.value, now);
+        out.gain.linearRampToValueAtTime(0, now + CANCEL_FADE);
+        try {
+          source.stop(now + CANCEL_FADE + 0.01);
+        } catch {
+          // Schon gestoppt.
+        }
+        finish('cancelled');
+      },
+    };
+    this.comparisons.add(handle);
+    armTimer();
+    return handle;
+  }
+
   /** Ton, der so lange klingt, bis `release()` gerufen wird (Klaviatur, MIDI). */
   noteOn(pitch: number, voice: PitchedVoice, vel = 0.8): HeldNote {
     const t = this.ctx.currentTime + 0.005;
@@ -345,6 +600,7 @@ export class AudioEngine {
     this.held.clear();
     for (const drone of [...this.drones]) drone.stop();
     for (const metronome of [...this.metronomes]) metronome.stop();
+    for (const comparison of [...this.comparisons]) comparison.cancel();
     for (const listener of [...this.stopListeners]) listener();
   }
 

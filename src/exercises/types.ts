@@ -1,3 +1,4 @@
+import type { AbTask } from '@/audio/effects';
 import type { Musical } from '@/audio/plan';
 import type { SungNote } from '@/audio/pitch/analysis';
 import type { SingTarget } from '@/audio/pitch/match';
@@ -75,6 +76,11 @@ export interface Playback {
   solution?: Musical;
   /** Klingt automatisch nach der Antwort, z. B. die Auflösung einer Tonstufe zum Grundton. */
   afterAnswer?: Musical;
+  /**
+   * Tontechnik: A/B-Vergleich statt `main` (dieselbe Quelle, zwei Bearbeitungen, umschaltbar).
+   * `main` ist dann die unbearbeitete Quelle.
+   */
+  ab?: AbTask;
 }
 
 /** Antwortart `tap`: was beim Tappen erklingt und wann aufgenommen wird. */
@@ -198,8 +204,11 @@ export interface ExerciseLogic<Q extends BaseQuestion = BaseQuestion, A = unknow
   /** Prüft, ob eine Karte zu dieser Übung gehört. */
   isItem(item: ItemKey): boolean;
   generate(config: ExerciseConfig, rng: Rng, ctx?: GenContext): Q;
-  /** Feste, gut hörbare Beispielfrage zu einer Karte (Lernheft). */
-  example(item: ItemKey): Q;
+  /**
+   * Feste, gut hörbare Beispielfrage zu einer Karte (Lernheft). `params` sind die Einstellungen
+   * der Einheit, z. B. die Klangquelle beim tontechnischen Hören.
+   */
+  example(item: ItemKey, params?: ExerciseConfig['params']): Q;
   /** Antwortmöglichkeiten bei Auswahl- und Folgen-Übungen, in Anzeigereihenfolge. */
   choices(config: ExerciseConfig, q: Q): string[];
   solution(q: Q): A;

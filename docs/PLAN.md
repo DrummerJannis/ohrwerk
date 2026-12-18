@@ -668,12 +668,14 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 ### Phase 11 – Mehrstimmiges und tontechnisches Hören
 
-- [ ] `poly.count` (2–6 Töne), `poly.whichVoice`, `poly.motion` (parallel, Gegen-, Seitenbewegung), `poly.middleVoice`
-- [ ] Effektkette: EQ (Oktav- und Terzbänder 63 Hz–16 kHz), Pegel, Panorama, Hall, Kompressor (lautheitsangeglichen), Verzerrung
-- [ ] Quellen: rosa Rauschen und generierter Loop (Drums + Bass + Akkorde)
-- [ ] A/B-Umschalter mit nahtlosem Crossfade
-- [ ] `eng.eq`, `eng.level` (6 → 1 dB), `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion`
-- [ ] Zusatzkurse „Mehrstimmiges Hören“ (7 Einheiten) und „Tontechnisches Hören“ (10 Einheiten)
+- [x] `poly.count` (2–6 Töne), `poly.whichVoice`, `poly.motion` (parallel, Gegen-, Seitenbewegung), `poly.middleVoice`
+- [x] Effektkette: EQ (Oktav- und Terzbänder 63 Hz–16 kHz), Pegel, Panorama, Hall, Kompressor (lautheitsangeglichen), Verzerrung
+- [x] Quellen: rosa Rauschen und generierter Loop (Drums + Bass + Akkorde)
+- [x] A/B-Umschalter mit nahtlosem Crossfade
+- [x] `eng.eq`, `eng.level` (6 → 1 dB), `eng.pan`, `eng.reverb`, `eng.compression`, `eng.distortion`
+- [x] Zusatzkurse „Mehrstimmiges Hören“ (7 Einheiten) und „Tontechnisches Hören“ (10 Einheiten)
+
+**Abnahme Phase 11 (18.12.2026):** Mehrstimmiges und tontechnisches Hören komplett. 1583 Unit-Tests (neu u. a. Tonzählung ohne Oktavverdopplung, Stimmbewegungen nur konsonant und ohne Tritonus, vierstimmiger Satz ohne Stimmkreuzung, Mittelstimme mit bewegten Außenstimmen, Effekte als Daten, A/B-Zeitplan, Verzerrungskennlinie, Hallimpuls, nahtlose Rauschschleife, Loop-Generator, alle sechs `eng.*`-Übungen mit Lautheitsausgleich, Terzband-Ausschnitt mit Lösung an jeder Stelle, Beschriftungen, Vertragstest für zehn neue Übungen, Kurs-Vertragstest für beide Kurse), 63 Audio-Tests in Chromium (neu: Rauschschleife ohne Pegelsprung, EQ-Anhebung und -Absenkung im richtigen Band, Pegel, Panorama, Überblendung ohne Knacksen, Umschalten mitten im Vorspiel, Kompression lautheitsangeglichen mit kleineren Spitzen, Loop nahtlos, Hallfahne, Verzerrungs-Obertöne), 124 E2E-Tests (je 62, neu: erste Lektion „Mehrstimmiges Hören“, A/B-Vergleich mit Vorspiel, Knopf und Taste, Lösungstext, Lernheft-Beispiel als Vergleich, Kursübersicht mit allen 14 Kursen). Kurse: „Mehrstimmiges Hören“ 7 Einheiten mit 42 Lektionen, „Tontechnisches Hören“ 10 Einheiten mit 77 Lektionen. Haupt-JS 139 KB gzip. Entscheidungen D-109 und D-110.
 
 ### Phase 12 – Prüfungsvorbereitung, eigene Übungen, Statistik, Backup
 

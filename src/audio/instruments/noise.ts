@@ -13,20 +13,10 @@ function lcg(seed: number): () => number {
   };
 }
 
-/** 2 Sekunden Rauschen (weiß oder rosa), pro Kontext einmal erzeugt. */
-export function noiseBuffer(ctx: BaseAudioContext, color: NoiseColor): AudioBuffer {
-  let byColor = cache.get(ctx);
-  if (!byColor) {
-    byColor = new Map();
-    cache.set(ctx, byColor);
-  }
-  const cached = byColor.get(color);
-  if (cached) return cached;
-
-  const length = Math.floor(ctx.sampleRate * 2);
-  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-  const data = buffer.getChannelData(0);
-  const rand = lcg(color === 'white' ? 1 : 2);
+/** Rauschen (weiß oder rosa) als Abtastwerte, auf Spitze 1 normiert. Deterministisch. */
+export function noiseData(color: NoiseColor, length: number, seed = color === 'white' ? 1 : 2) {
+  const data = new Float32Array(length);
+  const rand = lcg(seed);
   if (color === 'white') {
     for (let i = 0; i < length; i++) data[i] = rand() * 2 - 1;
   } else {
@@ -50,10 +40,25 @@ export function noiseBuffer(ctx: BaseAudioContext, color: NoiseColor): AudioBuff
       b6 = white * 0.115926;
     }
   }
-  // Auf Spitze 1 normieren.
   let peak = 0;
   for (let i = 0; i < length; i++) peak = Math.max(peak, Math.abs(data[i] ?? 0));
   if (peak > 0) for (let i = 0; i < length; i++) data[i] = (data[i] ?? 0) / peak;
+  return data;
+}
+
+/** 2 Sekunden Rauschen (weiß oder rosa), pro Kontext einmal erzeugt. */
+export function noiseBuffer(ctx: BaseAudioContext, color: NoiseColor): AudioBuffer {
+  let byColor = cache.get(ctx);
+  if (!byColor) {
+    byColor = new Map();
+    cache.set(ctx, byColor);
+  }
+  const cached = byColor.get(color);
+  if (cached) return cached;
+
+  const length = Math.floor(ctx.sampleRate * 2);
+  const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+  buffer.copyToChannel(noiseData(color, length), 0);
   byColor.set(color, buffer);
   return buffer;
 }

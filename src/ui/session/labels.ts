@@ -79,6 +79,7 @@ import type { MinorSolfege } from '@/theory/solfege';
 import { useNoteNames, type NoteNames } from '@/ui/hooks/useNoteNames';
 import { createByEarLabels } from './labels-by-ear';
 import { createMelodyLabels } from './labels-melody';
+import { createEngLabels } from './labels-eng';
 import { createPolyLabels } from './labels-poly';
 import { createSingLabels } from './labels-sing';
 import { createRhythmLabels } from './labels-rhythm';
@@ -239,6 +240,7 @@ export function createLabeler(
   );
   const byEar = createByEarLabels(names, { chordList, templateLabel });
   const poly = createPolyLabels(names);
+  const eng = createEngLabels();
 
   const item = (key: ItemKey): string => {
     const rhythmItem =
@@ -247,7 +249,8 @@ export function createLabeler(
       melodyLabels.item(key) ??
       singLabels.item(key) ??
       byEar.item(key) ??
-      poly.item(key);
+      poly.item(key) ??
+      eng.item(key);
     if (rhythmItem !== null) return rhythmItem;
     const hdeg = parseChordDegreeItem(key);
     if (hdeg)
@@ -396,7 +399,8 @@ export function createLabeler(
     const rhythmChoice =
       rhythm.choice(exercise, value, q) ??
       theory.choice(exercise, value, q) ??
-      poly.choice(exercise, value);
+      poly.choice(exercise, value) ??
+      eng.choice(exercise, value);
     if (rhythmChoice !== null) return rhythmChoice;
     switch (exercise) {
       case 'harmony.chordDegree':
@@ -460,7 +464,8 @@ export function createLabeler(
       melodyLabels.solution(exercise, q) ??
       singLabels.solution(exercise, q) ??
       byEar.solution(exercise, q) ??
-      poly.solution(exercise, q);
+      poly.solution(exercise, q) ??
+      eng.solution(exercise, q);
     if (rhythmSolution !== null) return rhythmSolution;
     switch (exercise) {
       case 'interval.identify': {
@@ -725,7 +730,8 @@ export function createLabeler(
       melodyLabels.prompt(exercise, q) ??
       singLabels.prompt(exercise, q) ??
       byEar.prompt(exercise, q) ??
-      poly.prompt(exercise, q);
+      poly.prompt(exercise, q) ??
+      eng.prompt(exercise, q);
     if (rhythmPrompt !== null) return rhythmPrompt;
     switch (exercise) {
       case 'interval.identify':

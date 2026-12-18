@@ -5,7 +5,7 @@ import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { db } from '@/data/db';
 import { exerciseLogic } from '@/exercises/registry';
-import type { ItemKey } from '@/exercises/types';
+import type { ExerciseConfig, ItemKey } from '@/exercises/types';
 import type { IntervalId } from '@/theory/intervals';
 import { buttonClasses, Card, Notice } from '@/ui/components';
 import { cx } from '@/ui/cx';
@@ -21,9 +21,11 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 function Examples({
   exercise,
   examples,
+  params,
 }: {
   exercise: string;
   examples: readonly { item: ItemKey; note?: string }[];
+  params: ExerciseConfig['params'];
 }) {
   const logic = exerciseLogic(exercise);
   const labeler = useLabeler();
@@ -31,15 +33,26 @@ function Examples({
   const [active, setActive] = useState<number | null>(null);
 
   const play = (index: number, item: ItemKey) => {
-    const q = logic.example(item);
+    const q = logic.example(item, params);
     const playback = logic.playback(q);
+    const done = (finished: Promise<unknown>) =>
+      void finished.then(() => setActive((a) => (a === index ? null : a)));
+    // Tontechnik: Beispiel als Vergleich A, B, A, B.
+    if (playback.ab) {
+      setActive(index);
+      void player.playAB(playback.ab).then((handle) => {
+        if (handle) done(handle.finished);
+        else setActive((a) => (a === index ? null : a));
+      });
+      return;
+    }
     // Beim Singen gibt es nichts zu raten: Das Beispiel spielt vor, was gesungen werden soll.
     const music =
       logic.answerMode === 'sing' ? (playback.solution ?? playback.main) : playback.main;
     const handle = player.play(music, { voice: q.voice, tempo: playback.tempo });
     if (!handle) return;
     setActive(index);
-    void handle.finished.then(() => setActive((a) => (a === index ? null : a)));
+    done(handle.finished);
   };
 
   return (
@@ -51,7 +64,7 @@ function Examples({
             onClick={() => play(index, example.item)}
             className={cx(
               'flex min-h-14 w-full items-center gap-3 rounded-control border px-4 py-2 text-left transition-colors duration-150',
-              active === index && player.playing
+              active === index && (player.playing || player.preparing)
                 ? 'border-accent bg-accent-soft'
                 : 'border-border bg-surface-2 hover:bg-surface-3',
             )}
@@ -188,7 +201,11 @@ export function BookletPage() {
 
         {unit.booklet.examples.length > 0 ? (
           <Card title={t('booklet.examples')} description={t('booklet.examplesHint')}>
-            <Examples exercise={unit.exercise} examples={unit.booklet.examples} />
+            <Examples
+              exercise={unit.exercise}
+              examples={unit.booklet.examples}
+              params={unit.params}
+            />
           </Card>
         ) : null}
 

@@ -435,7 +435,7 @@ Mit Mikrofon. Alle Übungen werden in deinen Stimmumfang transponiert.
 | 6 | 4 | EQ: Absenkungen | abgesenktes Band erkennen | `eng.eq` | 11 |
 | 7 | 4 | Hall | wenig oder viel, kurz oder lang | `eng.reverb` | 11 |
 | 8 | 4 | Kompression | komprimiert oder nicht (lautheitsangeglichen) | `eng.compression` | 11 |
-| 9 | 5 | Terzbänder | feinere EQ-Bänder | `eng.eq` | 11 |
+| 9 | 5 | Terzbänder | feinere EQ-Bänder (Anhebungen, je sechs benachbarte zur Wahl) | `eng.eq` | 11 |
 | 10 | 5 | Verzerrung und Mix | Verzerrung und alles gemischt | `eng.distortion` | 11 |
 
 ### 3.15 Prüfungsvorbereitung

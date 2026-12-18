@@ -507,6 +507,8 @@ test.describe('Neue Kurse', () => {
       'Rhythmus',
       'Melodiediktat',
       'Singen',
+      'Mehrstimmiges Hören',
+      'Tontechnisches Hören',
     ]) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }

@@ -88,11 +88,13 @@ export default defineConfig([
               message: 'Übungslogik darf UI, State und Datenbank nicht importieren.',
             },
             {
-              // Erlaubt: Abspielpläne, Klangfarben und die reine Auswertung gesungener Töne.
+              // Erlaubt: Abspielpläne, Klangfarben, Effekte als Daten (Tontechnik) und die reine
+              // Auswertung gesungener Töne.
               group: [
                 '@/audio/*',
                 '!@/audio/plan',
                 '!@/audio/types',
+                '!@/audio/effects',
                 '!@/audio/pitch',
                 '@/audio/pitch/*',
                 '!@/audio/pitch/analysis',

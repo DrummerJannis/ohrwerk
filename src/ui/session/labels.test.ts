@@ -29,6 +29,13 @@ import { polyCount } from '@/exercises/poly/count';
 import { polyMiddleVoice } from '@/exercises/poly/middle-voice';
 import { polyMotion } from '@/exercises/poly/motion';
 import { polyWhichVoice } from '@/exercises/poly/which-voice';
+import { engCompression } from '@/exercises/eng/compression';
+import { engDistortion } from '@/exercises/eng/distortion';
+import { engEq } from '@/exercises/eng/eq';
+import { engLevel } from '@/exercises/eng/level';
+import { engPan } from '@/exercises/eng/pan';
+import { engReverb } from '@/exercises/eng/reverb';
+import { formatHz } from './labels-eng';
 import {
   chordSymbol,
   intervalLabel,
@@ -454,6 +461,80 @@ describe('Beschriftungen mehrstimmiges Hören', () => {
     );
     expect(roman.solution('poly.middleVoice', polyMiddleVoice.example('middle:down'))).toBe(
       'Hinunter: e¹ → d¹',
+    );
+  });
+});
+
+describe('Beschriftungen tontechnisches Hören', () => {
+  const all = [engLevel, engPan, engEq, engReverb, engCompression, engDistortion];
+
+  it('benennt alle Karten, Antworten, Fragen und Lösungen', () => {
+    for (const logic of all) {
+      for (const item of logic.allItems()) {
+        expect(roman.item(item), item).not.toBe(item);
+        const q = logic.example(item);
+        expect(roman.prompt(logic.id, q)).not.toBe('');
+        expect(roman.solution(logic.id, q)).not.toBe('');
+        const config = { items: [item], voices: ['piano'] as const, register: 'normal' as const };
+        for (const choice of logic.choices(config, q)) {
+          expect(roman.choice(logic.id, choice, q), choice).not.toBe(choice);
+        }
+      }
+    }
+  });
+
+  it('Frequenzen lesbar', () => {
+    expect(formatHz(63)).toBe('63 Hz');
+    expect(formatHz(1000)).toBe('1 kHz');
+    expect(formatHz(1250)).toBe('1,25 kHz');
+    expect(formatHz(12500)).toBe('12,5 kHz');
+  });
+
+  it('Karten, Antworten und Lösungen', () => {
+    expect(roman.item('eq:oct:1000:up')).toBe('Oktavband 1 kHz angehoben');
+    expect(roman.item('eq:third:315:down')).toBe('Terzband 315 Hz abgesenkt');
+    expect(roman.choice('eng.eq', 'eq:third:1250:up')).toBe('1,25 kHz');
+    expect(roman.solution('eng.eq', engEq.example('eq:oct:4000:down'))).toBe(
+      'B: Oktavband 4 kHz um 12 dB abgesenkt',
+    );
+    expect(roman.prompt('eng.eq', engEq.example('eq:oct:4000:down'))).toBe(
+      'Welches Band ist auf B abgesenkt?',
+    );
+
+    expect(roman.item('level:2')).toBe('2 dB Pegelunterschied');
+    expect(roman.choice('eng.level', 'quieter')).toBe('Leiser');
+    expect(roman.solution('eng.level', engLevel.example('level:3'))).toBe(
+      'B ist 3 dB lauter als A',
+    );
+    expect(roman.answer('eng.level', engLevel.example('level:3'), 'quieter')).toBe('Leiser');
+
+    expect(roman.item('pan:hl')).toBe('B steht halb links');
+    expect(roman.choice('eng.pan', 'pan:hr')).toBe('Halb rechts');
+    expect(roman.solution('eng.pan', engPan.example('pan:c'))).toBe('B steht in der Mitte');
+
+    expect(roman.item('reverb:length')).toBe('Kurzer oder langer Hall');
+    expect(roman.choice('eng.reverb', 'a')).toBe('A');
+    expect(roman.solution('eng.reverb', engReverb.example('reverb:amount'))).toBe(
+      'Mehr Hall auf B (45 % gegen 12 %)',
+    );
+    expect(roman.solution('eng.reverb', engReverb.example('reverb:length'))).toBe(
+      'Längerer Hall auf B (3,2 s gegen 0,7 s)',
+    );
+
+    expect(roman.solution('eng.compression', engCompression.example('comp:medium'))).toBe(
+      'B ist komprimiert (4:1 ab -28 dB)',
+    );
+    expect(roman.item('dist:light')).toBe('Leichte Verzerrung');
+    expect(roman.item('fx:reverb')).toBe('Effekt erkennen: Hall');
+    expect(roman.choice('eng.distortion', 'fx:compression')).toBe('Kompression');
+    expect(roman.solution('eng.distortion', engDistortion.example('fx:eq'))).toBe(
+      'Auf B: EQ, 1 kHz um 10 dB angehoben',
+    );
+    expect(roman.solution('eng.distortion', engDistortion.example('fx:pan'))).toBe(
+      'Auf B: Panorama, rechts',
+    );
+    expect(roman.prompt('eng.distortion', engDistortion.example('fx:level'))).toBe(
+      'Was wurde auf B verändert? A ist unbearbeitet.',
     );
   });
 });

@@ -52,6 +52,12 @@ import { polyCount } from './poly/count';
 import { polyMiddleVoice } from './poly/middle-voice';
 import { polyMotion } from './poly/motion';
 import { polyWhichVoice } from './poly/which-voice';
+import { engCompression } from './eng/compression';
+import { engDistortion } from './eng/distortion';
+import { engEq } from './eng/eq';
+import { engLevel } from './eng/level';
+import { engPan } from './eng/pan';
+import { engReverb } from './eng/reverb';
 
 /** Alle fertigen Übungstypen. Kurse zeigen nur Einheiten, deren Übung hier steht (D-016). */
 const EXERCISES: readonly AnyExercise[] = [
@@ -112,6 +118,12 @@ const EXERCISES: readonly AnyExercise[] = [
   polyMotion,
   polyWhichVoice,
   polyMiddleVoice,
+  engLevel,
+  engPan,
+  engEq,
+  engReverb,
+  engCompression,
+  engDistortion,
 ];
 
 const BY_ID = new Map(EXERCISES.map((e) => [e.id, e]));
