@@ -682,7 +682,7 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 - [x] Prüfungsmodus (Profile Klassik und Jazz/Pop, Wiederholungslimit, Zeitlimit, Note am Ende) (D-111, D-113)
 - [x] Kurs „Prüfungsvorbereitung“ (10 Einheiten) (D-112)
 - [x] Einstufungstest über alle Kurse (setzt Startpunkte in jedem Kurs) (D-114)
-- [ ] Eigene Übungen erstellen, speichern, starten
+- [x] Eigene Übungen erstellen, speichern, starten (D-115)
 - [ ] Alle Kurse gegenlesen: Reihenfolge, Schwierigkeit, Zeitziele, Lernhefte
 - [ ] Dashboard: Übungszeit, Streak, Kursfortschritt, Genauigkeit je Kurs, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine
 - [ ] Export/Import vollständig (ersetzen/zusammenführen, Validierung, Migration), CSV-Export

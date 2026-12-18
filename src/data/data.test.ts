@@ -15,7 +15,10 @@ import { db, DB_NAME, TABLES } from './db';
 import {
   addMeasurement,
   addMnemonic,
+  deleteCustomExercise,
   deleteMnemonic,
+  markCustomExerciseUsed,
+  saveCustomExercise,
   markGold,
   recordDailyTraining,
   setCardPaused,
@@ -142,6 +145,39 @@ describe('Datenbank', () => {
     expect(await restoreMnemonicSeeds(NOW)).toBe(1);
     expect(await restoreMnemonicSeeds(NOW)).toBe(0);
     expect(await db.mnemonics.count()).toBe(MNEMONIC_SEEDS.length + 1);
+  });
+
+  it('legt eigene Übungen an, ändert, markiert und löscht sie', async () => {
+    const input = {
+      name: '  Mein Mix ',
+      units: ['intervals.oktave-quinte'],
+      excluded: ['int:r8:down'],
+      parts: [{ exercise: 'interval.identify', items: ['int:r5:up'] }],
+      questions: 20,
+      maxReplays: null,
+      retryWrong: true,
+      voices: ['piano' as const],
+      register: 'normal' as const,
+    };
+    const id = await saveCustomExercise(input, null, NOW);
+    expect(await db.customExercises.get(id)).toMatchObject({
+      name: 'Mein Mix',
+      createdAt: NOW,
+      updatedAt: NOW,
+      lastUsedAt: null,
+    });
+    await saveCustomExercise({ ...input, name: 'Neu', questions: 10 }, id, NOW + 5);
+    expect(await db.customExercises.get(id)).toMatchObject({
+      name: 'Neu',
+      questions: 10,
+      createdAt: NOW,
+      updatedAt: NOW + 5,
+    });
+    await markCustomExerciseUsed(id, NOW + 9);
+    expect((await db.customExercises.get(id))?.lastUsedAt).toBe(NOW + 9);
+    await deleteCustomExercise(id);
+    await expect(saveCustomExercise(input, id, NOW)).rejects.toThrow('gibt es nicht mehr');
+    expect(await db.customExercises.count()).toBe(0);
   });
 });
 

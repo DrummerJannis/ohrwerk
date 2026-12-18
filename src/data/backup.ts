@@ -96,7 +96,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 /** Listen, die eine Zeile zusätzlich braucht (Teile einer Prüfung oder eigenen Übung). */
 const REQUIRED_LISTS: Partial<Record<TableName, readonly string[]>> = {
   exams: ['parts'],
-  customExercises: ['parts', 'voices'],
+  customExercises: ['parts', 'voices', 'units', 'excluded'],
 };
 
 function validRow(table: TableName, row: unknown): row is Record<string, unknown> {

@@ -6,6 +6,7 @@ import {
   db,
   seedMnemonics,
   type AttemptRecord,
+  type CustomExerciseRecord,
   type MeasurementKind,
   type MeasurementRecord,
   type DailyRecord,
@@ -188,6 +189,43 @@ export async function recordExam(input: ExamInput): Promise<number> {
     if (id === undefined) throw new Error('Prüfung konnte nicht gespeichert werden');
     return id;
   });
+}
+
+// ── Eigene Übungen ───────────────────────────────────────────────────────────
+
+export type CustomExerciseInput = Omit<
+  CustomExerciseRecord,
+  'id' | 'createdAt' | 'updatedAt' | 'lastUsedAt'
+>;
+
+/** Legt eine eigene Übung an (ohne `id`) oder ändert eine vorhandene. */
+export async function saveCustomExercise(
+  input: CustomExerciseInput,
+  id: number | null,
+  now = Date.now(),
+): Promise<number> {
+  const record = { ...input, name: input.name.trim() };
+  if (id !== null) {
+    const changed = await db.customExercises.update(id, { ...record, updatedAt: now });
+    if (changed === 0) throw new Error('Eigene Übung gibt es nicht mehr');
+    return id;
+  }
+  const created = await db.customExercises.add({
+    ...record,
+    createdAt: now,
+    updatedAt: now,
+    lastUsedAt: null,
+  });
+  if (created === undefined) throw new Error('Eigene Übung konnte nicht gespeichert werden');
+  return created;
+}
+
+export async function markCustomExerciseUsed(id: number, now = Date.now()): Promise<void> {
+  await db.customExercises.update(id, { lastUsedAt: now });
+}
+
+export async function deleteCustomExercise(id: number): Promise<void> {
+  await db.customExercises.delete(id);
 }
 
 // ── Eselsbrücken ─────────────────────────────────────────────────────────────

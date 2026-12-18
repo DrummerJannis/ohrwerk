@@ -77,6 +77,19 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/eigene/:id',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/CustomEditorPage')).CustomEditorPage,
+            }),
+          },
+          {
+            path: 'ueben/eigene/:id/start',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/practice/CustomSessionPage')).CustomSessionPage,
+            }),
+          },
+          {
             path: 'ueben/kontrast',
             handle: { focus: true } satisfies RouteHandle,
             lazy: async () => ({

@@ -7,6 +7,7 @@ import { createSession, type SessionSpec } from '@/exercises/runner/session';
 import { EXAM_CONDITIONS, EXAM_UNIT_PASS, TRIAL_CONDITIONS } from '@/learning/exam';
 import { buildLessons, INTRO_GROUP, LARGE_UNIT, MILESTONE_ID } from '@/learning/courses/lessons';
 import { placementSteps } from '@/learning/courses/placement';
+import { customParts, customSessionSpec, customUnits } from '@/learning/custom';
 import { placementSessionSpec } from '@/learning/courses/session-spec';
 import type { LessonSpec } from '@/learning/courses/types';
 import { answerModeOf } from '@/exercises/types';
@@ -107,6 +108,33 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
           `${unit.slug} → ${ref.unit}`,
         ).toBe(true);
       }
+    }
+  });
+
+  it('Eigene Übung aus allen Einheiten liefert lösbare Fragen', () => {
+    const chosen = customUnits(course, units);
+    const parts = customParts(chosen);
+    if (course.id === EXAM_PREP_ID) {
+      expect(parts).toEqual([]);
+      return;
+    }
+    expect(parts.length).toBeGreaterThan(0);
+    const spec = customSessionSpec(
+      {
+        parts,
+        questions: 50,
+        maxReplays: null,
+        retryWrong: true,
+        voices: ['piano', 'epiano'],
+        register: 'wide',
+      },
+      123,
+    );
+    const session = createSession(spec, exerciseLogic);
+    expect(session.slots).toHaveLength(50);
+    for (const slot of session.slots) {
+      const logic = exerciseLogic(slot.exercise);
+      expect(logic.evaluate(slot.q, logic.solution(slot.q)).correct).toBe(true);
     }
   });
 

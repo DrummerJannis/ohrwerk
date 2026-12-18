@@ -23,7 +23,7 @@ export interface JumpTestSpec {
 }
 
 /** Parameter einer Einheit für Tests: die der letzten Lektion (Meilenstein). */
-function unitParams(unit: UnitDef): Readonly<Record<string, ParamValue>> | undefined {
+export function unitParams(unit: UnitDef): Readonly<Record<string, ParamValue>> | undefined {
   return unit.stages?.at(-1)?.params ?? unit.params;
 }
 

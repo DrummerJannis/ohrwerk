@@ -141,6 +141,10 @@ export interface CustomExerciseRecord {
   createdAt: number;
   updatedAt: number;
   lastUsedAt: number | null;
+  /** Gewählte Einheiten (`${kurs}.${slug}`) und abgewählte Karten, zum Bearbeiten. */
+  units: string[];
+  excluded: ItemKey[];
+  /** Fertige Teile zum Starten (bleiben gültig, auch wenn sich Kurse ändern). */
   parts: CustomPart[];
   questions: number;
   /** Höchstzahl „Nochmal“ je Frage; null = unbegrenzt. */
