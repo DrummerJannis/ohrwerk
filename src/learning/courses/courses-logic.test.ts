@@ -16,7 +16,7 @@ import {
   firstUnitOfSection,
   type LessonRef,
 } from './progress';
-import { recommend, type CourseSnapshot } from './recommend';
+import { recommend, whyNoRecommendation, type CourseSnapshot } from './recommend';
 import type { CourseDef, ExerciseInfo, UnitDef, UnitProgressData } from './types';
 
 /** Ähnlichkeit für Tests: gleiche erste Buchstaben = ähnlich. */
@@ -392,5 +392,23 @@ describe('Weiter lernen', () => {
 
   it('empfiehlt nie Zusatzkurse', () => {
     expect(recommend([snapshot('zusatz', 1, 100, false)])).toBeNull();
+  });
+
+  it('sagt ehrlich, warum nichts vorgeschlagen wird', () => {
+    const finished = (core: boolean) => {
+      const course: CourseDef = { ...COURSE, core };
+      return courseState(course, UNITS, progressMap(...UNITS.map((u) => done(u.slug))), lessonsOf);
+    };
+    expect(finished(true).current).toBeNull();
+    // Alles fertig.
+    expect(whyNoRecommendation([finished(true), finished(false)])).toEqual({ kind: 'allDone' });
+    // Kernkurse fertig, ein Zusatzkurs offen: nicht „alles geschafft“ melden.
+    expect(whyNoRecommendation([finished(true), snapshot('zusatz', 1, null, false).state])).toEqual(
+      { kind: 'coreDone', extras: ['zusatz'] },
+    );
+    // Ein Kernkurs ist offen, aber gesperrt (recommend gibt null).
+    expect(whyNoRecommendation([finished(true), snapshot('kern', 1, null).state])).toEqual({
+      kind: 'blocked',
+    });
   });
 });

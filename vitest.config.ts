@@ -2,6 +2,10 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { configDefaults, defineConfig } from 'vitest/config';
 
+// Datumslogik (Streak, Tagesziel, Wochen) läuft in deutscher Zeit, mit Sommerzeit-Umstellung.
+// Wer eine andere Zone prüfen will, setzt TZ selbst (z. B. TZ=Pacific/Auckland npm test).
+process.env.TZ ??= 'Europe/Berlin';
+
 export default defineConfig({
   plugins: [react()],
   define: {

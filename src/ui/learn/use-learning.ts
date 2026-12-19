@@ -4,7 +4,8 @@ import { db, type DailyRecord, type LessonResultRecord } from '@/data/db';
 import { courseState, type CourseState, type ProgressMap } from '@/learning/courses/progress';
 import { recommend, type Recommendation } from '@/learning/courses/recommend';
 import type { CourseDef, UnitProgressData } from '@/learning/courses/types';
-import { computeStreak, dayKey, lastWeek, type Streak, type WeekDay } from '@/learning/streak';
+import { computeStreak, lastWeek, type Streak, type WeekDay } from '@/learning/streak';
+import { useDayKey } from '@/ui/hooks/useDayKey';
 import { availableUnits, courseById, unitLessons, visibleCourses } from './catalog';
 
 /** Fortschritt aller Einheiten (live aus der Datenbank); undefined, solange er lädt. */
@@ -78,9 +79,10 @@ export interface TodayInfo {
 /** Heutige Statistik und Streak (Tage mit mindestens einer Lektion). */
 export function useToday(): TodayInfo | undefined {
   const days = useLiveQuery(() => db.daily.toArray(), []);
+  // Neu rechnen, sobald ein neuer Tag beginnt – auch wenn die App über Nacht offen blieb.
+  const key = useDayKey();
   return useMemo(() => {
     if (!days) return undefined;
-    const key = dayKey(new Date());
     const today = days.find((d) => d.day === key) ?? {
       day: key,
       seconds: 0,
@@ -90,7 +92,7 @@ export function useToday(): TodayInfo | undefined {
     };
     const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
     return { today, streak: computeStreak(active, key), week: lastWeek(active, key) };
-  }, [days]);
+  }, [days, key]);
 }
 
 export function useRecentLessons(limit: number): LessonResultRecord[] | undefined {

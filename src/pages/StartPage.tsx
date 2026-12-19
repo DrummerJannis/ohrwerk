@@ -22,10 +22,13 @@ import { Link } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
 import { db } from '@/data/db';
 import { isDue } from '@/learning/srs/srs';
+import type { CourseState } from '@/learning/courses/progress';
+import { whyNoRecommendation } from '@/learning/courses/recommend';
 import { goalProgress, weekdayOf, type WeekDay } from '@/learning/streak';
 import { useSettings } from '@/state/settings-store';
 import { buttonClasses, Notice, ProgressBar, VisuallyHidden } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
@@ -53,17 +56,39 @@ const QUICK_LINKS: { to: string; label: StringKey; icon: LucideIcon }[] = [
   { to: '/sound-check', label: 'start.soundCheckLink', icon: AudioLines },
 ];
 
-function ContinueCard() {
-  const data = useRecommendation();
-  if (!data) return <div className="min-h-48" aria-hidden="true" />;
-  const rec = data.recommendation;
-  if (!rec) {
+/** Keine Lektion vorzuschlagen: sagen, warum, und wohin es weitergeht. */
+function NothingNext({ states }: { states: readonly CourseState[] }) {
+  const why = whyNoRecommendation(states);
+  if (why.kind === 'allDone') {
     return (
       <Notice tone="success" className="mb-6">
         {t('start.allDone')}
       </Notice>
     );
   }
+  const text =
+    why.kind === 'coreDone'
+      ? t('start.coreDone', {
+          courses: new Intl.ListFormat('de', { type: 'conjunction' }).format(
+            why.extras.map((id) => courseById(id)?.title ?? id),
+          ),
+        })
+      : t('start.blockedNext');
+  return (
+    <Notice tone={why.kind === 'coreDone' ? 'success' : 'info'} className="mb-6">
+      <p>{text}</p>
+      <Link to="/lernen" className="mt-2 inline-block font-medium text-accent hover:underline">
+        {t('start.toCourses')}
+      </Link>
+    </Notice>
+  );
+}
+
+function ContinueCard() {
+  const data = useRecommendation();
+  if (!data) return <div className="min-h-48" aria-hidden="true" />;
+  const rec = data.recommendation;
+  if (!rec) return <NothingNext states={data.states} />;
   const course = courseById(rec.courseId);
   const unit = course ? availableUnits(course)[rec.unitIndex] : undefined;
   const lesson = course
@@ -124,12 +149,14 @@ function ContinueCard() {
 
 function TrainingCard() {
   const minutes = useSettings((s) => s.dailyMinutes);
+  // Am neuen Tag (auch nach einer Nacht im Hintergrund) neu zählen, was fällig ist.
+  const day = useDayKey();
   const stats = useLiveQuery(async () => {
     const now = Date.now();
     const cards = await db.cards.toArray();
     const active = cards.filter((c) => !c.paused);
     return { total: active.length, due: active.filter((c) => isDue(c, now)).length };
-  }, []);
+  }, [day]);
   if (!stats) return <div className="mb-6 min-h-32" aria-hidden="true" />;
   if (stats.total === 0) return null;
   return (

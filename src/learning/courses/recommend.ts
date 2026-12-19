@@ -57,3 +57,18 @@ export function recommend(snapshots: readonly CourseSnapshot[]): Recommendation 
   if (catchUp) return toRecommendation(catchUp, 'catchUp');
   return toRecommendation(base, 'continue');
 }
+
+/** Warum „Weiter lernen“ nichts vorschlägt – damit die Startseite das Richtige sagt. */
+export type NoRecommendation =
+  /** Alle Kurse fertig, auch die Zusatzkurse. */
+  | { kind: 'allDone' }
+  /** Alle Kernkurse fertig; diese Zusatzkurse sind noch offen. */
+  | { kind: 'coreDone'; extras: CourseId[] }
+  /** Kernkurse offen, aber ihre nächste Einheit braucht erst etwas aus einem anderen Kurs. */
+  | { kind: 'blocked' };
+
+export function whyNoRecommendation(states: readonly CourseState[]): NoRecommendation {
+  if (states.some((s) => s.course.core && s.current !== null)) return { kind: 'blocked' };
+  const extras = states.filter((s) => !s.course.core && s.current !== null).map((s) => s.course.id);
+  return extras.length > 0 ? { kind: 'coreDone', extras } : { kind: 'allDone' };
+}

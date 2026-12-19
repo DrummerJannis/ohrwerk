@@ -58,7 +58,13 @@ export const de = {
     continueUnit: 'Einheit {number} · {title}',
     continueLesson: 'Lektion: {title}',
     startLesson: 'Lektion starten',
-    allDone: 'Alle verfügbaren Lektionen sind geschafft. Wiederhole Einheiten oder übe frei.',
+    allDone:
+      'Alle Kurse sind geschafft – großartig! Hol dir Gold in einzelnen Einheiten, wiederhole im Tagestraining oder übe frei.',
+    coreDone:
+      'Alle Kernkurse sind geschafft – großartig! Wenn du magst, geht es in den Zusatzkursen weiter: {courses}.',
+    blockedNext:
+      'Die nächsten Einheiten brauchen erst etwas aus einem anderen Kurs. In der Kursübersicht siehst du, was fehlt.',
+    toCourses: 'Zu den Kursen',
     goalTitle: 'Tagesziel',
     goalValue: '{done} von {goal} Lektionen',
     goalReached: 'Tagesziel erreicht. Stark!',

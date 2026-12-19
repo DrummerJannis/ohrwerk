@@ -713,3 +713,21 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
 
 - Die bisherigen E2E-Tests klicken Tasten an. Playwright scrollt sie dabei vorher in den Blick, deshalb fiel der Fehler dort nicht auf.
 - Nur wer jede Lektion wirklich einmal spielt, findet Fehler, die von Zufall und Bildschirmbreite abhängen.
+
+### D-124 · 19.12.2026 · Prüfrunde 3: neuer Tag bei offener App, ehrliche Meldung ohne Vorschlag
+
+**Entscheidung:**
+
+- **Neuer Tag bei offener App:** Eine App auf dem Home-Bildschirm bleibt oft über Nacht im Speicher. Bisher zeigte die Startseite am nächsten Morgen noch den Vortag als „heute“: Tagesziel erreicht, falscher Tag in der Wochenleiste, alte Zahl fälliger Karten.
+  - Jetzt liefert `useDayKey` den heutigen Tag. Er wechselt um Mitternacht und immer, wenn die App wieder in den Vordergrund kommt (`visibilitychange`, `focus`). Tageskarten, Streak und Tagestraining rechnen dann neu.
+  - Ein E2E-Test lässt die Uhr im Browser über Nacht vorlaufen (`page.clock`).
+- **„Weiter lernen“ ohne Vorschlag:** Zusatzkurse werden weiter nie empfohlen (KURSE.md 1.3). Die Meldung sagt jetzt aber, was stimmt:
+  - Alle Kurse fertig: „Alle Kurse sind geschafft – großartig! …“
+  - Nur die Kernkurse fertig: Die offenen Zusatzkurse werden genannt, mit Link zu den Kursen. Vorher stand dort „Alle verfügbaren Lektionen sind geschafft“, obwohl noch drei Kurse offen waren.
+  - Kernkurse offen, aber ihre nächste Einheit braucht erst etwas aus einem anderen Kurs: ein Hinweis auf die Kursübersicht.
+- **Unit-Tests in deutscher Zeit:** Vitest läuft mit `TZ=Europe/Berlin` (über eine gesetzte TZ-Variable änderbar). So prüfen die Tests Sommerzeit und Mitternacht so, wie sie beim Lernen vorkommen. Die ganze Suite lief zusätzlich in Auckland und Los Angeles fehlerfrei.
+
+**Begründung:**
+
+- Beide Fehler fallen nur in bestimmten Lagen auf: am Morgen nach einer offenen Nacht, oder nach Monaten, wenn alle Kernkurse fertig sind. Gerade dann soll die App nichts Falsches sagen, denn Lob für nicht Geschafftes oder ein falsches „alles fertig“ untergräbt das Vertrauen in den Fortschritt.
+- Die neuen E2E-Tests schlagen gegen den alten Stand fehl und laufen mit der Korrektur durch.

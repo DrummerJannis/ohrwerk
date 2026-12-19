@@ -11,7 +11,7 @@ import { skipHearing, submitCurrent, unlockAudio } from '../helpers';
  * werden gesammelt.
  *
  * Umgebungsvariablen:
- * - DEEP_COURSE: nur dieser Kurs
+ * - DEEP_COURSE: nur diese Kurse (Komma-Liste, z. B. 'rhythm,melody')
  * - DEEP_UNIT: nur diese Einheit
  * - DEEP_LESSONS: 'first', 'last', 'all' oder 'ends' (Standard)
  * - DEEP_SHARDS: Kurse in so viele Teile aufteilen (Standard 1)
@@ -167,7 +167,8 @@ function pickLessons(all: string[]): string[] {
   return [...new Set([...first, ...last])];
 }
 
-const jobs = COURSES.filter((c) => !env.DEEP_COURSE || c === env.DEEP_COURSE).flatMap((courseId) =>
+const ONLY = env.DEEP_COURSE ? env.DEEP_COURSE.split(',').map((c) => c.trim()) : null;
+const jobs = COURSES.filter((c) => !ONLY || ONLY.includes(c)).flatMap((courseId) =>
   Array.from({ length: SHARDS }, (_, shard) => ({ courseId, shard })),
 );
 
