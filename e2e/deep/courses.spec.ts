@@ -1,14 +1,16 @@
 import { writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, test } from '@playwright/test';
-import { skipHearing, submitCurrent, unlockAudio } from '../helpers';
+import { midiOf, skipHearing, submitCurrent, unlockAudio, writeDictation } from '../helpers';
 
 /**
  * Tiefenprüfung (nicht in der CI, dauert lange): Jede Einheit jedes Kurses wird freigeschaltet.
- * Für jede Einheit werden das Lernheft und die erste und letzte Lektion geprüft. Jede Lektion wird
- * ganz richtig beantwortet und muss am Ende bestehen. Konsolenfehler, verdächtige Texte
- * („undefined“, „NaN“, offene Platzhalter) und auf dem Handy Tasten außerhalb des Bildschirms
- * werden gesammelt.
+ * Für jede Einheit werden das Lernheft und Lektionen geprüft (Standard: erste und letzte). Jede
+ * Lektion wird richtig beantwortet und muss am Ende bestehen. Mit DEEP_MODE=wrong-first ist die
+ * erste Antwort absichtlich falsch: Dann wird die Rückmeldung geprüft, und die Lektion muss sauber
+ * zu Ende gehen. In beiden Fällen muss das Ergebnis zu seinen Kriterien passen („Bestanden“ genau
+ * dann, wenn Ergebnis und Zeitziel erfüllt sind). Konsolenfehler, verdächtige Texte („undefined“,
+ * „NaN“, offene Platzhalter) und auf dem Handy Tasten außerhalb des Bildschirms werden gesammelt.
  *
  * Umgebungsvariablen:
  * - DEEP_COURSE: nur diese Kurse (Komma-Liste, z. B. 'rhythm,melody')
@@ -16,6 +18,7 @@ import { skipHearing, submitCurrent, unlockAudio } from '../helpers';
  * - DEEP_LESSONS: 'first', 'last', 'all' oder 'ends' (Standard)
  * - DEEP_SHARDS: Kurse in so viele Teile aufteilen (Standard 1)
  * - DEEP_WAIT: Pause vor jeder Antwort in ms (Standard 600, wie ein Mensch)
+ * - DEEP_MODE: 'right' (Standard) oder 'wrong-first' (erste Antwort jeder Lektion falsch)
  * - DEEP_REPORT: Ordner für JSON-Berichte
  */
 
@@ -43,6 +46,7 @@ const env = process.env;
 const SHARDS = Math.max(1, Number(env.DEEP_SHARDS ?? '1'));
 const WAIT = Number(env.DEEP_WAIT ?? '600');
 const LESSONS = env.DEEP_LESSONS ?? 'ends';
+const WRONG_FIRST = env.DEEP_MODE === 'wrong-first';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -111,15 +115,152 @@ async function checkPhoneLayout(page: Page, issues: string[], where: string) {
   }
 }
 
-/** Spielt eine Lektion nur mit richtigen Antworten durch; gibt die Zahl der Fragen zurück. */
+/** Ein Ton daneben, der nicht in `avoid` liegt und auf der Klaviatur existiert. */
+async function neighbour(
+  page: Page,
+  midi: number,
+  avoid: readonly number[],
+): Promise<number | null> {
+  for (const step of [1, -1, 2, -2, 3, -3]) {
+    const candidate = midi + step;
+    if (avoid.includes(candidate)) continue;
+    if ((await page.locator(`[data-midi="${String(candidate)}"]`).count()) > 0) return candidate;
+  }
+  return null;
+}
+
+const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
+
+/** Notenname eine Stammtonstufe höher oder tiefer, sofern die Taste auf der Klaviatur liegt. */
+async function stepAside(page: Page, name: string): Promise<string | null> {
+  const match = /^([A-G])(bb|b|##|#)?(-?\d+)$/.exec(name);
+  if (!match) return null;
+  const [, letter = 'C', accidental = '', octave = '4'] = match;
+  const index = LETTERS.indexOf(letter);
+  for (const step of [1, -1]) {
+    const next = index + step;
+    const shift = next > 6 ? 1 : next < 0 ? -1 : 0;
+    const candidate = `${LETTERS[(next + 7) % 7] ?? 'C'}${accidental}${String(Number(octave) + shift)}`;
+    const count = await page.locator(`[data-midi="${String(midiOf(candidate))}"]`).count();
+    if (count > 0) return candidate;
+  }
+  return null;
+}
+
+/**
+ * Gibt eine sicher falsche Antwort ab, passend zur Antwortart. Gibt false zurück, wenn es für
+ * diese Art keinen einfachen falschen Weg gibt (Diktat, Singen, Tappen): Dann bleibt es richtig.
+ */
+async function submitWrong(page: Page, solution: unknown): Promise<boolean> {
+  const check = page.getByRole('button', { name: 'Prüfen' });
+  const key = (midi: number) => page.locator(`[data-midi="${String(midi)}"]`).first();
+  const isMidiList = (v: unknown): v is number[] =>
+    Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'number');
+
+  if (typeof solution === 'number') {
+    const wrong = await neighbour(page, solution, [solution]);
+    if (wrong === null) return false;
+    await key(wrong).click();
+    await check.click();
+    return true;
+  }
+  if (isMidiList(solution)) {
+    // Akkord greifen: der letzte Ton liegt daneben.
+    const wrong = await neighbour(page, solution.at(-1) ?? 60, solution);
+    if (wrong === null) return false;
+    for (const midi of [...solution.slice(0, -1), wrong]) await key(midi).click();
+    await check.click();
+    return true;
+  }
+  if (Array.isArray(solution) && solution.length > 0 && solution.every(isMidiList)) {
+    // Akkordfolge: im ersten Akkord liegt ein Ton daneben.
+    const chords = solution;
+    for (const [i, chord] of chords.entries()) {
+      let tones = chord;
+      if (i === 0) {
+        const wrong = await neighbour(page, chord.at(-1) ?? 60, chord);
+        if (wrong === null) return false;
+        tones = [...chord.slice(0, -1), wrong];
+      }
+      for (const midi of tones) await key(midi).click();
+      await page.getByRole('button', { name: 'Akkord übernehmen' }).click();
+    }
+    await check.click();
+    return true;
+  }
+  if (
+    typeof solution === 'object' &&
+    solution !== null &&
+    'melody' in solution &&
+    'bass' in solution
+  ) {
+    // Zwei Hände: der erste Grundton liegt einen Ganzton daneben (andere Tonklasse).
+    const { melody, bass } = solution as { melody: number[]; bass: number[] };
+    for (const midi of melody) {
+      await page.locator(`section[data-hand="right"] [data-midi="${String(midi)}"]`).click();
+    }
+    for (const [i, midi] of bass.entries()) {
+      const pick = i === 0 ? midi + 2 : midi;
+      const target = page.locator(`section[data-hand="left"] [data-midi="${String(pick)}"]`);
+      if ((await target.count()) === 0) return false;
+      await target.click();
+    }
+    await check.click();
+    return true;
+  }
+  const wrongChoice = page.locator('button[data-value]:not([data-correct])').first();
+  if (Array.isArray(solution)) {
+    // Folge benennen: das erste Glied falsch, der Rest richtig.
+    if ((await wrongChoice.count()) === 0) return false;
+    await wrongChoice.click();
+    for (let left = solution.length - 1; left > 0; left--) {
+      await page.locator('[data-correct="true"]').first().click();
+    }
+    await check.click();
+    return true;
+  }
+  if (typeof solution === 'object' && solution !== null && 'voices' in solution) {
+    // Diktat: der erste Ton eine Stufe daneben (im reinen Rhythmusdiktat bleibt es richtig).
+    const mode = await page.locator('[data-notation-mode]').getAttribute('data-notation-mode');
+    if (mode === 'rhythm') return false;
+    const dictation = structuredClone(solution) as Parameters<typeof writeDictation>[1];
+    const first = dictation.voices[0]?.find((event) => event.pitch !== null);
+    if (!first?.pitch) return false;
+    const moved = await stepAside(page, first.pitch);
+    if (!moved) return false;
+    first.pitch = moved;
+    await writeDictation(page, dictation);
+    await check.click();
+    return true;
+  }
+  if (typeof solution === 'object' && solution !== null) return false; // Singen, Tappen
+  if ((await wrongChoice.count()) === 0) return false;
+  await wrongChoice.click();
+  return true;
+}
+
+/** Passt „Bestanden“ zu den angezeigten Kriterien? Gibt eine Beschreibung des Widerspruchs zurück. */
+function inconsistentResult(heading: string, text: string): string | null {
+  const score = /Ergebnis (\d+) % \(nötig: (\d+) %\)/.exec(text);
+  if (!score) return null; // ohne Bewertung (z. B. freies Üben)
+  const tempo = /Im Zeitziel: (\d+) von (\d+) \(nötig: (\d+)\)/.exec(text);
+  const scoreOk = Number(score[1]) >= Number(score[2]);
+  const tempoOk = tempo ? Number(tempo[1]) >= Number(tempo[3]) : true;
+  const passed = /^(Bestanden|Geschafft)/.test(heading);
+  if (passed === (scoreOk && tempoOk)) return null;
+  return `„${heading}“, aber ${score[0]}${tempo ? `, ${tempo[0]}` : ''}`;
+}
+
+/** Spielt eine Lektion durch (mit WRONG_FIRST die erste Antwort falsch); gibt die Zahl der Fragen zurück. */
 async function playLesson(
   page: Page,
   issues: string[],
   where: string,
   phone: boolean,
-): Promise<number> {
+): Promise<{ asked: number; wrong: number; graded: boolean }> {
   const question = page.locator('[data-solution]');
   let asked = 0;
+  let wrongAnswers = 0;
   const right = page.getByRole('heading', { level: 2, name: 'Richtig' });
   const wrong = page.getByRole('heading', { level: 2, name: 'Leider falsch' });
   for (let i = 0; i < 60; i++) {
@@ -131,7 +272,10 @@ async function playLesson(
     const raw = (await question.getAttribute('data-solution')) ?? 'null';
     const solution = JSON.parse(raw) as unknown;
     const isTap = typeof solution === 'object' && solution !== null && 'taps' in solution;
-    if (isTap) {
+    const wrongOnPurpose = WRONG_FIRST && asked === 1 && (await submitWrong(page, solution));
+    if (wrongOnPurpose) {
+      wrongAnswers++;
+    } else if (isTap) {
       const exact = page.getByRole('button', { name: 'Genau tappen (Testmodus)' });
       await expect(exact).toBeVisible();
       await exact.click();
@@ -142,7 +286,15 @@ async function playLesson(
       ? right.or(wrong).or(resultHeading(page)).first()
       : right.or(wrong).or(question).or(resultHeading(page)).first();
     await expect(next).toBeVisible({ timeout: 60_000 });
-    if (await wrong.isVisible()) {
+    if (wrongOnPurpose) {
+      if (await right.isVisible()) {
+        issues.push(`${where}: falsche Antwort als richtig gewertet (${raw.slice(0, 160)})`);
+      }
+      if (await wrong.isVisible()) {
+        const feedback = await page.locator('main').innerText();
+        if (BAD_TEXT.test(feedback)) issues.push(`${where}: verdächtiger Text in der Rückmeldung`);
+      }
+    } else if (await wrong.isVisible()) {
       issues.push(`${where}: richtige Antwort als falsch gewertet (${raw.slice(0, 160)})`);
     }
     if ((await right.isVisible()) || (await wrong.isVisible())) {
@@ -152,10 +304,14 @@ async function playLesson(
   }
   await expect(resultHeading(page)).toBeVisible({ timeout: 30_000 });
   const text = (await resultHeading(page).textContent()) ?? '';
-  if (!/^(Bestanden|Geschafft)/.test(text)) {
+  if (wrongAnswers === 0 && !/^(Bestanden|Geschafft)/.test(text)) {
     issues.push(`${where}: „${text}“ trotz nur richtiger Antworten`);
   }
-  return asked;
+  const summary = await page.locator('main').innerText();
+  const conflict = inconsistentResult(text, summary);
+  if (conflict) issues.push(`${where}: Ergebnis passt nicht zu den Kriterien: ${conflict}`);
+  if (BAD_TEXT.test(summary)) issues.push(`${where}: verdächtiger Text in der Zusammenfassung`);
+  return { asked, wrong: wrongAnswers, graded: /Ergebnis \d+ % \(nötig: \d+ %\)/.test(summary) };
 }
 
 function pickLessons(all: string[]): string[] {
@@ -179,6 +335,8 @@ for (const { courseId, shard } of jobs) {
     const issues: string[] = [];
     let lessonsPlayed = 0;
     let questionsAsked = 0;
+    let wrongGiven = 0;
+    let gradedChecked = 0;
     page.on('console', (msg) => {
       if (msg.type() === 'error') issues.push(`${page.url()}: Konsole: ${msg.text()}`);
     });
@@ -224,7 +382,10 @@ for (const { courseId, shard } of jobs) {
           await skipHearing(page);
           const text = await page.locator('main').innerText();
           if (BAD_TEXT.test(text)) issues.push(`${where}: verdächtiger Text`);
-          questionsAsked += await playLesson(page, issues, where, phone);
+          const played = await playLesson(page, issues, where, phone);
+          questionsAsked += played.asked;
+          wrongGiven += played.wrong;
+          if (played.graded) gradedChecked++;
           lessonsPlayed++;
         } catch (err) {
           // Farbcodes aus der Playwright-Meldung entfernen.
@@ -233,13 +394,17 @@ for (const { courseId, shard } of jobs) {
         }
       }
     }
-    const summary = `${String(lessonsPlayed)} Lektionen, ${String(questionsAsked)} Fragen`;
+    const summary = `${String(lessonsPlayed)} Lektionen (${String(gradedChecked)} mit geprüften Kriterien), ${String(questionsAsked)} Fragen, ${String(wrongGiven)} absichtlich falsch`;
     info.annotations.push({ type: 'gespielt', description: summary });
     process.stdout.write(`${courseId} (${String(shard + 1)}/${String(SHARDS)}): ${summary}\n`);
     if (env.DEEP_REPORT) {
       writeFileSync(
         `${env.DEEP_REPORT}/${info.project.name}-${courseId}-${String(shard)}.json`,
-        JSON.stringify({ lessonsPlayed, questionsAsked, issues }, null, 2),
+        JSON.stringify(
+          { lessonsPlayed, gradedChecked, questionsAsked, wrongGiven, issues },
+          null,
+          2,
+        ),
       );
     }
     expect(issues).toEqual([]);

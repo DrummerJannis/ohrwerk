@@ -725,6 +725,10 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
   - Alle Kurse fertig: „Alle Kurse sind geschafft – großartig! …“
   - Nur die Kernkurse fertig: Die offenen Zusatzkurse werden genannt, mit Link zu den Kursen. Vorher stand dort „Alle verfügbaren Lektionen sind geschafft“, obwohl noch drei Kurse offen waren.
   - Kernkurse offen, aber ihre nächste Einheit braucht erst etwas aus einem anderen Kurs: ein Hinweis auf die Kursübersicht.
+- **Tiefenprüfung erweitert:**
+  - Jede Zusammenfassung wird gegen ihre eigenen Kriterien geprüft: „Bestanden“ genau dann, wenn „Ergebnis N % (nötig: M %)“ und gegebenenfalls „Im Zeitziel“ erfüllt sind.
+  - `DEEP_MODE=wrong-first` beantwortet die erste Frage jeder Lektion absichtlich falsch, passend zur Antwortart: Taste, Akkord, Folge, zwei Hände, Auswahl oder Diktat. Geprüft wird, dass die Antwort als falsch gilt, dass die Rückmeldung keinen kaputten Text zeigt und dass die Lektion sauber endet.
+  - Der Bericht zählt Lektionen, geprüfte Kriterien und absichtlich falsche Antworten.
 - **Unit-Tests in deutscher Zeit:** Vitest läuft mit `TZ=Europe/Berlin` (über eine gesetzte TZ-Variable änderbar). So prüfen die Tests Sommerzeit und Mitternacht so, wie sie beim Lernen vorkommen. Die ganze Suite lief zusätzlich in Auckland und Los Angeles fehlerfrei.
 
 **Begründung:**
