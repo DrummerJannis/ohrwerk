@@ -1,0 +1,90 @@
+# iPhone-Checkliste
+
+Diese Liste prüft Ohrwerk auf einem echten iPhone (Safari, iOS 17 oder neuer). Was sich ohne
+iPhone automatisch prüfen lässt, steht unten unter „Schon automatisch geprüft“. Den Rest kann
+nur ein Mensch mit iPhone in der Hand abhaken. Für alles zusammen brauchst du etwa 15 Minuten.
+
+Adresse: https://drummerjannis.github.io/ohrwerk/
+
+## 1. Safari (ohne Installation)
+
+- [ ] Die Startseite lädt in unter 2 Sekunden. Oben ist nichts von der Uhrzeit oder der Dynamic
+      Island verdeckt.
+- [ ] **Sound-Check** (Startseite unten oder Einstellungen → Sound-Check): „Tippe zum
+      Starten“, dann unter „Klangfarben“ einen Ton spielen. Der Ton ist zu hören, der Status
+      zeigt „Audio: läuft“.
+- [ ] Die Piano-Samples laden („alle 30 geladen“), und die Klaviertasten klingen nach Klavier.
+- [ ] Eine Lektion „Intervalle → Oktave und Quinte“ durchspielen: Hörphase, Fragen, Ergebnis.
+- [ ] Eine Lektion „Nach Gehör spielen → Einen Ton nachspielen“: alle Klaviertasten sind
+      sichtbar und erreichbar, mehrere Finger gleichzeitig spielen einen Akkord.
+
+## 2. Stummschalter und Lautstärke
+
+Ohrwerk setzt auf iOS 17 und neuer die Audio-Sitzung auf „Wiedergabe“
+(`navigator.audioSession.type = 'playback'`). Damit klingt Ohrwerk wie eine Musik-App und
+ignoriert den Stummschalter.
+
+- [ ] Stummschalter **an** (orange sichtbar), Lektion starten: Der Ton ist trotzdem zu hören.
+- [ ] Auf älteren iOS-Versionen ohne diese Schnittstelle zeigt der Sound-Check den Hinweis
+      „Kein Ton? Prüfe den Stummschalter …“.
+- [ ] Die Lautstärketasten regeln den Ton während einer Lektion.
+
+## 3. Zum Home-Bildschirm (installierte App)
+
+- [ ] In Safari „Teilen“ → „Zum Home-Bildschirm“. Das Symbol heißt „Ohrwerk“ und zeigt das
+      Ohrwerk-Logo, nicht eine verkleinerte Webseite.
+- [ ] Vom Home-Bildschirm starten: Die App öffnet sich ohne Safari-Leisten, die Statusleiste ist
+      dunkel und lesbar.
+- [ ] Auf der Startseite steht statt der Anleitung „Als App installieren“ jetzt „Ohrwerk läuft
+      als installierte App.“
+- [ ] **Offline**: Flugmodus an, App vom Home-Bildschirm öffnen. Start, Kurse, eine Lektion mit
+      Klavierklang, Notenbilder und Statistik funktionieren.
+- [ ] Nach einem Update (neue Version auf GitHub) erscheint beim nächsten Öffnen „Eine neue
+      Version ist verfügbar.“ „Neu laden“ holt sie, der Lernstand bleibt erhalten.
+
+## 4. Ränder (Safe Area)
+
+- [ ] **Hochformat**: Kopfzeile und Lektionskopf liegen unter der Dynamic Island, die untere
+      Navigationsleiste über dem Home-Balken.
+- [ ] **Querformat** (beide Richtungen): Nichts liegt hinter der Dynamic Island. Inhalt und
+      Navigationsleiste halten seitlich Abstand zum Rand. In Lektionen rücken Kopf, Frage und
+      Abspielknopf enger zusammen. Bei Klavier-Aufgaben einmal kurz nach unten wischen, dann ist
+      die ganze Klaviatur zu sehen.
+- [ ] Dialoge (z. B. „Lektion beenden?“) und Meldungen unten am Rand werden nicht abgeschnitten.
+
+## 5. Unterbrechungen
+
+- [ ] Während einer Lektion einen Anruf annehmen (oder Siri starten) und danach zurückkehren:
+      Ohrwerk zeigt „Wiedergabe unterbrochen“. „Tippe zum Fortsetzen“ macht den Ton wieder
+      an, die Lektion läuft an derselben Frage weiter.
+- [ ] Während einer Lektion in eine andere App wechseln und nach einer Minute zurückkommen: Die
+      Lektion ist noch da, der Ton funktioniert nach einem Tipp.
+- [ ] Während einer Lektion geht der Bildschirm nicht aus (Bildschirmsperre bleibt aus, solange
+      die Lektion offen ist).
+
+## 6. Mikrofon (Singen)
+
+- [ ] „Singen → Stimmumfang“: Safari fragt nach dem Mikrofon. Nach „Erlauben“ bewegt sich die
+      Tonhöhenanzeige mit der Stimme.
+- [ ] Nach „Nicht erlauben“ erklärt Ohrwerk, wo man den Zugriff wieder freigibt
+      (Einstellungen → Safari → Mikrofon). Die übrigen Kurse funktionieren weiter.
+
+## 7. Daten
+
+- [ ] Einstellungen → Daten → „Backup speichern“ legt eine Datei in „Dateien“ ab.
+- [ ] „Backup laden“ mit dieser Datei stellt den Lernstand wieder her.
+
+## Schon automatisch geprüft
+
+Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
+einen Blick wert.
+
+- **Größen**: Handy hochkant (390 × 844), iPhone 14 Pro Max hoch und quer (430 × 932 und
+  932 × 430). Auf keiner Seite läuft etwas seitlich über den Rand.
+- **Offline**: Nach dem ersten Besuch kommen alle Dateien der App aus dem Speicher (über 40
+  Dateien, auch die Klavier-Samples). Eine ganze Lektion mit Klavier, Notenbild und
+  Statistik läuft ohne Netz (`e2e/offline.spec.ts`).
+- **Start**: Die Startseite steht in unter 2 Sekunden (`e2e/performance.spec.ts`). Gemessen:
+  etwa 0,6 s bei iPhone-ähnlichem WLAN, 0,4 s als installierte App.
+- **Barrierefreiheit**: axe ohne Befund auf allen Hauptseiten in hellem und dunklem Design. Eine
+  ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).

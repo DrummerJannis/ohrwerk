@@ -40,11 +40,14 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
         <button
           type="button"
           onClick={onOpenShortcuts}
+          aria-keyshortcuts="?"
           className="flex min-h-11 w-full items-center gap-3 rounded-control px-3 text-sm text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
         >
           <Keyboard aria-hidden="true" className="size-5" />
           <span className="flex-1 text-left">{t('shortcuts.title')}</span>
-          <Kbd>?</Kbd>
+          <span aria-hidden="true">
+            <Kbd>?</Kbd>
+          </span>
         </button>
       </div>
     </aside>

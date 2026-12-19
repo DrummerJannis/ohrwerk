@@ -139,28 +139,3 @@ test.describe('Bedienung', () => {
     }
   });
 });
-
-test.describe('Offline (PWA)', () => {
-  test.use({ serviceWorkers: 'allow' });
-
-  test('läuft nach dem ersten Laden auch ohne Netz', async ({ page, context }) => {
-    await page.goto('./');
-    await page.evaluate(async () => {
-      await navigator.serviceWorker.ready;
-    });
-    // Einmal neu laden, damit der Service Worker die Seite kontrolliert.
-    await page.reload();
-    await expect
-      .poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null))
-      .toBe(true);
-
-    await context.setOffline(true);
-    await page.reload();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-    ).toBeVisible();
-    await mainNav(page).getByRole('link', { name: 'Einstellungen' }).click();
-    await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
-    await context.setOffline(false);
-  });
-});

@@ -129,7 +129,7 @@ export function FeedbackPanel({
       <div className="mt-4 flex justify-end">
         <Button ref={nextRef} variant="primary" onClick={onNext} aria-keyshortcuts="Enter">
           {t('session.next')}
-          <span className="hidden [@media(pointer:fine)]:inline">
+          <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
             <Kbd>⏎</Kbd>
           </span>
         </Button>

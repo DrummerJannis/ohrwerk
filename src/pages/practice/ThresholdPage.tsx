@@ -223,7 +223,7 @@ function Measurement({
           >
             <Icon aria-hidden="true" className="size-5" />
             {label}
-            <span className="hidden [@media(pointer:fine)]:inline">
+            <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
               <Kbd>{key}</Kbd>
             </span>
           </button>

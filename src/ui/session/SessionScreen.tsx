@@ -207,6 +207,8 @@ export function SessionScreen({
   const slot = currentSlot(state);
   const result = currentResult(state);
   const { done, total } = progress(state);
+  // Solange die Rückmeldung steht, zählt noch die gerade beantwortete Frage.
+  const current = Math.max(1, Math.min(result ? done : done + 1, total));
   const part = slot ? partFor(state, slot) : null;
   const partLabel = part?.label ?? null;
 
@@ -310,8 +312,8 @@ export function SessionScreen({
     slot?.retryOf === null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10">
+    <div className="flex flex-col gap-6 short:gap-3">
+      <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5">
         <div className="flex items-center gap-3">
           <IconButton
             label={t('session.quit')}
@@ -333,10 +335,10 @@ export function SessionScreen({
                 : partLabel
                   ? t('exam.partProgress', {
                       part: partLabel,
-                      current: Math.min(done + 1, total),
+                      current,
                       total,
                     })
-                  : t('session.progress', { current: Math.min(done + 1, total), total })}
+                  : t('session.progress', { current, total })}
             </p>
           </div>
           {mode.timeLimitMs !== null ? (
@@ -346,11 +348,11 @@ export function SessionScreen({
           )}
         </div>
         <ProgressBar
-          className="mt-3"
+          className="mt-3 short:mt-1.5"
           value={stage === 'hearing' ? 0 : done}
           max={Math.max(1, total)}
           label={t('session.progressLabel')}
-          valueText={t('session.progress', { current: done, total })}
+          valueText={t('session.progressValue', { done, total })}
         />
       </header>
 

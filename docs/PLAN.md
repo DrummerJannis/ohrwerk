@@ -691,11 +691,20 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 
 ### Phase 13 – Feinschliff
 
-- [ ] Offline-Test (Flugmodus nach erstem Laden)
-- [ ] iPhone-Checkliste (Safari, Home-Bildschirm, Stummschalter, Safe Area, Unterbrechungen)
-- [ ] Accessibility-Prüfung (axe, Tastatur, Screenreader-Stichprobe, Kontraste)
-- [ ] Performance (Lighthouse, Bundle-Analyse, Start < 2 s)
-- [ ] README final, ASSETS.md vollständig, Über-Seite
+- [x] Offline-Test (Flugmodus nach erstem Laden): `e2e/offline.spec.ts`. Nach dem ersten Besuch kommt jede Datei aus dem Speicher, eine ganze Lektion mit Klavier, Notenbild und Statistik läuft ohne Netz.
+- [x] iPhone-Checkliste (Safari, Home-Bildschirm, Stummschalter, Safe Area, Unterbrechungen): `docs/IPHONE.md`. Dazu Prüfung bei 430 × 932 und 932 × 430 ohne seitlichen Überlauf sowie kompaktere Lektionen im Querformat (D-120).
+- [x] Accessibility-Prüfung (axe, Tastatur, Screenreader-Stichprobe, Kontraste): `e2e/a11y.spec.ts`. Zwölf Hauptseiten werden mit axe in hellem und dunklem Design geprüft, Kontraste eingeschlossen. Dazu kommen der Sprunglink und eine ganze Lektion nur mit der Tastatur. Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum (D-120).
+- [x] Performance (Lighthouse, Bundle-Analyse, Start < 2 s): Lighthouse am Desktop 99/100/100/100, am Handy (simuliertes langsames 4G) 77–80/100/100/100, `robots.txt` ergänzt. Der Start liegt bei 0,2 bis 0,6 s, Wächter ist `e2e/performance.spec.ts` (D-119).
+- [x] README final, ASSETS.md vollständig, Über-Seite: README beschreibt den Endstand, die Melodien-Tabelle in ASSETS ist repariert, und die Über-Seite deckt sich mit ASSETS.
+
+**Abnahme Phase 13 (19.12.2026):** Feinschliff abgeschlossen, damit sind alle 13 Phasen fertig. Geprüft wurde:
+
+- 1675 Unit-Tests und 63 Audio-Tests in Chromium.
+- 152 E2E-Tests, je 76 am Desktop und bei 390 px. Neu dazugekommen sind Offline, axe in beiden Designs, Bedienung nur per Tastatur und der Startzeit-Wächter.
+- Lighthouse: Barrierefreiheit, Best Practices und SEO jeweils 100.
+- Haupt-JS: 140 KB gzip.
+
+Stand der Kurse: 15 Kurse mit 264 Einheiten und 1496 Lektionen. Entscheidungen D-119 und D-120.
 
 ---
 

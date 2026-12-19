@@ -2,6 +2,8 @@
 @import './tokens.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* Niedrige Fenster, vor allem Handys quer: Lektionen rücken zusammen, damit die Eingabe sichtbar bleibt. */
+@custom-variant short (@media (max-height: 500px));
 
 @theme inline {
   --color-canvas: var(--canvas);

@@ -263,7 +263,7 @@ function SingRecorder({
           </Button>
           <p className="text-sm text-muted">
             {task.timed ? t('sing.startHintTimed') : t('sing.startHint')}
-            <span className="ml-2 hidden [@media(pointer:fine)]:inline">
+            <span aria-hidden="true" className="ml-2 hidden [@media(pointer:fine)]:inline">
               <Kbd>Enter</Kbd>
             </span>
           </p>

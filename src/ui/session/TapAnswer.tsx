@@ -163,7 +163,7 @@ export function TapAnswer({
               {task.countIn > 0
                 ? t('session.tap.startHint')
                 : t('session.tap.startHintFree', { count: task.maxTaps ?? 8 })}
-              <span className="ml-2 hidden [@media(pointer:fine)]:inline">
+              <span aria-hidden="true" className="ml-2 hidden [@media(pointer:fine)]:inline">
                 <Kbd>Enter</Kbd>
               </span>
             </p>

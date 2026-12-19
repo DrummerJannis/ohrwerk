@@ -566,6 +566,7 @@ export const de = {
   },
   session: {
     progress: 'Frage {current} von {total}',
+    progressValue: '{done} von {total} beantwortet',
     quit: 'Beenden',
     quitTitle: 'Lektion beenden?',
     quitText: 'Diese Lektion wird nicht gewertet. Bereits bestandene Lektionen bleiben bestanden.',

@@ -617,3 +617,44 @@ In den Standard-Intervallen trägt jede Note höchstens ein Vorzeichen, Doppelkr
 **Entscheidung:** Hat eine Einheit einen eigenen Pool, holt „Üben“ bekannte Vergleichskarten nur noch aus diesem Pool. Bisher kamen in „Alle Zwischendominanten“ und „Moll-Farben in Dur“ beim Üben Akkorde dazu, die im Mischen und im Meilenstein gar nicht mehr vorkommen (etwa V/V oder ii neben den Zwischendominanten). Beim Gegenlesen aller 15 Kurse wurden außerdem zehn Lernheft-Texte fachlich präzisiert (u. a. verminderter Septakkord aus drei kleinen Terzen, Auflösung der 5 in drei Schritten, Mollarten von der 5 zur Oktave, Lernhilfen für Intervalle im Notenbild und für Umkehrungen) und Angaben an die tatsächlichen Inhalte angepasst (Ganze Volkslieder: 8–24 Takte). Reihenfolge, Voraussetzungen und Zeitziele blieben unverändert: Sie steigen in jedem Kurs stetig an.
 **Begründung:** Üben soll genau das vorbereiten, was Mischen und Meilenstein abfragen. Fremde Antworten machen die Lektion schwerer, ohne etwas für die Einheit zu bringen.
 
+
+### D-119 · 19.12.2026 · Ladezeit: gemessen, Aufbau bleibt
+
+**Entscheidung:** Der Aufbau der Pakete bleibt, wie er ist. Gemessen wurde die größte sichtbare Darstellung (LCP) der Startseite:
+
+| Profil | LCP |
+|---|---|
+| Desktop ohne Drosselung | etwa 0,2 s |
+| iPhone-ähnlich, WLAN mit 10 Mbit/s | etwa 0,6 s |
+| Installiert, aus dem Service Worker, selbst bei 4-fach gebremster CPU und langsamem 4G | etwa 0,4 s |
+| Allererster Besuch bei 4-fach gebremster CPU und langsamem 4G (1,6 Mbit/s) | 2,9 s |
+
+Lighthouse meldet:
+
+| Bereich | Desktop | Handy |
+|---|---|---|
+| Leistung | 99 | 77–80 |
+| Barrierefreiheit | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 100 | 100 |
+
+Vorher stand SEO bei 91. Das lag nur an der fehlenden `robots.txt`, die jetzt in `public/` liegt. Die Handy-Werte simulieren ein langsames Gerät mit langsamem 4G.
+
+Ein neuer E2E-Test hält die Startseite unter 2 s.
+
+**Begründung:** Den ersten Besuch über langsames Mobilfunknetz bremst die Datenmenge: rund 380 KB gzip, davon allein Kursdaten mit Lernheften und Übungslogik etwa 125 KB. Die Startseite braucht beides für „Weiter lernen“. Die Texte (`strings.de.ts`, etwa 18 KB gzip im Hauptpaket) auszulagern brächte dort weniger als 0,1 s, kostet aber einen Umbau aller Seiten. Jeder weitere Start kommt aus dem Speicher und liegt deutlich unter einer Sekunde.
+
+### D-120 · 19.12.2026 · Handy quer und Screenreader-Stichprobe
+
+**Entscheidung:** Für niedrige Fenster (höchstens 500 px hoch, also vor allem Handys im Querformat) gibt es die Variante `short:`. In Lektionen werden dort Kopf, Abstände und Abspielknopf (56 statt 96 px) kleiner, damit die Eingabe weiter oben beginnt. Die Prüfliste fürs echte iPhone steht in `docs/IPHONE.md`.
+
+Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. Dabei wurden zwei Punkte geändert:
+
+- Sichtbare Tastenhinweise (⏎, Leertaste, Enter, ?) sind für Screenreader ausgeblendet. Die Kürzel stehen dafür in `aria-keyshortcuts`.
+- Der Zähler im Lektionskopf bleibt während der Rückmeldung bei der beantworteten Frage. Bisher sprang er sofort auf die nächste. Der Fortschrittsbalken liest sich als „3 von 8 beantwortet“.
+
+**Begründung:**
+
+- Im Querformat stand die Klaviatur fast ganz unter dem Rand. Hochkant bleibt alles wie gehabt.
+- Ein Knopf „Weiter Return-Symbol“ oder ein Absatz, der nur „Leertaste“ heißt, verwirrt beim Vorlesen.
+- „Frage 2 von 8“ über der Rückmeldung zu Frage 1 passt nicht zusammen.

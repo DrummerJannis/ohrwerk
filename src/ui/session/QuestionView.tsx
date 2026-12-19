@@ -489,11 +489,13 @@ export function QuestionView({
 
   return (
     <div
-      className="flex flex-col gap-6"
+      className="flex flex-col gap-6 short:gap-3"
       data-solution={debug ? JSON.stringify(solution) : undefined}
     >
-      <div className="flex flex-col items-center gap-4 text-center">
-        <p className="text-lg font-medium text-balance sm:text-xl">{labeler.prompt(exercise, q)}</p>
+      <div className="flex flex-col items-center gap-4 text-center short:gap-2">
+        <p className="text-lg font-medium text-balance sm:text-xl short:text-base">
+          {labeler.prompt(exercise, q)}
+        </p>
         {questionScore ? (
           <Notation
             score={questionScore}
@@ -539,16 +541,16 @@ export function QuestionView({
                     : t('session.play')
               }
               className={cx(
-                'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24',
+                'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24 short:size-14',
                 canReplay
                   ? 'bg-accent text-accent-fg hover:bg-accent-hover'
                   : 'bg-surface-2 text-muted',
               )}
             >
               {player.playing ? (
-                <AudioLines aria-hidden="true" className="size-9" />
+                <AudioLines aria-hidden="true" className="size-9 short:size-6" />
               ) : (
-                <Play aria-hidden="true" className="ml-1 size-9" />
+                <Play aria-hidden="true" className="ml-1 size-9 short:size-6" />
               )}
             </button>
             <p className="min-h-5 text-sm text-muted" aria-live="polite">
@@ -561,7 +563,7 @@ export function QuestionView({
                   : replaysLeft !== null && played
                     ? t('session.replaysLeft', { count: replaysLeft })
                     : null}
-              <span className="ml-2 hidden [@media(pointer:fine)]:inline">
+              <span aria-hidden="true" className="ml-2 hidden [@media(pointer:fine)]:inline">
                 <Kbd>{t('session.spaceKey')}</Kbd>
               </span>
             </p>
