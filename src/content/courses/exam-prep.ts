@@ -264,7 +264,7 @@ const UNITS: UnitDef[] = [
   {
     slug: 'zweistimmig',
     title: 'Zweistimmiges Diktat',
-    summary: 'Ober- und Unterstimme eines vierttaktigen Satzes aufschreiben.',
+    summary: 'Ober- und Unterstimme eines viertaktigen Satzes aufschreiben.',
     section: 5,
     exercise: 'melody.dictation',
     kind: 'custom',
@@ -350,7 +350,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Jetzt kommt alles zusammen: die ganze Prüfung mit klassischem Schwerpunkt, etwa eine halbe Stunde lang. Intervalle, Akkorde, Umkehrungen, Kadenzen, Rhythmus-, Melodie-, zweistimmiges und Akkorddiktat und zum Schluss Vom-Blatt-Singen.',
-        'Die ersten beiden Lektionen proben je eine Hälfte. Die Generalprobe ist dann die vollständige Simulation mit Note. Plane dafür Zeit ein, in der du nicht gestört wirst, und setz Kopfhörer auf.',
+        'Die ersten beiden Lektionen proben je einen Teil der Prüfung. Die Generalprobe ist dann die vollständige Simulation mit Note. Plane dafür Zeit ein, in der du nicht gestört wirst, und setz Kopfhörer auf.',
       ],
       examples: [
         { item: 'interval:k6:down', note: 'Aufwärmen: kleine Sexte abwärts' },
@@ -394,7 +394,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Die Jazz/Pop-Prüfung legt den Schwerpunkt anders: Vierklänge mit Optionen (9, ♭9, alteriert) in verschiedenen Lagen, Modi über einem Grundton, typische Akkordfolgen wie II–V–I, Blues und Pop-Kadenzen, Zwischendominanten und Tritonus-Substitution, dazu Swing-Feeling.',
-        'Die Diktate enthalten mehr Chromatik. Vom-Blatt-Singen gehört auch hier dazu. Wie in der klassischen Generalprobe proben die ersten beiden Lektionen je eine Hälfte, die Generalprobe ist die ganze Prüfung mit Note.',
+        'Die Diktate enthalten mehr Chromatik. Vom-Blatt-Singen gehört auch hier dazu. Wie in der klassischen Generalprobe proben die ersten beiden Lektionen je einen Teil, die Generalprobe ist die ganze Prüfung mit Note.',
       ],
       examples: [
         { item: 'interval:tt:up', note: 'Tritonus, das Herz jeder Dominante' },

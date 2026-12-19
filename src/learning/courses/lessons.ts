@@ -85,14 +85,20 @@ export function knownItems(units: readonly UnitDef[], index: number): ItemKey[] 
   );
 }
 
-/** Bekannte Karten, die beim Üben mitkommen: festgelegt oder die ähnlichsten (max. 3). */
+/**
+ * Bekannte Karten, die beim Üben mitkommen: festgelegt oder die ähnlichsten (max. 3).
+ * Hat die Einheit einen eigenen Pool, kommen nur Karten aus diesem Pool in Frage.
+ */
 export function relatedItems(
   unit: UnitDef,
   known: readonly ItemKey[],
   info: ExerciseInfo,
 ): ItemKey[] {
   if (unit.related) return [...unit.related];
-  const candidates = known.filter((k) => !unit.newItems.includes(k));
+  const { pool } = unit;
+  const candidates = known.filter(
+    (k) => !unit.newItems.includes(k) && (pool === undefined || pool.includes(k)),
+  );
   const scored = candidates
     .map((item) => ({
       item,

@@ -683,9 +683,11 @@ Ab Phase 3 bringt jede Phase ihre Kurse mit: Einheiten, Lernhefte, Kontrastpaare
 - [x] Kurs „Prüfungsvorbereitung“ (10 Einheiten) (D-112)
 - [x] Einstufungstest über alle Kurse (setzt Startpunkte in jedem Kurs) (D-114)
 - [x] Eigene Übungen erstellen, speichern, starten (D-115)
-- [ ] Alle Kurse gegenlesen: Reihenfolge, Schwierigkeit, Zeitziele, Lernhefte
+- [x] Alle Kurse gegenlesen: Reihenfolge, Schwierigkeit, Zeitziele, Lernhefte (D-118)
 - [x] Dashboard: Übungszeit, Streak, Kursfortschritt, Genauigkeit je Kurs, Stärken/Schwächen, Verlauf, Verwechslungs-Heatmap, Reaktionszeiten, Tonhöhenschwelle, Timing-Präzision; pro Karte Trefferquote, letzte Wiederholung, Fälligkeit; Wochenrückblick, Meilensteine (D-116)
 - [x] Export/Import vollständig (ersetzen/zusammenführen, Validierung, Migration), CSV-Export (D-117)
+
+**Abnahme Phase 12 (19.12.2026):** Prüfungsvorbereitung, eigene Übungen, Statistik und Backup komplett. 1675 Unit-Tests (neu u. a. Prüfungsbewertung mit Punkten je Teil und Note, Zeit- und Wiederholungslimit, Prüfungs-Einheiten im Kurs, Einstufungstest Abschnitt für Abschnitt, eigene Übungen aus Kurs-Einheiten, Wochenrückblick, Stärken und Schwächen, Verwechslungs-Raster, Wochenverläufe für Reaktionszeit und Timing, Kartenliste, Backup mit Prüfung jeder Zeile, Zusammenführen von zwei Geräten ohne Doppelte und beliebig oft wiederholbar, CSV mit Schutz vor Formeln, Übungstitel für alle 63 Übungen, eigener Pool beim Üben), 63 Audio-Tests in Chromium, 140 E2E-Tests (je 70, neu: Probelauf und Prüfung mit Note, Einstufungstest, eigene Übung erstellen und starten, Statistik leer und mit Beispieldaten in allen vier Reitern samt axe-Prüfung, CSV-Download, Backup zusammenführen und ersetzen). Alle 15 Kurse gegengelesen (D-118). Kurs „Prüfungsvorbereitung“: 10 Einheiten mit 29 Lektionen. Haupt-JS 140 KB gzip. Entscheidungen D-111 bis D-118.
 
 ### Phase 13 – Feinschliff
 

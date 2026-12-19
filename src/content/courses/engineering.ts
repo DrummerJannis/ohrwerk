@@ -231,7 +231,7 @@ const UNITS: UnitDef[] = [
         { item: compItem('medium'), note: 'B mittel komprimiert' },
         { item: compItem('light'), note: 'B leicht komprimiert' },
       ],
-      tip: 'Hör auf die Anschläge. Ohne Kompression springt die Snare aus dem Mix. Mit Kompression ist sie stumpfer, dafür wird das Ausklingen und die Hi-Hat dazwischen lauter.',
+      tip: 'Hör auf die Anschläge. Ohne Kompression springt die Snare aus dem Mix. Mit Kompression ist sie stumpfer, dafür werden das Ausklingen und die Hi-Hat dazwischen lauter.',
       confusion:
         'Leichte Kompression ist schwer zu hören. Achte auf die Lücken zwischen den Schlägen: Komprimiert füllen sie sich etwas.',
     },

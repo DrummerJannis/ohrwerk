@@ -185,7 +185,7 @@ const UNITS: UnitDef[] = [
         { item: bassItem('tdom', 4), note: 'I und V in C-Dur' },
         { item: bassItem('tsd', 4), note: 'I, IV und V in C-Dur' },
       ],
-      tip: 'Hör nur auf den Bass, nicht auf die Akkorde darüber. Von der 1 zur 5 klingt es wie ein Quintsprung nach oben (oder eine Quarte nach unten), von der 1 zur 4 wie ein „Amen“ am Kirchenschluss.',
+      tip: 'Hör nur auf den Bass, nicht auf die Akkorde darüber. Von der 1 zur 5 klingt es wie ein Quintsprung nach oben (oder eine Quarte nach unten), von der 1 zur 4 wie eine Quarte nach oben (der Anfang von „Here comes the bride“). Zurück von der 4 zur 1 klingt es wie das „Amen“ am Kirchenschluss.',
       confusion:
         'IV oder V? Die V will zurück zur I (Spannung), die IV klingt weicher und offener. Im Bass: Die 4 liegt einen Ganzton unter der 5.',
     },
@@ -388,7 +388,7 @@ const UNITS: UnitDef[] = [
   {
     slug: 'ganze-volkslieder',
     title: 'Ganze Volkslieder',
-    summary: '8–16 Takte mit Begleitung.',
+    summary: '8–24 Takte mit Begleitung.',
     section: 4,
     exercise: 'byEar.melody',
     kind: 'custom',
@@ -408,12 +408,7 @@ const UNITS: UnitDef[] = [
     ].map(full),
     stages: [
       stage('intro', 'Kurze Lieder', ['mary', 'london', 'jakob', 'entchen'].map(full), 3),
-      stage(
-        'intro',
-        'Lieder mit 16 Takten',
-        ['haenschen', 'macdonald', 'yankee', 'row'].map(full),
-        3,
-      ),
+      stage('intro', 'Weitere Lieder', ['haenschen', 'macdonald', 'yankee', 'row'].map(full), 3),
       stage('intro', 'Große Melodien', ['morgen', 'ode', 'jingle', 'stille-nacht'].map(full), 3),
       stage(
         'mix',

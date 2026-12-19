@@ -58,7 +58,7 @@ const UNITS: UnitDef[] = [
         { item: maj('5'), note: 'zum Vergleich: g¹' },
         { item: maj('1'), note: 'zum Vergleich: c¹' },
       ],
-      tip: 'Die Auflösung verrät es: Von der 3 geht es zwei Schritte abwärts (mi – re – do), von der 5 vier Schritte aufwärts zum oberen Grundton.',
+      tip: 'Die Auflösung verrät es: Von der 3 geht es abwärts nach Hause (mi – re – do), von der 5 aufwärts zum oberen Grundton (sol – la – ti – do).',
       confusion: '3 und 5 klingen beide stabil. Die 3 ist „wärmer“, die 5 „leerer“ und offener.',
     },
   },
@@ -280,7 +280,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Statt einer Kadenz klingt jetzt nur ein Orgelpunkt (Drone): der Grundton mit seiner Quinte, leise und gleichbleibend. Darüber erklingt der Ton.',
-        'Ohne Akkorde musst du die Tonart selbst ergänzen. Das ist die Situation, in der Inder, Dudelsackspieler und viele Improvisatoren Töne hören.',
+        'Ohne Akkorde musst du die Tonart selbst ergänzen. Das ist die Situation, in der Musiker der indischen Klassik, Dudelsackspieler und viele Improvisatoren Töne hören.',
       ],
       examples: [{ item: maj('3') }, { item: maj('7') }],
       tip: 'Über dem Drone kannst du jeden Ton als Intervall zum Grundton spüren: Die 7 reibt sich scharf, die 5 verschmilzt fast mit dem Drone.',

@@ -4,7 +4,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 
 > **Live:** https://drummerjannis.github.io/ohrwerk/
 >
-> **Stand:** Phase 11 von 13 abgeschlossen: Kurse „Intervalle“, „Tonhöhe“, „Musiklehre“, „Rhythmus“, „Melodiediktat“ (mit Noteneingabe), „Singen“ (mit Mikrofon, Stimmumfang-Assistent und Vom-Blatt-Singen), „Akkorde“, „Tonleitern und Modi“, „Tonstufen“, „Harmonik“, „Nach Gehör spielen“ (14 Einheiten: Melodien, Volkslieder, Bass, Begleitung, Pop-Folgen, Transponieren, zwei Hände, Jazz-Griffe und Lead Sheet; mit MIDI-Keyboard oder Bildschirmklaviatur) und die Zusatzkurse „Absolutes Gehör“, „Mehrstimmiges Hören“ (Töne zählen, Stimmen verfolgen, Mittelstimme) und „Tontechnisches Hören“ (Pegel, Panorama, EQ, Hall, Kompression und Verzerrung im A/B-Vergleich), dazu Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, Statistik und Backup. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
+> **Stand:** Phase 12 von 13 abgeschlossen: Kurse „Intervalle“, „Tonhöhe“, „Musiklehre“, „Rhythmus“, „Melodiediktat“ (mit Noteneingabe), „Singen“ (mit Mikrofon, Stimmumfang-Assistent und Vom-Blatt-Singen), „Akkorde“, „Tonleitern und Modi“, „Tonstufen“, „Harmonik“, „Nach Gehör spielen“ (14 Einheiten: Melodien, Volkslieder, Bass, Begleitung, Pop-Folgen, Transponieren, zwei Hände, Jazz-Griffe und Lead Sheet; mit MIDI-Keyboard oder Bildschirmklaviatur) und die Zusatzkurse „Absolutes Gehör“, „Mehrstimmiges Hören“ (Töne zählen, Stimmen verfolgen, Mittelstimme) und „Tontechnisches Hören“ (Pegel, Panorama, EQ, Hall, Kompression und Verzerrung im A/B-Vergleich), dazu der Kurs „Prüfungsvorbereitung“ mit Prüfungsmodus (Klassik oder Jazz/Pop, mit Zeitlimit und Note), ein Einstufungstest über alle Kurse, eigene Übungen, Tagestraining mit verteilter Wiederholung, Kontrast-Drills, Hörschwellen-Messung, freies Üben, Eselsbrücken, ein Statistik-Dashboard (Wochenrückblick, Stärken und Schwächen, Verwechslungs-Heatmap, Reaktionszeiten, Kartenliste) und Backup zum Ersetzen oder Zusammenführen samt CSV-Export. Was als Nächstes kommt, steht in [`docs/PLAN.md`](docs/PLAN.md), alle geplanten Kurse und Lektionen in [`docs/KURSE.md`](docs/KURSE.md), begründete Entscheidungen in [`docs/DECISIONS.md`](docs/DECISIONS.md).
 
 ## Was schon geht
 
@@ -21,8 +21,10 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 - **Lektionen:** zuerst eine Hörphase, dann Fragen mit Nochmal, Langsamer, Arpeggiert und Referenzton. Falsche Antworten kommen in derselben Lektion wieder. Nach jeder Antwort kannst du deine und die richtige Antwort nacheinander hören. Antworten auch per Tastatur (1–0, Q–P), Konzentrationsmodus ohne Navigation, Display bleibt an.
 - **Freies Üben:** Übung, Intervalle, Richtungen, Stufen, Klangfarbe (auch gemischt), Lage und Fragenanzahl frei wählbar
 - **Eselsbrücken:** vorinstallierte Liste mit Songtiteln und gemeinfreien Melodien zum Anhören, beliebig bearbeitbar und erweiterbar
-- **Startseite und Statistik:** „Weiter lernen“ mit Empfehlung über alle Kurse, Tagesziel, Streak, Übungszeit, 7-Tage-Übersicht, Trefferquote je Intervall und Richtung, letzte Lektionen
-- **Backup:** alle Lernstände als Datei sichern und wieder einlesen
+- **Prüfungsvorbereitung:** Prüfungsmodus wie bei der Aufnahmeprüfung (Profil Klassik oder Jazz/Pop, begrenzte Wiederholungen, Zeitlimit, Punkte je Teil und Note), Kurs mit Probeläufen und zwei Generalproben
+- **Einstufungstest und eigene Übungen:** ein kurzer Test über alle Kurse setzt in jedem Kurs den passenden Startpunkt; eigene Übungen aus beliebigen Kurs-Einheiten zusammenstellen, speichern und jederzeit starten
+- **Startseite und Statistik:** „Weiter lernen“ mit Empfehlung über alle Kurse, Tagesziel, Streak und Übungszeit; die Statistik zeigt Wochenrückblick, Stärken und Schwächen, Erfolge, Fortschritt je Kurs, Verläufe über 12 Wochen, Verwechslungs-Heatmap, Reaktionszeiten, Hörschwelle, Timing-Präzision und jede Lernkarte mit Trefferquote und Fälligkeit
+- **Backup:** alle Lernstände als Datei sichern und wieder einlesen, wahlweise ersetzen oder mit dem Stand auf dem Gerät zusammenführen (zum Beispiel iPhone und Mac); alle Versuche als CSV für Tabellenprogramme
 - App-Gerüst mit Seitenleiste (Mac) und Tab-Leiste (iPhone), Safe Areas für Notch und Home-Indikator
 - **Sound-Check:** Klavier (echte Flügel-Samples) und fünf weitere Klangfarben, Intervalle, Akkorde (zusammen, arpeggiert, gestrummt), Kadenzen mit Funktionsanalyse, Metronom (auch ungerade Takte, Swing), Drone, Rauschen, Pegel- und Latenzanzeige
 - **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar; auf dem Handy hochkant in Reihen umgebrochen, damit jede Taste ohne Scrollen erreichbar ist
@@ -81,7 +83,7 @@ Der Pfad (`/ohrwerk/`) wird automatisch aus dem Repository-Namen gesetzt (`BASE_
 2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
 3. Ohrwerk vom Home-Bildschirm starten. Ab jetzt läuft die App auch ohne Netz.
 
-Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung. Sichere zur Vorsicht ab und zu ein Backup (Einstellungen → Daten → Exportieren).
+Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung. Sichere zur Vorsicht ab und zu ein Backup (Einstellungen → Daten → Backup speichern).
 
 ## Aufbau
 

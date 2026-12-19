@@ -118,6 +118,11 @@ describe('Lektions-Baukasten', () => {
     expect(lessons[3]?.weights).toEqual({ a1: 1, b1: 1, a2: 3 });
   });
 
+  it('nimmt beim Üben nur bekannte Karten aus dem eigenen Pool der Einheit mit', () => {
+    const unit = { ...UNITS[1]!, pool: ['b1', 'a2'] };
+    expect(relatedItems(unit, ['a1', 'b1'], info)).toEqual(['b1']);
+  });
+
   it('baut Wiederholungs-Einheiten aus dreimal Mischen, Tempo und Meilenstein', () => {
     const lessons = buildLessons(UNITS, 2, lookup);
     expect(lessons.map((l) => l.kind)).toEqual(['mix', 'mix', 'mix', 'tempo', 'milestone']);

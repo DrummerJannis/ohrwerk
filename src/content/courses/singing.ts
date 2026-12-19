@@ -290,7 +290,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Du hörst den Grundton und singst von ihm aus einen Dreiklang (do – mi – sol – do) oder eine ganze Tonleiter über eine Oktave. Abwärts beginnst du oben auf dem Grundton.',
-        'Moll heißt hier natürliches Moll: Terz, Sexte und Septime sind eine Stufe tiefer als in Dur. Der Molldreiklang ist do – me – sol – do.',
+        'Moll heißt hier natürliches Moll: Terz, Sexte und Septime liegen einen Halbton tiefer als in Dur. Der Molldreiklang ist do – me – sol – do.',
       ],
       examples: [
         { item: triad('major', 'up'), note: 'do – mi – sol – do' },

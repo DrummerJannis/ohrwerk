@@ -331,7 +331,7 @@ Dein Hauptziel: Songs nach Gehör auf dem Klavier spielen. Gespielt wird auf der
 | 9 | 3 | Moll-Melodien | Melodien in Moll | `byEar.melody` | | 10 |
 | 10 | 4 | Melodie und Akkorde | rechte Hand Melodie, linke Hand Grundtöne | `byEar.melody` + `byEar.chords` | | 10 |
 | 11 | 4 | Transponieren | Gehörtes in einer anderen Tonart spielen | `byEar.melody` | | 10 |
-| 12 | 4 | Ganze Volkslieder | 8–16 Takte mit Begleitung | `byEar.melody` | | 10 |
+| 12 | 4 | Ganze Volkslieder | 8–24 Takte mit Begleitung | `byEar.melody` | | 10 |
 | 13 | 5 | ii–V–I mit Voicings | Jazz-Griffe nach Gehör | `byEar.chords` | Harmonik 20 | 10 |
 | 14 | 5 | Lead Sheet nach Gehör | Melodie und Harmonik eines neuen Stücks | `byEar.melody` + `byEar.chords` | | 10 |
 

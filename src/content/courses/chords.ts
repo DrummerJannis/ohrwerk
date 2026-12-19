@@ -340,7 +340,7 @@ const UNITS: UnitDef[] = [
     newItems: [c('dim7')],
     booklet: {
       intro: [
-        'Der verminderte Septakkord (°7) besteht aus vier kleinen Terzen übereinander. Alle Abstände sind gleich, deshalb klingt er in jeder Umkehrung gleich.',
+        'Der verminderte Septakkord (°7) besteht aus drei kleinen Terzen übereinander, und von der Septime bis zur Oktave klingt es wieder wie eine kleine Terz. Alle Abstände sind gleich, deshalb klingt er in jeder Umkehrung gleich.',
         'Er ist der dramatischste aller Akkorde: Stummfilm-Schurke, Gewitter, Spannung pur. In Moll steht er auf der 7. Stufe (harmonisches Moll).',
       ],
       examples: [

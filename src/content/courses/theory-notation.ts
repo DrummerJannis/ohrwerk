@@ -97,7 +97,7 @@ const intervalSizeUnit: UnitDef = {
       { item: theoryIntervalItem('size', '5'), note: 'Quinte: fünf Stammtöne' },
       { item: theoryIntervalItem('size', '8'), note: 'Oktave: gleicher Buchstabe' },
     ],
-    tip: 'Immer beide Noten mitzählen. Terz = eine Linie überspringen, Quinte = zwei Linien.',
+    tip: 'Immer beide Noten mitzählen. Terz = von einer Linie zur nächsten (oder von Zwischenraum zu Zwischenraum), Quinte = zur übernächsten.',
     confusion:
       'Sexte und Septime sehen ähnlich aus. Zähl von oben: Die Septime ist eins unter der Oktave, die Sexte zwei.',
   },
@@ -381,7 +381,7 @@ const inversionUnit: UnitDef = {
       { item: inversionItem('triad', 2), note: 'Quartsextakkord: Quinte im Bass' },
       { item: inversionItem('seventh', 3), note: 'Sekundakkord: Septime im Bass' },
     ],
-    tip: 'Wo steht die Sekunde (zwei Noten direkt nebeneinander)? Die obere davon ist der Grundton.',
+    tip: 'Beim Septakkord: Wo steht die Sekunde (zwei Noten direkt nebeneinander)? Die obere davon ist der Grundton. Beim Dreiklang ist es die obere Note der Quarte.',
     confusion:
       'Quartsextakkord (6/4) und Terzquartakkord (4/3) klingen ähnlich benannt: Der erste hat drei Töne, der zweite vier mit der Septime.',
   },
@@ -538,7 +538,7 @@ const tensionUnit: UnitDef = {
     ],
     tip: 'Rechne die Optionstöne in kleine Intervalle um: 9 = Sekunde, 11 = Quarte, 13 = Sexte über dem Grundton.',
     confusion:
-      'C7♯9 und C7♭9 unterscheiden sich in einem Ton: dis oder des über dem Grundton. ♯9 klingt wie eine kleine Terz über der großen.',
+      'C7♯9 und C7♭9 unterscheiden sich in einem Ton: dis oder des über dem Grundton. ♯9 klingt wie eine kleine Terz, die zusätzlich zur großen erklingt (dis = es).',
   },
 };
 

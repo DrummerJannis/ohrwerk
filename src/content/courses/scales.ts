@@ -76,7 +76,7 @@ const UNITS: UnitDef[] = [
       ],
       tip: 'Achte auf das Ende der Tonleiter: Hörst du kurz vor dem Schluss einen auffälligen, „exotischen“ Sprung? Dann ist es harmonisch Moll.',
       confusion:
-        'Natürliches und harmonisches Moll sind bis zur 5. Stufe gleich. Der Unterschied liegt ganz oben.',
+        'Natürliches und harmonisches Moll sind bis zur 6. Stufe gleich. Der Unterschied ist allein die 7. Stufe.',
     },
   },
   {
@@ -119,7 +119,7 @@ const UNITS: UnitDef[] = [
         'Natürlich: beide klein. Harmonisch: 6 klein, 7 groß (Sprung). Melodisch: beide groß, abwärts wieder natürlich.',
       ],
       examples: [{ item: s('moll') }, { item: s('mollHarmonisch') }, { item: s('mollMelodisch') }],
-      tip: 'Hör nur auf den Weg von der 5. Stufe zur Oktave: zwei Ganztöne und ein Halbton … ein Sprung … oder fast wie Dur?',
+      tip: 'Hör nur auf den Weg von der 5. Stufe zur Oktave: Halbton, Ganzton, Ganzton (natürlich) … ein Sprung (harmonisch) … oder Ganzton, Ganzton, Halbton wie in Dur (melodisch)?',
       confusion:
         'Harmonisch und melodisch haben beide den Leitton. Nur harmonisch hat den großen Sprung davor.',
     },
@@ -392,7 +392,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Lydisch ♭7 (auch lydisch-dominant) ist Dur mit ♯4 und ♭7. Sie klingt hell und schwebend und passt über 7♯11-Akkorde, etwa in der Titelmusik vieler Zeichentrickserien.',
-        'Die alterierte Skala hat alles, was über einem Dominantseptakkord Spannung macht: ♭9, ♯9, ♯11, ♭13. Sie klingt dunkel und schräg, fast wie Moll mit Leitton.',
+        'Die alterierte Skala hat alles, was über einem Dominantseptakkord Spannung macht: ♭9, ♯9, ♯11, ♭13. Sie klingt dunkel, schräg und voller Reibung.',
       ],
       examples: [
         { item: s('lydischB7'), note: 'c d e fis g a b c' },

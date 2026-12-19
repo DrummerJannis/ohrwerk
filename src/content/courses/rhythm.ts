@@ -241,7 +241,7 @@ const UNITS: UnitDef[] = [
         'Die punktierte Viertel dauert drei Achtel. Mit einer Achtel danach füllt sie zwei Zählzeiten: „eins – (zwei) und“. Der zweite Ton kommt auf dem „und“ der zweiten Zählzeit.',
       ],
       examples: [{ item: dictationItem('dotted'), note: 'Punktierte Viertel mit Achtel' }],
-      tip: 'Denk an „Hap-py Birth-day“ ohne Text: lang – kurz – lang.',
+      tip: 'Denk an das Ende der ersten Zeile der „Ode an die Freude“: lang – kurz – lang.',
       confusion:
         'Viertel und zwei Achtel klingen anders: Dort gibt es auf der zweiten Zählzeit einen Anschlag, bei der punktierten Viertel nicht.',
     },
