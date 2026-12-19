@@ -3,6 +3,7 @@ import { recordLessonResult, requestPersistentStorage } from '@/data/repos';
 import type { SessionSummary } from '@/exercises/runner/session';
 import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
 import { applyJump, applyLessonResult } from '@/learning/courses/progress';
+import { computeStreak, dayKey } from '@/learning/streak';
 import {
   unitId,
   type CourseDef,
@@ -106,4 +107,24 @@ export async function saveJumpOutcome(input: {
 
 function tempoMissed(summary: SessionSummary): boolean {
   return summary.tempoNeeded !== null && summary.fastCorrect < summary.tempoNeeded;
+}
+
+export interface GoalReached {
+  goal: number;
+  /** Streak in Tagen, einschließlich heute. */
+  streakDays: number;
+}
+
+/**
+ * Nach dem Speichern: Hat genau diese Lektion das Tagesziel erreicht? Dann mit Streak, für einen
+ * ruhigen Hinweis in der Zusammenfassung. Spätere Lektionen am selben Tag melden nichts mehr.
+ */
+export async function goalJustReached(goal: number, now = new Date()): Promise<GoalReached | null> {
+  const safeGoal = Math.max(1, goal);
+  const days = await db.daily.toArray();
+  const key = dayKey(now);
+  const today = days.find((d) => d.day === key);
+  if (today?.lessons !== safeGoal) return null;
+  const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
+  return { goal: safeGoal, streakDays: computeStreak(active, key).days };
 }

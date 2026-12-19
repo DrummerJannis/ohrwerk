@@ -793,6 +793,7 @@ export function clampA4(hz: number): number {
 }
 
 function defaultBus(voice: VoiceId): BusId {
+  if (voice === 'cueRight' || voice === 'cueWrong' || voice === 'cueDone') return 'feedback';
   return voice === 'click' || voice === 'clickAccent' || voice === 'clickSub'
     ? 'metronome'
     : 'music';

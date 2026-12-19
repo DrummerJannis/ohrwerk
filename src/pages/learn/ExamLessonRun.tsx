@@ -53,7 +53,7 @@ export function ExamLessonRun({
   const unit = units[index];
   const exam = lesson.exam;
   if (!unit || !exam) return null;
-  const title = `${unit.title} · ${lesson.title}`;
+  const title = `${unit.title}\u00a0· ${lesson.title}`;
   const trial = exam.conditions.feedback === 'immediate';
   const grade = formatGrade(gradeFor(lesson.passAt));
   const percent = Math.round(lesson.passAt * 100);

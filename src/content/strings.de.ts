@@ -149,6 +149,8 @@ export const de = {
       music: 'Lautstärke Musik',
       metronome: 'Lautstärke Metronom',
       feedback: 'Lautstärke Rückmeldungen',
+      feedbackHint:
+        'Kurze Klänge nach jeder Antwort und am Ende einer Lektion. Sie haben keine Tonhöhe und stören dein Gehör nicht. Ganz links sind sie aus.',
     },
     testSound: 'Klang testen',
     soundCheckLink: 'Zum Sound-Check',
@@ -1031,6 +1033,10 @@ export const de = {
     next: 'Weiter',
     fast: 'Schnell!',
     slow: 'Richtig, aber noch nicht schnell genug für das Tempo-Ziel.',
+    streak: '{count} richtig in Folge',
+    streakFlow: 'Du bist im Flow!',
+    streakTen: 'Zehn am Stück – stark!',
+    streakMore: 'Unaufhaltsam!',
     milestoneRules:
       'Meilenstein: ohne „Langsamer“, „Nochmal“ nur einmal pro Frage. Bestanden ab {value} %.',
     milestoneRulesMany:
@@ -1072,6 +1078,11 @@ export const de = {
       tempoFailText:
         'Die Antworten stimmen – jetzt fehlt nur noch etwas Tempo. Vertrau deinem ersten Eindruck, dann klappt es beim nächsten Mal.',
       newItems: 'Neu dazugekommen',
+      perfect: 'Perfekt: alles richtig!',
+      goalReached: 'Tagesziel geschafft! Dein Streak: {value} Tage in Folge.',
+      goalReachedFirst: 'Tagesziel geschafft! Heute beginnt dein Streak.',
+      bestStreak: 'Beste Serie',
+      bestStreakHint: 'richtig in Folge',
       retries: '{correct} von {total} beim zweiten Mal richtig',
       unitDone: 'Einheit abgeschlossen. Die nächste ist jetzt frei.',
       jumpDone: 'Geschafft! Alles davor ist jetzt abgeschlossen.',

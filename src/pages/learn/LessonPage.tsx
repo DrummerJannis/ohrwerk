@@ -21,7 +21,13 @@ import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest, unitIndex, unitLessons } from '@/ui/learn/catalog';
 import { coursePath, lessonPath, unitPath } from '@/ui/learn/paths';
-import { saveJumpOutcome, saveLessonOutcome } from '@/ui/learn/record';
+import {
+  goalJustReached,
+  saveJumpOutcome,
+  saveLessonOutcome,
+  type GoalReached,
+} from '@/ui/learn/record';
+import { GoalNotice } from '@/ui/learn/GoalNotice';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
@@ -35,6 +41,7 @@ interface Outcome {
   summary: SessionSummary;
   unitCompleted: boolean;
   saveFailed: boolean;
+  goal: GoalReached | null;
 }
 
 function formatSeconds(ms: number): string {
@@ -122,8 +129,8 @@ function LessonRun({
   }
   const title =
     plan.kind === 'jump'
-      ? `${t('lesson.jump')} · ${unit.title}`
-      : `${unit.title} · ${plan.lesson.title}`;
+      ? `${t('lesson.jump')}\u00a0· ${unit.title}`
+      : `${unit.title}\u00a0· ${plan.lesson.title}`;
 
   const finish = ({ summary, sessionId }: FinishedSession) => {
     const save =
@@ -138,8 +145,11 @@ function LessonRun({
           })
         : saveLessonOutcome({ course, unit, lesson: plan.lesson, summary, sessionId });
     void save
-      .then(({ unitCompleted }) => setOutcome({ summary, unitCompleted, saveFailed: false }))
-      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true }));
+      .then(async ({ unitCompleted }) => {
+        const goal = await goalJustReached(useSettings.getState().dailyGoal).catch(() => null);
+        setOutcome({ summary, unitCompleted, saveFailed: false, goal });
+      })
+      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true, goal: null }));
   };
 
   if (!outcome) {
@@ -211,6 +221,7 @@ function LessonRun({
           {outcome.unitCompleted && plan.kind === 'lesson' ? (
             <Notice tone="success">{t('session.summary.unitDone')}</Notice>
           ) : null}
+          <GoalNotice goal={outcome.goal} />
         </>
       }
       actions={

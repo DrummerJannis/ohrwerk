@@ -2,7 +2,12 @@
 export type PitchedVoice = 'piano' | 'sine' | 'epiano' | 'organ' | 'pad' | 'bass';
 /** Schlagzeug- und Metronomklänge (ohne Tonhöhe). */
 export type DrumVoice =
-  'kick' | 'snare' | 'hihat' | 'click' | 'clickAccent' | 'clickSub' | 'woodblock';
+  'kick' | 'snare' | 'hihat' | 'click' | 'clickAccent' | 'clickSub' | 'woodblock' | CueVoice;
+/**
+ * Rückmelde-Klänge ohne Tonhöhe (gefiltertes Rauschen). Absichtlich nicht tonal: Ein fester Ton
+ * nach jeder Antwort würde als Bezugston wirken und das Tonhöhengedächtnis stören.
+ */
+export type CueVoice = 'cueRight' | 'cueWrong' | 'cueDone';
 /** Rauschen (z. B. zum „Löschen“ des Tonhöhengedächtnisses zwischen Fragen). */
 export type NoiseVoice = 'noisePink' | 'noiseWhite';
 export type VoiceId = PitchedVoice | DrumVoice | NoiseVoice;
@@ -25,6 +30,9 @@ export const DRUM_VOICES: readonly DrumVoice[] = [
   'clickAccent',
   'clickSub',
   'woodblock',
+  'cueRight',
+  'cueWrong',
+  'cueDone',
 ];
 export const NOISE_VOICES: readonly NoiseVoice[] = ['noisePink', 'noiseWhite'];
 

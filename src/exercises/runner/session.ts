@@ -290,7 +290,33 @@ export interface SessionSummary {
   fastShare: number;
   retries: number;
   retriesCorrect: number;
+  /** Längste Folge richtiger Antworten (Wiederholungen eingeschlossen, in Antwortreihenfolge). */
+  bestStreak: number;
   perItem: Record<ItemKey, ItemStat>;
+}
+
+/**
+ * Richtige Antworten in Folge bis einschließlich Position `upTo` (Standard: aktuelle Frage).
+ * Gezählt wird in der Reihenfolge, in der geantwortet wurde; Wiederholungen zählen mit.
+ */
+export function streakAt(state: SessionState, upTo: number = state.pos): number {
+  let count = 0;
+  for (let i = Math.min(upTo, state.results.length - 1); i >= 0; i--) {
+    if (!state.results[i]?.evaluation.correct) break;
+    count += 1;
+  }
+  return count;
+}
+
+function longestStreak(results: readonly (SlotResult | null)[]): number {
+  let best = 0;
+  let run = 0;
+  for (const result of results) {
+    if (!result) continue;
+    run = result.evaluation.correct ? run + 1 : 0;
+    best = Math.max(best, run);
+  }
+  return best;
 }
 
 export function median(values: readonly number[]): number | null {
@@ -351,6 +377,7 @@ export function summarize(state: SessionState): SessionSummary {
     fastShare: correct > 0 ? fastCount / correct : 0,
     retries,
     retriesCorrect,
+    bestStreak: longestStreak(state.results),
     perItem,
   };
 }

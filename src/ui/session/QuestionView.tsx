@@ -74,6 +74,8 @@ export interface QuestionViewProps {
   /** Vorbereitungszeit in Sekunden (Vom-Blatt-Singen in Prüfungen). */
   prepSeconds?: number;
   result: SlotResult | null;
+  /** Richtige Antworten in Folge einschließlich dieser (nur mit Ergebnis). */
+  streak?: number;
   willRetry: boolean;
   autoAdvance: boolean;
   onAnswer: (answer: unknown, rtMs: number | null, helps: Helps) => void;
@@ -88,6 +90,7 @@ export function QuestionView({
   maxReplays,
   prepSeconds,
   result,
+  streak = 0,
   willRetry,
   autoAdvance,
   onAnswer,
@@ -811,6 +814,7 @@ export function QuestionView({
             solution={labeler.solution(exercise, q)}
             answer={labeler.answer(exercise, q, result.answer)}
             item={q.item}
+            streak={streak}
             willRetry={willRetry}
             tempo={tempoNote}
             onHearYours={

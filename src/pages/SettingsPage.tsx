@@ -277,6 +277,7 @@ function SoundCard() {
           <Slider
             key={bus}
             label={t(VOLUME_LABELS[bus])}
+            {...(bus === 'feedback' ? { description: t('settings.volumes.feedbackHint') } : {})}
             value={volumes[bus]}
             min={0}
             max={1}

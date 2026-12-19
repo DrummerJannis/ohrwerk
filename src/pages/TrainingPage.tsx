@@ -12,6 +12,8 @@ import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { loadDailyTraining, type DailyTraining } from '@/ui/learn/daily-data';
 import { refreshGold } from '@/ui/learn/gold';
+import { GoalNotice } from '@/ui/learn/GoalNotice';
+import { goalJustReached, type GoalReached } from '@/ui/learn/record';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 
@@ -24,6 +26,7 @@ export function TrainingPage() {
   const [round, setRound] = useState(0);
   const [training, setTraining] = useState<{ round: number; data: DailyTraining } | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [goal, setGoal] = useState<GoalReached | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -82,7 +85,12 @@ export function TrainingPage() {
         summary={summary}
         passAt={0}
         graded={false}
-        notices={<Notice tone="success">{t('daily.done')}</Notice>}
+        notices={
+          <>
+            <Notice tone="success">{t('daily.done')}</Notice>
+            <GoalNotice goal={goal} />
+          </>
+        }
         actions={
           <>
             <Link to="/" className={buttonClasses('secondary')}>
@@ -124,8 +132,12 @@ export function TrainingPage() {
         quitText={t('daily.quitText')}
         onQuit={() => void navigate('/')}
         onFinish={(finished) => {
+          setGoal(null);
           void recordDailyTraining()
-            .then(() => refreshGold())
+            .then(async () => {
+              setGoal(await goalJustReached(useSettings.getState().dailyGoal));
+              await refreshGold();
+            })
             .catch(() => undefined);
           setSummary(finished.summary);
         }}

@@ -427,7 +427,7 @@ function RecentLessons() {
                 )}
                 <span className="min-w-0 flex-1">
                   <span className="block font-medium">
-                    {unit ? `${unit} · ${r.title}` : r.title}
+                    {unit ? `${unit}\u00a0· ${r.title}` : r.title}
                   </span>
                   <span className="block text-sm text-muted">
                     {dateTime(r.at)} ·{' '}

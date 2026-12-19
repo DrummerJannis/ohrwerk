@@ -127,6 +127,81 @@ describe('Pegel', () => {
   });
 });
 
+/**
+ * „Tonhöhen-Klarheit“ wie beim McLeod-Verfahren: das größte normierte Autokorrelations-Maximum
+ * nach dem ersten Nulldurchgang. Ein Ton liegt nahe 1, gefiltertes Rauschen deutlich darunter.
+ */
+function pitchClarity(buffer: AudioBuffer, from: number, windowSize = 2048): number {
+  const data = buffer.getChannelData(0);
+  const start = Math.floor(from * buffer.sampleRate);
+  const frame = data.subarray(start, start + windowSize);
+  const corr = (lag: number) => {
+    let num = 0;
+    let e1 = 0;
+    let e2 = 0;
+    for (let i = 0; i + lag < frame.length; i++) {
+      const a = frame[i] ?? 0;
+      const b = frame[i + lag] ?? 0;
+      num += a * b;
+      e1 += a * a;
+      e2 += b * b;
+    }
+    return num / Math.sqrt(e1 * e2 || 1);
+  };
+  let lag = 1;
+  while (lag < windowSize / 2 && corr(lag) > 0) lag++;
+  let best = 0;
+  for (; lag < windowSize / 2; lag++) best = Math.max(best, corr(lag));
+  return best;
+}
+
+/** Zeitpunkt (s) des lautesten Fensters, damit die Analyse dort ansetzt, wo der Klang steht. */
+function loudestAt(buffer: AudioBuffer, step = 0.005): number {
+  let best = 0;
+  let at = 0;
+  for (let t = 0; t + step < buffer.duration; t += step) {
+    const p = peak(buffer, t, t + step);
+    if (p > best) {
+      best = p;
+      at = t;
+    }
+  }
+  return at;
+}
+
+describe('Rückmelde-Klänge', () => {
+  for (const voice of ['cueRight', 'cueWrong', 'cueDone'] as const) {
+    it(`${voice}: kurz, hörbar, leiser als Musik und ohne Tonhöhe`, async () => {
+      const plan: PlaybackPlan = {
+        duration: 0.3,
+        events: [{ at: 0, dur: 0.05, pitch: 60, vel: 1, voice }],
+      };
+      const buffer = await renderOffline(1, playPlan(plan));
+      expect(hasNaN(buffer)).toBe(false);
+      expect(peak(buffer)).toBeGreaterThan(0.05);
+      expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
+      // Nach gut einer halben Sekunde ist alles verklungen.
+      expect(peak(buffer, 0.6, 1)).toBeLessThan(0.001);
+      // Leiser als ein Klavierton mit derselben Anschlagstärke.
+      const piano = await renderOffline(1, playPlan(render(toneMusical(60, 0.5), { velocity: 1 })));
+      expect(await kWeightedLevel(buffer, 0, 0.5)).toBeLessThan(
+        (await kWeightedLevel(piano, 0, 0.5)) - 3,
+      );
+      // Keine Tonhöhe, die als Bezugston dienen könnte.
+      const clarity = pitchClarity(buffer, loudestAt(buffer));
+      expect(clarity).toBeLessThan(0.5);
+    });
+  }
+
+  it('Vergleich: ein Sinuston hat eine klare Tonhöhe', async () => {
+    const buffer = await renderOffline(
+      1,
+      playPlan(render(toneMusical(72, 0.5), { voice: 'sine' })),
+    );
+    expect(pitchClarity(buffer, 0.2)).toBeGreaterThan(0.9);
+  });
+});
+
 describe('Knackser', () => {
   /** Weich ausblenden heißt: die Steigung wächst beim Loslassen/Abbrechen nicht über die des Klangs davor. */
   function assertSmooth(buffer: AudioBuffer, t: number, label: string) {

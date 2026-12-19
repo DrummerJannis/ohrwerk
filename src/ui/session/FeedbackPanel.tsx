@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { CircleCheck, CircleX, Lightbulb, RotateCcw, Timer, Volume2 } from 'lucide-react';
+import { CircleCheck, CircleX, Flame, Lightbulb, RotateCcw, Timer, Volume2 } from 'lucide-react';
 import type { Ref } from 'react';
 import { t } from '@/content/i18n';
 import { db } from '@/data/db';
@@ -7,6 +7,7 @@ import type { ItemKey } from '@/exercises/types';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { intervalOfItem } from './labels';
+import { STREAK_MIN, streakPraise } from './streak';
 
 export interface FeedbackPanelProps {
   correct: boolean;
@@ -15,12 +16,25 @@ export interface FeedbackPanelProps {
   solution: string;
   answer: string;
   item: ItemKey;
+  /** Richtige Antworten in Folge einschließlich dieser. */
+  streak?: number;
   willRetry: boolean;
   tempo: 'fast' | 'slow' | null;
   onHearYours: (() => void) | null;
   onHearCorrect: () => void;
   onNext: () => void;
   nextRef?: Ref<HTMLButtonElement>;
+}
+
+function StreakBadge({ count }: { count: number }) {
+  const praise = streakPraise(count);
+  return (
+    <p className="ohrwerk-pop mt-2 inline-flex items-center gap-1.5 rounded-full bg-warning-soft px-3 py-1 text-sm font-medium text-warning">
+      <Flame aria-hidden="true" className="size-4" />
+      {t('session.streak', { count })}
+      {praise ? <span className="font-semibold">· {praise}</span> : null}
+    </p>
+  );
 }
 
 function MnemonicTip({ item }: { item: ItemKey }) {
@@ -51,6 +65,7 @@ export function FeedbackPanel({
   solution,
   answer,
   item,
+  streak = 0,
   willRetry,
   tempo,
   onHearYours,
@@ -89,6 +104,7 @@ export function FeedbackPanel({
           {!correct && answer ? (
             <p className="mt-1 text-sm text-muted">{t('session.yourAnswer', { value: answer })}</p>
           ) : null}
+          {correct && streak >= STREAK_MIN ? <StreakBadge count={streak} /> : null}
           {tempo === 'fast' ? (
             <p className="mt-2 flex items-center gap-1.5 text-sm font-medium text-success">
               <Timer aria-hidden="true" className="size-4" />

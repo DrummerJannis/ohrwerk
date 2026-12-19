@@ -13,6 +13,7 @@ import {
   partFor,
   partMaxReplays,
   progress,
+  streakAt,
   summarize,
   totalHelps,
   type Helps,
@@ -22,6 +23,7 @@ import {
 } from '@/exercises/runner/session';
 import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { currentSettings, useSettings } from '@/state/settings-store';
+import { playCue } from '@/ui/audio/cues';
 import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
@@ -225,6 +227,8 @@ export function SessionScreen({
     if (modeRef.current.feedback === 'end') {
       setSaved((n) => n + 1);
       goNext.current();
+    } else {
+      playCue(res.evaluation.correct ? 'cueRight' : 'cueWrong');
     }
     const { type, courseId } = metaRef.current;
     const config = partFor(current, answeredSlot).config;
@@ -383,6 +387,7 @@ export function SessionScreen({
           maxReplays={part ? partMaxReplays(state.spec, part) : state.spec.maxReplays}
           {...(part?.prepSeconds ? { prepSeconds: part.prepSeconds } : {})}
           result={result}
+          streak={result ? streakAt(state) : 0}
           willRetry={willRetry}
           autoAdvance={autoAdvance}
           onAnswer={onAnswer}

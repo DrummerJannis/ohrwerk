@@ -14,6 +14,7 @@ import {
   planTargets,
   progress,
   spreadOut,
+  streakAt,
   summarize,
   type SessionSpec,
   type SessionState,
@@ -126,6 +127,41 @@ describe('Sitzung', () => {
     expect(summary.accuracy).toBeCloseTo(7 / 8);
     expect(summary.passed).toBe(true);
     expect(progress(state)).toEqual({ done: 9, total: 9 });
+  });
+
+  it('zählt Serien richtiger Antworten in Antwortreihenfolge', () => {
+    let state = createSession(spec(), exerciseLogic);
+    const pattern = [true, true, true, false, true, true];
+    const streaks: number[] = [];
+    for (const right of pattern) {
+      const slot = currentSlot(state);
+      if (!slot) throw new Error('keine Frage');
+      const logic = exerciseLogic(slot.exercise);
+      const solution = logic.solution(slot.q);
+      state = answerCurrent(
+        state,
+        exerciseLogic,
+        right ? solution : solution === 'r8' ? 'r5' : 'r8',
+        1000,
+        NO_HELPS,
+      );
+      // Während der Rückmeldung zählt die gerade beantwortete Frage mit.
+      streaks.push(streakAt(state));
+      state = advance(state);
+    }
+    expect(streaks).toEqual([1, 2, 3, 0, 1, 2]);
+    while (state.phase !== 'done') state = step(state, true);
+    // Nach dem Fehler: 2 + Rest bis zum Ende (einschließlich der richtig beantworteten Wiederholung).
+    const summary = summarize(state);
+    expect(summary.bestStreak).toBe(state.slots.length - 4);
+    expect(summary.bestStreak).toBeGreaterThan(3);
+  });
+
+  it('beste Serie ist 0 ohne richtige Antwort', () => {
+    let state = createSession(spec({ retryWrong: false }), exerciseLogic);
+    while (state.phase !== 'done') state = step(state, false);
+    expect(summarize(state).bestStreak).toBe(0);
+    expect(streakAt(state, state.slots.length - 1)).toBe(0);
   });
 
   it('fällt unter 80 % durch', () => {

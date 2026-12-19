@@ -1,8 +1,9 @@
-import { Check, CircleCheck, CircleDashed, X } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { Check, CircleCheck, CircleDashed, Sparkles, X } from 'lucide-react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
 import type { ItemKey } from '@/exercises/types';
+import { playCue } from '@/ui/audio/cues';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { useLabeler } from './labels';
@@ -53,6 +54,24 @@ function Criterion({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
+const SPARK_COLORS = ['bg-success', 'bg-accent', 'bg-warning'] as const;
+
+/** Ring und zehn Funken, die einmal vom Abzeichen wegfliegen (rein dekorativ). */
+function Sparks() {
+  return (
+    <span aria-hidden="true">
+      <span className="ohrwerk-ring" />
+      {Array.from({ length: 10 }, (_, i) => (
+        <span
+          key={i}
+          className={cx('ohrwerk-spark', SPARK_COLORS[i % SPARK_COLORS.length])}
+          style={{ '--spark-angle': `${String(i * 36 + 18)}deg` } as CSSProperties}
+        />
+      ))}
+    </span>
+  );
+}
+
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
   return (
     <div className="rounded-control border border-border bg-surface p-4">
@@ -82,6 +101,16 @@ export function SessionSummaryView({
       ? t('session.summary.passed')
       : t('session.summary.failed')
     : t('session.summary.done');
+  const celebrate = (!graded || passed) && summary.answered > 0;
+  const perfect = celebrate && summary.correct === summary.answered;
+
+  // Einmal pro Zusammenfassung ein kurzer Abschlussklang (ohne Tonhöhe).
+  const cuePlayed = useRef(false);
+  useEffect(() => {
+    if (!celebrate || cuePlayed.current) return;
+    cuePlayed.current = true;
+    playCue('cueDone');
+  }, [celebrate]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,7 +118,7 @@ export function SessionSummaryView({
       <div className="flex flex-col items-center gap-3 text-center">
         <span
           className={cx(
-            'ohrwerk-pop flex size-16 items-center justify-center rounded-full',
+            'ohrwerk-pop relative flex size-16 items-center justify-center rounded-full',
             !graded || passed ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning',
           )}
         >
@@ -98,10 +127,17 @@ export function SessionSummaryView({
           ) : (
             <CircleDashed aria-hidden="true" className="size-9" />
           )}
+          {celebrate ? <Sparks /> : null}
         </span>
         <h2 className="text-2xl font-semibold" aria-live="polite">
           {headline}
         </h2>
+        {perfect ? (
+          <p className="ohrwerk-enter inline-flex items-center gap-1.5 font-medium text-success">
+            <Sparkles aria-hidden="true" className="size-4" />
+            {t('session.summary.perfect')}
+          </p>
+        ) : null}
         {graded ? (
           <>
             <ul className="flex flex-col items-start gap-1.5 text-sm">
@@ -134,7 +170,7 @@ export function SessionSummaryView({
         ) : null}
       </div>
 
-      <dl className="grid gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat
           label={graded ? t('session.summary.score') : t('session.summary.accuracy')}
           value={`${String(graded ? percentDown(summary.score) : percent(summary.accuracy))} %`}
@@ -160,6 +196,11 @@ export function SessionSummaryView({
               ? t('session.summary.fastShare', { value: percent(summary.fastShare) })
               : null
           }
+        />
+        <Stat
+          label={t('session.summary.bestStreak')}
+          value={String(summary.bestStreak)}
+          hint={t('session.summary.bestStreakHint')}
         />
         <Stat
           label={t('session.summary.retriesTitle')}

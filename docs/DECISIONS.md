@@ -658,3 +658,18 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
 - Im Querformat stand die Klaviatur fast ganz unter dem Rand. Hochkant bleibt alles wie gehabt.
 - Ein Knopf „Weiter Return-Symbol“ oder ein Absatz, der nur „Leertaste“ heißt, verwirrt beim Vorlesen.
 - „Frage 2 von 8“ über der Rückmeldung zu Frage 1 passt nicht zusammen.
+
+### D-121 · 19.12.2026 · Mehr Freude beim Lernen, ohne Punkte und Pop-ups
+
+**Entscheidung:** Lektionen geben mehr Rückmeldung. Es bleibt bei dem, was die Vorgabe erlaubt: keine Erfahrungspunkte, kein Konfetti-Gewitter, keine Pop-ups.
+
+- **Serie:** Ab drei richtigen Antworten in Folge zeigt die Rückmeldung „N richtig in Folge“ mit Flamme. Bei 5, 10, 20, 30 … gibt es ein kurzes Extra-Lob. Die Zusammenfassung nennt die beste Serie.
+- **Rückmelde-Klänge:** Nach jeder Antwort spielt ein kurzer Klang auf dem Bus „Rückmeldungen“: zwei helle Tupfer für richtig, ein weicher, dumpfer für falsch. Eine bestandene Lektion schließt mit vier Tupfern, die heller werden. Alle drei sind gefiltertes Rauschen ohne Tonhöhe; ein Browser-Test prüft das (Klarheit unter 0,5, ein Sinuston liegt über 0,9). In der Prüfung, die erst am Ende auswertet, gibt es keine Klänge. Der vorhandene Lautstärkeregler „Rückmeldungen“ regelt sie, ganz links sind sie aus.
+- **Lektionsende:** Beim Bestehen lösen sich einmal ein Ring und zehn Funken vom Abzeichen. Bei reduzierter Bewegung bleiben sie unsichtbar. Bei 100 % steht „Perfekt: alles richtig!“ dabei.
+- **Tagesziel:** Die Lektion oder das Tagestraining, das das Tagesziel erreicht, zeigt einen ruhigen Hinweis samt Streak.
+
+**Begründung:**
+
+- Kleine, häufige Bestätigungen machen Üben angenehmer, ohne vom Hören abzulenken.
+- Ein tonaler Erfolgsklang wäre nach jeder Frage ein Bezugston. Im Kurs „Absolutes Gehör“ würde er die Übung verraten, in allen anderen Kursen das Tonhöhengedächtnis stören.
+- Serie und beste Serie belohnen Konzentration, Punkte würden dagegen Masse belohnen.

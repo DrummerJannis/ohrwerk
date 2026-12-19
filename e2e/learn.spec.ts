@@ -76,7 +76,7 @@ test.describe('Lernen', () => {
     // Statistik und Startseite kennen die Lektion.
     await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Letzte Lektionen' })).toBeVisible();
-    await expect(page.getByText(/Oktave und Quinte · Kennenlernen/)).toBeVisible();
+    await expect(page.getByText(/Oktave und Quinte\s· Kennenlernen/)).toBeVisible();
     await page.getByRole('tab', { name: 'Details' }).click();
     await expect(
       page

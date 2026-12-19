@@ -8,7 +8,8 @@ import { MILESTONE_ID, unitItems } from '@/learning/courses/lessons';
 import { newCard } from '@/learning/srs/srs';
 import { availableUnits, jumpTest, unitLessons } from './catalog';
 import { refreshGold } from './gold';
-import { saveJumpOutcome, saveLessonOutcome } from './record';
+import { recordDailyTraining } from '@/data/repos';
+import { goalJustReached, saveJumpOutcome, saveLessonOutcome } from './record';
 
 const units = availableUnits(intervalsCourse);
 
@@ -25,6 +26,7 @@ function summary(passed: boolean): SessionSummary {
     fastShare: 0.5,
     retries: 0,
     retriesCorrect: 0,
+    bestStreak: 0,
     perItem: {},
   };
 }
@@ -180,5 +182,26 @@ describe('Gold', () => {
     expect((await db.unitProgress.get(`intervals.${unit.slug}`))?.goldAt).toBe(6000);
     // Schon vergoldet: nichts Neues.
     expect(await refreshGold(7000)).toEqual([]);
+  });
+});
+
+describe('Tagesziel erreicht', () => {
+  it('meldet sich genau bei der Lektion, die das Ziel erreicht, samt Streak', async () => {
+    const today = new Date(2026, 11, 19, 15);
+    const yesterday = new Date(2026, 11, 18, 15);
+    await recordDailyTraining(yesterday.getTime());
+    expect(await goalJustReached(2, today)).toBeNull();
+    await recordDailyTraining(today.getTime());
+    expect(await goalJustReached(2, today)).toBeNull();
+    await recordDailyTraining(today.getTime());
+    expect(await goalJustReached(2, today)).toEqual({ goal: 2, streakDays: 2 });
+    await recordDailyTraining(today.getTime());
+    expect(await goalJustReached(2, today)).toBeNull();
+  });
+
+  it('Ziel 1: schon die erste Lektion des Tages', async () => {
+    const today = new Date(2026, 11, 19, 9);
+    await recordDailyTraining(today.getTime());
+    expect(await goalJustReached(1, today)).toEqual({ goal: 1, streakDays: 1 });
   });
 });

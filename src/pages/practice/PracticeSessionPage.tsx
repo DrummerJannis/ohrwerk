@@ -28,7 +28,7 @@ export function PracticeSessionPage() {
 
   if (!run.spec) return <Navigate to="/ueben" replace />;
   const exercise = currentPractice().exercise;
-  const title = `${t('practice.sessionTitle')} · ${t(EXERCISE_NAMES[exercise])}`;
+  const title = `${t('practice.sessionTitle')}\u00a0· ${t(EXERCISE_NAMES[exercise])}`;
 
   if (summary) {
     return (

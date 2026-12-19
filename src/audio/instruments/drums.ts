@@ -2,6 +2,36 @@ import type { DrumVoice } from '../types';
 import { VoiceBuilder, type Instrument, type NoteRequest, type VoiceHandle } from './common';
 import { noiseBuffer } from './noise';
 
+interface CueTap {
+  /** Einsatz relativ zum Start (s). */
+  at: number;
+  filter: BiquadFilterType;
+  freq: number;
+  q: number;
+  level: number;
+  /** Zeitkonstante des Abklingens (s). */
+  decay: number;
+}
+
+/**
+ * Rückmelde-Klänge aus kurzen Rauschimpulsen mit breiten Filtern (Q ≤ 1,5), damit keine
+ * Tonhöhe entsteht. Richtig: zwei helle, aufsteigende Tupfer. Falsch: ein weicher, dumpfer
+ * Tupfer. Geschafft: vier Tupfer, die heller werden.
+ */
+const CUE_TAPS: Record<'cueRight' | 'cueWrong' | 'cueDone', readonly CueTap[]> = {
+  cueRight: [
+    { at: 0, filter: 'bandpass', freq: 2600, q: 1.4, level: 0.8, decay: 0.018 },
+    { at: 0.07, filter: 'bandpass', freq: 4800, q: 1.4, level: 1, decay: 0.028 },
+  ],
+  cueWrong: [{ at: 0, filter: 'lowpass', freq: 650, q: 0.7, level: 1, decay: 0.045 }],
+  cueDone: [
+    { at: 0, filter: 'bandpass', freq: 2400, q: 1.2, level: 0.6, decay: 0.02 },
+    { at: 0.065, filter: 'bandpass', freq: 3400, q: 1.2, level: 0.7, decay: 0.024 },
+    { at: 0.13, filter: 'bandpass', freq: 4800, q: 1.2, level: 0.85, decay: 0.03 },
+    { at: 0.21, filter: 'bandpass', freq: 6600, q: 1.2, level: 1, decay: 0.045 },
+  ],
+};
+
 /**
  * Synthetische Schlagzeug- und Metronomklänge. Kurze Anstiege sind hier gewollt (Klick-Charakter),
  * Ausklänge laufen trotzdem über Rampen.
@@ -97,6 +127,32 @@ export function createDrum(ctx: BaseAudioContext, voice: DrumVoice, trim: number
               decay: 0.03,
               release: 0.05,
             }),
+          );
+        }
+        case 'cueRight':
+        case 'cueWrong':
+        case 'cueDone': {
+          const noise = v.bufferSource(ctx.createBufferSource(), 0);
+          noise.buffer = noiseBuffer(ctx, 'white');
+          const taps = CUE_TAPS[voice];
+          for (const tap of taps) {
+            const gain = v.track(ctx.createGain());
+            gain.gain.setValueAtTime(0, t + tap.at);
+            gain.gain.linearRampToValueAtTime(tap.level, t + tap.at + 0.002);
+            gain.gain.setTargetAtTime(0, t + tap.at + 0.002, tap.decay);
+            const filter = v.track(ctx.createBiquadFilter());
+            filter.type = tap.filter;
+            filter.frequency.value = tap.freq;
+            filter.Q.value = tap.q;
+            noise.connect(gain);
+            gain.connect(filter);
+            filter.connect(v.env);
+          }
+          const last = taps[taps.length - 1];
+          const hold = last ? last.at + last.decay * 6 : 0.1;
+          return v.start(
+            t,
+            v.envelope(t, hold, { attack: 0.001, peak, sustain: 1, decay: 1, release: 0.04 }),
           );
         }
         case 'click':
