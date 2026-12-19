@@ -19,6 +19,8 @@ import { midiOf, skipHearing, submitCurrent, unlockAudio, writeDictation } from 
  * - DEEP_SHARDS: Kurse in so viele Teile aufteilen (Standard 1)
  * - DEEP_WAIT: Pause vor jeder Antwort in ms (Standard 600, wie ein Mensch)
  * - DEEP_MODE: 'right' (Standard) oder 'wrong-first' (erste Antwort jeder Lektion falsch)
+ * - DEEP_SETTINGS: Einstellungen als JSON, z. B. '{"fontScale":1.5,"noteNaming":"intl"}'
+ *   (andere Namen und große Schrift verändern Texte und Platzbedarf)
  * - DEEP_REPORT: Ordner für JSON-Berichte
  */
 
@@ -48,14 +50,16 @@ const WAIT = Number(env.DEEP_WAIT ?? '600');
 const LESSONS = env.DEEP_LESSONS ?? 'ends';
 const WRONG_FIRST = env.DEEP_MODE === 'wrong-first';
 
+const EXTRA_SETTINGS = JSON.parse(env.DEEP_SETTINGS ?? '{}') as Record<string, unknown>;
+
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(() => {
+  await page.addInitScript((extra) => {
     localStorage.setItem('ohrwerk.debug', '1');
     localStorage.setItem(
       'ohrwerk.settings',
-      JSON.stringify({ state: { autoAdvance: false }, version: 4 }),
+      JSON.stringify({ state: { autoAdvance: false, ...extra }, version: 4 }),
     );
-  });
+  }, EXTRA_SETTINGS);
 });
 
 async function completeAll(page: Page, ids: string[]) {
