@@ -9,6 +9,8 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['./#/lernen/intervals', 'Intervalle'],
   ['./#/lernen/einstufung', 'Einstufungstest'],
   ['./#/ueben', 'Üben'],
+  ['./#/ueben/intervalle', 'Intervalle frei üben'],
+  ['./#/suche', 'Suchen'],
   ['./#/ueben/pruefung', /Prüfung/],
   ['./#/ueben/eselsbruecken', 'Eselsbrücken'],
   ['./#/statistik', 'Statistik'],

@@ -1,7 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, CircleStop, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { CircleStop, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { db, type MnemonicRecord } from '@/data/db';
 import { addMnemonic, deleteMnemonic, restoreMnemonicSeeds, updateMnemonic } from '@/data/repos';
@@ -10,6 +9,7 @@ import type { IntervalId } from '@/theory/intervals';
 import { Button, Dialog, IconButton, Notice, SegmentedControl, toast } from '@/ui/components';
 import { TextField } from '@/ui/components/TextField';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { useSongPlayer } from '@/ui/learn/use-song-player';
 import { wordBasis } from '@/ui/text-fit';
@@ -203,13 +203,7 @@ export function MnemonicsPage() {
 
   return (
     <>
-      <Link
-        to="/ueben"
-        className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        {t('practice.title')}
-      </Link>
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader title={t('mnemonics.title')} intro={t('mnemonics.intro')} />
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <SegmentedControl<Direction>

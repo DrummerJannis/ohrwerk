@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { LICENSES } from '@/content/licenses';
 import { Card } from '@/ui/components';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 
 const buildDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format(
@@ -12,6 +13,7 @@ const buildDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'long' }).format
 export function AboutPage() {
   return (
     <>
+      <BackLink to="/einstellungen" label={t('settings.title')} />
       <PageHeader title={t('about.title')} intro={t('about.intro')} />
       <div className="flex flex-col gap-4">
         <Card title={t('about.privacyTitle')}>

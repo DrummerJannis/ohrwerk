@@ -19,6 +19,7 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Card, Kbd, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
@@ -258,6 +259,7 @@ export function ThresholdPage() {
 
   return (
     <>
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader title={t('threshold.title')} intro={t('threshold.intro')} />
       {phase === 'run' ? (
         <AudioGate>

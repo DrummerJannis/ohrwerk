@@ -10,6 +10,7 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import { useEngine } from '@/ui/audio/use-audio';
 import { usePlaybackHighlight } from '@/ui/audio/use-playback-highlight';
 import { Button } from '@/ui/components';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { CadencesCard } from './CadencesCard';
 import { ChordsCard } from './ChordsCard';
@@ -49,6 +50,7 @@ export function SoundCheckPage() {
 
   return (
     <>
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader
         title={t('soundCheck.title')}
         intro={t('soundCheck.intro')}

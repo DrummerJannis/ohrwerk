@@ -15,10 +15,11 @@ test.describe('Lernen', () => {
     await page.goto('./');
     await mainNav(page).getByRole('link', { name: 'Lernen' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Lernen' })).toBeFocused();
-    await expect(page.getByRole('heading', { level: 2, name: 'Intervalle' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: 'Hören' })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 3, name: 'Intervalle' })).toBeVisible();
     await expectNoA11yViolations(page);
 
-    await page.getByRole('link', { name: 'Kurs öffnen' }).first().click();
+    await page.getByRole('main').getByRole('link', { name: 'Intervalle', exact: true }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Intervalle' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: /Erste Schritte/ })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Kennenlernen: Starten' })).toBeVisible();
@@ -140,6 +141,10 @@ test.describe('Üben', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Üben' })).toBeVisible();
     await expectNoA11yViolations(page);
 
+    await page.getByRole('link', { name: /^Intervalle frei üben/ }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Intervalle frei üben' }),
+    ).toBeVisible();
     await page.getByRole('radio', { name: 'Intervalle nachspielen' }).click();
     await page.getByRole('radio', { name: '10', exact: true }).click();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
@@ -150,6 +155,9 @@ test.describe('Üben', () => {
     await expect(summaryHeading(page)).toHaveText('Geschafft');
 
     await page.getByRole('link', { name: 'Einstellungen ändern' }).click();
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Intervalle frei üben' }),
+    ).toBeVisible();
     await page.getByRole('radio', { name: 'Intervallketten' }).click();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
     await answerAllCorrectly(page);
@@ -158,7 +166,7 @@ test.describe('Üben', () => {
   });
 
   test('ohne Auswahl lässt sich nicht starten', async ({ page }) => {
-    await page.goto('./#/ueben');
+    await page.goto('./#/ueben/intervalle');
     await page.getByRole('button', { name: 'Keine' }).click();
     await expect(
       page.getByText('Wähle mindestens zwei Intervalle und eine Richtung.'),

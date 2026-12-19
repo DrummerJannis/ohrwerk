@@ -6,7 +6,7 @@ useDebugMode();
 test.describe('Prüfungsmodus', () => {
   test('Ablauf ansehen, Profil und Singen wählen', async ({ page, consoleErrors }) => {
     await page.goto('./#/ueben');
-    await page.getByRole('link', { name: 'Zur Prüfung' }).click();
+    await page.getByRole('link', { name: /^Prüfungsmodus/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Prüfungsmodus' })).toBeVisible();
     const table = page.getByRole('table', { name: 'Ablauf' });
     await expect(table.getByRole('rowheader', { name: 'Zweistimmiges Diktat' })).toBeVisible();

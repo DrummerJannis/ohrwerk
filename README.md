@@ -33,6 +33,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 - **Einstellungen:** Farbschema (dunkel, hell, System), Textgröße, Bewegung reduzieren, Notennamen (deutsch, international, Solmisation), Oktavschreibweise (c¹ oder C4), Intervallnamen, Kammerton (415–466 Hz), Lautstärken, Standard-Klangfarbe, Tipp-Latenz je Eingabeart (Latenz-Assistent)
 - **Mac und iPhone:** Seitenleiste am Mac, Tab-Leiste am iPhone, Safe Areas für Dynamic Island und Home-Balken, im Querformat kompaktere Lektionen. Audio startet per Fingertipp, spielt als Medien-Audio (der Stummschalter schaltet nicht stumm, wo Safari das unterstützt) und erkennt Unterbrechungen durch Anrufe oder App-Wechsel.
 - **Installierbar und offline:** nach dem ersten Laden kommt alles aus dem Speicher, auch die Klavier-Samples und die Notenschrift. Start in unter einer Sekunde.
+- **Alles schnell finden:** Suche über Kurse, alle Einheiten, Übungswerkzeuge und Einstellungen, auch ohne Umlaute (`/` am Mac, Lupe am Handy). Die Kurse sind in vier Gruppen sortiert, „Üben“ ist eine Übersicht aller Werkzeuge, die Einstellungen haben Sprungmarken.
 - **Barrierefrei:** Bedienung komplett per Tastatur (`?` zeigt die Tastenkürzel), Sprunglink zum Inhalt, geprüft mit axe nach WCAG 2.2 AA in hellem und dunklem Design
 
 ## Lokal starten
@@ -100,7 +101,7 @@ src/
   data/        IndexedDB (Dexie): Antworten, Sitzungen, Tage, Lektionen, Fortschritt, Lernkarten (FSRS), Messungen, Eselsbrücken; Backup
   state/       Zustand-Stores (Einstellungen, Audio, freies Üben)
   ui/          Komponenten, Layout, Hooks, Theme, Audio-Anbindung, Übungsbildschirm, Lern- und Statistik-Helfer
-  pages/       Seiten (Start, Lernen, Üben, Statistik, Einstellungen, Sound-Check, Über, Gestaltung)
+  pages/       Seiten (Start, Lernen, Üben, Suche, Statistik, Einstellungen, Sound-Check, Über, Gestaltung)
 e2e/           Playwright-Tests
 docs/          Plan und Entscheidungen
 public/        App-Symbole und Klavier-Samples

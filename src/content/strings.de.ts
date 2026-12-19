@@ -18,6 +18,8 @@ export const de = {
     settings: 'Einstellungen',
     soundCheck: 'Sound-Check',
     about: 'Über',
+    search: 'Suchen',
+    searchHint: 'Suchen …',
   },
   start: {
     title: 'Willkommen bei Ohrwerk',
@@ -75,9 +77,9 @@ export const de = {
     streakKeep: 'Mach heute eine Lektion, damit die Serie hält.',
     weekdays: 'So,Mo,Di,Mi,Do,Fr,Sa',
     weekSummary: 'Lerntage in den letzten 7 Tagen: {count}',
-    practiceLink: 'Frei üben',
-    statsLink: 'Statistik',
-    coursesLink: 'Alle Kurse',
+    intervalsLink: 'Intervalle üben',
+    examLink: 'Prüfungsmodus',
+    mnemonicsLink: 'Eselsbrücken',
     soundCheckLink: 'Sound-Check',
     quickLinks: 'Schnellzugriff',
   },
@@ -270,6 +272,7 @@ export const de = {
     notPersisted:
       'Dein Browser kann die Daten bei Speichermangel oder (Safari) nach 7 Tagen ohne Nutzung löschen. Installiere Ohrwerk als App und speichere ab und zu ein Backup.',
     more: 'Mehr',
+    jumpTo: 'Bereiche',
     aboutLink: 'Über Ohrwerk',
   },
   voices: {
@@ -521,7 +524,27 @@ export const de = {
     open: 'Kurs öffnen',
     continue: 'Weiter',
     courseDone: 'Kurs abgeschlossen',
+    courseMeta: '{done} von {total} Einheiten · {section}',
+    sectionShort: 'Abschnitt {number}: {name}',
     back: 'Alle Kurse',
+    groups: {
+      hear: {
+        title: 'Hören',
+        text: 'Die Kernkurse der Gehörbildung: erkennen, was du hörst.',
+      },
+      read: {
+        title: 'Wissen und Rhythmus',
+        text: 'Noten lesen, Theorie verstehen, im Takt bleiben.',
+      },
+      apply: {
+        title: 'Anwenden',
+        text: 'Gehörtes spielen, aufschreiben und singen, bis zur Aufnahmeprüfung.',
+      },
+      extra: {
+        title: 'Zusatzkurse',
+        text: 'Freiwillige Spezialthemen, wenn du tiefer einsteigen willst.',
+      },
+    },
     sections: {
       s1: 'Erste Schritte',
       s2: 'Grundlagen',
@@ -1284,8 +1307,27 @@ export const de = {
   practice: {
     title: 'Üben',
     intro:
-      'Freies Üben ohne Kurs: Du stellst selbst ein, was abgefragt wird. Es zählt für die Statistik, nicht für den Kursfortschritt.',
-    exercise: 'Intervalle frei üben',
+      'Alles außerhalb der Kurse: wiederholen, frei üben, Prüfungen proben und dein Gehör messen. Es zählt für die Statistik, nicht für den Kursfortschritt.',
+    hub: {
+      repeat: 'Gezielt wiederholen',
+      repeatText: 'Für jeden Tag: was fällig ist und was du oft verwechselst.',
+      free: 'Frei üben',
+      freeText: 'Du bestimmst, was drankommt, auch als eigene, gespeicherte Übung.',
+      measure: 'Prüfen und messen',
+      measureText: 'Eine Prüfung unter echten Bedingungen oder eine Messung deines Gehörs.',
+      tools: 'Nachschlagen und ausprobieren',
+      toolsText: 'Eselsbrücken zum Merken und alle Klänge zum Anhören.',
+      intervals: 'Intervalle frei üben',
+      intervalsText:
+        'Erkennen, vergleichen, nachspielen oder als Kette, mit deiner eigenen Auswahl.',
+      customText: 'Aus beliebigen Kurs-Einheiten zusammenstellen und speichern.',
+      contrastNone: 'Noch keine typischen Verwechslungen.',
+      soundCheckText: 'Klangfarben, Intervalle, Akkorde, Metronom und Drone zum Anhören.',
+    },
+    intervalsTitle: 'Intervalle frei üben',
+    intervalsIntro:
+      'Stell selbst ein, welche Intervalle in welcher Richtung drankommen. Es zählt für die Statistik, nicht für den Kursfortschritt.',
+    exercise: 'Übung',
     exercises: {
       identify: 'Intervalle erkennen',
       compare: 'Größer oder kleiner?',
@@ -1570,6 +1612,32 @@ export const de = {
     restored: '{count} Eselsbrücken wiederhergestellt.',
     restoredNone: 'Alle vorinstallierten Eselsbrücken sind schon da.',
     license: 'Die Melodien zum Anhören sind gemeinfrei und von Ohrwerk selbst notiert.',
+  },
+  search: {
+    title: 'Suchen',
+    intro: 'Finde Kurse, Einheiten, Übungen und Einstellungen.',
+    label: 'Suchbegriff',
+    placeholder: 'Kurs, Thema oder Einstellung',
+    suggestions: 'Oft gesucht',
+    count: '{count} Treffer',
+    none: 'Nichts gefunden für „{query}“. Versuch ein anderes Wort, zum Beispiel einen Kurs, ein Thema oder eine Einstellung.',
+    short: 'Gib mindestens zwei Buchstaben ein.',
+    groups: {
+      pages: 'Seiten und Werkzeuge',
+      courses: 'Kurse',
+      units: 'Einheiten',
+      settings: 'Einstellungen',
+    },
+    moreUnits: 'Dazu {count} weitere Einheiten. Mit einem genaueren Wort wird die Liste kürzer.',
+    unitIn: '{course} · {section}',
+    settingIn: 'Einstellungen',
+    overview: 'Alles auf einen Blick',
+    overviewLearn: 'Lernen',
+    overviewPractice: 'Üben',
+    overviewMore: 'Statistik und Einstellungen',
+    statsText: 'Fortschritt, Woche, Stärken und Schwächen, Verwechslungen und Prüfungen.',
+    learnText: 'Alle Kurse in der Übersicht.',
+    shortcut: 'Suche öffnen',
   },
   daily: {
     title: 'Tagestraining',

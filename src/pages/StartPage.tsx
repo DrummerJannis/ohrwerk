@@ -2,18 +2,17 @@ import {
   ArrowRight,
   AudioLines,
   BookOpen,
-  ChartColumn,
-  Dumbbell,
   Ear,
   CalendarCheck,
   ChevronDown,
   Flame,
   Gauge,
   GitCompareArrows,
-  GraduationCap,
+  Music,
   Play,
   Repeat2,
   Target,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -33,6 +32,7 @@ import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { courseIcon } from '@/ui/learn/course-icons';
 import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
@@ -49,10 +49,11 @@ function isStandalone(displayModeStandalone: boolean): boolean {
   return displayModeStandalone || nav.standalone === true;
 }
 
+/** Werkzeuge, die nicht in der Navigation stehen (die Hauptbereiche hat die Navigation schon). */
 const QUICK_LINKS: { to: string; label: StringKey; icon: LucideIcon }[] = [
-  { to: '/ueben', label: 'start.practiceLink', icon: Dumbbell },
-  { to: '/statistik', label: 'start.statsLink', icon: ChartColumn },
-  { to: '/lernen', label: 'start.coursesLink', icon: GraduationCap },
+  { to: '/ueben/intervalle', label: 'start.intervalsLink', icon: courseIcon('intervals') },
+  { to: '/ueben/pruefung', label: 'start.examLink', icon: Trophy },
+  { to: '/ueben/eselsbruecken', label: 'start.mnemonicsLink', icon: Music },
   { to: '/sound-check', label: 'start.soundCheckLink', icon: AudioLines },
 ];
 
@@ -116,10 +117,12 @@ function ContinueCard() {
       <div className="flex items-center gap-4">
         <CourseBadge courseId={course.id} ratio={ratio} size="lg" />
         <div className="min-w-0">
-          <p className="text-sm font-medium text-accent">{course.title}</p>
-          <h2 id="continue-title" className="mt-0.5 text-xl font-semibold">
+          <h2 id="continue-title" className="text-xl font-semibold">
             {title}
           </h2>
+          {rec.reason === 'catchUp' ? null : (
+            <p className="mt-0.5 text-sm font-medium text-accent">{course.title}</p>
+          )}
         </div>
       </div>
       {rec.reason === 'catchUp' ? (
@@ -336,7 +339,7 @@ export function StartPage() {
 
   return (
     <>
-      <PageHeader title={t('start.title')} intro={t('start.intro')} />
+      <PageHeader title={t('start.title')} intro={t('start.intro')} search />
 
       <ContinueCard />
       <TrainingCard />

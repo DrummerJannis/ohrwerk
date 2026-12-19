@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useMatches } from 'react-router';
+import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
 import { Toaster } from '../components';
@@ -23,7 +23,18 @@ export function AppLayout() {
   const wide = wantsWideLayout(matches);
   const focus = wantsFocusLayout(matches);
 
+  const navigate = useNavigate();
+
   useHotkey('?', () => setShortcutsOpen(true));
+  // „/“ öffnet die Suche – nicht in Lektionen, dort zählt jede Taste zur Übung.
+  useHotkey(
+    '/',
+    (event) => {
+      event.preventDefault();
+      void navigate('/suche');
+    },
+    { enabled: !focus && !shortcutsOpen },
+  );
 
   // Einmal nach dem Start, wenn die Seite steht: Gold nachträglich vergeben (lädt die Datenbank).
   useEffect(() => {

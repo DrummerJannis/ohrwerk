@@ -15,6 +15,7 @@ import { useSettings, type VoiceRange } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, Card, Notice, toast } from '@/ui/components';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { usePlayer } from '@/ui/session/use-player';
 import { MicGate } from '@/ui/sing/MicGate';
@@ -214,6 +215,7 @@ export function VoiceRangePage() {
 
   return (
     <>
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader title={t('voiceRange.title')} intro={t('voiceRange.intro')} />
       <div className="flex flex-col gap-6">
         <Notice tone="info" title={t('voiceRange.currentTitle')}>

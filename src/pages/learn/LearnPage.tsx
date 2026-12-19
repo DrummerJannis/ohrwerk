@@ -1,93 +1,130 @@
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, ChevronRight, Compass } from 'lucide-react';
+import { useId } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
-import { buttonClasses } from '@/ui/components';
+import type { CourseState } from '@/learning/courses/progress';
+import { buttonClasses, ListSection } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { COURSE_GROUPS } from '@/ui/learn/course-groups';
 import { coursePath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseStates } from '@/ui/learn/use-learning';
 
-/** Kursübersicht: eine Karte pro Kurs mit Fortschritt und aktuellem Abschnitt. */
+/** Eine Kurskarte: die ganze Karte ist der Link, der laufende Kurs ist hervorgehoben. */
+function CourseItem({ state }: { state: CourseState }) {
+  const metaId = useId();
+  const total = state.units.length;
+  const done = state.current === null;
+  const started =
+    state.completedCount > 0 ||
+    state.units.some((u) => u.lessons.some((l) => l.status === 'passed'));
+  const active = started && !done;
+  const meta = done
+    ? `${t('learn.courseDone')} · ${t('learn.progress', { done: state.completedCount, total })}`
+    : t('learn.courseMeta', {
+        done: state.completedCount,
+        total,
+        section: t('learn.sectionShort', {
+          number: state.section,
+          name: sectionName(state.section),
+        }),
+      });
+
+  // Die ganze Karte ist anklickbar, der Link selbst sitzt aber nur auf dem Titel (die Fläche
+  // kommt über ::after). So heißt er für Screenreader genau wie der Kurs; Fortschritt und
+  // Beschreibung lesen sie als Beschreibung dazu.
+  return (
+    <li
+      className={cx(
+        'group relative flex h-full items-start gap-4 rounded-card border bg-surface p-4 shadow-card transition-colors duration-150 hover:bg-surface-2 sm:p-5',
+        active ? 'border-accent/50' : 'border-border hover:border-border-strong',
+      )}
+    >
+      <CourseBadge
+        courseId={state.course.id}
+        ratio={total > 0 ? state.completedCount / total : 0}
+        done={done}
+      />
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+          <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-semibold hyphenate">
+            <Link
+              to={coursePath(state.course.id)}
+              aria-describedby={metaId}
+              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+            >
+              {state.course.title}
+            </Link>
+          </h3>
+          {active ? (
+            <span
+              aria-hidden="true"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-fg"
+            >
+              {t('learn.continue')}
+              <ArrowRight className="size-3.5" />
+            </span>
+          ) : (
+            <ChevronRight
+              aria-hidden="true"
+              className="mt-1 ml-auto size-5 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            />
+          )}
+        </div>
+        <p
+          id={metaId}
+          className={cx('mt-0.5 text-sm tabular-nums', done ? 'text-success' : 'text-muted')}
+        >
+          {meta}
+        </p>
+        <p className="mt-2 line-clamp-2 text-sm text-muted">{state.course.description}</p>
+      </div>
+    </li>
+  );
+}
+
+/** Kursübersicht: die Kurse in vier Gruppen, jede Karte mit Fortschritt und Abschnitt. */
 export function LearnPage() {
   const states = useCourseStates();
 
   return (
     <>
-      <PageHeader title={t('learn.title')} intro={t('learn.intro')} />
+      <PageHeader title={t('learn.title')} intro={t('learn.intro')} search />
       <section
         aria-labelledby="placement-card"
-        className="mb-5 flex flex-wrap items-center gap-4 rounded-card border border-accent/30 bg-accent-soft p-5 sm:p-6"
+        className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-accent/30 bg-accent-soft p-4 sm:p-5"
       >
-        <Compass aria-hidden="true" className="size-8 shrink-0 text-accent" />
+        <Compass aria-hidden="true" className="size-7 shrink-0 text-accent" />
         <div className="min-w-0 flex-1 basis-60">
-          <h2 id="placement-card" className="text-lg font-semibold">
+          <h2 id="placement-card" className="font-semibold">
             {t('placement.cardTitle')}
           </h2>
-          <p className="mt-1 text-muted">{t('placement.cardText')}</p>
+          <p className="mt-0.5 text-sm text-muted">{t('placement.cardText')}</p>
         </div>
-        <Link to="/lernen/einstufung" className={buttonClasses('secondary')}>
+        <Link to="/lernen/einstufung" className={buttonClasses('secondary', 'sm')}>
           {t('placement.cardLink')}
           <ArrowRight aria-hidden="true" className="size-4" />
         </Link>
       </section>
       {states ? (
-        <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-          {states.map((state) => {
-            const total = state.units.length;
-            const done = state.current === null;
-            const started =
-              state.completedCount > 0 ||
-              state.units.some((u) => u.lessons.some((l) => l.status === 'passed'));
-            const active = started && !done;
+        <div className="flex flex-col gap-10">
+          {COURSE_GROUPS.map((group) => {
+            const list = group.courses.flatMap((id) => states.filter((s) => s.course.id === id));
+            if (list.length === 0) return null;
             return (
-              <li key={state.course.id}>
-                <article
-                  aria-labelledby={`course-${state.course.id}`}
-                  className={cx(
-                    '@container flex h-full flex-col rounded-card border bg-surface p-5 shadow-card sm:p-6',
-                    active ? 'border-accent/50' : 'border-border',
-                  )}
-                >
-                  {/* Ist die Karte schmal (große Schrift), steht der Titel unter dem Abzeichen –
-                      bei allen Karten gleich, damit die Liste ruhig aussieht. */}
-                  <div className="flex items-center gap-4 @max-[15.5rem]:flex-col @max-[15.5rem]:items-start @max-[15.5rem]:gap-3">
-                    <CourseBadge
-                      courseId={state.course.id}
-                      ratio={total > 0 ? state.completedCount / total : 0}
-                      done={done}
-                    />
-                    <div className="min-w-0">
-                      <h2 id={`course-${state.course.id}`} className="text-xl font-semibold">
-                        {state.course.title}
-                      </h2>
-                      <p className={cx('mt-0.5 text-sm', done ? 'text-success' : 'text-muted')}>
-                        {done
-                          ? t('learn.courseDone')
-                          : `${t('learn.sectionOf', { number: state.section })} · ${sectionName(state.section)}`}
-                      </p>
-                    </div>
-                  </div>
-                  <p className="mt-3 text-muted">{state.course.description}</p>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
-                    <p className="text-sm text-muted tabular-nums">
-                      {t('learn.progress', { done: state.completedCount, total })}
-                    </p>
-                    <Link
-                      to={coursePath(state.course.id)}
-                      className={buttonClasses(active ? 'primary' : 'secondary')}
-                    >
-                      {active ? t('learn.continue') : t('learn.open')}
-                      <ArrowRight aria-hidden="true" className="size-4" />
-                    </Link>
-                  </div>
-                </article>
-              </li>
+              <ListSection key={group.id} title={t(group.title)} description={t(group.text)}>
+                <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                  {list.map((state) => (
+                    <CourseItem key={state.course.id} state={state} />
+                  ))}
+                </ul>
+              </ListSection>
             );
           })}
-        </ul>
+        </div>
       ) : (
         <PageFallback />
       )}

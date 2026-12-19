@@ -512,8 +512,17 @@ test.describe('Neue Kurse', () => {
       'Mehrstimmiges Hören',
       'Tontechnisches Hören',
     ]) {
+      await expect(page.getByRole('heading', { level: 3, name })).toBeVisible();
+    }
+    // Vier Gruppen statt einer langen Liste; Absolutes Gehör steht bei den Zusatzkursen.
+    for (const name of ['Hören', 'Wissen und Rhythmus', 'Anwenden', 'Zusatzkurse']) {
       await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
     }
+    await expect(
+      page
+        .getByRole('region', { name: 'Zusatzkurse' })
+        .getByRole('link', { name: 'Absolutes Gehör' }),
+    ).toBeVisible();
     await expectNoA11yViolations(page);
   });
 });

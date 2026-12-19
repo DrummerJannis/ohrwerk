@@ -1,0 +1,185 @@
+import {
+  AudioLines,
+  CalendarCheck,
+  ChartColumn,
+  Compass,
+  Dumbbell,
+  Gauge,
+  GitCompareArrows,
+  GraduationCap,
+  House,
+  Info,
+  ListPlus,
+  Mic,
+  Music,
+  SlidersHorizontal,
+  Trophy,
+} from 'lucide-react';
+import { t } from '@/content/i18n';
+import type { CourseDef } from '@/learning/courses/types';
+import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
+import { courseIcon } from '@/ui/learn/course-icons';
+import { coursePath, unitAnchor } from '@/ui/learn/paths';
+import { sectionName } from '@/ui/learn/sections';
+import type { SearchEntry } from './search';
+
+/** Alle Seiten und Werkzeuge außerhalb der Kurse, mit Suchwörtern. */
+export function pageEntries(): SearchEntry[] {
+  const page = (entry: Omit<SearchEntry, 'kind'>): SearchEntry => ({ kind: 'page', ...entry });
+  return [
+    page({
+      title: t('nav.start'),
+      text: t('start.intro'),
+      keywords: 'startseite heute tagesziel streak serie weiter lernen',
+      to: '/',
+      icon: House,
+    }),
+    page({
+      title: t('daily.title'),
+      text: t('daily.cardIntro'),
+      keywords: 'wiederholen fällig karten lernkarten schwächen täglich',
+      to: '/training',
+      icon: CalendarCheck,
+    }),
+    page({
+      title: t('learn.back'),
+      text: t('search.learnText'),
+      keywords: 'lernen kurse übersicht lernpfad',
+      to: '/lernen',
+      icon: GraduationCap,
+    }),
+    page({
+      title: t('placement.title'),
+      text: t('placement.cardText'),
+      keywords: 'vorkenntnisse einstieg einstufen springen überspringen',
+      to: '/lernen/einstufung',
+      icon: Compass,
+    }),
+    page({
+      title: t('practice.title'),
+      text: t('practice.intro'),
+      keywords: 'werkzeuge frei',
+      to: '/ueben',
+      icon: Dumbbell,
+    }),
+    page({
+      title: t('practice.hub.intervals'),
+      text: t('practice.hub.intervalsText'),
+      keywords: 'frei üben größer kleiner nachspielen intervallketten auswahl',
+      to: '/ueben/intervalle',
+      icon: courseIcon('intervals'),
+    }),
+    page({
+      title: t('custom.cardTitle'),
+      text: t('custom.cardText'),
+      keywords: 'eigene übung mix zusammenstellen speichern neu',
+      to: '/ueben',
+      icon: ListPlus,
+    }),
+    page({
+      title: t('contrast.title'),
+      text: t('contrast.text'),
+      keywords: 'verwechslungen verwechselt drill unterschied paare',
+      to: '/ueben',
+      icon: GitCompareArrows,
+    }),
+    page({
+      title: t('exam.cardTitle'),
+      text: t('exam.cardText'),
+      keywords: 'aufnahmeprüfung prüfung note klassik jazz pop zeitlimit hochschule konservatorium',
+      to: '/ueben/pruefung',
+      icon: Trophy,
+    }),
+    page({
+      title: t('threshold.title'),
+      text: t('threshold.cardText'),
+      keywords: 'cent feinhörig unterschied tonhöhe schwelle',
+      to: '/ueben/hoerschwelle',
+      icon: Gauge,
+    }),
+    page({
+      title: t('voiceRange.title'),
+      text: t('voiceRange.cardText'),
+      keywords: 'stimme mikrofon tiefster höchster ton singen lage',
+      to: '/ueben/stimmumfang',
+      icon: Mic,
+    }),
+    page({
+      title: t('mnemonics.title'),
+      text: t('practice.mnemonicsText'),
+      keywords: 'lieder songs merken intervalle anfang',
+      to: '/ueben/eselsbruecken',
+      icon: Music,
+    }),
+    page({
+      title: t('soundCheck.title'),
+      text: t('practice.hub.soundCheckText'),
+      keywords:
+        'klang testen ton lautsprecher kopfhörer metronom drone akkorde kadenzen klaviatur stummschalter',
+      to: '/sound-check',
+      icon: AudioLines,
+    }),
+    page({
+      title: t('nav.stats'),
+      text: t('search.statsText'),
+      keywords: 'fortschritt woche trefferquote heatmap verwechslungen karten prüfungen ergebnisse',
+      to: '/statistik',
+      icon: ChartColumn,
+    }),
+    page({
+      title: t('settings.title'),
+      text: t('settings.intro'),
+      keywords: 'optionen anpassen',
+      to: '/einstellungen',
+      icon: SlidersHorizontal,
+    }),
+    page({
+      title: t('about.title'),
+      text: t('about.intro'),
+      keywords: 'version datenschutz lizenzen quellen',
+      to: '/ueber',
+      icon: Info,
+    }),
+  ];
+}
+
+/** Die Bereiche der Einstellungen als Suchtreffer. */
+export function settingEntries(): SearchEntry[] {
+  return SETTINGS_SECTIONS.map((section) => ({
+    kind: 'setting',
+    title: t(section.title),
+    context: t('search.settingIn'),
+    keywords: section.keywords,
+    to: settingsSectionPath(section.id),
+    icon: SlidersHorizontal,
+  }));
+}
+
+/** Kurse und ihre Einheiten. Eine Einheit führt an ihre Stelle im Lernpfad. */
+export function courseEntries(courses: readonly CourseDef[]): SearchEntry[] {
+  return courses.flatMap((course) => [
+    {
+      kind: 'course' as const,
+      title: course.title,
+      text: course.description,
+      to: coursePath(course.id),
+      icon: courseIcon(course.id),
+    },
+    ...course.units.map((unit, index) => ({
+      kind: 'unit' as const,
+      title: unit.title,
+      context: t('search.unitIn', {
+        course: course.title,
+        section: `${t('learn.unit', { number: index + 1 })} · ${sectionName(unit.section)}`,
+      }),
+      text: unit.summary,
+      to: `${coursePath(course.id)}#${unitAnchor(unit.slug)}`,
+      icon: courseIcon(course.id),
+    })),
+  ]);
+}
+
+/** Der ganze Suchindex in der Reihenfolge, in der gleich gute Treffer erscheinen. */
+export function allSearchEntries(courses: readonly CourseDef[]): SearchEntry[] {
+  return [...pageEntries(), ...courseEntries(courses), ...settingEntries()];
+}

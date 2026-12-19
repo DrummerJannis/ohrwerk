@@ -3,6 +3,7 @@ import { Dialog, Kbd } from '../components';
 
 const ROWS: { keys: string[]; label: StringKey }[] = [
   { keys: ['?'], label: 'shortcuts.help' },
+  { keys: ['/'], label: 'search.shortcut' },
   { keys: ['Esc'], label: 'shortcuts.close' },
   { keys: ['Tab'], label: 'shortcuts.focusNext' },
   { keys: ['⇧', 'Tab'], label: 'shortcuts.focusPrev' },

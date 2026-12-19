@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronDown, ChevronLeft, Play, Save, Trash2 } from 'lucide-react';
+import { ChevronDown, Play, Save, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
@@ -34,6 +34,7 @@ import {
 } from '@/ui/components';
 import { TextField } from '@/ui/components/TextField';
 import { PageFallback } from '@/ui/layout/PageFallback';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, visibleCourses } from '@/ui/learn/catalog';
 import { sectionName } from '@/ui/learn/sections';
@@ -118,13 +119,7 @@ function Editor({ initial, id }: { initial: CustomDraft; id: number | null }) {
 
   return (
     <>
-      <Link
-        to="/ueben"
-        className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        {t('custom.back')}
-      </Link>
+      <BackLink to="/ueben" label={t('custom.back')} />
       <PageHeader
         title={id === null ? t('custom.titleNew') : t('custom.titleEdit')}
         intro={t('custom.intro')}

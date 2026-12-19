@@ -1,5 +1,6 @@
 import { AudioLines, Info, Mic, Monitor, Moon, Play, RotateCcw, Sun } from 'lucide-react';
-import { Link } from 'react-router';
+import { useEffect, type ReactNode } from 'react';
+import { Link, useSearchParams } from 'react-router';
 import { render, toneMusical } from '@/audio/plan';
 import { PITCHED_VOICES } from '@/audio/types';
 import { t } from '@/content/i18n';
@@ -35,6 +36,7 @@ import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { DataCard } from './settings/DataCard';
+import { SETTINGS_SECTIONS, settingsSectionAnchor } from './settings/sections';
 import { VOICE_LABEL } from './sound-check/shared';
 
 const THEME_OPTIONS = [
@@ -439,20 +441,88 @@ function MoreCard() {
   );
 }
 
+const CARDS: Record<string, () => ReactNode> = {
+  lernen: LearningCard,
+  darstellung: AppearanceCard,
+  notennamen: NamesCard,
+  klang: SoundCard,
+  midi: MidiCard,
+  rhythmus: LatencyCard,
+  singen: SingingCard,
+  daten: DataCard,
+  mehr: MoreCard,
+};
+
+const NAV_ID = 'einstellungen-bereiche';
+
+/** Springt zu einem Bereich und setzt den Fokus dorthin (für Tastatur und Screenreader). */
+function jumpTo(id: string, smooth: boolean) {
+  const el = document.getElementById(settingsSectionAnchor(id));
+  if (!el) return;
+  // Auf breiten Bildschirmen klebt die Sprungleiste oben; ihre Höhe hängt davon ab, wie oft
+  // sie umbricht. Darum den Abstand hier messen, statt ihn fest zu schätzen.
+  const nav = document.getElementById(NAV_ID);
+  const sticky = nav && getComputedStyle(nav).position === 'sticky';
+  el.style.scrollMarginTop = `${(sticky ? nav.offsetHeight : 0) + 16}px`;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' });
+  el.focus({ preventScroll: true });
+}
+
+/** Sprungmarken zu allen Bereichen, damit die lange Seite übersichtlich bleibt (D-127). */
+function SectionNav() {
+  return (
+    <nav
+      id={NAV_ID}
+      aria-label={t('settings.jumpTo')}
+      className="z-10 -mx-4 mb-6 bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:sticky lg:top-0 lg:-mx-2 lg:px-2"
+    >
+      <ul className="flex flex-wrap gap-2">
+        {SETTINGS_SECTIONS.map((section) => (
+          <li key={section.id}>
+            <button
+              type="button"
+              onClick={() => jumpTo(section.id, true)}
+              className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-medium transition-colors duration-150 hover:border-border-strong hover:bg-surface-2"
+            >
+              {t(section.title)}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
 export function SettingsPage() {
+  const [params] = useSearchParams();
+  const target = params.get('bereich');
+
+  // Aus der Suche: gleich zum gesuchten Bereich (nach dem Nach-oben-Scrollen des Seitenwechsels).
+  useEffect(() => {
+    if (!target) return;
+    const frame = requestAnimationFrame(() => jumpTo(target, false));
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+
   return (
     <>
-      <PageHeader title={t('settings.title')} intro={t('settings.intro')} />
+      <PageHeader title={t('settings.title')} intro={t('settings.intro')} search />
+      <SectionNav />
       <div className="flex flex-col gap-4">
-        <LearningCard />
-        <AppearanceCard />
-        <NamesCard />
-        <SoundCard />
-        <MidiCard />
-        <LatencyCard />
-        <SingingCard />
-        <DataCard />
-        <MoreCard />
+        {SETTINGS_SECTIONS.map((section) => {
+          const SectionCard = CARDS[section.id];
+          return (
+            <div
+              key={section.id}
+              id={settingsSectionAnchor(section.id)}
+              tabIndex={-1}
+              className="rounded-card outline-none"
+            >
+              {SectionCard ? <SectionCard /> : null}
+            </div>
+          );
+        })}
       </div>
     </>
   );

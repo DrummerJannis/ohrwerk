@@ -26,7 +26,7 @@ export function PracticeSessionPage() {
   const [run, setRun] = useState(() => ({ count: 0, spec: buildSpec(defaultVoice) }));
   const [summary, setSummary] = useState<SessionSummary | null>(null);
 
-  if (!run.spec) return <Navigate to="/ueben" replace />;
+  if (!run.spec) return <Navigate to="/ueben/intervalle" replace />;
   const exercise = currentPractice().exercise;
   const title = `${t('practice.sessionTitle')}\u00a0· ${t(EXERCISE_NAMES[exercise])}`;
 
@@ -39,7 +39,7 @@ export function PracticeSessionPage() {
         graded={false}
         actions={
           <>
-            <Link to="/ueben" className={buttonClasses('secondary')}>
+            <Link to="/ueben/intervalle" className={buttonClasses('secondary')}>
               <SlidersHorizontal aria-hidden="true" className="size-4" />
               {t('session.summary.toPractice')}
             </Link>
@@ -69,7 +69,7 @@ export function PracticeSessionPage() {
         rules={null}
         meta={{ type: 'practice' }}
         quitText={t('session.quitTextPractice')}
-        onQuit={() => void navigate('/ueben')}
+        onQuit={() => void navigate('/ueben/intervalle')}
         onFinish={(finished) => setSummary(finished.summary)}
       />
     </AudioGate>

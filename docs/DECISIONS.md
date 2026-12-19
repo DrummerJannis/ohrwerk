@@ -800,3 +800,54 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Die Tiefenprüfung der Kurse prüft jetzt auch die Prüfungsauswertung der Prüfungsvorbereitung. Mit nur richtigen Antworten muss die volle Punktzahl und die Note 1,0 herauskommen. Bisher wurde dort nur „Bestanden“ geprüft.
 
 **Begründung:** Das ist dieselbe Sorte Widerspruch wie „100 %, aber nicht bestanden“ (D-102). Er soll an keiner Stelle der App vorkommen.
+
+### D-127 · 19.12.2026 · Übersichtlichere Navigation: Suche, Üben-Übersicht, Kursgruppen, Sprungmarken
+
+**Anlass:** Wunsch nach einem übersichtlicheren Design, „sodass man alles findet“. Die Bestandsaufnahme fand:
+
+- **Üben:** Prüfungsmodus, Kontrast-Training, Hörschwelle, Stimmumfang und Eselsbrücken lagen unter einem langen Formular für Intervalle.
+- **Lernen:** Auf dem Handy waren es rund 5.000 px große Karten ohne Ordnung.
+- **Einstellungen:** eine Spalte von fast 5.000 px ohne Sprungmarken.
+- **Startseite:** Die Schnelllinks wiederholten die Navigation (Üben, Statistik, Kurse).
+- **Sound-Check und Über Ohrwerk:** kein Weg zurück und keine Markierung in der Navigation.
+- **Suche:** Es gab keine.
+
+**Entscheidung:**
+
+- **Suche** (`/#/suche`):
+  - Sie findet Seiten und Werkzeuge, alle Kurse, alle Einheiten und alle Einstellungsbereiche.
+  - Groß- und Kleinschreibung, Umlaute, ß und weiche Trennstriche spielen keine Rolle. Jedes Wort muss passen.
+  - Treffer im Titel zählen mehr als in der Beschreibung. Die Gruppe mit dem besten Treffer steht oben; bei „Akkorde“ ist das der Kurs, nicht der Sound-Check.
+  - Ohne Suchwort zeigt sie Vorschläge und alle Bereiche auf einen Blick.
+  - Erreichbar über das Suchfeld in der Seitenleiste, die Taste `/` und die Lupe im Seitenkopf auf dem Handy. Der Suchbegriff steht in der Adresse.
+- **Üben** ist eine Übersicht in vier Gruppen, je als Linkliste:
+  - Gezielt wiederholen (Tagestraining, Kontrast-Training);
+  - Frei üben (Intervalle, eigene Übungen);
+  - Prüfen und messen (Prüfungsmodus, Hörschwelle, Stimmumfang);
+  - Nachschlagen und ausprobieren (Eselsbrücken, Sound-Check).
+  - Das Intervall-Formular hat eine eigene Seite (`/#/ueben/intervalle`).
+- **Lernen** ordnet die Kurse in vier Gruppen:
+  - Hören (die Kernkurse);
+  - Wissen und Rhythmus;
+  - Anwenden (Nach Gehör, Melodiediktat, Singen, Prüfungsvorbereitung);
+  - Zusatzkurse (Absolutes Gehör, Mehrstimmiges Hören, Tontechnisches Hören).
+  - Die Karten sind kompakter: Fortschritt und Abschnitt in einer Zeile, die Beschreibung auf zwei Zeilen gekürzt, „Weiter“ beim begonnenen Kurs.
+  - Die ganze Karte ist anklickbar. Der Link sitzt auf dem Titel, damit der Vorlesename der Kursname ist.
+- **Einstellungen** bekommen Sprungmarken zu allen Bereichen. Am Mac kleben sie oben; der Sprungabstand wird gemessen, weil die Leiste je nach Breite umbricht. `?bereich=` springt direkt hin, so verlinkt die Suche.
+- **Rückwege und Markierung:**
+  - Alle Unterseiten von Üben, Sound-Check und Über Ohrwerk haben einen Rücklink.
+  - Die Navigation markiert Üben auch auf dem Sound-Check und Einstellungen auch auf Über Ohrwerk.
+- **Startseite:**
+  - Die Schnelllinks führen zu Zielen, die nicht schon in der Navigation stehen: Intervalle üben, Prüfungsmodus, Eselsbrücken, Sound-Check.
+  - Die Weiterlernen-Karte beginnt mit ihrer Überschrift statt mit einer Kleinzeile darüber.
+- **Bausteine:** neue Linkliste (`LinkList`, `LinkRow`, `ListSection`) und `BackLink`. Sie ersetzen gleich große Kachelraster als Seitenstruktur.
+
+**Prüfung:**
+
+- Unit-Tests für die Suche: Normalisierung, Mindestlänge, Rangfolge, Linkformat, Vollständigkeit des Index, jede Kursgruppe genau einmal.
+- Unit-Tests für die Navigationsmarkierung.
+- Neue E2E-Tests für die Suche: Taste `/` am Mac, Lupe am Handy, „backup“ führt zu Einstellungen › Daten, Einheit ohne Umlaute finden und öffnen, Vorschläge, kein Treffer.
+- Die neuen Seiten sind in der axe-Prüfung (hell und dunkel), in der Prüfung auf Überbreite und in der Prüfung mit 150 % Schrift.
+- Fotos auf Handy (430 px) und Mac (1440 px) vor und nach dem Umbau.
+
+**Begründung:** Wer etwas sucht, soll es in höchstens zwei Schritten finden: über die Navigation und eine geordnete Übersicht, oder direkt über die Suche. Gruppen mit Überschrift und einem Satz Erklärung lassen sich schneller überfliegen als gleich große Kacheln. Der Rest des Designs (Farben, Schrift, Karten) bleibt, wie er ist.
