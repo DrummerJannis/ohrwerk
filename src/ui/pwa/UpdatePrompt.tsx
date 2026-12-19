@@ -2,17 +2,23 @@ import { useEffect } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
 import { t } from '@/content/i18n';
 import { toast } from '../components';
+import { checkForUpdatesOnReturn } from './update-check';
 
 /**
  * Meldet „offline bereit“ und neue Versionen dezent über einen Hinweis. Während einer Lektion
- * (`paused`) wartet der Hinweis bis danach, damit er keine Knöpfe verdeckt.
+ * (`paused`) wartet der Hinweis bis danach, damit er keine Knöpfe verdeckt. Nach neuen Versionen
+ * wird auch gefragt, wenn die App aus dem Hintergrund zurückkommt (siehe `update-check.ts`).
  */
 export function UpdatePrompt({ paused = false }: { paused?: boolean }) {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     offlineReady: [offlineReady, setOfflineReady],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    onRegisteredSW(_url, registration) {
+      if (registration) checkForUpdatesOnReturn(registration);
+    },
+  });
 
   useEffect(() => {
     if (!offlineReady || paused) return;
