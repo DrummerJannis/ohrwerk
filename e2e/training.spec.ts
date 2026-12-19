@@ -339,9 +339,11 @@ test.describe('Neue Kurse', () => {
     expect(taps).toHaveLength(8);
     await page.getByRole('button', { name: 'Tappen starten' }).click();
     await scheduleSpaceTaps(page, taps);
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible({
-      timeout: 20_000,
-    });
+    await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible(
+      {
+        timeout: 20_000,
+      },
+    );
     await expect(
       page.getByText(/^Getappt: \d+ BPM, Ziel: \d+ BPM \([+\u22120-9]+ %\)\.$/),
     ).toBeVisible();

@@ -261,8 +261,12 @@ async function playLesson(
   const question = page.locator('[data-solution]');
   let asked = 0;
   let wrongAnswers = 0;
-  const right = page.getByRole('heading', { level: 2, name: 'Richtig' });
-  const wrong = page.getByRole('heading', { level: 2, name: 'Leider falsch' });
+  const right = page.getByRole('heading', { level: 2, name: 'Richtig', exact: true });
+  // Nicht richtig: ganz falsch oder nur zum Teil („2 von 3 Schritten richtig“).
+  const wrong = page.getByRole('heading', {
+    level: 2,
+    name: /^(Leider falsch|\d+ von \d+ Schritten richtig)$/,
+  });
   for (let i = 0; i < 60; i++) {
     await expect(question.or(resultHeading(page)).first()).toBeVisible({ timeout: 30_000 });
     if (await resultHeading(page).isVisible()) break;
@@ -310,6 +314,11 @@ async function playLesson(
   const summary = await page.locator('main').innerText();
   const conflict = inconsistentResult(text, summary);
   if (conflict) issues.push(`${where}: Ergebnis passt nicht zu den Kriterien: ${conflict}`);
+  // Nur richtige Antworten: Das Ergebnis muss 100 % sein (keine heimlichen Teilpunkte).
+  const score = /Ergebnis (\d+) %/.exec(summary);
+  if (wrongAnswers === 0 && score && score[1] !== '100') {
+    issues.push(`${where}: nur richtige Antworten, aber ${score[0]}`);
+  }
   if (BAD_TEXT.test(summary)) issues.push(`${where}: verdächtiger Text in der Zusammenfassung`);
   return { asked, wrong: wrongAnswers, graded: /Ergebnis \d+ % \(nötig: \d+ %\)/.test(summary) };
 }

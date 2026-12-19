@@ -148,7 +148,7 @@ function isHands(value: unknown): value is { melody: number[]; bass: number[] } 
  */
 export async function answerCurrent(page: Page): Promise<AnswerKind> {
   const kind = await submitCurrent(page);
-  await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
   return kind;
 }

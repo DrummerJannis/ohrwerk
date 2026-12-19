@@ -61,7 +61,9 @@ test.describe('Lernen', () => {
     const key = await correct.getAttribute('aria-keyshortcuts');
     expect(key).toBeTruthy();
     await page.keyboard.press(key === 'Z' ? 'y' : (key ?? '1').toLowerCase());
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
+    ).toBeVisible();
     await page.getByRole('button', { name: 'Weiter' }).click();
 
     await answerAllCorrectly(page);

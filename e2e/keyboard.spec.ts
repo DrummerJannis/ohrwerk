@@ -33,7 +33,9 @@ test.describe('Klaviatur', () => {
     // Die Seite scrollt nie seitlich (oben geprüft): Klicks treffen die Tasten direkt.
     for (const note of melody) await page.locator(`[data-midi="${String(note)}"]`).click();
     await page.getByRole('button', { name: 'Prüfen' }).click();
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
+    ).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 });

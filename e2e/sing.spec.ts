@@ -154,9 +154,11 @@ test.describe('Singen', () => {
 
     // Richtig: genau den Zielton singen; nach einer Sekunde Stille wertet Ohrwerk aus.
     await singFree(page, await targets(page));
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible(
+      {
+        timeout: 10_000,
+      },
+    );
     await expect(page.locator('[data-note-ok="true"]')).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Deine Aufnahme' })).toBeVisible();
     await expectNoA11yViolations(page);
@@ -197,9 +199,11 @@ test.describe('Singen', () => {
     const notes = await targets(page);
     expect(notes).toHaveLength(3);
     await singFree(page, notes);
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible({
-      timeout: 10_000,
-    });
+    await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible(
+      {
+        timeout: 10_000,
+      },
+    );
     await expect(page.locator('[data-note-ok="true"]')).toHaveCount(3);
     expect(consoleErrors).toEqual([]);
   });

@@ -731,6 +731,8 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
   - Jede Zusammenfassung wird gegen ihre eigenen Kriterien geprüft: „Bestanden“ genau dann, wenn „Ergebnis N % (nötig: M %)“ und gegebenenfalls „Im Zeitziel“ erfüllt sind.
   - `DEEP_MODE=wrong-first` beantwortet die erste Frage jeder Lektion absichtlich falsch, passend zur Antwortart: Taste, Akkord, Folge, zwei Hände, Auswahl oder Diktat. Geprüft wird, dass die Antwort als falsch gilt, dass die Rückmeldung keinen kaputten Text zeigt und dass die Lektion sauber endet.
   - Der Bericht zählt Lektionen, geprüfte Kriterien und absichtlich falsche Antworten.
+  - Mit nur richtigen Antworten muss das Ergebnis 100 % sein. Teilpunkte („2 von 3 Schritten richtig“) zählen als nicht richtig.
+- **Strengere E2E-Prüfung der Rückmeldung:** Die Tests suchten die Überschrift „Richtig“ ohne `exact`. Diese Suche passte auch auf „1 von 2 Schritten richtig“, sodass eine richtige Antwort mit Teilpunkten unbemerkt geblieben wäre. Jetzt prüfen alle Tests genau „Richtig“. Bemerkt hat das der neue Falsch-Modus: Er meldete in den Intervallketten „falsch als richtig gewertet“. Die App wertete dort aber korrekt „1 von 2 Schritten richtig“, nur die Suche war zu locker.
 - **Unit-Tests in deutscher Zeit:** Vitest läuft mit `TZ=Europe/Berlin` (über eine gesetzte TZ-Variable änderbar). So prüfen die Tests Sommerzeit und Mitternacht so, wie sie beim Lernen vorkommen. Die ganze Suite lief zusätzlich in Auckland und Los Angeles fehlerfrei.
 
 **Begründung:**

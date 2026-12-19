@@ -68,7 +68,9 @@ test.describe('Tontechnisches Hören', () => {
   }) => {
     await startFirstLesson(page, 'engineering');
     await page.locator('[data-correct="true"]').click();
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig' })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
+    ).toBeVisible();
     await expect(page.getByText(/B ist \d dB (lauter|leiser) als A/)).toBeVisible();
 
     await page.goto('./#/lernen/engineering');
