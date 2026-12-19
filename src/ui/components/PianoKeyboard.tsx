@@ -276,9 +276,10 @@ export function PianoKeyboard({
   const widest = Math.max(...rows.map((r) => r.whiteCount));
   // Eine Reihe: passt sie in die Breite, füllt sie sie aus; sonst scrollt sie (Mindestbreite).
   // Dieselbe Regel wie bei der Reihenaufteilung, sonst scrollt eine „passende“ Reihe doch.
-  const singleWidth = fitsInRow(widest, width, minKey)
-    ? '100%'
-    : `max(100%, ${String(widest * WHITE_MIN_WIDTH)}px)`;
+  const fits = fitsInRow(widest, width, minKey);
+  const singleWidth = fits ? '100%' : `max(100%, ${String(widest * WHITE_MIN_WIDTH)}px)`;
+  // Der Streifen zum Wischen lohnt nur, wenn die Reihe wirklich breiter ist als der Platz.
+  const scrolls = width > 0 && !fits;
   const height = ROW_HEIGHT[Math.min(rows.length, ROW_HEIGHT.length) - 1];
 
   const renderKey = (
@@ -380,19 +381,21 @@ export function PianoKeyboard({
         ) : (
           <div className="relative" style={{ width: singleWidth }}>
             {/* Streifen zum Scrollen (Wischen hier scrollt, auf den Tasten wird gespielt). */}
-            <div aria-hidden="true" className="relative h-6 touch-pan-x text-xs text-muted">
-              {(rows[0]?.list ?? [])
-                .filter((k) => showLabels !== 'none' && !k.black && k.midi % 12 === 0)
-                .map((k) => (
-                  <span
-                    key={k.midi}
-                    className="tabular absolute top-0.5 -translate-x-1/2"
-                    style={{ left: `${String((k.whiteIndex + 0.5) * (100 / widest))}%` }}
-                  >
-                    {labelFor(k.midi)}
-                  </span>
-                ))}
-            </div>
+            {scrolls ? (
+              <div aria-hidden="true" className="relative h-6 touch-pan-x text-xs text-muted">
+                {(rows[0]?.list ?? [])
+                  .filter((k) => showLabels !== 'none' && !k.black && k.midi % 12 === 0)
+                  .map((k) => (
+                    <span
+                      key={k.midi}
+                      className="tabular absolute top-0.5 -translate-x-1/2"
+                      style={{ left: `${String((k.whiteIndex + 0.5) * (100 / widest))}%` }}
+                    >
+                      {labelFor(k.midi)}
+                    </span>
+                  ))}
+              </div>
+            ) : null}
             <div
               role="group"
               aria-label={label}

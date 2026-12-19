@@ -706,6 +706,7 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
   - Ursache: Die Reihenaufteilung (`keyboardRows`) lässt Tasten bis 8 % schmaler werden, damit nicht unnötig eine zweite Reihe entsteht. Die Darstellung einer einzelnen Reihe rechnete aber ohne diese Toleranz.
   - Bei genau 9 weißen Tasten auf 358 px galt die Reihe deshalb als passend, wurde aber 396 px breit gezeichnet. Sie scrollte seitlich, und die tiefsten Tasten waren abgeschnitten.
   - Jetzt nutzen beide dieselbe Regel (`fitsInRow`). Das ergänzt D-103.
+  - Den Streifen zum Wischen über einer einzelnen Reihe gibt es nur noch, wenn sie wirklich scrollt. Passt sie, stand dort nur ein zweites Mal die C-Beschriftung, die schon auf der Taste steht (Runde 3).
   - Neue Tests: ein Unit-Test über alle Umfänge und Breiten, dass jede zugelassene Reihe auch passt. Ein E2E-Test prüft im Lead Sheet und in „Melodie und Akkorde“ bei jeder Frage, dass alle Tasten beider Hände sichtbar sind. Er schlägt ohne die Korrektur fehl.
 - **Kein Fehler:** „Noch nicht ganz“ in Blitzrunden kommt nur vor, wenn man antwortet, bevor der Klang überhaupt startet. Dann gibt es keine Reaktionszeit, und die Antwort zählt nicht als schnell. Das ist gewollt (D-011, D-102), denn Raten soll das Tempoziel nicht erfüllen.
 
