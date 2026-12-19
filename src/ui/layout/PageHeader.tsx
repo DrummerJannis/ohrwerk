@@ -1,4 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
+import { windowTitle } from './window-title';
 
 export const PAGE_TITLE_ID = 'page-title';
 
@@ -14,7 +15,7 @@ export interface PageHeaderProps {
  */
 export function PageHeader({ title, intro, actions }: PageHeaderProps) {
   useEffect(() => {
-    document.title = `${title} · Ohrwerk`;
+    document.title = windowTitle(title);
   }, [title]);
 
   return (

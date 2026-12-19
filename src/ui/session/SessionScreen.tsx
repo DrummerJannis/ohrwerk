@@ -28,6 +28,7 @@ import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
+import { windowTitle } from '@/ui/layout/window-title';
 import { HearingPhase } from './HearingPhase';
 import { QuestionView } from './QuestionView';
 
@@ -170,7 +171,7 @@ export function SessionScreen({
   });
 
   useEffect(() => {
-    document.title = `${title} · Ohrwerk`;
+    document.title = windowTitle(title);
   }, [title]);
 
   const closeSession = useCallback(async (outcome: SessionSummary | null) => {

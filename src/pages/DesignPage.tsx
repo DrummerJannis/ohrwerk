@@ -83,7 +83,7 @@ export function DesignPage() {
           <div className="flex flex-col gap-4">
             <Notation score={SAMPLE_RHYTHM} label={t('design.notationRhythm')} />
             <Notation score={SAMPLE_COMPOUND} label={t('design.notationRhythm')} />
-            <div className="flex gap-4">
+            <div className="flex flex-wrap gap-4">
               <Notation score={SAMPLE_TREBLE} label={t('design.notationTreble')} width={140} />
               <Notation score={SAMPLE_BASS} label={t('design.notationBass')} width={140} />
             </div>

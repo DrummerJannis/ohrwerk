@@ -202,12 +202,12 @@ function WeekStrip({ week }: { week: readonly WeekDay[] }) {
   return (
     <div className="mt-3">
       <VisuallyHidden>{t('start.weekSummary', { count })}</VisuallyHidden>
-      <ol aria-hidden="true" className="flex justify-between gap-0.5">
+      <ol aria-hidden="true" className="grid grid-cols-7 gap-0.5">
         {week.map((d) => (
-          <li key={d.day} className="flex flex-col items-center gap-1">
+          <li key={d.day} className="flex min-w-0 flex-col items-center gap-1">
             <span
               className={cx(
-                'flex size-5 items-center justify-center rounded-full sm:size-6',
+                'flex aspect-square w-full max-w-5 items-center justify-center rounded-full sm:max-w-6',
                 d.active ? 'bg-warning-soft text-warning' : 'bg-surface-3',
                 d.isToday && !d.active && 'ring-2 ring-warning/60 ring-inset',
               )}
@@ -236,7 +236,9 @@ function DailyCards() {
   const progress = goalProgress(today.today.lessons, goal);
   const streak = today.streak;
   return (
-    <div className="mb-6 grid grid-cols-2 gap-3">
+    // Zwei Spalten, solange jede mindestens 9,5 rem breit ist; bei großer Schrift oder sehr
+    // schmalem Handy stehen die Karten untereinander (rem wächst mit der Textgröße).
+    <div className="mb-6 grid grid-cols-[repeat(auto-fit,minmax(min(100%,9.5rem),1fr))] gap-3">
       <section
         aria-labelledby="goal-title"
         className={cx(
@@ -340,8 +342,8 @@ export function StartPage() {
       <TrainingCard />
       <DailyCards />
 
-      <nav aria-label={t('start.quickLinks')} className="mb-10">
-        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <nav aria-label={t('start.quickLinks')} className="@container mb-10">
+        <ul className="grid grid-cols-1 gap-2 @min-[18rem]:grid-cols-2 @min-[36rem]:grid-cols-4">
           {QUICK_LINKS.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link

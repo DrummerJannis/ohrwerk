@@ -26,6 +26,7 @@ import {
   type WeekValue,
 } from '@/ui/stats/dashboard';
 import { longDate, percent, secondsValue, shortDate } from '@/ui/stats/format';
+import { StatGrid } from '@/ui/stats/StatGrid';
 import { StatTile } from '@/ui/stats/StatTile';
 
 const WEEKS = 12;
@@ -124,7 +125,7 @@ function ExerciseCard({ attempts, today }: { attempts: AttemptRecord[]; today: s
             }))}
             className="max-w-md"
           />
-          <dl className="grid grid-cols-3 gap-3">
+          <StatGrid columns={3}>
             <StatTile label={t('stats.exerciseAttempts')} value={String(firstTries.length)} />
             <StatTile
               label={t('stats.accuracy')}
@@ -140,7 +141,7 @@ function ExerciseCard({ attempts, today }: { attempts: AttemptRecord[]; today: s
                   : t('stats.seconds', { value: secondsValue(medianRt) })
               }
             />
-          </dl>
+          </StatGrid>
           <section aria-labelledby="stats-rt">
             <h3 id="stats-rt" className="font-semibold">
               {t('stats.rtTitle')}
@@ -213,7 +214,7 @@ function IntervalCard({ attempts }: { attempts: AttemptRecord[] }) {
         aria-label={t('stats.byInterval')}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="-mx-2 overflow-x-auto"
+        className="relative -mx-2 overflow-x-auto"
       >
         <table className="w-full text-sm tabular-nums">
           <thead>

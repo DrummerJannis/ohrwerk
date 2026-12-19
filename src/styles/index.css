@@ -51,6 +51,11 @@
     min-height: 100dvh;
     font-feature-settings: 'kern';
     overscroll-behavior-y: none;
+    /* Lange deutsche Wörter (bei großer Schrift, auf schmalen Handys) brechen um,
+       statt aus ihrem Kasten zu ragen. Greift nur, wenn ein Wort allein nicht passt.
+       Keine automatische Silbentrennung: Sie trennt mit text-wrap: balance sogar
+       Überschriften wie „Wei-ter lernen“, die auch ohne Trennung passen. */
+    overflow-wrap: break-word;
   }
 
   :focus-visible {
@@ -214,4 +219,14 @@
 
 .ohrwerk-tap-flash {
   animation: ohrwerk-tap-flash 160ms ease-out forwards;
+}
+
+/* Silbentrennung nur für lange Wörter (ab 12 Zeichen, je Teil mindestens 5): Titel in schmalen
+   Zeilen trennen „Dominant-septakkord“ sauber, kurze Wörter wie „Singen“ bleiben ganz. */
+@utility hyphenate {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+  -webkit-hyphenate-limit-before: 5;
+  -webkit-hyphenate-limit-after: 5;
 }

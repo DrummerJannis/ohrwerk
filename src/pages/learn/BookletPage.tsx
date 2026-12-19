@@ -17,6 +17,7 @@ import { useSongPlayer } from '@/ui/learn/use-song-player';
 import { intervalOfItem, useLabeler } from '@/ui/session/labels';
 import { usePlayer } from '@/ui/session/use-player';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { wordBasis } from '@/ui/text-fit';
 
 function Examples({
   exercise,
@@ -122,16 +123,19 @@ function Mnemonics({ items }: { items: readonly ItemKey[] }) {
             </h3>
             <ul className="mt-1 divide-y divide-border">
               {group.entries.map((m) => (
-                <li key={m.id} className="flex min-h-11 items-center justify-between gap-3 py-1.5">
-                  <span className="min-w-0">
-                    <span className="block">{m.title}</span>
+                <li
+                  key={m.id}
+                  className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1.5"
+                >
+                  <span className="min-w-0 flex-1" style={{ flexBasis: wordBasis(m.title) }}>
+                    <span className="block hyphenate">{m.title}</span>
                     {m.note ? <span className="block text-sm text-muted">{m.note}</span> : null}
                   </span>
                   {m.song ? (
                     <button
                       type="button"
                       onClick={() => songs.play(m.song ?? '')}
-                      className={buttonClasses('ghost', 'sm')}
+                      className={cx(buttonClasses('ghost', 'sm'), 'ms-auto')}
                       aria-label={t('mnemonics.listen', { title: m.title })}
                     >
                       {songs.playingId === m.song ? (

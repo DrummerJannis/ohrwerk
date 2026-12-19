@@ -34,7 +34,7 @@ export function LearnPage() {
         </Link>
       </section>
       {states ? (
-        <ul className="grid gap-4 xl:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 xl:grid-cols-2">
           {states.map((state) => {
             const total = state.units.length;
             const done = state.current === null;
@@ -47,11 +47,13 @@ export function LearnPage() {
                 <article
                   aria-labelledby={`course-${state.course.id}`}
                   className={cx(
-                    'flex h-full flex-col rounded-card border bg-surface p-5 shadow-card sm:p-6',
+                    '@container flex h-full flex-col rounded-card border bg-surface p-5 shadow-card sm:p-6',
                     active ? 'border-accent/50' : 'border-border',
                   )}
                 >
-                  <div className="flex items-center gap-4">
+                  {/* Ist die Karte schmal (große Schrift), steht der Titel unter dem Abzeichen –
+                      bei allen Karten gleich, damit die Liste ruhig aussieht. */}
+                  <div className="flex items-center gap-4 @max-[15.5rem]:flex-col @max-[15.5rem]:items-start @max-[15.5rem]:gap-3">
                     <CourseBadge
                       courseId={state.course.id}
                       ratio={total > 0 ? state.completedCount / total : 0}

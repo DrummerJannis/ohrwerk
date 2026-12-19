@@ -16,6 +16,7 @@ import { unitId, type CourseDef, type UnitDef } from '@/learning/courses/types';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Card, Notice, ProgressBar } from '@/ui/components';
 import { PAGE_TITLE_ID, PageHeader } from '@/ui/layout/PageHeader';
+import { windowTitle } from '@/ui/layout/window-title';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { availableUnits } from '@/ui/learn/catalog';
 import { coursePath } from '@/ui/learn/paths';
@@ -112,7 +113,7 @@ function CourseRow({
   const entry = state.current === null ? undefined : state.units[state.current]?.unit;
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-      <span className="min-w-0 flex-1">
+      <span className="min-w-0 flex-1 basis-48">
         <span className="block font-medium">{state.course.title}</span>
         <span className="block text-sm text-muted">
           {plan && entry && state.current !== null
@@ -236,7 +237,7 @@ function ResultHeader({
 /** Seitentitel der Ergebnisansicht (fokussierbar wie PageHeader, aber zentriert). */
 function PageHeaderLike({ title }: { title: string }) {
   useEffect(() => {
-    document.title = `${title} · Ohrwerk`;
+    document.title = windowTitle(title);
   }, [title]);
   return (
     <h1
@@ -267,7 +268,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
                     : t('placement.summaryDone');
             const done = status === 'before' || (status === 'tested' && entry === null);
             return (
-              <li key={plan.course.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
+              <li key={plan.course.id} className="flex items-center gap-4 py-3">
                 {done ? (
                   <CircleCheck aria-hidden="true" className="size-5 shrink-0 text-success" />
                 ) : status === 'skipped' ? (
@@ -275,22 +276,24 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
                 ) : (
                   <Flag aria-hidden="true" className="size-5 shrink-0 text-accent" />
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">{plan.course.title}</span>
-                  <span className="block text-sm text-muted">
-                    {text}
-                    {status === 'tested'
-                      ? ` · ${t('placement.summaryPassed', { count: passed, total: plan.steps.length })}`
-                      : null}
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
+                  <span className="min-w-0 flex-1 basis-48">
+                    <span className="block font-medium">{plan.course.title}</span>
+                    <span className="block text-sm text-muted">
+                      {text}
+                      {status === 'tested'
+                        ? ` · ${t('placement.summaryPassed', { count: passed, total: plan.steps.length })}`
+                        : null}
+                    </span>
                   </span>
+                  <Link
+                    to={coursePath(plan.course.id)}
+                    className={buttonClasses('secondary', 'sm')}
+                    aria-label={t('placement.toCourseLabel', { course: plan.course.title })}
+                  >
+                    {t('placement.toCourse')}
+                  </Link>
                 </span>
-                <Link
-                  to={coursePath(plan.course.id)}
-                  className={buttonClasses('secondary', 'sm')}
-                  aria-label={t('placement.toCourseLabel', { course: plan.course.title })}
-                >
-                  {t('placement.toCourse')}
-                </Link>
               </li>
             );
           })}

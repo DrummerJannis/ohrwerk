@@ -30,8 +30,8 @@ export function Card({
       )}
     >
       {title || actions ? (
-        <div className="mb-4 flex items-start justify-between gap-4">
-          <div className="min-w-0">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
+          <div className="min-w-0 flex-1 basis-48">
             {title ? (
               <Heading id={id} className="text-lg leading-snug font-semibold">
                 {title}

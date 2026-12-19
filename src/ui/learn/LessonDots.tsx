@@ -12,7 +12,7 @@ export function LessonDots({
 }) {
   const passed = lessons.filter((l) => l.status === 'passed').length;
   return (
-    <span className={cx('flex items-center gap-2', className)}>
+    <span className={cx('flex flex-wrap items-center gap-x-2 gap-y-1', className)}>
       <span aria-hidden="true" className="flex gap-1">
         {lessons.map((lesson) => (
           <span

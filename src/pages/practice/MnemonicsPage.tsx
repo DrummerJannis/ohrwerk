@@ -12,6 +12,7 @@ import { TextField } from '@/ui/components/TextField';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { useSongPlayer } from '@/ui/learn/use-song-player';
+import { wordBasis } from '@/ui/text-fit';
 
 type Direction = 'up' | 'down';
 
@@ -136,49 +137,56 @@ function IntervalSection({
       ) : (
         <ul className="mt-2 divide-y divide-border">
           {entries.map((m) => (
-            <li key={m.id} className="flex min-h-12 items-center gap-2 py-1.5">
-              <span className="min-w-0 flex-1">
-                <span className="block">{m.title}</span>
+            <li key={m.id} className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
+              <span
+                className="min-w-0 flex-1"
+                style={{
+                  flexBasis: wordBasis(`${m.title} ${m.note} ${t('mnemonics.preinstalled')}`),
+                }}
+              >
+                <span className="block hyphenate">{m.title}</span>
                 <span className="block text-sm text-muted">
                   {[m.note, m.preinstalled ? t('mnemonics.preinstalled') : '']
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
               </span>
-              {m.song ? (
+              <span className="ms-auto flex shrink-0 items-center gap-2">
+                {m.song ? (
+                  <IconButton
+                    label={t('mnemonics.listen', { title: m.title })}
+                    icon={songs.playingId === m.song ? <CircleStop /> : <Play />}
+                    size="sm"
+                    onClick={() => songs.play(m.song ?? '')}
+                  />
+                ) : null}
                 <IconButton
-                  label={t('mnemonics.listen', { title: m.title })}
-                  icon={songs.playingId === m.song ? <CircleStop /> : <Play />}
+                  label={`${t('mnemonics.edit')}: ${m.title}`}
+                  icon={<Pencil />}
                   size="sm"
-                  onClick={() => songs.play(m.song ?? '')}
+                  variant="ghost"
+                  onClick={() => onEdit(m)}
                 />
-              ) : null}
-              <IconButton
-                label={`${t('mnemonics.edit')}: ${m.title}`}
-                icon={<Pencil />}
-                size="sm"
-                variant="ghost"
-                onClick={() => onEdit(m)}
-              />
-              <IconButton
-                label={`${t('mnemonics.delete')}: ${m.title}`}
-                icon={<Trash2 />}
-                size="sm"
-                variant="ghost"
-                onClick={() => {
-                  if (m.id === undefined) return;
-                  const removed = m;
-                  void deleteMnemonic(m.id).then(() =>
-                    toast({
-                      message: t('mnemonics.deleted'),
-                      action: {
-                        label: t('mnemonics.undo'),
-                        onAction: () => void db.mnemonics.put(removed),
-                      },
-                    }),
-                  );
-                }}
-              />
+                <IconButton
+                  label={`${t('mnemonics.delete')}: ${m.title}`}
+                  icon={<Trash2 />}
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => {
+                    if (m.id === undefined) return;
+                    const removed = m;
+                    void deleteMnemonic(m.id).then(() =>
+                      toast({
+                        message: t('mnemonics.deleted'),
+                        action: {
+                          label: t('mnemonics.undo'),
+                          onAction: () => void db.mnemonics.put(removed),
+                        },
+                      }),
+                    );
+                  }}
+                />
+              </span>
             </li>
           ))}
         </ul>

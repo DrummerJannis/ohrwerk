@@ -24,7 +24,7 @@ export function Switch({
   return (
     <div className={cx('flex items-start justify-between gap-4', className)}>
       <div className="min-w-0">
-        <label id={labelId} htmlFor={`${labelId}-switch`} className="block font-medium">
+        <label id={labelId} htmlFor={`${labelId}-switch`} className="block font-medium hyphenate">
           {label}
         </label>
         {description ? (

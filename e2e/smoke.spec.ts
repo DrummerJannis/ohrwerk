@@ -1,4 +1,5 @@
 import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
+import { seedStats } from './stats-seed';
 
 test.describe('Grundgerüst', () => {
   test('Startseite lädt ohne Fehler und ist barrierefrei', async ({ page, consoleErrors }) => {
@@ -137,5 +138,71 @@ test.describe('Bedienung', () => {
       );
       expect(overflow, `Überlauf auf ${path}`).toBeLessThanOrEqual(0);
     }
+  });
+
+  test('große Schrift (150 %): nichts ragt aus Seite oder Kasten', async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.addInitScript(() => {
+      if (!localStorage.getItem('ohrwerk.settings')) {
+        localStorage.setItem(
+          'ohrwerk.settings',
+          JSON.stringify({ state: { fontScale: 1.5 }, version: 4 }),
+        );
+      }
+    });
+    await page.goto('./');
+    await seedStats(page);
+    await page.reload();
+    const problems: string[] = [];
+    for (const route of [
+      '',
+      'lernen',
+      'lernen/einstufung',
+      'lernen/intervals',
+      'lernen/pruefung',
+      'ueben',
+      'statistik',
+      'einstellungen',
+    ]) {
+      const before = await page.title();
+      await page.goto(`./#/${route}`);
+      // Erst prüfen, wenn die neue Seite wirklich da ist (jede hat ihren eigenen Titel).
+      if (route !== '') await expect(page).not.toHaveTitle(before);
+      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await page.evaluate(() => {
+        for (const details of document.querySelectorAll('details')) details.open = true;
+      });
+      const tabs = page.getByRole('tab');
+      const views = route === 'statistik' ? await tabs.count() : 1;
+      for (let i = 0; i < views; i++) {
+        if (route === 'statistik') await tabs.nth(i).click();
+        const found = await page.evaluate(() => {
+          const doc = document.documentElement;
+          const out: string[] = [];
+          if (doc.scrollWidth > doc.clientWidth) out.push(`Seite ${String(doc.scrollWidth)} px`);
+          // Text, der über seinen eigenen Kasten hinausläuft (z. B. unter einen Knopf).
+          for (const el of document.querySelectorAll<HTMLElement>('main *')) {
+            const text = [...el.childNodes].some(
+              (n) => n.nodeType === Node.TEXT_NODE && (n.textContent ?? '').trim() !== '',
+            );
+            const style = getComputedStyle(el);
+            if (
+              text &&
+              style.display !== 'inline' &&
+              style.overflowX === 'visible' &&
+              el.clientWidth > 0 &&
+              el.scrollWidth > el.clientWidth + 1
+            ) {
+              out.push(`„${el.innerText.trim().slice(0, 30)}“ ragt heraus`);
+            }
+          }
+          return out;
+        });
+        problems.push(
+          ...found.map((f) => `/${route}${views > 1 ? ` (Reiter ${String(i + 1)})` : ''}: ${f}`),
+        );
+      }
+    }
+    expect(problems).toEqual([]);
   });
 });

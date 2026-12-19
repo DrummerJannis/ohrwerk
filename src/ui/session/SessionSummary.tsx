@@ -6,6 +6,7 @@ import type { ItemKey } from '@/exercises/types';
 import { playCue } from '@/ui/audio/cues';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { StatGrid } from '@/ui/stats/StatGrid';
 import { useLabeler } from './labels';
 
 export interface SessionSummaryViewProps {
@@ -170,7 +171,7 @@ export function SessionSummaryView({
         ) : null}
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <StatGrid>
         <Stat
           label={graded ? t('session.summary.score') : t('session.summary.accuracy')}
           value={`${String(graded ? percentDown(summary.score) : percent(summary.accuracy))} %`}
@@ -214,7 +215,7 @@ export function SessionSummaryView({
               : null
           }
         />
-      </dl>
+      </StatGrid>
 
       {notices}
 

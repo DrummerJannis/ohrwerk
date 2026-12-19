@@ -25,7 +25,9 @@ import {
   type PeriodSummary,
 } from '@/ui/stats/dashboard';
 import { dateTime, percent, shortDate, weekdayShort } from '@/ui/stats/format';
+import { StatGrid } from '@/ui/stats/StatGrid';
 import { StatTile } from '@/ui/stats/StatTile';
+import { wordBasis } from '@/ui/text-fit';
 
 const MIN_ATTEMPTS = 5;
 
@@ -52,7 +54,7 @@ function TodayTiles() {
   const { questions, correct, lessons, seconds } = today.today;
   return (
     <Section id="stats-today" title={t('stats.today')}>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile
           label={t('stats.practiceTime')}
           value={t('stats.minutes', { value: Math.round(seconds / 60) })}
@@ -78,7 +80,7 @@ function TodayTiles() {
           }
           hint={today.streak.days > 0 && !today.streak.activeToday ? t('start.streakKeep') : null}
         />
-      </dl>
+      </StatGrid>
     </Section>
   );
 }
@@ -129,7 +131,7 @@ function WeekCard() {
   return (
     <Card title={t('stats.review')} description={t('stats.reviewHint')}>
       <p className="mb-4 font-medium">{reviewMessage(current, previous, first)}</p>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile
           label={t('stats.practiceTime')}
           value={
@@ -155,7 +157,7 @@ function WeekCard() {
           value={current.accuracy === null ? t('stats.noData') : percent(current.accuracy)}
           hint={before(previous.accuracy === null ? t('stats.noData') : percent(previous.accuracy))}
         />
-      </dl>
+      </StatGrid>
       {extras.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
           {extras.map((e) => (
@@ -301,12 +303,12 @@ function AchievementsCard() {
 
   return (
     <Card title={t('stats.achievements')}>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile label={t('stats.unitsCompleted')} value={String(completed)} />
         <StatTile label={t('stats.goldUnits')} value={String(gold)} />
         <StatTile label={t('stats.milestonesPassed')} value={String(firstPass.size)} />
         <StatTile label={t('stats.examsPassed')} value={String(examsPassed)} />
-      </dl>
+      </StatGrid>
       {recent.length > 0 ? (
         <>
           <h3 className="mt-5 mb-1 text-sm font-medium text-muted">{t('stats.lastMilestones')}</h3>
@@ -342,7 +344,7 @@ function CardsTiles() {
   const first = thresholds?.[0];
   return (
     <Section id="stats-cards" title={t('stats.cards')}>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <StatGrid>
         <StatTile label={t('stats.cardsTotal')} value={String(cards.total)} />
         <StatTile label={t('stats.cardsDue')} value={String(cards.due)} />
         <StatTile
@@ -361,7 +363,7 @@ function CardsTiles() {
               : null
           }
         />
-      </dl>
+      </StatGrid>
     </Section>
   );
 }
@@ -386,22 +388,24 @@ function ExamsCard() {
             ) : (
               <CircleDashed aria-hidden="true" className="size-5 shrink-0 text-muted" />
             )}
-            <span className="min-w-0 flex-1">
-              <span className="block font-medium">{e.title}</span>
-              <span className="block text-sm text-muted">
-                {t('stats.examLine', {
-                  date: shortDate(e.at),
-                  grade: formatGrade(e.grade),
-                  share: percent(e.share),
-                })}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="min-w-0 flex-1" style={{ flexBasis: wordBasis(e.title) }}>
+                <span className="block font-medium hyphenate">{e.title}</span>
+                <span className="block text-sm text-muted">
+                  {t('stats.examLine', {
+                    date: shortDate(e.at),
+                    grade: formatGrade(e.grade),
+                    share: percent(e.share),
+                  })}
+                </span>
               </span>
-            </span>
-            <span className="shrink-0 text-sm">
-              {e.conditions === 'trial'
-                ? t('stats.examTrial')
-                : e.passed
-                  ? t('stats.examPassed')
-                  : t('stats.examFailed')}
+              <span className="ms-auto shrink-0 text-sm">
+                {e.conditions === 'trial'
+                  ? t('stats.examTrial')
+                  : e.passed
+                    ? t('stats.examPassed')
+                    : t('stats.examFailed')}
+              </span>
             </span>
           </li>
         ))}
@@ -425,21 +429,26 @@ function RecentLessons() {
                 ) : (
                   <CircleDashed aria-hidden="true" className="size-5 shrink-0 text-muted" />
                 )}
-                <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
-                    {unit ? `${unit}\u00a0· ${r.title}` : r.title}
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                  <span
+                    className="min-w-0 flex-1"
+                    style={{ flexBasis: wordBasis(`${unit ?? ''} ${r.title}`) }}
+                  >
+                    <span className="block font-medium hyphenate">
+                      {unit ? `${unit}\u00a0· ${r.title}` : r.title}
+                    </span>
+                    <span className="block text-sm text-muted">
+                      {dateTime(r.at)} ·{' '}
+                      {r.passed
+                        ? t('stats.passed')
+                        : r.tempoMissed
+                          ? t('stats.failedTempo')
+                          : t('stats.failed')}
+                    </span>
                   </span>
-                  <span className="block text-sm text-muted">
-                    {dateTime(r.at)} ·{' '}
-                    {r.passed
-                      ? t('stats.passed')
-                      : r.tempoMissed
-                        ? t('stats.failedTempo')
-                        : t('stats.failed')}
+                  <span className="ms-auto shrink-0 text-sm tabular-nums">
+                    {t('stats.resultValue', { accuracy: Math.round(r.accuracy * 100) })}
                   </span>
-                </span>
-                <span className="shrink-0 text-sm tabular-nums">
-                  {t('stats.resultValue', { accuracy: Math.round(r.accuracy * 100) })}
                 </span>
               </li>
             );

@@ -9,16 +9,18 @@ import {
   Diamond,
   FastForward,
   Lock,
+  RotateCcw,
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
 import { SECTION_NUMBERS, type SectionNumber } from '@/learning/courses/types';
 import { buttonClasses, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { wordBasis } from '@/ui/text-fit';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
@@ -72,7 +74,8 @@ function UnitNode({
     <span
       aria-hidden="true"
       className={cx(
-        'relative z-[1] mt-4.5 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums sm:mt-5.5',
+        // Bei sehr wenig Platz (große Schrift auf kleinem Handy) bekommt der Text den Vorrang.
+        'relative z-[1] mt-4.5 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums sm:mt-5.5 @max-[16rem]:hidden',
         unit.status === 'gold' && 'border-warning bg-warning-soft text-warning',
         unit.status === 'completed' && 'border-success bg-success-soft text-success',
         unit.status === 'open' &&
@@ -95,7 +98,10 @@ function UnitNode({
 
 function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState }) {
   return (
-    <ol className="mt-4 flex flex-col gap-2" aria-label={t('learn.lessons')}>
+    // Container-Abfragen rechnen in rem und wachsen deshalb mit der Textgröße mit: Auf schmalen
+    // Handys und bei großer Schrift wird der Zickzack flacher, „Wiederholen“ zum Symbol, und der
+    // Knopf rutscht notfalls unter den Titel, statt ihn zu überdecken.
+    <ol className="@container mt-4 flex flex-col gap-2" aria-label={t('learn.lessons')}>
       {unit.lessons.map((lesson, i) => {
         const milestone = lesson.kind === 'milestone';
         const Icon =
@@ -107,43 +113,69 @@ function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState 
                 ? Diamond
                 : CirclePlay;
         const offset = PATH_OFFSET[i % PATH_OFFSET.length] ?? 0;
+        const open = lesson.status === 'open';
         return (
           <li
             key={lesson.id}
-            className="flex items-center gap-3"
-            style={{ paddingInlineStart: `${String(offset * 1.25)}rem` }}
+            className="flex items-center gap-3 ps-[calc(var(--path-offset)*0.5rem)] @min-[30rem]:ps-[calc(var(--path-offset)*1.25rem)]"
+            style={{ '--path-offset': offset } as CSSProperties}
           >
             <span
               className={cx(
                 'flex size-10 shrink-0 items-center justify-center rounded-full border-2',
                 lesson.status === 'passed' && 'border-success bg-success-soft text-success',
-                lesson.status === 'open' && 'border-accent bg-accent text-accent-fg',
+                open && 'border-accent bg-accent text-accent-fg',
                 lesson.status === 'locked' && 'border-border bg-surface-2 text-muted',
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
             </span>
-            <span className="min-w-0 flex-1">
-              <span className={cx('block font-medium', lesson.status === 'locked' && 'text-muted')}>
-                {lesson.title}
-              </span>
-              <span className="block text-xs text-muted">
-                {lesson.status === 'locked'
-                  ? t('learn.lessonLocked')
-                  : t(`learn.status.${lesson.status}`)}
-              </span>
-            </span>
-            {lesson.status !== 'locked' ? (
-              <Link
-                to={lessonPath(courseId, unit.unit.slug, lesson.id)}
-                className={buttonClasses(lesson.status === 'open' ? 'primary' : 'ghost', 'sm')}
-                aria-label={`${lesson.title}: ${
-                  lesson.status === 'open' ? t('learn.startLesson') : t('learn.repeatLesson')
-                }`}
+            <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
+              <span
+                className="min-w-0 flex-1"
+                // So breit wie das längste Wort des Titels: Passt das neben den Knopf, bleibt
+                // alles in einer Zeile, sonst rutscht der Knopf darunter (nie mitten ins Wort).
+                style={{ flexBasis: wordBasis(lesson.title) }}
               >
-                {lesson.status === 'open' ? t('learn.startLesson') : t('learn.repeatLesson')}
-              </Link>
-            ) : null}
+                <span
+                  className={cx(
+                    'block font-medium hyphenate',
+                    lesson.status === 'locked' && 'text-muted',
+                  )}
+                >
+                  {lesson.title}
+                </span>
+                <span className="block text-xs text-muted">
+                  {lesson.status === 'locked'
+                    ? t('learn.lessonLocked')
+                    : t(`learn.status.${lesson.status}`)}
+                </span>
+              </span>
+              {lesson.status !== 'locked' ? (
+                <Link
+                  to={lessonPath(courseId, unit.unit.slug, lesson.id)}
+                  className={cx(
+                    buttonClasses(open ? 'primary' : 'ghost', 'sm'),
+                    'ms-auto shrink-0',
+                    !open && '@max-[19rem]:px-2.5',
+                  )}
+                  aria-label={`${lesson.title}: ${
+                    open ? t('learn.startLesson') : t('learn.repeatLesson')
+                  }`}
+                >
+                  {open ? (
+                    t('learn.startLesson')
+                  ) : (
+                    <>
+                      <RotateCcw aria-hidden="true" className="size-4 @min-[19rem]:hidden" />
+                      <span className="sr-only @min-[19rem]:not-sr-only">
+                        {t('learn.repeatLesson')}
+                      </span>
+                    </>
+                  )}
+                </Link>
+              ) : null}
+            </span>
           </li>
         );
       })}
@@ -183,7 +215,9 @@ function UnitCard({
             <span className="block text-sm text-muted">
               {t('learn.unit', { number })} · {statusText(unit)}
             </span>
-            <span className={cx('block', locked ? 'font-medium text-muted' : 'font-semibold')}>
+            <span
+              className={cx('block hyphenate', locked ? 'font-medium text-muted' : 'font-semibold')}
+            >
               {unit.unit.title}
             </span>
             {locked ? null : <LessonDots lessons={unit.lessons} className="mt-1.5" />}
@@ -208,7 +242,7 @@ function UnitCard({
                       <li key={`${ref.course}.${ref.unit}`}>
                         <Link
                           to={unitPath(ref.course, ref.unit)}
-                          className="inline-block py-0.5 font-medium underline underline-offset-2"
+                          className="block py-0.5 font-medium hyphenate underline underline-offset-2"
                         >
                           {requirementName(ref.course, ref.unit)}
                         </Link>
@@ -222,7 +256,7 @@ function UnitCard({
                     {t('learn.requiresLead')}{' '}
                     <Link
                       to={unitPath(ref.course, ref.unit)}
-                      className="font-medium underline underline-offset-2"
+                      className="font-medium hyphenate underline underline-offset-2"
                     >
                       {requirementName(ref.course, ref.unit)}
                     </Link>
@@ -277,7 +311,7 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
   const headingId = `section-${String(section)}`;
 
   return (
-    <section aria-labelledby={headingId} className="mb-8">
+    <section aria-labelledby={headingId} className="@container mb-8">
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <h2 id={headingId} className="text-lg font-semibold">
           <span className="block text-sm font-normal text-muted">
@@ -295,7 +329,7 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
           </Link>
         ) : null}
       </div>
-      <ol className="relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-5 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-border">
+      <ol className="relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-5 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-border @max-[16rem]:before:hidden">
         {units.map((unit) => (
           <UnitCard key={unit.id} state={state} unit={unit} number={unit.index + 1} />
         ))}
@@ -357,14 +391,15 @@ export function CoursePage() {
       />
       {state ? (
         <>
-          <div className="mb-8 flex items-center gap-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+          <div className="mb-8 flex flex-wrap items-center gap-4 rounded-card border border-border bg-surface p-4 sm:p-5">
             <CourseBadge
               courseId={course.id}
               ratio={total > 0 ? state.completedCount / total : 0}
               done={state.current === null}
               size="lg"
             />
-            <div className="min-w-0 flex-1">
+            {/* Wird es neben dem Abzeichen zu eng (große Schrift), rutscht der Text darunter. */}
+            <div className="min-w-0 flex-1 basis-48">
               <p className="font-semibold tabular-nums">
                 {state.current === null
                   ? t('learn.courseDone')

@@ -740,3 +740,47 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
 
 - Beide Fehler fallen nur in bestimmten Lagen auf: am Morgen nach einer offenen Nacht, oder nach Monaten, wenn alle Kernkurse fertig sind. Gerade dann soll die App nichts Falsches sagen, denn Lob für nicht Geschafftes oder ein falsches „alles fertig“ untergräbt das Vertrauen in den Fortschritt.
 - Die neuen E2E-Tests schlagen gegen den alten Stand fehl und laufen mit der Korrektur durch.
+
+### D-125 · 19.12.2026 · Große Schrift und schmale Handys: nichts ragt heraus, nichts überdeckt sich
+
+**Ausgangslage:** Die Seitenprüfung mit `DEEP_SETTINGS` (150 % Schrift) fand auf dem Handy im Hochformat zu breite Seiten:
+
+| Seite | Ursache |
+|---|---|
+| Start | Wochenpunkte der Serie passten nicht in die halbe Karte |
+| Kursliste | Lange Kurstitel („Prüfungsvorbereitung“) machten die Spalte breiter als den Bildschirm |
+| Kursseite | Lektionstitel liefen unter den Knopf „Starten“/„Wiederholen“, das traf auch 390 px bei normaler Schrift |
+| Statistik | Kacheln zu schmal; versteckte Vorlesetexte der Verwechslungstabelle schoben die Seite um 48 px auf |
+
+Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und Wörter, die ohne Trennung mitten im Wort umbrechen.
+
+**Entscheidung:**
+
+- **Breiten in rem statt fester Spalten.** rem wächst mit der eingestellten Textgröße. Raster und Container-Abfragen schalten deshalb bei großer Schrift von selbst auf weniger Spalten:
+  - Kennzahl-Kacheln (`StatGrid`): eine, zwei oder vier Spalten.
+  - Tageskarten der Startseite: nebeneinander oder untereinander.
+  - Schnellzugriffe.
+  - Kurskarten: Titel unter dem Abzeichen, auf allen Karten gleich.
+  - Kursseite: Bei sehr wenig Platz entfallen die Pfad-Kreise.
+- **Zeilen mit Knöpfen brechen um, statt zu quetschen.** Der Titel bekommt als Mindestbreite sein längstes Wort (`wordBasis`, in `ch`). Passt das nicht neben den Knopf, rutscht der Knopf darunter. Das gilt für:
+  - Lektionen, Einstufung, Eselsbrücken und Lernheft-Lieder;
+  - Prüfungen und die letzten Lektionen in der Statistik;
+  - Karten mit Aktionen.
+- **Kursseite auf dem Handy:**
+  - Der Zickzack des Lernpfads ist flacher.
+  - „Wiederholen“ zeigt unter 19 rem Breite nur das Symbol; der Name bleibt für Screenreader im `aria-label`.
+  - Auf dem 430-px-iPhone mit normaler Schrift steht weiter das Wort.
+- **Umbruch und Trennung:**
+  - `overflow-wrap: break-word` im ganzen Dokument ist das letzte Netz: Ein Wort, das allein nicht in die Zeile passt, bricht um, statt herauszuragen.
+  - Automatische Silbentrennung gilt nur für Titel in schmalen Zeilen (Utility `hyphenate`): nur Wörter ab 12 Zeichen, je Teil mindestens 5. Allgemeine Silbentrennung wurde verworfen, weil sie zusammen mit `text-wrap: balance` sogar „Wei-ter lernen“ trennte.
+  - Der Kurstitel „Prüfungsvorbereitung“ hat ein weiches Trennzeichen. Der Fenstertitel lässt es weg (`windowTitle`).
+- **Scrollbereiche bekommen `position: relative`.** Sonst ragen absolut positionierte Vorlesetexte (`sr-only`) aus dem Bereich und verbreitern die Seite.
+- **Knöpfe nie breiter als ihr Platz** (`max-w-full`).
+
+**Prüfung:**
+
+- Neuer E2E-Test „große Schrift (150 %)“ auf Desktop und Handy, mit Daten: keine zu breite Seite, kein Text außerhalb seines Kastens. Er schlägt gegen den alten Stand fehl.
+- Die Seitenprüfung läuft auch mit `DEEP_SETTINGS`.
+- Eine einmalige Prüfung über 13 Kombinationen aus Breite (320–1440 px) und Schriftgröße (100–150 %) mit allen Kursseiten und allen Statistik-Reitern fand nichts mehr. Geprüft wurden Überbreite, herausragender Text und Wörter, die ohne Trennung umbrechen.
+
+**Begründung:** Große Schrift ist eine Einstellung der App selbst. Wer sie braucht, soll dieselbe App bekommen, nur größer, nicht eine, in der Knöpfe Wörter verdecken oder die Seite seitlich wackelt.

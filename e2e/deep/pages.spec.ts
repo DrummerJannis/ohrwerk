@@ -4,7 +4,7 @@ import { seedStats } from '../stats-seed';
 /**
  * Tiefenprüfung aller Seiten: hell und dunkel, leer und mit Daten, in der Größe des Projekts und
  * zusätzlich quer (932 × 430). Keine Konsolenfehler, keine verdächtigen Texte, nichts ragt über
- * den Rand.
+ * den Rand. DEEP_SETTINGS (JSON) setzt weitere Einstellungen, z. B. '{"fontScale":1.5}'.
  */
 
 const ROUTES = [
@@ -29,6 +29,7 @@ const ROUTES = [
   'lernen/intervals/r8-r5-up/99',
 ];
 const BAD_TEXT = /undefined|NaN|Infinity|\[object Object\]|\{[a-zA-Z]+\}/;
+const EXTRA_SETTINGS = JSON.parse(process.env.DEEP_SETTINGS ?? '{}') as Record<string, unknown>;
 
 for (const landscape of [false, true]) {
   for (const theme of ['dark', 'light'] as const) {
@@ -42,14 +43,17 @@ for (const landscape of [false, true]) {
           if (msg.type() === 'error') issues.push(`${page.url()}: Konsole: ${msg.text()}`);
         });
         page.on('pageerror', (err) => issues.push(`${page.url()}: Ausnahme: ${err.message}`));
-        await page.addInitScript((theme) => {
-          if (!localStorage.getItem('ohrwerk.settings')) {
-            localStorage.setItem(
-              'ohrwerk.settings',
-              JSON.stringify({ state: { theme }, version: 4 }),
-            );
-          }
-        }, theme);
+        await page.addInitScript(
+          ({ theme, extra }) => {
+            if (!localStorage.getItem('ohrwerk.settings')) {
+              localStorage.setItem(
+                'ohrwerk.settings',
+                JSON.stringify({ state: { ...extra, theme }, version: 4 }),
+              );
+            }
+          },
+          { theme, extra: EXTRA_SETTINGS },
+        );
         await page.goto('./');
         if (seeded) {
           await seedStats(page);

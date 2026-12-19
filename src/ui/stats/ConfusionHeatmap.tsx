@@ -37,7 +37,7 @@ export function ConfusionHeatmap({ grid, label, caption }: ConfusionHeatmapProps
         aria-label={caption}
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
         tabIndex={0}
-        className="-mx-2 overflow-x-auto px-2"
+        className="relative -mx-2 overflow-x-auto px-2"
       >
         <table className="border-separate border-spacing-0.5 text-sm tabular-nums">
           <caption className="sr-only">{caption}</caption>

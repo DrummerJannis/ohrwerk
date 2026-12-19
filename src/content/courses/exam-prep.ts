@@ -408,7 +408,9 @@ const UNITS: UnitDef[] = [
 /** Kernkurs „Prüfungsvorbereitung“ (KURSE.md, 3.15). */
 export const examPrepCourse: CourseDef = {
   id: EXAM_PREP_ID,
-  title: 'Prüfungsvorbereitung',
+  // Weiches Trennzeichen: Bei großer Schrift trennt das lange Wort sauber („Prüfungs-
+  // vorbereitung“) statt mitten im Wort. Unsichtbar, wenn es passt; Vorlesen ignoriert es.
+  title: 'Prüfungs\u00ADvorbereitung',
   description:
     'Aufnahmeprüfung üben: Probeläufe mit Rückmeldung, Prüfungen mit Zeitlimit und Note, zwei Generalproben (Klassik und Jazz/Pop).',
   core: true,
