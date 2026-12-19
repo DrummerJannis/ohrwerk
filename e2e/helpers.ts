@@ -19,6 +19,26 @@ export function useDebugMode() {
   });
 }
 
+/** Jede Taste liegt ganz im sichtbaren Bereich – ohne seitliches Scrollen (Seite und Klaviatur). */
+export async function expectAllKeysOnScreen(page: Page) {
+  const keys = page.locator('[data-midi]');
+  await expect(keys.first()).toBeVisible();
+  const outside = await page.evaluate(() => {
+    const vw = document.documentElement.clientWidth;
+    return [...document.querySelectorAll<HTMLElement>('[data-midi]')]
+      .filter((k) => {
+        const r = k.getBoundingClientRect();
+        return r.left < -0.5 || r.right > vw + 0.5;
+      })
+      .map((k) => k.dataset.midi);
+  });
+  expect(outside, 'Tasten außerhalb des Bildschirms').toEqual([]);
+  const pageScroll = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(pageScroll).toBeLessThanOrEqual(0);
+}
+
 export async function unlockAudio(page: Page) {
   const gate = page.getByRole('dialog', { name: 'Ton einschalten' });
   await expect(gate).toBeVisible();

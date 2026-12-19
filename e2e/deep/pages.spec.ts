@@ -1,0 +1,90 @@
+import { expect, test } from '@playwright/test';
+import { seedStats } from '../stats-seed';
+
+/**
+ * Tiefenprüfung aller Seiten: hell und dunkel, leer und mit Daten, in der Größe des Projekts und
+ * zusätzlich quer (932 × 430). Keine Konsolenfehler, keine verdächtigen Texte, nichts ragt über
+ * den Rand.
+ */
+
+const ROUTES = [
+  '',
+  'lernen',
+  'lernen/einstufung',
+  'lernen/intervals',
+  'lernen/intervals/r8-r5-up',
+  'ueben',
+  'ueben/hoerschwelle',
+  'ueben/stimmumfang',
+  'ueben/eselsbruecken',
+  'ueben/eigene/neu',
+  'statistik',
+  'einstellungen',
+  'sound-check',
+  'ueber',
+  'gestaltung',
+  'training',
+  'gibt-es-nicht',
+  'lernen/gibt-es-nicht',
+  'lernen/intervals/r8-r5-up/99',
+];
+const BAD_TEXT = /undefined|NaN|Infinity|\[object Object\]|\{[a-zA-Z]+\}/;
+
+for (const landscape of [false, true]) {
+  for (const theme of ['dark', 'light'] as const) {
+    for (const seeded of [false, true]) {
+      const name = `${landscape ? 'quer' : 'hoch'}, ${theme}, ${seeded ? 'mit Daten' : 'leer'}`;
+      test(`Alle Seiten (${name})`, async ({ page }) => {
+        test.setTimeout(300_000);
+        if (landscape) await page.setViewportSize({ width: 932, height: 430 });
+        const issues: string[] = [];
+        page.on('console', (msg) => {
+          if (msg.type() === 'error') issues.push(`${page.url()}: Konsole: ${msg.text()}`);
+        });
+        page.on('pageerror', (err) => issues.push(`${page.url()}: Ausnahme: ${err.message}`));
+        await page.addInitScript((theme) => {
+          if (!localStorage.getItem('ohrwerk.settings')) {
+            localStorage.setItem(
+              'ohrwerk.settings',
+              JSON.stringify({ state: { theme }, version: 4 }),
+            );
+          }
+        }, theme);
+        await page.goto('./');
+        if (seeded) {
+          await seedStats(page);
+          await page.reload();
+        }
+        for (const route of ROUTES) {
+          await page.goto(`./#/${route}`);
+          await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
+          await page.waitForTimeout(300);
+          const tabs = page.getByRole('tab');
+          const views = route === 'statistik' ? await tabs.count() : 1;
+          for (let i = 0; i < views; i++) {
+            if (route === 'statistik') await tabs.nth(i).click();
+            const text = await page.locator('body').innerText();
+            const match = BAD_TEXT.exec(text);
+            if (match) issues.push(`/${route}: verdächtiger Text „${match[0]}“`);
+            const overflow = await page.evaluate(() => {
+              const doc = document.documentElement;
+              const wide = [...document.querySelectorAll('main *')].filter((el) => {
+                const r = el.getBoundingClientRect();
+                return (
+                  r.right > doc.clientWidth + 1 &&
+                  getComputedStyle(el).position !== 'fixed' &&
+                  !el.closest('.overflow-x-auto, .overflow-auto')
+                );
+              });
+              return { page: doc.scrollWidth - doc.clientWidth, elements: wide.length };
+            });
+            if (overflow.page > 0 || overflow.elements > 0) {
+              issues.push(`/${route}: zu breit ${JSON.stringify(overflow)}`);
+            }
+          }
+        }
+        expect(issues).toEqual([]);
+      });
+    }
+  }
+}

@@ -57,6 +57,7 @@ npm run dev     # Entwicklungsserver, dann http://localhost:5173 öffnen
 | `npm test` | Unit-Tests (Vitest) |
 | `npm run test:audio` | Audio-Tests in echtem Chromium (Pegel, Knackser, Lautheit, Stimmung, Timing) |
 | `npm run e2e` | End-to-End-Tests (Playwright, Desktop und 390 px) |
+| `npm run e2e:deep` | Tiefenprüfung: jede Einheit aller Kurse durchspielen, alle Seiten in allen Größen (30–60 min, nicht in der CI) |
 | `npm run check` | alles außer E2E in einem Rutsch (inkl. Audio-Tests) |
 | `npm run icons` | App-Symbole aus `public/logo.svg` neu erzeugen |
 

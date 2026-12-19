@@ -12,7 +12,7 @@ import type { MidiNoteEvent } from '@/audio/midi/messages';
 import { isBlackKey } from '@/theory/pitch';
 import { onMidiNote } from '@/ui/midi/midi-store';
 import { cx } from '../cx';
-import { COMPACT_KEY_WIDTH, keyboardRows, ROW_KEY_WIDTH } from './keyboard-rows';
+import { COMPACT_KEY_WIDTH, fitsInRow, keyboardRows, ROW_KEY_WIDTH } from './keyboard-rows';
 
 export type KeyMark = 'active' | 'correct' | 'wrong' | 'hint' | 'root';
 
@@ -275,10 +275,10 @@ export function PianoKeyboard({
   const multiRow = rows.length > 1;
   const widest = Math.max(...rows.map((r) => r.whiteCount));
   // Eine Reihe: passt sie in die Breite, füllt sie sie aus; sonst scrollt sie (Mindestbreite).
-  const singleWidth =
-    width > 0 && widest * minKey <= width
-      ? '100%'
-      : `max(100%, ${String(widest * WHITE_MIN_WIDTH)}px)`;
+  // Dieselbe Regel wie bei der Reihenaufteilung, sonst scrollt eine „passende“ Reihe doch.
+  const singleWidth = fitsInRow(widest, width, minKey)
+    ? '100%'
+    : `max(100%, ${String(widest * WHITE_MIN_WIDTH)}px)`;
   const height = ROW_HEIGHT[Math.min(rows.length, ROW_HEIGHT.length) - 1];
 
   const renderKey = (

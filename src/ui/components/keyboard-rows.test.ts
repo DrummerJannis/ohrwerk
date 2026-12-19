@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isBlackKey } from '@/theory/pitch';
 import {
   COMPACT_KEY_WIDTH,
+  fitsInRow,
   keyboardRows,
   MAX_ROWS,
   ROW_KEY_WIDTH,
@@ -57,6 +58,39 @@ describe('keyboardRows', () => {
       [53, 64],
       [65, 79],
     ]);
+  });
+
+  it('linke Hand im Lead Sheet (G bis A, 9 weiße Tasten) auf dem Handy: eine Reihe, die passt', () => {
+    // Früher: eine Reihe laut Aufteilung, aber ohne Stauchung gezeichnet → 396 px auf 358 px,
+    // die tiefsten Tasten lagen außerhalb des Bildschirms.
+    expect(keyboardRows(43, 57, 358)).toEqual([[43, 57]]);
+    expect(fitsInRow(9, 358)).toBe(true);
+    expect(fitsInRow(9, 320)).toBe(false);
+    expect(fitsInRow(9, 0)).toBe(false);
+  });
+
+  it('jede Reihe, die die Aufteilung zulässt, passt auch beim Zeichnen in die Breite', () => {
+    for (const minKey of [ROW_KEY_WIDTH, COMPACT_KEY_WIDTH]) {
+      for (let width = 280; width <= 1000; width += 6) {
+        for (let low = 21; low <= 72; low += 1) {
+          for (let span = 5; span <= 30; span += 1) {
+            const high = low + span;
+            const rows = keyboardRows(low, high, width, minKey);
+            // Die einzelne „zu große“ Reihe (sehr großer Umfang) darf scrollen.
+            if (
+              rows.length === 1 &&
+              whitesIn([low, high]) > Math.floor(width / (minKey * ROW_SQUEEZE))
+            )
+              continue;
+            const widest = Math.max(...rows.map(whitesIn));
+            expect(
+              fitsInRow(widest, width, minKey),
+              `${String(low)}–${String(high)} @ ${String(width)}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
   });
 
   it('sehr große Umfänge bleiben eine scrollbare Reihe', () => {

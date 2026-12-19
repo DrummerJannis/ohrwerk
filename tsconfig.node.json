@@ -24,6 +24,7 @@
     "vitest.config.ts",
     "vitest.browser.config.ts",
     "playwright.config.ts",
+    "playwright.deep.config.ts",
     "pwa-assets.config.ts",
     "e2e",
     "scripts"

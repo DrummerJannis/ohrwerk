@@ -12,6 +12,20 @@ export const MAX_ROWS = 4;
 export type KeyRange = readonly [low: number, high: number];
 
 /**
+ * Passen so viele weiße Tasten nebeneinander in die Breite? Wie bei den Reihen dürfen sie dafür
+ * etwas schmaler werden (`ROW_SQUEEZE`). Die Klaviatur muss dieselbe Regel nutzen wie
+ * `keyboardRows`: Sonst gilt eine Reihe hier als passend, wird dort aber breiter gezeichnet und
+ * scrollt seitlich, sodass Randtasten aus dem Bild rutschen.
+ */
+export function fitsInRow(
+  whiteCount: number,
+  width: number,
+  minKey: number = ROW_KEY_WIDTH,
+): boolean {
+  return width > 0 && whiteCount * minKey * ROW_SQUEEZE <= width;
+}
+
+/**
  * Teilt eine Klaviatur in Reihen, wenn sie nicht in die verfügbare Breite passt (Handy hochkant).
  * Getrennt wird nur vor C oder F – dort liegt keine schwarze Taste dazwischen. Die Reihen sind
  * möglichst gleich lang; zurück kommen sie von tief nach hoch.

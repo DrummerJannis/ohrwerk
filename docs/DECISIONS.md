@@ -693,3 +693,23 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
 - Symbole und ein sichtbarer Weg helfen beim Orientieren. Die Wochenleiste belohnt regelmäßiges Üben leise, ohne Pop-up.
 - Wer schon lernt, braucht die Einführung nicht mehr ganz oben.
 - Alle Farben kommen aus den vorhandenen Tokens. Die Axe-Prüfungen in hell und dunkel laufen weiter.
+
+### D-123 · 19.12.2026 · Prüfrunden und Tiefenprüfung; Handy-Klaviatur bei 9 weißen Tasten
+
+**Entscheidung:**
+
+- **Tiefenprüfung (`npm run e2e:deep`):** Eine zweite Playwright-Konfiguration spielt Lektionen aller 15 Kurse vollständig mit richtigen Antworten durch, am Desktop und auf dem Handy. Sie läuft nicht in der CI, weil sie 30–60 Minuten dauert.
+  - Sie meldet: eine richtige Antwort, die als falsch gilt; ein Ergebnis, das trotz nur richtiger Antworten nicht „Bestanden“ ist; Tasten außerhalb des Bildschirms; seitliches Scrollen; Konsolenfehler; Text wie „undefined“ oder „{note}“.
+  - Ein zweiter Teil öffnet 19 Seiten hoch- und querkant, hell und dunkel, leer und mit Daten.
+  - Steuerung über Umgebungsvariablen: `DEEP_COURSE`, `DEEP_UNIT`, `DEEP_LESSONS` (`first`, `last`, `all`, `ends`), `DEEP_SHARDS`, `DEEP_WAIT`, `DEEP_REPORT`. Der Bericht nennt die Zahl der gespielten Lektionen und Fragen, damit ein leerer Fehlerbericht nicht täuscht.
+- **Fehler aus Runde 2, behoben:** Auf dem Handy lag in „Nach Gehör spielen“ (Melodie und Akkorde, Lead Sheet) die Klaviatur der linken Hand teilweise außerhalb des Bildschirms.
+  - Ursache: Die Reihenaufteilung (`keyboardRows`) lässt Tasten bis 8 % schmaler werden, damit nicht unnötig eine zweite Reihe entsteht. Die Darstellung einer einzelnen Reihe rechnete aber ohne diese Toleranz.
+  - Bei genau 9 weißen Tasten auf 358 px galt die Reihe deshalb als passend, wurde aber 396 px breit gezeichnet. Sie scrollte seitlich, und die tiefsten Tasten waren abgeschnitten.
+  - Jetzt nutzen beide dieselbe Regel (`fitsInRow`). Das ergänzt D-103.
+  - Neue Tests: ein Unit-Test über alle Umfänge und Breiten, dass jede zugelassene Reihe auch passt. Ein E2E-Test prüft im Lead Sheet und in „Melodie und Akkorde“ bei jeder Frage, dass alle Tasten beider Hände sichtbar sind. Er schlägt ohne die Korrektur fehl.
+- **Kein Fehler:** „Noch nicht ganz“ in Blitzrunden kommt nur vor, wenn man antwortet, bevor der Klang überhaupt startet. Dann gibt es keine Reaktionszeit, und die Antwort zählt nicht als schnell. Das ist gewollt (D-011, D-102), denn Raten soll das Tempoziel nicht erfüllen.
+
+**Begründung:**
+
+- Die bisherigen E2E-Tests klicken Tasten an. Playwright scrollt sie dabei vorher in den Blick, deshalb fiel der Fehler dort nicht auf.
+- Nur wer jede Lektion wirklich einmal spielt, findet Fehler, die von Zufall und Bildschirmbreite abhängen.

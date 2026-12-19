@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
-import { answerCurrent, skipHearing, summaryHeading, unlockAudio, useDebugMode } from './helpers';
+import {
+  answerCurrent,
+  expectAllKeysOnScreen,
+  skipHearing,
+  summaryHeading,
+  unlockAudio,
+  useDebugMode,
+} from './helpers';
 
 useDebugMode();
 
@@ -54,13 +61,19 @@ async function completeUnits(page: Page, units: readonly string[]) {
   await page.reload();
 }
 
-/** Beantwortet die Lektion richtig und zählt, welche Antwortarten vorkamen. */
-async function playLesson(page: Page) {
+/**
+ * Beantwortet die Lektion richtig und zählt, welche Antwortarten vorkamen. Mit `keysOnScreen`
+ * wird vor jeder Antwort geprüft, dass alle Tasten ohne seitliches Scrollen erreichbar sind.
+ */
+async function playLesson(page: Page, keysOnScreen = false) {
   const kinds: string[] = [];
   for (let i = 0; i < 20; i++) {
     const question = page.locator('[data-solution]');
     await expect(question.or(summaryHeading(page)).first()).toBeVisible();
     if (await summaryHeading(page).isVisible()) break;
+    if (keysOnScreen && (await page.locator('[data-midi]').count()) > 0) {
+      await expectAllKeysOnScreen(page);
+    }
     kinds.push(await answerCurrent(page));
   }
   await expect(page.getByRole('heading', { level: 2, name: 'Bestanden' })).toBeVisible();
@@ -138,8 +151,29 @@ test.describe('Nach Gehör spielen', () => {
     await page.getByRole('button', { name: 'Weiter' }).click();
 
     // Die falsche Frage kommt noch einmal; dank Teilpunkten (nur ein Grundton falsch) reicht es.
-    const kinds = await playLesson(page);
+    const kinds = await playLesson(page, true);
     expect(kinds.filter((k) => k === 'hands').length).toBeGreaterThanOrEqual(3);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Lead Sheet: beide Klaviaturen ganz sichtbar, auch auf dem Handy', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(150_000);
+    // Alle Einheiten vor dem Lead Sheet (die letzte des Kurses) gelten als geschafft.
+    await completeUnits(
+      page,
+      [...BY_EAR, 'transponieren', 'ganze-volkslieder', 'ii-v-i-voicings'].map(
+        (s) => `by-ear.${s}`,
+      ),
+    );
+    await page.goto('./#/lernen/by-ear/lead-sheet/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.locator('section[data-hand="left"] [data-midi]').first()).toBeVisible();
+    const kinds = await playLesson(page, true);
+    expect(kinds.every((k) => k === 'hands')).toBe(true);
     expect(consoleErrors).toEqual([]);
   });
 });

@@ -20,6 +20,7 @@
     "test:watch": "vitest",
     "test:audio": "vitest run --config vitest.browser.config.ts",
     "e2e": "playwright test --trace off",
+    "e2e:deep": "playwright test --config playwright.deep.config.ts --trace off",
     "icons": "pwa-assets-generator",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm run test && npm run test:audio && npm run build"
   },
