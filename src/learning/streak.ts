@@ -40,6 +40,26 @@ export function computeStreak(activeDays: Iterable<string>, today: string): Stre
   return { days: count, activeToday };
 }
 
+export interface WeekDay {
+  /** 'JJJJ-MM-TT' */
+  day: string;
+  active: boolean;
+  isToday: boolean;
+}
+
+/** Die letzten sieben Kalendertage bis `today` (ältester zuerst) mit ihrem Lern-Status. */
+export function lastWeek(activeDays: Iterable<string>, today: string): WeekDay[] {
+  const active = new Set(activeDays);
+  const keys = [today];
+  while (keys.length < 7) keys.unshift(previousDay(keys[0] ?? today));
+  return keys.map((day) => ({ day, active: active.has(day), isToday: day === today }));
+}
+
+/** Wochentag eines Tagesschlüssels: 0 = Sonntag … 6 = Samstag. */
+export function weekdayOf(key: string): number {
+  return parseDay(key).getDay();
+}
+
 export const DAILY_GOALS = [1, 2, 3, 5] as const;
 export type DailyGoal = (typeof DAILY_GOALS)[number];
 

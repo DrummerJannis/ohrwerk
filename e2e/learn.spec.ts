@@ -90,7 +90,7 @@ test.describe('Lernen', () => {
     await mainNav(page).getByRole('link', { name: 'Start' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Weiter lernen' })).toBeVisible();
     await expect(page.getByText('1 von 2 Lektionen')).toBeVisible();
-    await expect(page.getByText('1 Tag')).toBeVisible();
+    await expect(page.getByText('1 Tag', { exact: true })).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 

@@ -4,7 +4,7 @@ import { db, type DailyRecord, type LessonResultRecord } from '@/data/db';
 import { courseState, type CourseState, type ProgressMap } from '@/learning/courses/progress';
 import { recommend, type Recommendation } from '@/learning/courses/recommend';
 import type { CourseDef, UnitProgressData } from '@/learning/courses/types';
-import { computeStreak, dayKey, type Streak } from '@/learning/streak';
+import { computeStreak, dayKey, lastWeek, type Streak, type WeekDay } from '@/learning/streak';
 import { availableUnits, courseById, unitLessons, visibleCourses } from './catalog';
 
 /** Fortschritt aller Einheiten (live aus der Datenbank); undefined, solange er lädt. */
@@ -71,6 +71,8 @@ export function useRecommendation():
 export interface TodayInfo {
   today: DailyRecord;
   streak: Streak;
+  /** Die letzten sieben Tage bis heute (ältester zuerst): an welchen wurde gelernt? */
+  week: WeekDay[];
 }
 
 /** Heutige Statistik und Streak (Tage mit mindestens einer Lektion). */
@@ -87,7 +89,7 @@ export function useToday(): TodayInfo | undefined {
       lessons: 0,
     };
     const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
-    return { today, streak: computeStreak(active, key) };
+    return { today, streak: computeStreak(active, key), week: lastWeek(active, key) };
   }, [days]);
 }
 

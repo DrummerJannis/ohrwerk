@@ -28,6 +28,7 @@ export const router = createHashRouter([
           },
           {
             path: 'lernen',
+            handle: { wide: true } satisfies RouteHandle,
             lazy: async () => ({ Component: (await import('./pages/learn/LearnPage')).LearnPage }),
           },
           {

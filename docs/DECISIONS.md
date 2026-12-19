@@ -673,3 +673,23 @@ Die Screenreader-Stichprobe lief über den Barrierefreiheitsbaum einer Lektion. 
 - Kleine, häufige Bestätigungen machen Üben angenehmer, ohne vom Hören abzulenken.
 - Ein tonaler Erfolgsklang wäre nach jeder Frage ein Bezugston. Im Kurs „Absolutes Gehör“ würde er die Übung verraten, in allen anderen Kursen das Tonhöhengedächtnis stören.
 - Serie und beste Serie belohnen Konzentration, Punkte würden dagegen Masse belohnen.
+
+### D-122 · 19.12.2026 · Design-Pass: Kurssymbole, Lernpfad, Wochenleiste
+
+**Entscheidung:**
+
+- **Kurssymbole:** Jeder Kurs hat ein eigenes Symbol in einem Fortschrittsring (`CourseBadge`): Intervalle Pfeile auf und ab, Rhythmus eine Trommel, Singen ein Mikrofon und so weiter. Der Ring steht in der Kursliste, im Kopf der Kursseite und in „Weiter lernen“. Er ist nur Schmuck, der Fortschritt steht immer auch als Text daneben.
+- **Kursliste:** Kurse, die schon laufen, haben einen violetten Rand und den Knopf „Weiter“. Ab 1280 px Breite stehen die Karten in zwei Spalten, damit die 15 Kurse nicht so weit nach unten reichen.
+- **Lernpfad:** Die Einheiten hängen an einer Linie mit Wegpunkten. Abgeschlossene Einheiten haben einen Haken, Gold-Einheiten einen Stern, offene ihre Nummer. Die aktuelle Einheit ist gefüllt und hat einen Lichthof. Gesperrte Karten sind flacher und blasser, damit die offene Einheit heraussticht. Jede offene Karte zeigt einen kleinen Strich je Lektion, bestandene in Grün. Ein Pfeil zeigt, dass sich die Karte aufklappen lässt.
+- **Startseite:**
+  - „Weiter lernen“ hat einen leichten Verlauf, Kurssymbol und Lektionsstriche.
+  - Tagesziel und Streak stehen auch auf dem Handy nebeneinander.
+  - Der Streak hat eine Wochenleiste: die letzten sieben Tage, Lerntage mit Flamme. Screenreader hören stattdessen „Lerntage in den letzten 7 Tagen: N“.
+  - „So lernst du hier“ und „Als App installieren“ lassen sich aufklappen. Bis zur dritten Lektion sind sie offen, danach zu.
+
+**Begründung:**
+
+- Die Seiten waren richtig, aber gleichförmig: 15 gleiche Kurskarten, 28 gleiche Einheitenkarten.
+- Symbole und ein sichtbarer Weg helfen beim Orientieren. Die Wochenleiste belohnt regelmäßiges Üben leise, ohne Pop-up.
+- Wer schon lernt, braucht die Einführung nicht mehr ganz oben.
+- Alle Farben kommen aus den vorhandenen Tokens. Die Axe-Prüfungen in hell und dunkel laufen weiter.

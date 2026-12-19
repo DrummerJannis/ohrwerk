@@ -67,6 +67,8 @@ export const de = {
     streakOne: '1 Tag',
     streakNone: 'Starte heute deine Serie.',
     streakKeep: 'Mach heute eine Lektion, damit die Serie hält.',
+    weekdays: 'So,Mo,Di,Mi,Do,Fr,Sa',
+    weekSummary: 'Lerntage in den letzten 7 Tagen: {count}',
     practiceLink: 'Frei üben',
     statsLink: 'Statistik',
     coursesLink: 'Alle Kurse',

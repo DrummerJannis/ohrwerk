@@ -1,5 +1,7 @@
 import {
   BookOpen,
+  Check,
+  ChevronDown,
   ChevronLeft,
   CircleCheck,
   CirclePlay,
@@ -8,6 +10,7 @@ import {
   FastForward,
   Lock,
   Sparkles,
+  Star,
 } from 'lucide-react';
 import { useEffect } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
@@ -19,6 +22,8 @@ import { cx } from '@/ui/cx';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
+import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitAnchor, unitPath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
@@ -53,18 +58,39 @@ function statusText(unit: UnitState): string {
   return parts.join(' · ');
 }
 
-function UnitIcon({ unit }: { unit: UnitState }) {
-  if (unit.status === 'completed' || unit.status === 'gold') {
-    return (
-      <CircleCheck
-        aria-hidden="true"
-        className={cx('size-6 shrink-0', unit.status === 'gold' ? 'text-warning' : 'text-success')}
-      />
-    );
-  }
-  if (unit.status === 'locked')
-    return <Lock aria-hidden="true" className="size-6 shrink-0 text-muted" />;
-  return <CirclePlay aria-hidden="true" className="size-6 shrink-0 text-accent" />;
+/** Wegpunkt einer Einheit im Lernpfad (rein visuell; der Status steht als Text in der Karte). */
+function UnitNode({
+  unit,
+  number,
+  current,
+}: {
+  unit: UnitState;
+  number: number;
+  current: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        'relative z-[1] mt-4.5 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums sm:mt-5.5',
+        unit.status === 'gold' && 'border-warning bg-warning-soft text-warning',
+        unit.status === 'completed' && 'border-success bg-success-soft text-success',
+        unit.status === 'open' &&
+          (current
+            ? 'border-accent bg-accent text-accent-fg ring-4 ring-accent-soft'
+            : 'border-accent bg-surface text-accent'),
+        unit.status === 'locked' && 'border-border bg-surface-2 text-muted',
+      )}
+    >
+      {unit.status === 'gold' ? (
+        <Star className="size-5" fill="currentColor" />
+      ) : unit.status === 'completed' ? (
+        <Check className="size-5" strokeWidth={3} />
+      ) : (
+        number
+      )}
+    </span>
+  );
 }
 
 function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState }) {
@@ -138,32 +164,37 @@ function UnitCard({
   const current = state.current;
   const ahead = current !== null && unit.index > current && unit.status === 'locked';
   const test = ahead ? jumpTest(state.course, current, unit.index) : null;
-  const passed = unit.lessons.filter((l) => l.status === 'passed').length;
   const highlighted = unit.index === current || unit.isNew;
+  const locked = unit.status === 'locked';
 
   return (
-    <li id={unitAnchor(unit.unit.slug)} className="scroll-mt-6">
+    <li id={unitAnchor(unit.unit.slug)} className="flex scroll-mt-6 gap-3">
+      <UnitNode unit={unit} number={number} current={unit.index === current} />
       <details
         open={highlighted}
         className={cx(
-          'group rounded-card border bg-surface shadow-card',
-          highlighted ? 'border-accent/50' : 'border-border',
+          'group min-w-0 flex-1 rounded-card border',
+          locked ? 'border-border bg-surface/60' : 'bg-surface shadow-card',
+          !locked && (highlighted ? 'border-accent/50' : 'border-border'),
         )}
       >
         <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-          <UnitIcon unit={unit} />
           <span className="min-w-0 flex-1">
             <span className="block text-sm text-muted">
               {t('learn.unit', { number })} · {statusText(unit)}
             </span>
-            <span className="block font-semibold">{unit.unit.title}</span>
+            <span className={cx('block', locked ? 'font-medium text-muted' : 'font-semibold')}>
+              {unit.unit.title}
+            </span>
+            {locked ? null : <LessonDots lessons={unit.lessons} className="mt-1.5" />}
           </span>
           {unit.isNew ? (
             <Sparkles aria-hidden="true" className="size-5 shrink-0 text-accent" />
           ) : null}
-          <span className="shrink-0 text-xs text-muted tabular-nums">
-            {t('learn.lessonCount', { done: passed, total: unit.lessons.length })}
-          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+          />
         </summary>
         <div className="border-t border-border px-4 pt-4 pb-5 sm:px-5">
           <p className="text-muted">{unit.unit.summary}</p>
@@ -264,7 +295,7 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
           </Link>
         ) : null}
       </div>
-      <ol className="flex flex-col gap-3">
+      <ol className="relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-5 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-border">
         {units.map((unit) => (
           <UnitCard key={unit.id} state={state} unit={unit} number={unit.index + 1} />
         ))}
@@ -326,18 +357,32 @@ export function CoursePage() {
       />
       {state ? (
         <>
-          <div className="mb-8">
-            <ProgressBar
-              value={state.completedCount}
-              max={total}
-              tone={state.current === null ? 'success' : 'accent'}
-              label={t('learn.progress', { done: state.completedCount, total })}
+          <div className="mb-8 flex items-center gap-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+            <CourseBadge
+              courseId={course.id}
+              ratio={total > 0 ? state.completedCount / total : 0}
+              done={state.current === null}
+              size="lg"
             />
-            <p className="mt-2 text-sm text-muted tabular-nums">
-              {state.current === null
-                ? t('learn.courseDone')
-                : `${t('learn.progress', { done: state.completedCount, total })} · ${t('learn.sectionOf', { number: state.section })}`}
-            </p>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold tabular-nums">
+                {state.current === null
+                  ? t('learn.courseDone')
+                  : t('learn.progress', { done: state.completedCount, total })}
+              </p>
+              <p className="mt-0.5 text-sm text-muted">
+                {state.current === null
+                  ? t('learn.progress', { done: state.completedCount, total })
+                  : `${t('learn.sectionOf', { number: state.section })} · ${sectionName(state.section)}`}
+              </p>
+              <ProgressBar
+                className="mt-3"
+                value={state.completedCount}
+                max={total}
+                tone={state.current === null ? 'success' : 'accent'}
+                label={t('learn.progress', { done: state.completedCount, total })}
+              />
+            </div>
           </div>
           {SECTION_NUMBERS.map((section) => (
             <SectionBlock key={section} state={state} section={section} />

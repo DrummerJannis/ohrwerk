@@ -6,6 +6,7 @@ import {
   Dumbbell,
   Ear,
   CalendarCheck,
+  ChevronDown,
   Flame,
   Gauge,
   GitCompareArrows,
@@ -16,18 +17,22 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
 import { db } from '@/data/db';
 import { isDue } from '@/learning/srs/srs';
-import { goalProgress } from '@/learning/streak';
+import { goalProgress, weekdayOf, type WeekDay } from '@/learning/streak';
 import { useSettings } from '@/state/settings-store';
-import { buttonClasses, Card, Notice, ProgressBar } from '@/ui/components';
+import { buttonClasses, Notice, ProgressBar, VisuallyHidden } from '@/ui/components';
+import { cx } from '@/ui/cx';
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
+import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitPath } from '@/ui/learn/paths';
-import { useRecommendation, useToday } from '@/ui/learn/use-learning';
+import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
 
 const PRINCIPLES: { key: 'context' | 'contrast' | 'spacing' | 'speed'; icon: LucideIcon }[] = [
   { key: 'context', icon: Ear },
@@ -72,22 +77,34 @@ function ContinueCard() {
         ? t('start.continueCatchUp', { course: course.title })
         : t('start.continueTitle');
 
+  const unitState = data.states.find((st) => st.course.id === course.id)?.units[rec.unitIndex];
+  const courseState = data.states.find((st) => st.course.id === course.id);
+  const ratio = courseState
+    ? courseState.completedCount / Math.max(1, courseState.units.length)
+    : 0;
+
   return (
     <section
       aria-labelledby="continue-title"
-      className="mb-6 rounded-card border border-accent/40 bg-surface p-5 shadow-card sm:p-6"
+      className="mb-6 rounded-card border border-accent/40 bg-linear-to-br from-accent-soft via-surface to-surface p-5 shadow-card sm:p-6"
     >
-      <p className="text-sm font-medium text-accent">{course.title}</p>
-      <h2 id="continue-title" className="mt-1 text-xl font-semibold">
-        {title}
-      </h2>
+      <div className="flex items-center gap-4">
+        <CourseBadge courseId={course.id} ratio={ratio} size="lg" />
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-accent">{course.title}</p>
+          <h2 id="continue-title" className="mt-0.5 text-xl font-semibold">
+            {title}
+          </h2>
+        </div>
+      </div>
       {rec.reason === 'catchUp' ? (
-        <p className="mt-1 text-sm text-muted">{t('start.continueCatchUpHint')}</p>
+        <p className="mt-3 text-sm text-muted">{t('start.continueCatchUpHint')}</p>
       ) : null}
-      <p className="mt-3">
+      <p className="mt-4 font-medium">
         {t('start.continueUnit', { number: rec.unitIndex + 1, title: unit.title })}
       </p>
       <p className="text-sm text-muted">{t('start.continueLesson', { title: lesson.title })}</p>
+      {unitState ? <LessonDots lessons={unitState.lessons} className="mt-2" /> : null}
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         <Link
           to={lessonPath(course.id, unit.slug, lesson.id)}
@@ -152,6 +169,39 @@ function TrainingCard() {
   );
 }
 
+function WeekStrip({ week }: { week: readonly WeekDay[] }) {
+  const names = t('start.weekdays').split(',');
+  const count = week.filter((d) => d.active).length;
+  return (
+    <div className="mt-3">
+      <VisuallyHidden>{t('start.weekSummary', { count })}</VisuallyHidden>
+      <ol aria-hidden="true" className="flex justify-between gap-0.5">
+        {week.map((d) => (
+          <li key={d.day} className="flex flex-col items-center gap-1">
+            <span
+              className={cx(
+                'flex size-5 items-center justify-center rounded-full sm:size-6',
+                d.active ? 'bg-warning-soft text-warning' : 'bg-surface-3',
+                d.isToday && !d.active && 'ring-2 ring-warning/60 ring-inset',
+              )}
+            >
+              {d.active ? <Flame className="size-3 sm:size-3.5" fill="currentColor" /> : null}
+            </span>
+            <span
+              className={cx(
+                'text-[0.625rem] leading-none',
+                d.isToday ? 'font-semibold text-fg' : 'text-muted',
+              )}
+            >
+              {names[weekdayOf(d.day)]}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
 function DailyCards() {
   const today = useToday();
   const goal = useSettings((s) => s.dailyGoal);
@@ -159,18 +209,24 @@ function DailyCards() {
   const progress = goalProgress(today.today.lessons, goal);
   const streak = today.streak;
   return (
-    <div className="mb-6 grid gap-3 sm:grid-cols-2">
+    <div className="mb-6 grid grid-cols-2 gap-3">
       <section
         aria-labelledby="goal-title"
-        className="rounded-card border border-border bg-surface p-5"
+        className={cx(
+          'rounded-card border bg-surface p-4 sm:p-5',
+          progress.reached ? 'border-success/50' : 'border-border',
+        )}
       >
         <div className="flex items-center gap-2">
-          <Target aria-hidden="true" className="size-5 text-accent" />
+          <Target
+            aria-hidden="true"
+            className={cx('size-5 shrink-0', progress.reached ? 'text-success' : 'text-accent')}
+          />
           <h2 id="goal-title" className="font-semibold">
             {t('start.goalTitle')}
           </h2>
         </div>
-        <p className="mt-3 text-2xl font-semibold">
+        <p className="mt-3 text-xl font-semibold sm:text-2xl">
           {t('start.goalValue', {
             done: Math.min(progress.done, progress.goal),
             goal: progress.goal,
@@ -189,35 +245,65 @@ function DailyCards() {
       </section>
       <section
         aria-labelledby="streak-title"
-        className="rounded-card border border-border bg-surface p-5"
+        className="rounded-card border border-border bg-surface p-4 sm:p-5"
       >
         <div className="flex items-center gap-2">
-          <Flame aria-hidden="true" className="size-5 text-warning" />
+          <Flame aria-hidden="true" className="size-5 shrink-0 text-warning" />
           <h2 id="streak-title" className="font-semibold">
             {t('start.streakTitle')}
           </h2>
         </div>
-        <p className="mt-3 text-2xl font-semibold">
+        <p className="mt-3 text-xl font-semibold sm:text-2xl">
           {streak.days === 0
             ? '0'
             : streak.days === 1
               ? t('start.streakOne')
               : t('start.streakDays', { value: streak.days })}
         </p>
-        <p className="mt-2 text-sm text-muted">
-          {streak.days === 0
-            ? t('start.streakNone')
-            : streak.activeToday
-              ? null
-              : t('start.streakKeep')}
-        </p>
+        <WeekStrip week={today.week} />
+        {streak.days === 0 || !streak.activeToday ? (
+          <p className="mt-3 text-sm text-muted">
+            {streak.days === 0 ? t('start.streakNone') : t('start.streakKeep')}
+          </p>
+        ) : null}
       </section>
     </div>
   );
 }
 
+/** Aufklappbarer Block: für Neue offen, für Wiederkehrende zu (sie kennen ihn schon). */
+function Foldout({
+  id,
+  title,
+  open,
+  children,
+}: {
+  id: string;
+  title: string;
+  open: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details open={open} className="group mb-6 rounded-card border border-border bg-surface">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-5 py-3 [&::-webkit-details-marker]:hidden">
+        <h2 id={id} className="text-lg font-semibold">
+          {title}
+        </h2>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+        />
+      </summary>
+      <div className="px-5 pb-5">{children}</div>
+    </details>
+  );
+}
+
 export function StartPage() {
   const standalone = isStandalone(useMediaQuery('(display-mode: standalone)'));
+  // Wer schon ein paar Lektionen gemacht hat, kennt die Erklärungen: dann eingeklappt.
+  const recent = useRecentLessons(3);
+  const newcomer = (recent?.length ?? 0) < 3;
 
   return (
     <>
@@ -243,44 +329,44 @@ export function StartPage() {
         </ul>
       </nav>
 
-      <section aria-labelledby="principles-title" className="mb-8">
-        <h2 id="principles-title" className="mb-4 text-lg font-semibold">
-          {t('start.principlesTitle')}
-        </h2>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {PRINCIPLES.map(({ key, icon: Icon }) => (
-            <li key={key} className="rounded-card border border-border bg-surface p-5">
-              <div className="mb-3 inline-flex size-10 items-center justify-center rounded-full bg-accent-soft text-accent">
-                <Icon aria-hidden="true" className="size-5" />
-              </div>
-              <h3 className="font-semibold">{t(`start.principles.${key}.title` as StringKey)}</h3>
-              <p className="mt-1 text-sm text-muted">
-                {t(`start.principles.${key}.text` as StringKey)}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {recent ? (
+        <>
+          <Foldout id="principles-title" title={t('start.principlesTitle')} open={newcomer}>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {PRINCIPLES.map(({ key, icon: Icon }) => (
+                <li key={key} className="rounded-control bg-surface-2 p-4">
+                  <div className="mb-2 inline-flex size-9 items-center justify-center rounded-full bg-accent-soft text-accent">
+                    <Icon aria-hidden="true" className="size-5" />
+                  </div>
+                  <h3 className="font-semibold">
+                    {t(`start.principles.${key}.title` as StringKey)}
+                  </h3>
+                  <p className="mt-1 text-sm text-muted">
+                    {t(`start.principles.${key}.text` as StringKey)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </Foldout>
 
-      {standalone ? (
-        <Notice tone="success" className="mb-8">
-          {t('start.installedHint')}
-        </Notice>
-      ) : (
-        <Card
-          title={t('start.installTitle')}
-          description={t('start.installIntro')}
-          className="mb-8"
-        >
-          <ul className="flex list-disc flex-col gap-2 pl-5 text-sm">
-            <li>{t('start.installIphone')}</li>
-            <li>{t('start.installMac')}</li>
-          </ul>
-          <Notice tone="warning" className="mt-4">
-            {t('start.installNote')}
-          </Notice>
-        </Card>
-      )}
+          {standalone ? (
+            <Notice tone="success" className="mb-8">
+              {t('start.installedHint')}
+            </Notice>
+          ) : (
+            <Foldout id="install-title" title={t('start.installTitle')} open={newcomer}>
+              <p className="text-sm text-muted">{t('start.installIntro')}</p>
+              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm">
+                <li>{t('start.installIphone')}</li>
+                <li>{t('start.installMac')}</li>
+              </ul>
+              <Notice tone="warning" className="mt-4">
+                {t('start.installNote')}
+              </Notice>
+            </Foldout>
+          )}
+        </>
+      ) : null}
 
       <Link to="/einstellungen" className={buttonClasses('secondary', 'md')}>
         {t('start.settingsCta')}
