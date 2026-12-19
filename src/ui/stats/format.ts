@@ -25,6 +25,11 @@ export function percent(value: number): string {
   return `${String(Math.round(value * 100))} %`;
 }
 
+/** Abgerundet: neben „nicht bestanden“ nie „50 %“ zeigen, wenn es 49,6 % waren. */
+export function percentDown(value: number): string {
+  return `${String(Math.floor(value * 100 + 1e-9))} %`;
+}
+
 /** Tag ('JJJJ-MM-TT') als Datum um 12 Uhr (sicher gegen Sommerzeit). */
 export function dateOf(key: string): Date {
   const [y, m, d] = key.split('-').map(Number);

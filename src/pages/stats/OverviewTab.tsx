@@ -24,7 +24,7 @@ import {
   type ItemStat,
   type PeriodSummary,
 } from '@/ui/stats/dashboard';
-import { dateTime, percent, shortDate, weekdayShort } from '@/ui/stats/format';
+import { dateTime, percent, percentDown, shortDate, weekdayShort } from '@/ui/stats/format';
 import { StatGrid } from '@/ui/stats/StatGrid';
 import { StatTile } from '@/ui/stats/StatTile';
 import { wordBasis } from '@/ui/text-fit';
@@ -395,7 +395,7 @@ function ExamsCard() {
                   {t('stats.examLine', {
                     date: shortDate(e.at),
                     grade: formatGrade(e.grade),
-                    share: percent(e.share),
+                    share: percentDown(e.share),
                   })}
                 </span>
               </span>
@@ -447,7 +447,7 @@ function RecentLessons() {
                     </span>
                   </span>
                   <span className="ms-auto shrink-0 text-sm tabular-nums">
-                    {t('stats.resultValue', { accuracy: Math.round(r.accuracy * 100) })}
+                    {t('stats.resultValue', { accuracy: Math.floor(r.accuracy * 100 + 1e-9) })}
                   </span>
                 </span>
               </li>

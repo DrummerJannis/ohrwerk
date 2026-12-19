@@ -784,3 +784,19 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Eine einmalige Prüfung über 13 Kombinationen aus Breite (320–1440 px) und Schriftgröße (100–150 %) mit allen Kursseiten und allen Statistik-Reitern fand nichts mehr. Geprüft wurden Überbreite, herausragender Text und Wörter, die ohne Trennung umbrechen.
 
 **Begründung:** Große Schrift ist eine Einstellung der App selbst. Wer sie braucht, soll dieselbe App bekommen, nur größer, nicht eine, in der Knöpfe Wörter verdecken oder die Seite seitlich wackelt.
+
+### D-126 · 19.12.2026 · Prozente neben „bestanden“ werden abgerundet, auch in der Statistik
+
+**Anlass:** Die Lektionszusammenfassung und die Prüfungsauswertung runden schon ab. Zwei Stellen in der Statistik rundeten noch kaufmännisch:
+
+- die Zeilen der letzten Prüfungen („Note 4,0 · 50 % der Punkte“ bei 49,6 %, daneben „nicht bestanden“);
+- die letzten Lektionen („100 % richtig“, obwohl nicht alles richtig war).
+
+**Entscheidung:** Überall, wo eine Zahl neben bestanden oder nicht bestanden steht, wird abgerundet (`percentDown`). Reine Trefferquoten ohne Grenze bleiben kaufmännisch gerundet.
+
+**Prüfung:**
+
+- Unit-Test für `percent` und `percentDown`.
+- Die Tiefenprüfung der Kurse prüft jetzt auch die Prüfungsauswertung der Prüfungsvorbereitung. Mit nur richtigen Antworten muss die volle Punktzahl und die Note 1,0 herauskommen. Bisher wurde dort nur „Bestanden“ geprüft.
+
+**Begründung:** Das ist dieselbe Sorte Widerspruch wie „100 %, aber nicht bestanden“ (D-102). Er soll an keiner Stelle der App vorkommen.

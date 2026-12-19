@@ -323,8 +323,14 @@ async function playLesson(
   if (wrongAnswers === 0 && score && score[1] !== '100') {
     issues.push(`${where}: nur richtige Antworten, aber ${score[0]}`);
   }
+  // Prüfungsauswertung (Prüfungsvorbereitung): nur richtige Antworten = volle Punkte, Note 1,0.
+  const exam = /([\d,]+) von ([\d,]+) Punkten · (\d+) %/.exec(summary);
+  if (wrongAnswers === 0 && exam && (exam[1] !== exam[2] || !text.includes('Note 1,0'))) {
+    issues.push(`${where}: nur richtige Antworten, aber ${exam[0]} („${text}“)`);
+  }
   if (BAD_TEXT.test(summary)) issues.push(`${where}: verdächtiger Text in der Zusammenfassung`);
-  return { asked, wrong: wrongAnswers, graded: /Ergebnis \d+ % \(nötig: \d+ %\)/.test(summary) };
+  const graded = /Ergebnis \d+ % \(nötig: \d+ %\)/.test(summary) || exam !== null;
+  return { asked, wrong: wrongAnswers, graded };
 }
 
 function pickLessons(all: string[]): string[] {
