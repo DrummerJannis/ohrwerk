@@ -242,7 +242,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Der vierstimmige Satz klingt jetzt auf allen Klangfarben. Auf der Orgel hörst du ihn wie in der Kirche, auf dem Pad wie einen Chor aus dem Synthesizer.',
-        'Alt und Tenor sind wieder dabei, und keine Klangfarbe hilft dir mit einem Anschlag. Du verlässt dich ganz auf die Tonhöhe.',
+        'Alt und Tenor sind wieder dabei. Orgel, Sinus und Pad haben keinen Anschlag, der dir verrät, wo sich etwas bewegt: Du verlässt dich ganz auf die Tonhöhe.',
       ],
       examples: [{ item: partItem('a') }, { item: partItem('t') }],
       tip: 'Sing nach dem Hören die Stimme nach, die du für die bewegte hältst. Wenn es passt, spürst du den Schritt in der eigenen Stimme.',

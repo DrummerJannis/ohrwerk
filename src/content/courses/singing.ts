@@ -788,7 +788,7 @@ const UNITS: UnitDef[] = [
       examples: [{ item: allKeys, note: 'vier Takte, alle Tonarten' }],
       tip: 'Im 6/8-Takt zählst du zwei große Schläge mit je drei Achteln: EINS-und-a ZWEI-und-a. Das Metronom tickt die Viertel.',
       confusion:
-        'Bei vielen Vorzeichen ist der Grundton nicht leicht zu finden. Bei Kreuzen liegt der Dur-Grundton einen Halbton über dem letzten Kreuz, bei Bs ist das vorletzte B der Dur-Grundton. Die Moll-Tonart liegt eine kleine Terz darunter – den Unterschied hörst du an der Kadenz.',
+        'Bei vielen Vorzeichen ist der Grundton nicht leicht zu finden. Bei Kreuzen liegt der Dur-Grundton einen Halbton über dem letzten Kreuz, bei Bs ist das vorletzte B der Dur-Grundton (nur bei einem B ist es F-Dur). Die Moll-Tonart liegt eine kleine Terz darunter – den Unterschied hörst du an der Kadenz.',
     },
   },
   {

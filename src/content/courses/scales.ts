@@ -515,7 +515,7 @@ UNITS.push(
     booklet: {
       intro: [
         'Über der Drone hast du die Modi an ihrer Farbe erkannt. Jetzt fehlt die Drone: Die Tonleiter läuft einfach vom Grundton hinauf, und du hörst sie neben Dur und Moll.',
-        'Dorisch ist Moll mit großer Sexte, phrygisch Moll mit kleiner Sekunde, lydisch Dur mit übermäßiger Quarte, mixolydisch Dur mit kleiner Septime, lokrisch hat dazu eine verminderte Quinte.',
+        'Dorisch ist Moll mit großer Sexte, phrygisch Moll mit kleiner Sekunde, lydisch Dur mit übermäßiger Quarte, mixolydisch Dur mit kleiner Septime, lokrisch phrygisch mit verminderter Quinte.',
       ],
       examples: OWN_MODES.map((id) => ({ item: s(id) })),
       tip: 'Erst Dur oder Moll? Dann die eine Stufe suchen, die anders ist.',

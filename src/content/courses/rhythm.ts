@@ -586,7 +586,7 @@ UNITS.push(
         .allItems()
         .slice(-2)
         .map((item) => ({ item })),
-      tip: 'Sprich die gemeinsame Zählung mit, z. B. bei 3:2 „pass the gol-den but-ter“. Erst langsam, dann im Tempo.',
+      tip: 'Sprich die gemeinsame Zählung mit, z. B. bei 3:2 „Nicht so schwie-rig“, bei 4:3 „Pass the gol-den but-ter“. Erst langsam, dann im Tempo.',
       confusion:
         'Die Hände rutschen gern in denselben Rhythmus. Lass eine Hand stur laufen und setz die andere dazu.',
     },

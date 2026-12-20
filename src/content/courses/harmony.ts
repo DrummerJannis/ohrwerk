@@ -828,7 +828,7 @@ UNITS.push(
       examples: [{ item: modMaj('dominant') }, { item: modMin('relative') }],
       tip: 'Sing nach dem Ende den neuen Grundton und miss ihn am alten: Quinte höher, Quarte höher, kleine Terz tiefer?',
       confusion:
-        'Dominante und Subdominante verwechselt man leicht. Die Dominante braucht ein ♯ mehr, die Subdominante ein ♭.',
+        'Dominante und Subdominante verwechselt man leicht. In der Dominante kommt ein erhöhter Ton dazu (von C-Dur nach G-Dur das fis), in der Subdominante ein erniedrigter (nach F-Dur das b).',
     },
   },
   {
