@@ -222,7 +222,7 @@ describe('Kurse aus Phase 4', () => {
   it('Tonhöhe, Absolutes Gehör und Musiklehre (alle 22 Einheiten, Phase 4, 7 und 8)', () => {
     const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
     expect(titles('pitch')).toHaveLength(10);
-    expect(titles('absolute')).toHaveLength(12);
+    expect(titles('absolute')).toHaveLength(26);
     expect(titles('theory')).toEqual([
       'Weiße Tasten',
       'Schwarze Tasten',
@@ -267,9 +267,40 @@ describe('Kurse aus Phase 4', () => {
       expect(lesson.voices).toEqual(['piano']);
     }
     expect(lessons.at(-1)?.passAt).toBe(0.9);
+    const timbres = units.findIndex((u) => u.slug === 'klangfarben-lagen');
+    const wide = buildLessons(units, timbres, exerciseLogic);
+    expect(wide.every((l) => l.register === 'wide')).toBe(true);
+    expect(wide.at(-1)?.items).toHaveLength(12);
+  });
+
+  it('Absolutes Gehör: Meisterschaft mit allen Arten, Singen und 95 % am Ende (D-128)', () => {
+    const units = COURSES.find((c) => c.id === 'absolute')?.units ?? [];
+    expect(units.filter((u) => u.section === 6).map((u) => u.slug)).toEqual([
+      'kurze-toene',
+      'blitzrunde',
+      'verstimmte-toene',
+      'unterer-ton-weiss',
+      'unterer-ton-alle',
+      'akkord-grundton-weiss',
+      'akkord-grundton-alle',
+      'tonart-weiss',
+      'tonart-alle',
+      'letzter-ton',
+      'singen-weiss',
+      'singen-alle',
+      'meisterpruefung',
+    ]);
+    expect(units.find((u) => u.slug === 'singen-weiss')?.exercise).toBe('sing.absolute');
     const last = buildLessons(units, units.length - 1, exerciseLogic);
     expect(last.every((l) => l.register === 'wide')).toBe(true);
-    expect(last.at(-1)?.items).toHaveLength(12);
+    expect(last.at(-1)?.items).toHaveLength(84);
+    expect(last.at(-1)?.passAt).toBe(0.95);
+    const blitz = buildLessons(
+      units,
+      units.findIndex((u) => u.slug === 'blitzrunde'),
+      exerciseLogic,
+    );
+    expect(blitz.some((l) => l.tempo && l.rtGoalMs === 2000)).toBe(true);
   });
 });
 

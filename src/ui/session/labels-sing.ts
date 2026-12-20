@@ -1,6 +1,7 @@
 import { t } from '@/content/i18n';
 import type { DegreeId } from '@/exercises/degrees/items';
 import { exerciseLogic } from '@/exercises/registry';
+import { parseSingAbsoluteItem, type SingAbsoluteQuestion } from '@/exercises/sing/absolute';
 import { parseChordToneItem, type ChordToneQuestion } from '@/exercises/sing/chord-tones';
 import { parseSingIntervalItem, type SingIntervalQuestion } from '@/exercises/sing/interval';
 import { parseSingMatchItem, type SingMatchQuestion } from '@/exercises/sing/match';
@@ -25,7 +26,11 @@ const SING_EXERCISES = new Set([
   'chord.singTones',
   'sing.sightReading',
   'sing.lowerVoice',
+  'sing.absolute',
 ]);
+
+/** Tonklasse 0–11 als Schreibweise für die Anzeige. */
+const CANONICAL_PC = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
 
 export function isSingExercise(exercise: ExerciseId): boolean {
   return SING_EXERCISES.has(exercise);
@@ -54,7 +59,11 @@ export function createSingLabels(names: NoteNames, degreeName: DegreeNamer) {
       .join(' | ');
   const midiList = (pitches: readonly number[]) => pitches.map((p) => names.midi(p)).join(' – ');
 
+  const pcName = (pc: number) => names.pitchClass(CANONICAL_PC[pc] ?? 'C');
+
   const item = (key: ItemKey): string | null => {
+    const abs = parseSingAbsoluteItem(key);
+    if (abs !== null) return t('singQ.items.absolute', { note: pcName(abs) });
     const count = parseSingMatchItem(key);
     if (count !== null)
       return count === 1 ? t('singQ.items.matchOne') : t('singQ.items.matchMany', { count });
@@ -89,6 +98,8 @@ export function createSingLabels(names: NoteNames, degreeName: DegreeNamer) {
 
   const prompt = (exercise: ExerciseId, q: BaseQuestion): string | null => {
     switch (exercise) {
+      case 'sing.absolute':
+        return t('singQ.prompts.absolute', { note: pcName((q as SingAbsoluteQuestion).pc) });
       case 'sing.match': {
         const count = (q as SingMatchQuestion).notes.length;
         return count === 1 ? t('singQ.prompts.matchOne') : t('singQ.prompts.matchMany', { count });
@@ -145,6 +156,8 @@ export function createSingLabels(names: NoteNames, degreeName: DegreeNamer) {
 
   const solution = (exercise: ExerciseId, q: BaseQuestion): string | null => {
     switch (exercise) {
+      case 'sing.absolute':
+        return pcName((q as SingAbsoluteQuestion).pc);
       case 'sing.sightReading':
       case 'sing.lowerVoice':
         return noteLine((q as SightReadingQuestion).melody);

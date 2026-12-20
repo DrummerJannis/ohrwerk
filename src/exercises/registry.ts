@@ -45,6 +45,7 @@ import { theoryStaff } from './theory/staff';
 import type { AnyExercise, ExerciseId, ItemKey } from './types';
 import { chordSingTones } from './sing/chord-tones';
 import { intervalSing, singInterval } from './sing/interval';
+import { singAbsolute } from './sing/absolute';
 import { singMatch } from './sing/match';
 import { singScaleTriad } from './sing/scale-triad';
 import { singLowerVoice, singSightReading } from './sing/sight-reading';
@@ -114,6 +115,7 @@ const EXERCISES: readonly AnyExercise[] = [
   chordSingTones,
   singSightReading,
   singLowerVoice,
+  singAbsolute,
   polyCount,
   polyMotion,
   polyWhichVoice,

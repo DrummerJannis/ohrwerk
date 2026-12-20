@@ -3,7 +3,7 @@ import type { ExamConditions, ExamPart, ExamProfile } from '@/learning/exam';
 import type { ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 
 export type CourseId = string;
-export type SectionNumber = 1 | 2 | 3 | 4 | 5;
+export type SectionNumber = 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Art einer Lektion; bestimmt Ablauf und Bestehensgrenze. */
 export type LessonKind = 'intro' | 'practice' | 'vary' | 'mix' | 'tempo' | 'milestone';
@@ -184,4 +184,4 @@ export function unitId(course: CourseId, slug: string): string {
   return `${course}.${slug}`;
 }
 
-export const SECTION_NUMBERS: readonly SectionNumber[] = [1, 2, 3, 4, 5];
+export const SECTION_NUMBERS: readonly SectionNumber[] = [1, 2, 3, 4, 5, 6];

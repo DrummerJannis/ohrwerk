@@ -2,7 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { PITCHED_VOICES } from '@/audio/types';
 import { createRng } from '@/generators/rng';
 import type { ExerciseConfig, ItemKey, Register } from '../types';
-import { ABSOLUTE_OCTAVES, absoluteItem, pitchAbsolute } from './absolute';
+import {
+  ABSOLUTE_OCTAVES,
+  absoluteItem,
+  parseAbsolute,
+  pitchAbsolute,
+  PITCH_CLASSES,
+  type AbsoluteMode,
+} from './absolute';
 import { HL_LEVELS, hlItem, pitchCompare, sameItem } from './compare';
 import { contourItem, pitchContour, shapeOf, LONG_SHAPES, SHORT_SHAPES } from './contour';
 import { findItem, findOctaveItem, pitchFindNote } from './find-note';
@@ -123,7 +130,7 @@ describe('pitch.intonation', () => {
 describe('pitch.absolute', () => {
   it('spielt die Tonklasse in den Oktaven der Lage, Störtöne nie in derselben Tonklasse', () => {
     const rng = createRng(6);
-    const items = [0, 4, 7].map(absoluteItem);
+    const items = [0, 4, 7].map((pc) => absoluteItem(pc));
     for (const register of ['narrow', 'normal', 'wide'] as const) {
       for (let i = 0; i < 100; i++) {
         const q = pitchAbsolute.generate({ items, voices: ['piano'], register }, rng);
@@ -138,12 +145,82 @@ describe('pitch.absolute', () => {
   });
 
   it('Antworten sind die Tonklassen der Einheit, Verwechslungen werden gemeldet', () => {
-    const items = [0, 7].map(absoluteItem);
+    const items = [0, 7].map((pc) => absoluteItem(pc));
     const q = pitchAbsolute.example(absoluteItem(7));
     expect(pitchAbsolute.choices(config(items), q)).toEqual(['0', '7']);
     expect(pitchAbsolute.evaluate(q, '0').confusion).toEqual({ expected: 'abs:7', given: 'abs:0' });
     expect(pitchAbsolute.answerPlayback(q, '0')?.notes[0]?.pitch).toBe(60);
     // Hörbeispiele ohne Störtöne.
     expect(pitchAbsolute.playback(q).prelude).toBeUndefined();
+  });
+});
+
+describe('pitch.absolute: Arten der Meisterschaft (D-128)', () => {
+  const rng = createRng(77);
+  const gen = (mode: AbsoluteMode, register: Register = 'normal') =>
+    pitchAbsolute.generate(
+      { items: PITCH_CLASSES.map((pc) => absoluteItem(pc, mode)), voices: ['piano'], register },
+      rng,
+    );
+
+  it('Karten: alte Form bleibt, neue Arten mit Präfix, Unsinn wird abgelehnt', () => {
+    expect(parseAbsolute('abs:7')).toEqual({ mode: 'tone', pc: 7 });
+    expect(parseAbsolute('abs:chord:2')).toEqual({ mode: 'chord', pc: 2 });
+    expect(absoluteItem(3, 'key')).toBe('abs:key:3');
+    for (const bad of ['abs:tone:3', 'abs:foo:3', 'abs:chord:12', 'abs:', 'abs:chord']) {
+      expect(parseAbsolute(bad)).toBeNull();
+    }
+    expect(pitchAbsolute.allItems()).toHaveLength(84);
+  });
+
+  it('jede Art trifft die gesuchte Tonklasse', () => {
+    for (let i = 0; i < 200; i++) {
+      const short = gen('short');
+      expect(short.events).toEqual([{ pitches: [short.pitch], beats: 0.4 }]);
+
+      const detuned = gen('detuned');
+      const cents = detuned.cents ?? 0;
+      expect(Math.abs(cents)).toBeGreaterThanOrEqual(15);
+      expect(Math.abs(cents)).toBeLessThanOrEqual(35);
+      expect(detuned.events[0]?.pitches[0]).toBeCloseTo(detuned.pitch + cents / 100, 9);
+      expect(detuned.pitch % 12).toBe(detuned.pc);
+
+      const dyad = gen('dyad');
+      const [low = 0, high = 0] = dyad.events[0]?.pitches ?? [];
+      expect(low % 12).toBe(dyad.pc);
+      expect(high - low).toBeGreaterThanOrEqual(3);
+      expect(high - low).toBeLessThanOrEqual(9);
+
+      const chord = gen('chord');
+      const notes = chord.events[0]?.pitches ?? [];
+      expect(Math.min(...notes) % 12).toBe(chord.pc);
+      expect(['major', 'minor']).toContain(chord.quality);
+
+      const key = gen('key');
+      const final = key.events.at(-1)?.pitches ?? [];
+      expect(final.some((p) => p % 12 === key.pc)).toBe(true);
+      expect(key.events.length).toBeGreaterThanOrEqual(3);
+
+      const melody = gen('melody');
+      expect(melody.events).toHaveLength(4);
+      expect(melody.events.at(-1)?.pitches[0]).toBe(melody.pitch);
+      expect(melody.pitch % 12).toBe(melody.pc);
+      for (const e of melody.events.slice(0, 3))
+        expect((e.pitches[0] ?? 0) % 12).not.toBe(melody.pc);
+    }
+  });
+
+  it('Verwechslungen bleiben in derselben Art, „Deine Antwort“ klingt sauber', () => {
+    const q = gen('detuned');
+    const other = String((q.pc + 1) % 12);
+    expect(pitchAbsolute.evaluate(q, other).confusion?.given).toBe(
+      absoluteItem((q.pc + 1) % 12, 'detuned'),
+    );
+    const yours = pitchAbsolute.answerPlayback(q, other);
+    expect(Number.isInteger(yours?.notes[0]?.pitch)).toBe(true);
+    expect(pitchAbsolute.answerPlayback(q, 'x')).toBeNull();
+    const chord = gen('chord');
+    const shifted = pitchAbsolute.answerPlayback(chord, String((chord.pc + 2) % 12));
+    expect(shifted?.notes).toHaveLength(chord.events[0]?.pitches.length ?? 0);
   });
 });

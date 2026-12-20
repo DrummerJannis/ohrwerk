@@ -197,7 +197,7 @@ export function isSingAnswer(value: unknown): value is SingAnswer {
 
 /** Gesungenes mit den Zieltönen abgleichen (mit Metronom nach Zeit, sonst der Reihe nach). */
 export function matchSing(task: SingTask, answer: SingAnswer): SingMatch {
-  const options = { tolerance: answer.tolerance, octave: answer.octave };
+  const options = { tolerance: answer.tolerance, octave: answer.octave || task.anyOctave === true };
   return task.timed
     ? matchTimed(task.targets, answer.notes, options)
     : matchFree(

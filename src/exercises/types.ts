@@ -149,6 +149,8 @@ export interface SingTask {
   showTarget: boolean;
   /** Klavier klingt beim Singen mit: Kopfhörer sind Pflicht. */
   strongHeadphones: boolean;
+  /** Jede Oktave zählt, unabhängig von der Einstellung „Oktave egal“ (absolutes Singen). */
+  anyOctave?: boolean;
 }
 
 /** Antwort beim Singen: erkannte Töne und die Bewertungsregeln, die beim Singen galten. */

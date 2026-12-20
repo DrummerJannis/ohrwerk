@@ -14,7 +14,7 @@ import { parseCompareItem, type CompareQuestion } from '@/exercises/intervals/co
 import { firstPitch, type IntervalQuestion } from '@/exercises/intervals/identify';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { parsePlayItem, type PlayQuestion } from '@/exercises/intervals/play';
-import { parseAbsoluteItem, type AbsoluteQuestion } from '@/exercises/pitch/absolute';
+import { parseAbsolute, type AbsoluteQuestion } from '@/exercises/pitch/absolute';
 import { parsePitchCompareItem, type PitchCompareQuestion } from '@/exercises/pitch/compare';
 import { parseContourItem, type ContourQuestion } from '@/exercises/pitch/contour';
 import { cOfOctave, parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
@@ -328,8 +328,12 @@ export function createLabeler(
         { cents: inton.cents },
       );
     }
-    const abs = parseAbsoluteItem(key);
-    if (abs !== null) return pcName(abs);
+    const abs = parseAbsolute(key);
+    if (abs !== null) {
+      return abs.mode === 'tone'
+        ? pcName(abs.pc)
+        : t(`session.items.absoluteModes.${abs.mode}`, { note: pcName(abs.pc) });
+    }
     const keys = parseKeysItem(key);
     if (keys) {
       switch (keys.kind) {
@@ -538,6 +542,19 @@ export function createLabeler(
       }
       case 'pitch.absolute': {
         const aq = q as AbsoluteQuestion;
+        if ((aq.mode === 'chord' || aq.mode === 'key') && aq.quality) {
+          const key = names.key({ tonic: CANONICAL[aq.pc] ?? 'C', mode: aq.quality });
+          return aq.mode === 'chord'
+            ? `${pcName(aq.pc)} (${key}-Akkord)`
+            : `${pcName(aq.pc)} (${key})`;
+        }
+        if (aq.mode === 'detuned' && aq.cents !== undefined) {
+          return t('session.items.absoluteDetuned', {
+            note: pcName(aq.pc),
+            cents: Math.abs(aq.cents),
+            dir: t(aq.cents > 0 ? 'session.items.absoluteSharp' : 'session.items.absoluteFlat'),
+          });
+        }
         return `${pcName(aq.pc)} (${names.midi(aq.pitch)})`;
       }
       case 'theory.keys': {
@@ -754,8 +771,13 @@ export function createLabeler(
         return (q as IntonationQuestion).mode === 'drone'
           ? t('session.prompts.intonationDrone')
           : t('session.prompts.intonationRef');
-      case 'pitch.absolute':
-        return t('session.prompts.absolute');
+      case 'pitch.absolute': {
+        // Ältere gespeicherte Fragen kennen noch keine Art.
+        const mode = (q as Partial<AbsoluteQuestion>).mode ?? 'tone';
+        return mode === 'tone'
+          ? t('session.prompts.absolute')
+          : t(`session.prompts.absoluteModes.${mode}`);
+      }
       case 'theory.keys': {
         const kq = q as KeysQuestion;
         const key = kq.tonic ? names.key({ tonic: kq.tonic, mode: 'major' }) : '';

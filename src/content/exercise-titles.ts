@@ -51,6 +51,7 @@ export const EXERCISE_TITLES: Readonly<Record<ExerciseId, string>> = {
   'rhythm.swing': 'Swing',
   'rhythm.polyrhythm': 'Polyrhythmik',
   'sing.match': 'Töne nachsingen',
+  'sing.absolute': 'Töne aus dem Gedächtnis singen',
   'sing.interval': 'Intervalle singen (beide Töne)',
   'sing.scaleTriad': 'Tonleitern und Dreiklänge singen',
   'sing.sightReading': 'Vom Blatt singen',
