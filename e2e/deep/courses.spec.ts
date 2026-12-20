@@ -17,7 +17,9 @@ import { midiOf, skipHearing, submitCurrent, unlockAudio, writeDictation } from 
  * - DEEP_UNIT: nur diese Einheiten (Komma-Liste von Kennungen, z. B. 'meisterrunde,blitz-alle')
  * - DEEP_LESSONS: 'first', 'last', 'all' oder 'ends' (Standard)
  * - DEEP_SHARDS: Kurse in so viele Teile aufteilen (Standard 1)
- * - DEEP_WAIT: Pause vor jeder Antwort in ms (Standard 600, wie ein Mensch)
+ * - DEEP_WAIT: Pause vor jeder Antwort in ms (Standard 600, wie ein Mensch). Nicht unter 400:
+ *   Die Lektion spielt erst nach 350 ms ab, und eine Antwort vor dem Hören zählt nicht als
+ *   schnell (Tempo-Lektionen und Blitz-Meilensteine bestehen sonst nicht).
  * - DEEP_MODE: 'right' (Standard) oder 'wrong-first' (erste Antwort jeder Lektion falsch)
  * - DEEP_SETTINGS: Einstellungen als JSON, z. B. '{"fontScale":1.5,"noteNaming":"intl"}'
  *   (andere Namen und große Schrift verändern Texte und Platzbedarf)

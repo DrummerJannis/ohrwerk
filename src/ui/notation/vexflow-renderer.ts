@@ -40,6 +40,9 @@ export function vexKey(midi: number): { key: string; sharp: boolean } {
 
 const DURATION: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q', 8: '8', 16: '16' };
 
+/** Länge eines offenen Bindebogens ohne Folgenote. */
+const OPEN_TIE_PX = 26;
+
 let fontsReady: Promise<void> | null = null;
 
 /** Wartet, bis die Notenschrift im Dokument bereitsteht (Maße stimmen erst dann). */
@@ -263,7 +266,15 @@ export function renderScore(
   built.forEach((entry, i) => {
     if (!entry.source.tie || entry.source.rest) return;
     const next = built[i + 1];
-    if (!next || next.source.rest) return;
+    if (next?.source.rest) return;
+    // Ohne Folgenote (Baustein auf dem Knopf, angefangenes Diktat): kurzer offener Bogen,
+    // sonst sähe „Viertel übergebunden“ aus wie eine einfache Viertel.
+    if (!next) {
+      new StaveTie({ firstNote: entry.vf, laissezVibrer: OPEN_TIE_PX, firstIndexes: [0] })
+        .setContext(context)
+        .draw();
+      return;
+    }
     // Über einen Zeilenumbruch: zwei offene Bögen.
     const pairs: [StaveNote | null, StaveNote | null][] =
       entry.line === next.line
