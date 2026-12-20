@@ -8,6 +8,7 @@ import {
 import { singAbsoluteItem } from '@/exercises/sing/absolute';
 import type { ItemKey } from '@/exercises/types';
 import type { CourseDef, SectionNumber, StageDef, UnitDef } from '@/learning/courses/types';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 /**
  * Zusatzkurs „Absolutes Gehör“ (KURSE.md, 3.3): Tonklassen ohne Referenz erkennen.
@@ -190,8 +191,6 @@ for (const step of STEPS) {
   }
 }
 
-const ALL_TIMBRES = ['piano', 'epiano', 'organ', 'sine', 'pad'] as const;
-
 UNITS.push({
   slug: 'klangfarben-lagen',
   title: 'Andere Klangfarben und Lagen',
@@ -220,7 +219,6 @@ UNITS.push({
 // unsauber, zu zweit, als Akkord, als Tonart und mitten in Melodien. Und zum absoluten Gehör
 // gehört auch, einen Ton ohne Vorlage zu singen.
 
-const MASTER_PASS = { lesson: 0.85, milestone: 0.9 };
 const items = (mode: AbsoluteMode, pcs: readonly number[]): ItemKey[] =>
   pcs.map((pc) => absoluteItem(pc, mode));
 const all = (mode: AbsoluteMode) => items(mode, PITCH_CLASSES);
@@ -529,7 +527,7 @@ UNITS.push(
     ],
     fixed: { register: 'wide', voices: ALL_TIMBRES },
     tempoGoalMs: 3500,
-    passAt: { lesson: 0.85, milestone: 0.95 },
+    passAt: FINAL_PASS,
     booklet: {
       intro: [
         'Die letzte Einheit des Kurses mischt alles, was du gelernt hast, auf allen Klangfarben und in allen Lagen. Bestanden ist sie erst bei 95 %.',

@@ -9,7 +9,7 @@ import { pickLow, twoTones } from './shared';
  * - `pitch:same:<cent>`: höher, tiefer oder gleich mit Abständen in Cent (D-019).
  */
 export type HlLevel = 'wide' | 'third' | 'step';
-export type SameLevel = 100 | 50 | 30 | 20;
+export type SameLevel = 100 | 50 | 30 | 20 | 10 | 5;
 export type Relation = 'lower' | 'same' | 'higher';
 
 /** Halbtonabstände der Stufen. */
@@ -19,7 +19,7 @@ export const HL_LEVELS: Record<HlLevel, { min: number; max: number }> = {
   step: { min: 1, max: 2 },
 };
 const HL_ORDER: readonly HlLevel[] = ['wide', 'third', 'step'];
-export const SAME_LEVELS: readonly SameLevel[] = [100, 50, 30, 20];
+export const SAME_LEVELS: readonly SameLevel[] = [100, 50, 30, 20, 10, 5];
 
 export type CompareKey = { family: 'hl'; level: HlLevel } | { family: 'same'; cents: SameLevel };
 

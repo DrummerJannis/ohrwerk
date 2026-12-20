@@ -5,6 +5,7 @@ import { playItems } from '@/exercises/intervals/play';
 import { singIntervalItem } from '@/exercises/sing/interval';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
 import type { IntervalId } from '@/theory/intervals';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const up = (...ids: IntervalId[]) => intervalItems(ids, ['up']);
 const down = (...ids: IntervalId[]) => intervalItems(ids, ['down']);
@@ -15,6 +16,14 @@ const sing = (direction: 'up' | 'down', ...ids: IntervalId[]) =>
 
 const SIMPLE_ALL = intervalItems(SIMPLE_IDS, ['up', 'down', 'harmonic']);
 const COMPOUND_IDS = ALL_IDS.filter((id) => !SIMPLE_IDS.includes(id));
+/** Alle 75 Karten: einfache und zusammengesetzte Intervalle in allen drei Richtungen. */
+const EVERYTHING = intervalItems(ALL_IDS, ['up', 'down', 'harmonic']);
+/** Zusammengesetzte Intervalle in drei Gruppen zum Kennenlernen. */
+const COMPOUND_GROUPS: readonly (readonly IntervalId[])[] = [
+  ['k9', 'g9', 'k10', 'g10'],
+  ['r11', 'tt11', 'r12', 'r15'],
+  ['k13', 'g13', 'k14', 'g14'],
+];
 const EASY_STEPS: IntervalId[] = ['g2', 'k3', 'g3', 'r4', 'r5', 'r8'];
 
 /** Lektionsfolge zum Nachspielen auf der Klaviatur (aufwärts oder abwärts). */
@@ -765,11 +774,188 @@ const UNITS: UnitDef[] = [
   },
 ];
 
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Nach der Prüfungsrunde fehlt noch: weite Intervalle abwärts und zusammen, lange Ketten,
+// fremde Klangfarben und Lagen, echtes Tempo und am Ende alles mit 95 %.
+
+/** Weite Intervalle in einer Richtung (abwärts oder zusammen). */
+function compoundUnit(direction: 'down' | 'harmonic'): UnitDef {
+  const items = (ids: readonly IntervalId[]) => intervalItems(ids, [direction]);
+  const isDown = direction === 'down';
+  return {
+    slug: isDown ? 'weit-abwaerts' : 'weit-zusammen',
+    title: isDown ? 'Weite Intervalle abwärts' : 'Weite Intervalle zusammen',
+    summary: isDown ? 'None bis Doppeloktave abwärts.' : 'None bis Doppeloktave als Zusammenklang.',
+    section: 6,
+    exercise: 'interval.identify',
+    kind: 'standard',
+    newItems: items(COMPOUND_IDS),
+    introGroups: COMPOUND_GROUPS.map(items),
+    related: items(['r8', 'k3', 'g3', 'r5']),
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: isDown
+        ? [
+            'Die zusammengesetzten Intervalle kennst du aufwärts. Abwärts sind sie schwerer, weil der zweite Ton tief und dunkel ankommt.',
+            'Der Trick bleibt derselbe: Denk dir die Oktave weg und hör das einfache Intervall abwärts heraus.',
+          ]
+        : [
+            'Jetzt klingen beide Töne zugleich, eine Oktave oder mehr auseinander. So liegen Bass und Melodie im echten Klaviersatz.',
+            'Hör den Zusammenklang als Farbe: Eine Dezime klingt wie eine sehr offene Terz, eine Duodezime wie eine leere Quinte.',
+          ],
+      examples: items(['k9', 'g10', 'r12', 'k13', 'r15']).map((item) => ({ item })),
+      tip: 'None = Sekunde + Oktave, Dezime = Terz + Oktave, Undezime = Quarte + Oktave, Duodezime = Quinte + Oktave.',
+      confusion: isDown
+        ? 'Abwärts verwechselt man leicht die Oktavlage: Ist es eine Terz oder eine Dezime? Hör auf die Weite des Sprungs.'
+        : 'Zusammen klingen None und Sekunde, Dezime und Terz verwandt. Die weite Lage klingt offener und weicher.',
+    },
+  };
+}
+
+UNITS.push(compoundUnit('down'), compoundUnit('harmonic'));
+
+const chain7 = chainItem(7);
+const chain8 = chainItem(8);
+UNITS.push(
+  {
+    slug: 'ketten-7-8',
+    title: 'Intervallketten: 7–8 Töne',
+    summary: 'Lange Folgen, so lang wie eine kurze Melodie.',
+    section: 6,
+    exercise: 'interval.chain',
+    kind: 'custom',
+    newItems: [chain7, chain8],
+    passAt: MASTER_PASS,
+    stages: [
+      {
+        kind: 'intro',
+        title: 'Sieben Töne, leichte Schritte',
+        items: [chain7],
+        questions: 6,
+        params: { intervals: EASY_STEPS },
+      },
+      { kind: 'practice', title: 'Sieben Töne', items: [chain7], questions: 8 },
+      { kind: 'practice', title: 'Acht Töne', items: [chain8], questions: 8 },
+      {
+        kind: 'vary',
+        title: 'Andere Klangfarben und Lagen',
+        items: [chain7, chain8],
+        questions: 8,
+        voices: ALL_TIMBRES,
+        register: 'wide',
+      },
+      {
+        kind: 'mix',
+        title: 'Fünf bis acht Töne',
+        items: [chainItem(5), chainItem(6), chain7, chain8],
+        questions: 10,
+      },
+      { kind: 'milestone', title: 'Meilenstein', items: [chain7, chain8], questions: 10 },
+    ],
+    booklet: {
+      intro: [
+        'Sieben und acht Töne: So lang ist eine kurze Melodie. Wer solche Ketten sicher hört, kann Melodien Schritt für Schritt nachspielen und aufschreiben.',
+      ],
+      examples: [{ item: chain7 }, { item: chain8 }],
+      tip: 'Merk dir die Folge in zwei Bögen zu drei oder vier Tönen. Sing sie innerlich mit, dann benenne Schritt für Schritt.',
+      confusion:
+        'Am Ende langer Ketten fehlt oft der Überblick. Hör beim zweiten Abspielen nur auf die zweite Hälfte.',
+    },
+  },
+  {
+    slug: 'klangfarben-lagen',
+    title: 'Alle Klangfarben und Lagen',
+    summary: 'Alle 75 Intervalle auf Klavier, E-Piano, Orgel, Sinus und Pad, tief und hoch.',
+    section: 6,
+    exercise: 'interval.identify',
+    kind: 'review',
+    newItems: [],
+    pool: EVERYTHING,
+    fixed: { register: 'wide', voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Bisher klangen die meisten Intervalle vom Klavier in der Mitte. Im echten Leben spielt eine Orgel, ein Pad oder ein Synthesizer, mal tief im Bass, mal hoch oben.',
+        'Ein Intervall bleibt dasselbe, egal in welcher Farbe und Lage. Hier übst du genau das: alle einfachen und weiten Intervalle, aufwärts, abwärts und zusammen.',
+      ],
+      examples: [
+        { item: 'interval:k6:down' },
+        { item: 'interval:g10:harmonic' },
+        { item: 'interval:tt:up' },
+      ],
+      tip: 'Tiefe Zusammenklänge klingen schnell matschig. Hör dann auf den oberen Ton und sing den unteren innerlich mit.',
+      confusion:
+        'Sinus und Pad haben kaum Obertöne, deshalb klingen Quinte und Quarte dort besonders ähnlich.',
+    },
+  },
+  {
+    slug: 'blitz-alle',
+    title: 'Blitzrunde: alle Intervalle',
+    summary: 'Einfache und weite Intervalle unter echtem Zeitdruck.',
+    section: 6,
+    exercise: 'interval.identify',
+    kind: 'custom',
+    newItems: [],
+    passAt: MASTER_PASS,
+    stages: [
+      { kind: 'mix', title: 'Aufwärmen', items: EVERYTHING, questions: 15 },
+      { kind: 'tempo', title: 'Blitz einfach', items: SIMPLE_ALL, questions: 15, rtGoalMs: 1500 },
+      { kind: 'tempo', title: 'Blitz weit aufwärts', items: up(...COMPOUND_IDS), rtGoalMs: 2000 },
+      {
+        kind: 'tempo',
+        title: 'Blitz weit abwärts und zusammen',
+        items: [...down(...COMPOUND_IDS), ...harm(...COMPOUND_IDS)],
+        questions: 15,
+        rtGoalMs: 2500,
+      },
+      { kind: 'tempo', title: 'Blitz gemischt', items: EVERYTHING, questions: 20, rtGoalMs: 2000 },
+      { kind: 'milestone', title: 'Meilenstein', items: EVERYTHING, questions: 20, rtGoalMs: 2000 },
+    ],
+    booklet: {
+      intro: [
+        'Die erste Blitzrunde hatte 2 Sekunden für einfache Intervalle. Jetzt sind es 1,5 Sekunden, und die weiten Intervalle kommen dazu.',
+        'So schnell muss es gehen, wenn du beim Spielen nach Gehör mitten im Lied ein Intervall erkennen willst.',
+      ],
+      examples: [{ item: 'interval:g3:down' }, { item: 'interval:k10:up' }],
+      tip: 'Nicht zählen, sondern erkennen: Jedes Intervall hat seinen eigenen Klang. Wenn du zögerst, nimm den ersten Eindruck.',
+      confusion:
+        'Unter Druck verrutschen die weiten Intervalle gern um eine Oktave. Erst Weite einschätzen, dann den Klang.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Alle 75 Intervalle, alle Klangfarben und Lagen, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'interval.identify',
+    kind: 'review',
+    newItems: [],
+    pool: EVERYTHING,
+    fixed: { register: 'wide', voices: ALL_TIMBRES },
+    tempoGoalMs: 2500,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: alle Intervalle bis zur Doppeloktave, aufwärts, abwärts und zusammen, auf allen Klangfarben und in allen Lagen.',
+        'Bestanden ist der Meilenstein erst bei 95 %. Wer das schafft, hört Intervalle wirklich sicher. Halte es danach mit dem Tagestraining frisch.',
+      ],
+      examples: [
+        { item: 'interval:k7:harmonic' },
+        { item: 'interval:r11:down' },
+        { item: 'interval:k6:up' },
+      ],
+      tip: 'Ruhig und gleichmäßig antworten. Einordnen (eng, mittel, weit, über die Oktave), dann den Klang benennen.',
+      confusion:
+        'Die letzten Fehler sind meist alte Bekannte: Quarte/Quinte, kleine/große Sexte, große Septime/Oktave. Wiederhol sie gezielt im Üben-Bereich.',
+    },
+  },
+);
+
 export const intervalsCourse: CourseDef = {
   id: 'intervals',
   title: 'Intervalle',
   description:
-    'Abstände zwischen zwei Tönen erkennen, nachspielen und in Folgen hören: von Oktave und Quinte bis zur Doppeloktave.',
+    'Abstände zwischen zwei Tönen erkennen, nachspielen, singen und in Folgen hören: von Oktave und Quinte bis zur Doppeloktave in allen Richtungen, Klangfarben und Lagen.',
   core: true,
   units: UNITS,
 };

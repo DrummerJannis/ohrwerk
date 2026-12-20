@@ -3,6 +3,7 @@ import type { DegreeContext, DegreeId } from '@/exercises/degrees/items';
 import { degreeSequenceItem, type SequenceLength } from '@/exercises/degrees/sequence';
 import { scaleTriadItem } from '@/exercises/sing/scale-triad';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const maj = (id: DegreeId) => degreeItem('major', id);
 const min = (id: DegreeId) => degreeItem('minor', id);
@@ -504,6 +505,153 @@ const UNITS: UnitDef[] = [
     },
   },
 ];
+
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Moll vollständig chromatisch, lange Folgen in Moll und modal, Drone in allen Lagen und
+// Klangfarben, am Ende alles mit 95 %.
+
+const ALL_MINOR = degreeItems('minor', [...DEGREE_IDS]);
+const dor = (ids: readonly DegreeId[]) => degreeItems('dorian', ids);
+const mix = (ids: readonly DegreeId[]) => degreeItems('mixolydian', ids);
+const ALL_MODAL = [...dor(DIATONIC.dorian), ...mix(DIATONIC.mixolydian)];
+
+UNITS.push(
+  {
+    slug: 'moll-chromatisch',
+    title: 'Moll chromatisch',
+    summary: 'Die letzten Stufen in Moll: ♭2, 3 und ♯4.',
+    section: 6,
+    exercise: 'degree.single',
+    kind: 'standard',
+    newItems: degreeItems('minor', ['b2', '3', '#4']),
+    pool: ALL_MINOR,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'In Dur kennst du alle zwölf Stufen. In Moll fehlen noch drei: die ♭2 (phrygisch, sehr dunkel), die große Terz (klingt in Moll wie ein Lichtstrahl, etwa im Dur-Schluss eines Moll-Stücks) und die ♯4 (Leitton zur Quinte).',
+        'Damit hörst du jeden Ton in jeder Tonart als Stufe. Das ist die Grundlage, um auch schwierige Melodien nach Gehör zu spielen.',
+      ],
+      examples: [
+        { item: min('b2'), note: 'in c-Moll: des¹' },
+        { item: min('3'), note: 'in c-Moll: e¹' },
+        { item: min('#4'), note: 'in c-Moll: fis¹' },
+      ],
+      tip: 'Die ♭2 fällt zur 1, die ♯4 steigt zur 5. Die große Terz klingt in Moll fremd und hell.',
+      confusion:
+        'Die große Terz in Moll verwechselt man mit der 4. Sing die kleine Terz der Tonart dagegen: Die große liegt einen Halbton höher.',
+    },
+  },
+  {
+    slug: 'moll-folgen-lang',
+    title: 'Lange Tonfolgen in Moll',
+    summary: '5–8 Töne in Moll, mit allen chromatischen Stufen.',
+    section: 6,
+    exercise: 'degree.sequence',
+    kind: 'standard',
+    newItems: [seq('minor', 5), seq('minor', 6), seq('minor', 7), seq('minor', 8)],
+    params: { degrees: [...DEGREE_IDS] },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Die langen Folgen kennst du in Dur. Jetzt kommen sie in Moll, mit Leitton, großer Sexte und den chromatischen Stufen dazwischen, wie in echten Moll-Melodien.',
+      ],
+      examples: [{ item: seq('minor', 5) }, { item: seq('minor', 8) }],
+      tip: 'In Moll hilft die Terz als Anker: Wo liegt die ♭3? Von dort aus findest du die anderen Töne schneller.',
+      confusion:
+        '6 und ♭6, 7 und ♭7 wechseln in Moll oft. Aufwärts kommen meist 6 und 7, abwärts ♭7 und ♭6.',
+    },
+  },
+  {
+    slug: 'modal-alle',
+    title: 'Alle modalen Stufen',
+    summary: 'Alle sieben Stufen über dorischem und mixolydischem Drone.',
+    section: 6,
+    exercise: 'degree.single',
+    kind: 'standard',
+    newItems: [...dor(['2', '4', 'b7']), ...mix(['2', '4', '6'])],
+    introGroups: [dor(['2', '4', 'b7']), mix(['2', '4', '6'])],
+    pool: ALL_MODAL,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'In dorisch und mixolydisch kennst du schon Grundton, Terz, Quinte und den typischen Ton. Jetzt kommen die übrigen Stufen dazu, bis die ganze Tonleiter sitzt.',
+        'So klingen Funk, Rock und modaler Jazz: Ein Akkord bleibt lange liegen, und die Melodie wandert durch alle Stufen.',
+      ],
+      examples: [{ item: degreeItem('dorian', 'b7') }, { item: degreeItem('mixolydian', '6') }],
+      tip: 'Denk die Stufen wie in Dur und Moll: Dorisch ist Moll mit großer 6, mixolydisch ist Dur mit ♭7.',
+      confusion:
+        'Über der Drone fehlt die Kadenz. Halte den Grundton innerlich fest und miss jeden Ton daran.',
+    },
+  },
+  {
+    slug: 'modale-folgen',
+    title: 'Modale Tonfolgen',
+    summary: '4–6 Töne über dorischem und mixolydischem Drone.',
+    section: 6,
+    exercise: 'degree.sequence',
+    kind: 'standard',
+    newItems: [seq('dorian', 4), seq('dorian', 6), seq('mixolydian', 4), seq('mixolydian', 6)],
+    introGroups: [
+      [seq('dorian', 4), seq('dorian', 6)],
+      [seq('mixolydian', 4), seq('mixolydian', 6)],
+    ],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Kurze Melodien über einem liegenden Grundton, dorisch oder mixolydisch. Jeder Ton wird als Stufe benannt.',
+      ],
+      examples: [{ item: seq('dorian', 4) }, { item: seq('mixolydian', 6) }],
+      tip: 'Finde zuerst die Töne, die den Modus prägen: die große 6 in dorisch, die ♭7 in mixolydisch.',
+      confusion:
+        'Ohne Kadenz rutscht man leicht nach Dur oder Moll. Hör immer wieder auf die Drone.',
+    },
+  },
+  {
+    slug: 'drone-alle-lagen',
+    title: 'Alle Stufen über Drone',
+    summary: 'Alle Stufen in Dur und Moll über einem Drone, in allen Lagen und Klangfarben.',
+    section: 6,
+    exercise: 'degree.single',
+    kind: 'review',
+    newItems: [],
+    pool: [...ALL_MAJOR, ...ALL_MINOR],
+    params: { frame: 'drone' },
+    fixed: { register: 'wide', voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Ohne Kadenz, nur über einem liegenden Grundton: alle zwölf Stufen in Dur und Moll, tief und hoch, als Klavier, E-Piano, Orgel, Sinus oder Pad.',
+      ],
+      examples: [{ item: maj('b6') }, { item: min('6') }],
+      tip: 'Sing nach dem Ton zum Grundton zurück. Der Weg dahin verrät die Stufe.',
+      confusion:
+        'Weit oben oder tief unten klingt eine Stufe anders. Die Funktion bleibt dieselbe.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Alle Stufen in Dur, Moll und modal, schnell und bestanden ab 95 %.',
+    section: 6,
+    exercise: 'degree.single',
+    kind: 'review',
+    newItems: [],
+    pool: [...ALL_MAJOR, ...ALL_MINOR, ...ALL_MODAL],
+    fixed: { voices: ALL_TIMBRES },
+    tempoGoalMs: 1800,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: jede Stufe in Dur, Moll, dorisch und mixolydisch, auf allen Klangfarben und mit Zeitziel. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, hört jeden Ton als Funktion in der Tonart. Das ist der Schlüssel zum Spielen nach Gehör.',
+      ],
+      examples: [{ item: maj('#4') }, { item: min('3') }, { item: degreeItem('dorian', '6') }],
+      tip: 'Ein Gedanke pro Ton: Wohin will er? Zur 1, zur 5 oder zur 3? Dann benennen.',
+      confusion:
+        'Die letzten Fehler liegen meist bei Nachbarstufen mit Halbtonabstand. Übe sie gezielt im Üben-Bereich.',
+    },
+  },
+);
 
 export const degreesCourse: CourseDef = {
   id: 'degrees',

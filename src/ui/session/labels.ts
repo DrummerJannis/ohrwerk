@@ -319,7 +319,9 @@ export function createLabeler(
     if (find) {
       return find.kind === 'note'
         ? names.midi(find.midi)
-        : t('session.items.findOctave', { note: names.midi(cOfOctave(find.octave)) });
+        : find.kind === 'free'
+          ? t('session.items.findFree')
+          : t('session.items.findOctave', { note: names.midi(cOfOctave(find.octave)) });
     }
     const inton = parseIntonationItem(key);
     if (inton) {
@@ -766,7 +768,9 @@ export function createLabeler(
       case 'pitch.contour':
         return t('session.prompts.contour');
       case 'pitch.findNote':
-        return t('session.prompts.findNote');
+        return parseFindItem(q.item)?.kind === 'free'
+          ? t('session.prompts.findFree')
+          : t('session.prompts.findNote');
       case 'pitch.intonation':
         return (q as IntonationQuestion).mode === 'drone'
           ? t('session.prompts.intonationDrone')
@@ -818,10 +822,14 @@ export function createLabeler(
         return t('session.prompts.scaleIdentify');
       case 'scale.modeOverDrone':
         return t('session.prompts.scaleMode');
-      case 'scale.wrongNote':
-        return (q as ScaleFixQuestion).kind === 'wrong'
-          ? t('session.prompts.scaleWrong')
-          : t('session.prompts.scaleMissing');
+      case 'scale.wrongNote': {
+        // Ohne Namen wäre die Frage mehrdeutig: Moll mit großer Sexte ist auch Dorisch.
+        const fq = q as ScaleFixQuestion;
+        const scale = scaleDef(fq.scale).name;
+        return fq.kind === 'wrong'
+          ? t('session.prompts.scaleWrong', { scale })
+          : t('session.prompts.scaleMissing', { scale });
+      }
       case 'degree.single':
         return (q as DegreeQuestion).frame === 'drone'
           ? t('session.prompts.degreeDrone')

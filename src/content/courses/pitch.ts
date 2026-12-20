@@ -1,8 +1,9 @@
 import { hlItem, sameItem } from '@/exercises/pitch/compare';
 import { contourItem, LONG_SHAPES, SHORT_SHAPES } from '@/exercises/pitch/contour';
-import { findItem, findOctaveItem } from '@/exercises/pitch/find-note';
-import { intonationItem } from '@/exercises/pitch/intonation';
+import { FIND_FREE, findItem, findOctaveItem } from '@/exercises/pitch/find-note';
+import { DRONE_CENTS, intonationItem, REF_CENTS } from '@/exercises/pitch/intonation';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const short = SHORT_SHAPES.map((s) => contourItem('short', s));
 const long = LONG_SHAPES.map((s) => contourItem('long', s));
@@ -246,11 +247,236 @@ const UNITS: UnitDef[] = [
   },
 ];
 
+// ── Abschnitte 4 bis 6: feiner, freier, schneller (D-128) ──────────────────
+
+UNITS.push(
+  {
+    slug: 'gleich-anders-fein',
+    title: 'Gleich oder anders? 10 Cent',
+    summary: 'Höher, tiefer oder gleich bei nur noch einem Zehntel Halbton.',
+    section: 4,
+    exercise: 'pitch.compare',
+    kind: 'standard',
+    newItems: [sameItem(10)],
+    related: [sameItem(20), sameItem(30)],
+    booklet: {
+      intro: [
+        'Zehn Cent sind ein Zehntel Halbton. So fein hören gute Sängerinnen, Streicher und Stimmer: Genau hier entscheidet sich, ob ein Ton sauber sitzt.',
+        'Der Unterschied ist winzig. Er wird hörbar, wenn du ganz ruhig zuhörst und beide Töne innerlich nachsingst.',
+      ],
+      examples: [
+        { item: sameItem(20), note: '20 Cent' },
+        { item: sameItem(10), note: '10 Cent' },
+      ],
+      tip: 'Nicht auf die Klangfarbe achten, sondern auf das Gefühl von „heller“ oder „dunkler“. Bei Sinus hört man es am besten.',
+      confusion:
+        '„Gleich“ wird bei so kleinen Abständen oft zu häufig gewählt. Trau dich, auch eine kleine Richtung zu benennen.',
+    },
+  },
+  {
+    slug: 'intonation-fein',
+    title: 'Intonation: 10 Cent',
+    summary: 'Zu tief, sauber oder zu hoch bei nur noch 10 Cent gegen einen Referenzton.',
+    section: 4,
+    exercise: 'pitch.intonation',
+    kind: 'standard',
+    newItems: [intonationItem('ref', 10)],
+    related: [intonationItem('ref', 15), intonationItem('ref', 25)],
+    fixed: { voices: [...SUSTAINED] },
+    booklet: {
+      intro: [
+        'Die Abweichung schrumpft auf 10 Cent. Das ist ungefähr so viel, wie ein Sänger daneben liegt, der „fast sauber“ singt.',
+        'Gehaltene Klänge helfen: Hör, ob der zweite Ton sich ruhig auf den ersten legt oder leicht drückt oder hängt.',
+      ],
+      examples: [
+        { item: intonationItem('ref', 15), note: '15 Cent zu hoch' },
+        { item: intonationItem('ref', 10), note: '10 Cent zu hoch' },
+      ],
+      tip: 'Vergleich mit „Deine Antwort“: Wie hätte sauber geklungen? Dieser Vergleich schärft das Ohr am schnellsten.',
+      confusion:
+        'Zu hoch klingt angespannt, zu tief müde. Bei 10 Cent ist es eher eine Ahnung als ein klares Bild.',
+    },
+  },
+  {
+    slug: 'finden-frei',
+    title: 'Ton finden von jedem Ton aus',
+    summary:
+      'Der Bezugston ist irgendein Ton, gesucht ist ein Ton bis eine Oktave darüber oder darunter.',
+    section: 4,
+    exercise: 'pitch.findNote',
+    kind: 'standard',
+    newItems: [FIND_FREE],
+    related: [findOctaveItem(3), findOctaveItem(5)],
+    fixed: { voices: ['piano'] },
+    booklet: {
+      intro: [
+        'Bisher war der Bezug immer ein C. In Liedern beginnt aber kaum etwas auf C. Jetzt hörst du einen beliebigen Bezugston und suchst einen zweiten Ton, höher oder tiefer.',
+        'Genau so findest du später Melodien auf dem Klavier: Du kennst einen Ton und tastest dich von dort zum nächsten.',
+      ],
+      examples: [{ item: FIND_FREE, note: 'E → A darunter' }],
+      tip: 'Erst die Richtung (höher oder tiefer), dann die Größe des Sprungs. Deine Intervall-Eselsbrücken helfen hier sehr.',
+      confusion:
+        'Abwärts schätzt man Sprünge gern zu klein. Prüf mit „Deine Antwort“, wie dein Ton klang.',
+    },
+  },
+  {
+    slug: 'finden-hoch',
+    title: 'Ton finden: ganz hoch',
+    summary: 'Töne in der dreigestrichenen Oktave finden.',
+    section: 4,
+    exercise: 'pitch.findNote',
+    kind: 'standard',
+    newItems: [findOctaveItem(6)],
+    related: [findOctaveItem(5)],
+    fixed: { voices: ['piano'] },
+    booklet: {
+      intro: [
+        'Ganz oben auf der Klaviatur klingen Töne dünn und glockig. Abstände wirken dort kleiner, als sie sind.',
+      ],
+      examples: [{ item: findOctaveItem(6), note: 'c³ → g³' }],
+      tip: 'Sing den Ton zwei Oktaven tiefer mit. Dann ist er ein ganz normaler Ton in deiner Lage.',
+      confusion: 'Hoch oben verwechselt man leicht Nachbartöne. Hör nochmal, bevor du tippst.',
+    },
+  },
+  {
+    slug: 'kontur-klangfarben',
+    title: 'Melodiebögen überall',
+    summary: 'Alle Melodiebögen auf allen Klangfarben, tief und hoch.',
+    section: 5,
+    exercise: 'pitch.contour',
+    kind: 'review',
+    newItems: [],
+    pool: [...short, ...long],
+    fixed: { register: 'wide', voices: ALL_TIMBRES },
+    booklet: {
+      intro: [
+        'Melodiebögen kennst du. Jetzt kommen sie im Bass, ganz oben und mit Orgel, Sinus oder Pad. Die Form bleibt dieselbe.',
+      ],
+      examples: [{ item: contourItem('long', 'wave') }, { item: contourItem('short', 'valley') }],
+      tip: 'Zeichne die Form mit der Hand in die Luft, während die Töne klingen.',
+      confusion:
+        'Tief im Bass verschwimmen kleine Schritte. Achte auf die großen Richtungswechsel.',
+    },
+  },
+  {
+    slug: 'finden-klangfarben',
+    title: 'Ton finden mit allen Klängen',
+    summary: 'Alle Lagen und freie Bezugstöne, auf allen Klangfarben.',
+    section: 5,
+    exercise: 'pitch.findNote',
+    kind: 'review',
+    newItems: [],
+    pool: [findOctaveItem(2), findOctaveItem(3), findOctaveItem(5), findOctaveItem(6), FIND_FREE],
+    fixed: { voices: ALL_TIMBRES },
+    booklet: {
+      intro: [
+        'Zum Schluss des Ton-Findens wechseln die Klangfarben: E-Piano, Orgel, Sinus und Pad. Ein A bleibt ein A, egal wie es klingt.',
+      ],
+      examples: [{ item: FIND_FREE }, { item: findOctaveItem(2) }],
+      tip: 'Hör durch die Klangfarbe hindurch auf die Tonhöhe. Sinus klingt am reinsten.',
+      confusion: 'Weiche Klänge wie Pad setzen langsam ein. Warte, bis der Ton ganz da ist.',
+    },
+  },
+  {
+    slug: 'drone-fein',
+    title: 'Intonation über Drone: 3 Cent',
+    summary: 'Die feinste Stufe: Schwebungen bei nur 3 Cent hören.',
+    section: 5,
+    exercise: 'pitch.intonation',
+    kind: 'standard',
+    newItems: [intonationItem('drone', 3)],
+    related: [intonationItem('drone', 5), intonationItem('drone', 10)],
+    fixed: { voices: ['organ', 'sine'] },
+    booklet: {
+      intro: [
+        'Drei Cent hört man nicht als Tonhöhe, aber als ganz langsame Schwebung: Der Zusammenklang atmet, statt ruhig zu stehen.',
+        'So stimmen Klavierstimmer und Chöre. Wer das hört, kann sehr sauber singen und spielen.',
+      ],
+      examples: [
+        { item: intonationItem('drone', 10), note: '10 Cent' },
+        { item: intonationItem('drone', 3), note: '3 Cent' },
+      ],
+      tip: 'Hör bis zum Ende des Tons: Eine langsame Schwebung zeigt sich erst nach ein, zwei Sekunden.',
+      confusion: 'Ganz ruhig heißt sauber. Schon ein leichtes Auf und Ab heißt verstimmt.',
+    },
+  },
+  {
+    slug: 'fuenf-cent',
+    title: 'Gleich oder anders? 5 Cent',
+    summary: 'Die Grenze des Hörbaren: höher, tiefer oder gleich bei 5 Cent.',
+    section: 6,
+    exercise: 'pitch.compare',
+    kind: 'standard',
+    newItems: [sameItem(5)],
+    related: [sameItem(10), sameItem(20)],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Fünf Cent sind ein Zwanzigstel Halbton. Das ist ungefähr die Grenze, die geübte Ohren nacheinander noch hören.',
+        'Hier geht es nicht mehr um Wissen, sondern um ruhiges, genaues Hinhören. Kurze, regelmäßige Übung bringt hier am meisten.',
+      ],
+      examples: [
+        { item: sameItem(10), note: '10 Cent' },
+        { item: sameItem(5), note: '5 Cent' },
+      ],
+      tip: 'Kopfhörer auf, leise Umgebung, Sinus oder Orgel. Beim ersten Hören nur fühlen, beim zweiten entscheiden.',
+      confusion:
+        'Die Lautstärke kann täuschen: Ein lauterer Ton wirkt höher. Hör auf die Höhe, nicht auf die Kraft.',
+    },
+  },
+  {
+    slug: 'meisterrunde-intonation',
+    title: 'Meisterrunde Intonation',
+    summary: 'Alle Intonations-Stufen gemischt, gegen Referenzton und über Drone.',
+    section: 6,
+    exercise: 'pitch.intonation',
+    kind: 'review',
+    newItems: [],
+    pool: [
+      ...REF_CENTS.map((c) => intonationItem('ref', c)),
+      ...DRONE_CENTS.map((c) => intonationItem('drone', c)),
+    ],
+    fixed: { voices: [...SUSTAINED] },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle Intonations-Aufgaben gemischt: mal ein Vergleichston, mal eine Drone, von 50 bis 3 Cent.',
+      ],
+      examples: [{ item: intonationItem('ref', 10) }, { item: intonationItem('drone', 5) }],
+      tip: 'Beim Vergleichston auf die Höhe hören, über der Drone auf die Schwebung.',
+      confusion:
+        'Bei den feinsten Stufen ist „sauber“ die häufigste Fehlantwort. Achte auf jede kleine Bewegung im Klang.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Feinste Tonhöhen-Unterschiede auf allen Klangfarben, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'pitch.compare',
+    kind: 'review',
+    newItems: [],
+    pool: [hlItem('step'), ...([100, 50, 30, 20, 10] as const).map((c) => sameItem(c))],
+    fixed: { register: 'wide', voices: ALL_TIMBRES },
+    tempoGoalMs: 2000,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: Halbtöne und Cent-Unterschiede bis 10 Cent, auf allen Klangfarben, tief und hoch. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, hört Tonhöhen so genau wie ein Profi. Halte es mit dem Tagestraining frisch.',
+      ],
+      examples: [{ item: sameItem(10) }, { item: hlItem('step') }],
+      tip: 'Ruhig bleiben. Jede Frage einzeln, ohne an die letzte zu denken.',
+      confusion: 'Im Bass und ganz oben täuscht das Ohr leichter. Dort lieber einmal mehr hören.',
+    },
+  },
+);
+
 export const pitchCourse: CourseDef = {
   id: 'pitch',
   title: 'Tonhöhe',
   description:
-    'Die Grundlage für alles andere: höher oder tiefer, feine Unterschiede, Melodiebögen, Töne auf der Klaviatur finden und saubere Intonation.',
+    'Die Grundlage für alles andere: höher oder tiefer, feinste Unterschiede bis 5 Cent, Melodiebögen, Töne von jedem Ton aus finden und saubere Intonation.',
   core: true,
   units: UNITS,
 };

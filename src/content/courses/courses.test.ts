@@ -221,7 +221,7 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
 describe('Kurse aus Phase 4', () => {
   it('Tonhöhe, Absolutes Gehör und Musiklehre (alle 22 Einheiten, Phase 4, 7 und 8)', () => {
     const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
-    expect(titles('pitch')).toHaveLength(10);
+    expect(titles('pitch')).toHaveLength(20);
     expect(titles('absolute')).toHaveLength(26);
     expect(titles('theory')).toEqual([
       'Weiße Tasten',
@@ -307,15 +307,31 @@ describe('Kurse aus Phase 4', () => {
 describe('Kurs Intervalle', () => {
   const course = COURSES.find((c) => c.id === 'intervals');
 
-  it('enthält alle 28 Einheiten aus KURSE.md, Einheit 23 ist „Intervalle singen“', () => {
-    expect(course?.units).toHaveLength(28);
+  it('enthält alle 34 Einheiten aus KURSE.md, Einheit 23 ist „Intervalle singen“', () => {
+    expect(course?.units).toHaveLength(34);
     expect(course?.units.map((u) => u.section)).toEqual([
-      1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5,
+      1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 5, 6, 6, 6,
+      6, 6, 6,
     ]);
     expect(course?.units[0]?.title).toBe('Oktave und Quinte');
     expect(course?.units[22]?.exercise).toBe('interval.sing');
     expect(course?.units[22]?.requires).toEqual([{ course: 'singing', unit: 'ton-treffen' }]);
-    expect(course?.units.at(-1)?.title).toBe('Prüfungsrunde');
+    expect(course?.units[27]?.title).toBe('Prüfungsrunde');
+    expect(course?.units.at(-1)?.slug).toBe('meisterrunde');
+  });
+
+  it('Meisterschaft: Ketten bis 8 Töne, alle 75 Karten auf allen Klangfarben (D-128)', () => {
+    const units = course?.units ?? [];
+    const chains = buildLessons(
+      units,
+      units.findIndex((u) => u.slug === 'ketten-7-8'),
+      exerciseLogic,
+    );
+    expect(chains.at(-1)?.items).toEqual(['chain:7', 'chain:8']);
+    const last = buildLessons(units, units.length - 1, exerciseLogic);
+    expect(last.at(-1)?.items).toHaveLength(75);
+    expect(last.at(-1)?.voices).toHaveLength(5);
+    expect(last.at(-1)?.passAt).toBe(0.95);
   });
 });
 
@@ -323,10 +339,11 @@ describe('Kurse aus Phase 5', () => {
   const chords = COURSES.find((c) => c.id === 'chords');
   const scales = COURSES.find((c) => c.id === 'scales');
 
-  it('Akkorde: 27 Einheiten, Einheit 16 ist „Akkordtöne singen“', () => {
-    expect(chords?.units).toHaveLength(27);
+  it('Akkorde: 33 Einheiten, Einheit 16 ist „Akkordtöne singen“', () => {
+    expect(chords?.units).toHaveLength(33);
     expect(chords?.units.map((u) => u.section)).toEqual([
-      1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5,
+      1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 6, 6, 6, 6,
+      6, 6,
     ]);
     expect(chords?.units[15]?.exercise).toBe('chord.singTones');
     const exercises = new Set(chords?.units.map((u) => u.exercise));
@@ -339,8 +356,8 @@ describe('Kurse aus Phase 5', () => {
     ]);
   });
 
-  it('Tonleitern: 19 Einheiten mit allen drei Übungen', () => {
-    expect(scales?.units).toHaveLength(19);
+  it('Tonleitern: 24 Einheiten mit allen drei Übungen', () => {
+    expect(scales?.units).toHaveLength(24);
     const exercises = new Set(scales?.units.map((u) => u.exercise));
     expect([...exercises].sort()).toEqual([
       'scale.identify',
@@ -349,15 +366,31 @@ describe('Kurse aus Phase 5', () => {
     ]);
   });
 
-  it('Voicing-Einheit nutzt Shell und Rootless, Abschluss nur Klavier mit 90 %', () => {
+  it('Voicing-Einheit nutzt Shell und Rootless, Prüfung nur Klavier mit 90 %', () => {
     const units = chords?.units ?? [];
     const shell = units.findIndex((u) => u.slug === 'shell-rootless');
     for (const lesson of buildLessons(units, shell, exerciseLogic)) {
       expect(lesson.params?.voicings).toEqual(['shell', 'rootless']);
     }
+    const exam = buildLessons(
+      units,
+      units.findIndex((u) => u.slug === 'alle-akkorde'),
+      exerciseLogic,
+    );
+    expect(exam.every((l) => l.voices.length === 1 && l.voices[0] === 'piano')).toBe(true);
+    expect(exam.at(-1)?.passAt).toBe(0.9);
+  });
+
+  it('Meisterschaft: alle 28 Akkordarten auf allen Klangfarben mit 95 % (D-128)', () => {
+    const units = chords?.units ?? [];
     const last = buildLessons(units, units.length - 1, exerciseLogic);
-    expect(last.every((l) => l.voices.length === 1 && l.voices[0] === 'piano')).toBe(true);
-    expect(last.at(-1)?.passAt).toBe(0.9);
+    expect(last.at(-1)?.items).toHaveLength(28);
+    expect(last.at(-1)?.voices).toHaveLength(5);
+    expect(last.at(-1)?.passAt).toBe(0.95);
+    const scaleUnits = scales?.units ?? [];
+    const scaleLast = buildLessons(scaleUnits, scaleUnits.length - 1, exerciseLogic);
+    expect(scaleLast.at(-1)?.passAt).toBe(0.95);
+    expect(scaleLast.at(-1)?.items).toContain('scale:dorisch');
   });
 
   it('Außenstimmen: Bass und Oberstimme getrennt einführen', () => {
@@ -374,10 +407,10 @@ describe('Kurs aus Phase 6: Tonstufen', () => {
   const degrees = COURSES.find((c) => c.id === 'degrees');
   const units = degrees?.units ?? [];
 
-  it('21 Einheiten in fünf Abschnitten, Einheit 14 ist „Stufen singen“', () => {
-    expect(units).toHaveLength(21);
+  it('27 Einheiten in sechs Abschnitten, Einheit 14 ist „Stufen singen“', () => {
+    expect(units).toHaveLength(27);
     expect(units.map((u) => u.section)).toEqual([
-      1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
+      1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6,
     ]);
     expect(units[13]?.exercise).toBe('sing.scaleTriad');
     expect(new Set(units.map((u) => u.exercise))).toEqual(
@@ -417,10 +450,11 @@ describe('Kurs aus Phase 6b/6c: Harmonik', () => {
   const harmony = COURSES.find((c) => c.id === 'harmony');
   const units = harmony?.units ?? [];
 
-  it('alle 27 Einheiten aus KURSE.md 3.8, Abschnitte 2 bis 5', () => {
-    expect(units).toHaveLength(27);
+  it('alle 36 Einheiten aus KURSE.md 3.8, Abschnitte 2 bis 6', () => {
+    expect(units).toHaveLength(36);
     expect(units.map((u) => u.section)).toEqual([
-      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5,
+      2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5, 6, 6, 6, 6,
+      6, 6, 6, 6, 6,
     ]);
     expect(units.map((u) => u.exercise).slice(15, 27)).toEqual([
       'harmony.chromatic',

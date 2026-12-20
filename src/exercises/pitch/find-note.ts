@@ -6,14 +6,22 @@ import { parseIntPart, twoTones } from './shared';
 /**
  * Ton finden: Erst erklingt das C als Bezug, dann ein Ton, den du auf der Klaviatur suchst.
  * - `find:<midi>`: ein bestimmter Ton zwischen c¹ (60) und c² (72), Bezug c¹.
- * - `find:oct:<n>`: ein beliebiger Ton der Oktave n (2, 3 oder 5), Bezug das C dieser Oktave.
+ * - `find:oct:<n>`: ein beliebiger Ton der Oktave n (2, 3, 5 oder 6), Bezug das C dieser Oktave.
+ * - `find:free`: Bezug ist ein beliebiger Ton, gesucht ein Ton bis eine Oktave darüber oder darunter
+ *   (Meisterschaft, D-128).
  */
 export const FIND_LOW = 60;
 export const FIND_HIGH = 72;
-export const FIND_OCTAVES = [2, 3, 5] as const;
+export const FIND_OCTAVES = [2, 3, 5, 6] as const;
 export type FindOctave = (typeof FIND_OCTAVES)[number];
 
-export type FindKey = { kind: 'note'; midi: number } | { kind: 'octave'; octave: FindOctave };
+export type FindKey =
+  { kind: 'note'; midi: number } | { kind: 'octave'; octave: FindOctave } | { kind: 'free' };
+
+export const FIND_FREE: ItemKey = 'find:free';
+/** Lage des freien Bezugstons. */
+const FREE_LOW = 48;
+const FREE_HIGH = 76;
 
 export function findItem(midi: number): ItemKey {
   return `find:${String(midi)}`;
@@ -26,6 +34,7 @@ export function findOctaveItem(octave: FindOctave): ItemKey {
 export function parseFindItem(item: ItemKey): FindKey | null {
   const parts = item.split(':');
   if (parts[0] !== 'find') return null;
+  if (parts[1] === 'free') return parts.length === 2 ? { kind: 'free' } : null;
   if (parts[1] === 'oct') {
     const octave = parseIntPart(parts[2]);
     return parts.length === 3 && (FIND_OCTAVES as readonly number[]).includes(octave ?? -1)
@@ -39,7 +48,7 @@ export function parseFindItem(item: ItemKey): FindKey | null {
 }
 
 export interface FindNoteQuestion extends BaseQuestion {
-  /** Das C als Bezugston. */
+  /** Bezugston: das C, bei `find:free` ein beliebiger Ton. */
   reference: number;
   target: number;
 }
@@ -63,6 +72,7 @@ export const pitchFindNote: ExerciseLogic<FindNoteQuestion, number> = {
   allItems: () => [
     ...Array.from({ length: FIND_HIGH - FIND_LOW + 1 }, (_, i) => findItem(FIND_LOW + i)),
     ...FIND_OCTAVES.map(findOctaveItem),
+    FIND_FREE,
   ],
   isItem: (item) => parseFindItem(item) !== null,
 
@@ -71,6 +81,12 @@ export const pitchFindNote: ExerciseLogic<FindNoteQuestion, number> = {
     const key = requireFind(item);
     const voice = pickVoice(config, rng);
     if (key.kind === 'note') return { item, voice, reference: FIND_LOW, target: key.midi };
+    if (key.kind === 'free') {
+      const reference = rng.int(FREE_LOW, FREE_HIGH);
+      let target = reference;
+      while (target === reference) target = reference + rng.int(-12, 12);
+      return { item, voice, reference, target };
+    }
     const reference = cOfOctave(key.octave);
     return { item, voice, reference, target: reference + rng.int(0, 12) };
   },
@@ -78,6 +94,7 @@ export const pitchFindNote: ExerciseLogic<FindNoteQuestion, number> = {
   example(item) {
     const key = requireFind(item);
     if (key.kind === 'note') return { item, voice: 'piano', reference: FIND_LOW, target: key.midi };
+    if (key.kind === 'free') return { item, voice: 'piano', reference: 64, target: 57 };
     const reference = cOfOctave(key.octave);
     return { item, voice: 'piano', reference, target: reference + 7 };
   },

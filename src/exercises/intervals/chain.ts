@@ -6,7 +6,7 @@ import { listParam, pickItem, pickVoice, rangeFor, stringParam } from '../shared
 import type { BaseQuestion, ExerciseConfig, ExerciseLogic, ItemKey } from '../types';
 import { semitones, sortBySize, STEP_IDS } from './items';
 
-export const CHAIN_LENGTHS = [3, 4, 5, 6] as const;
+export const CHAIN_LENGTHS = [3, 4, 5, 6, 7, 8] as const;
 export type ChainLength = (typeof CHAIN_LENGTHS)[number];
 
 export function chainItem(length: ChainLength): ItemKey {
@@ -63,6 +63,8 @@ const EXAMPLES: Record<ChainLength, readonly number[]> = {
   4: [60, 67, 64, 65],
   5: [60, 67, 64, 65, 62],
   6: [60, 67, 64, 69, 65, 67],
+  7: [60, 67, 64, 69, 65, 62, 67],
+  8: [60, 64, 67, 72, 69, 65, 62, 60],
 };
 
 /** Intervallketten: jeden Schritt einer kurzen Tonfolge benennen. */
@@ -153,7 +155,7 @@ export const intervalChain: ExerciseLogic<ChainQuestion, IntervalId[]> = {
     const x = parseChainItem(a);
     const y = parseChainItem(b);
     if (x === null || y === null) return 0;
-    return 1 - Math.abs(x - y) / 4;
+    return 1 - Math.abs(x - y) / CHAIN_LENGTHS.length;
   },
 
   rtThresholdMs: (q) => 2500 * Math.max(1, q.steps.length),

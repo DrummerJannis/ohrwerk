@@ -1,10 +1,11 @@
-import { chordItem, chordItems } from '@/exercises/chords/items';
+import { ALL_CHORD_TYPES, chordItem, chordItems } from '@/exercises/chords/items';
 import { inversionItem, inversionItems } from '@/exercises/chords/inversion';
 import { outerItem, outerItems } from '@/exercises/chords/outer-voice';
 import { chordPlayItem, chordPlayItems } from '@/exercises/chords/play';
 import { CHORD_TONES, chordToneItem, type ChordTone } from '@/exercises/sing/chord-tones';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
-import type { ChordTypeId } from '@/theory/chords';
+import { chordType, type ChordTypeId } from '@/theory/chords';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const c = (type: ChordTypeId) => chordItem(type);
 
@@ -696,11 +697,203 @@ const UNITS: UnitDef[] = [
   },
 ];
 
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Nach der Prüfung: alle 28 Akkordarten, in allen Lagen und Klangfarben, offene Umkehrungen,
+// Jazz-Griffe, Tempo und alles nachspielen.
+
+const TRIADS = ALL_CHORD_TYPES.filter((t) => chordType(t).family === 'triad');
+const SEVENTHS = ALL_CHORD_TYPES.filter((t) => chordType(t).family === 'seventh');
+const JAZZ: readonly ChordTypeId[] = [
+  'maj7',
+  'dom7',
+  'm7',
+  'm7b5',
+  'maj9',
+  '9',
+  'm9',
+  '13',
+  '7b9',
+  '7alt',
+];
+const PLAYABLE = ALL_CHORD_TYPES.filter((t) => chordType(t).family !== 'extended');
+const EVERY_VOICING = { voicings: ['close', 'open', 'drop2'], inversions: true };
+
+UNITS.push(
+  {
+    slug: 'umkehrungen-weit',
+    title: 'Umkehrungen in weiter Lage',
+    summary: 'Drei- und Vierklang-Umkehrungen, auch weit gegriffen und mit allen Septakkorden.',
+    section: 6,
+    exercise: 'chord.inversion',
+    kind: 'review',
+    newItems: [],
+    pool: [...inversionItems(3), ...inversionItems(4)],
+    params: {
+      voicings: ['close', 'open'],
+      types: ['dur', 'moll', 'verm', 'maj7', 'dom7', 'm7', 'm7b5', 'mMaj7'],
+    },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Bisher lagen die Umkehrungen meist eng beieinander. Jetzt sind sie auch weit gegriffen, und alle Septakkorde kommen vor.',
+        'In weiter Lage hilft nur eins: Hör auf den Bass. Welcher Akkordton liegt ganz unten?',
+      ],
+      examples: [
+        { item: inversionItem(3, 1), note: 'Terz im Bass' },
+        { item: inversionItem(4, 3), note: 'Septime im Bass' },
+      ],
+      tip: 'Sing den tiefsten Ton mit und dann den Grundton des Akkords. Der Abstand verrät die Umkehrung.',
+      confusion:
+        'Quartsextakkord und Terzquartakkord klingen beide „schwebend“. Im Terzquartakkord steckt zusätzlich die Septime.',
+    },
+  },
+  {
+    slug: 'alle-lagen-klangfarben',
+    title: 'Alle Akkorde in allen Lagen',
+    summary: 'Alle 28 Akkordarten, eng, weit und Drop-2, auf allen Klangfarben.',
+    section: 6,
+    exercise: 'chord.quality',
+    kind: 'review',
+    newItems: [],
+    pool: chordItems(ALL_CHORD_TYPES),
+    params: EVERY_VOICING,
+    fixed: { voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Jetzt kommen alle 28 Akkordarten dran, auch die seltenen, in jeder Lage und Umkehrung, als Klavier, E-Piano, Orgel, Sinus und Pad.',
+        'So klingen Akkorde in echter Musik: mal als warme Orgelfläche, mal als weicher Pad-Teppich.',
+      ],
+      examples: [{ item: c('mMaj7') }, { item: c('7s11') }, { item: c('add9') }],
+      tip: 'Bei weichen Klängen wie Pad oder Sinus fehlen die Obertöne. Hör dort auf die Spannung im Akkord statt auf die Farbe.',
+      confusion:
+        'add9 und 9 unterscheiden sich nur durch die Septime. Hörst du die Reibung zum Grundton darüber?',
+    },
+  },
+  {
+    slug: 'jazz-griffe',
+    title: 'Jazz-Griffe',
+    summary: 'Sept- und Nonenakkorde als Shell, Rootless und Drop-2.',
+    section: 6,
+    exercise: 'chord.quality',
+    kind: 'review',
+    newItems: [],
+    pool: chordItems(JAZZ),
+    params: { voicings: ['shell', 'rootless', 'drop2'] },
+    fixed: { voices: ['piano', 'epiano'] },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'So greifen Jazz-Pianisten: Shell-Voicings mit Grundton, Terz und Septime, Rootless-Voicings ganz ohne Grundton, Drop-2 mit gespreizter Lage.',
+        'Ohne Grundton musst du den Akkord aus Terz, Septime und Spannungen erkennen. Genau das braucht man beim Begleiten nach Gehör.',
+      ],
+      examples: [{ item: c('m9') }, { item: c('13') }, { item: c('7alt') }],
+      tip: 'Terz und Septime bilden den Kern: große Terz + kleine Septime = Dominante. Alles andere ist Farbe.',
+      confusion: 'Rootless 9 und 13 klingen ähnlich. Die 13 bringt einen hellen Ton ganz oben mit.',
+    },
+  },
+  {
+    slug: 'blitz-akkorde',
+    title: 'Blitzrunde: Akkorde',
+    summary: 'Dreiklänge, Septakkorde und Spannungen unter Zeitdruck.',
+    section: 6,
+    exercise: 'chord.quality',
+    kind: 'custom',
+    newItems: [],
+    passAt: MASTER_PASS,
+    stages: [
+      { kind: 'mix', title: 'Aufwärmen', items: chordItems(EXAM_TYPES), questions: 12 },
+      { kind: 'tempo', title: 'Blitz Dreiklänge', items: chordItems(TRIADS), rtGoalMs: 1500 },
+      {
+        kind: 'tempo',
+        title: 'Blitz Septakkorde',
+        items: chordItems(SEVENTHS),
+        questions: 15,
+        rtGoalMs: 2000,
+      },
+      {
+        kind: 'tempo',
+        title: 'Blitz alles',
+        items: chordItems(EXAM_TYPES),
+        questions: 15,
+        params: EVERY_VOICING,
+        rtGoalMs: 2500,
+      },
+      {
+        kind: 'milestone',
+        title: 'Meilenstein',
+        items: chordItems(EXAM_TYPES),
+        questions: 15,
+        params: EVERY_VOICING,
+        rtGoalMs: 2500,
+      },
+    ],
+    booklet: {
+      intro: [
+        'Im Lied bleibt ein Akkord oft nur einen Takt lang. Deshalb zählt jetzt das Tempo: Dreiklänge in 1,5 Sekunden, Septakkorde in 2, alles gemischt in 2,5 Sekunden.',
+      ],
+      examples: [{ item: c('moll') }, { item: c('m7') }, { item: c('7b9') }],
+      tip: 'Nicht analysieren, sondern wiedererkennen: Jeder Akkord hat seine Stimmung. Vertrau dem ersten Eindruck.',
+      confusion:
+        'Unter Zeitdruck wird maj7 gern zu Dur und m7 zu Moll. Achte auf die Septime ganz oben oder in der Mitte.',
+    },
+  },
+  {
+    slug: 'alle-greifen',
+    title: 'Alle Akkorde nachspielen',
+    summary: 'Alle Drei- und Vierklänge hören und auf der Klaviatur greifen.',
+    section: 6,
+    exercise: 'chord.play',
+    kind: 'review',
+    newItems: [],
+    pool: chordPlayItems(PLAYABLE),
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Jetzt greifst du alles, was du hörst: Dreiklänge, sus, alle Septakkorde und Sextakkorde. Der Grundton ist vorgegeben.',
+        'Wer jeden gehörten Akkord sofort greifen kann, kann Lieder nach Gehör begleiten.',
+      ],
+      examples: [
+        { item: chordPlayItem('mMaj7') },
+        { item: chordPlayItem('7sus4') },
+        { item: chordPlayItem('m6') },
+      ],
+      tip: 'Erst den Dreiklang greifen, dann die vierte Stimme: Sexte, kleine oder große Septime.',
+      confusion:
+        'm6 und m7♭5 bestehen aus denselben Tönen, nur mit anderem Grundton. Der vorgegebene Grundton entscheidet.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Alle 28 Akkordarten in allen Lagen und Klangfarben, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'chord.quality',
+    kind: 'review',
+    newItems: [],
+    pool: chordItems(ALL_CHORD_TYPES),
+    params: EVERY_VOICING,
+    fixed: { voices: ALL_TIMBRES },
+    tempoGoalMs: 3000,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: alle 28 Akkordarten, jede Lage, jede Umkehrung, jede Klangfarbe. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, erkennt Akkorde wie ein Profi. Halte es mit dem Tagestraining frisch.',
+      ],
+      examples: [{ item: c('maj7s5') }, { item: c('m11') }, { item: c('7b13') }],
+      tip: 'Immer dieselbe Reihenfolge: Dreiklang, Septime, Spannungen. Das ordnet auch schwierige Klänge.',
+      confusion:
+        'Die letzten Fehler zeigen dir deine Paare. Übe sie gezielt im Üben-Bereich mit „Vergleichen“.',
+    },
+  },
+);
+
 export const chordsCourse: CourseDef = {
   id: 'chords',
   title: 'Akkorde',
   description:
-    'Von Dur und Moll über Septakkorde bis zu Jazz-Voicings und Alterationen: Akkorde hören, Umkehrungen erkennen und auf der Klaviatur greifen.',
+    'Von Dur und Moll über Septakkorde bis zu Jazz-Voicings und Alterationen: alle 28 Akkordarten hören, Umkehrungen erkennen und auf der Klaviatur greifen.',
   core: true,
   units: UNITS,
 };

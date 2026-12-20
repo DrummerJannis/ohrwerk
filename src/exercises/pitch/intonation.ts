@@ -12,8 +12,8 @@ import { parseIntPart, pickLow, twoTones } from './shared';
 export type IntonationMode = 'ref' | 'drone';
 export type Tuning = 'flat' | 'in' | 'sharp';
 
-export const REF_CENTS = [50, 35, 25, 15] as const;
-export const DRONE_CENTS = [25, 15, 10, 5] as const;
+export const REF_CENTS = [50, 35, 25, 15, 10] as const;
+export const DRONE_CENTS = [25, 15, 10, 5, 3] as const;
 const CENTS: Record<IntonationMode, readonly number[]> = { ref: REF_CENTS, drone: DRONE_CENTS };
 const TUNINGS: readonly Tuning[] = ['flat', 'in', 'sharp'];
 /** Intervalle über der Drone: Quinte, Oktave, Duodezime. */

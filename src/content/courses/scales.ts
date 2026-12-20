@@ -1,8 +1,10 @@
 import { scaleItem, scaleItems } from '@/exercises/scales/identify';
 import { modeItem, modeItems } from '@/exercises/scales/mode-over-drone';
+import { MODES } from '@/exercises/scales/items';
 import { scaleFixItem, scaleFixItems } from '@/exercises/scales/wrong-note';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
 import type { ScaleId } from '@/theory/scales';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const s = (id: ScaleId) => scaleItem(id);
 const m = (id: ScaleId) => modeItem(id);
@@ -479,6 +481,141 @@ const UNITS: UnitDef[] = [
     },
   },
 ];
+
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Modi ohne Drone als eigene Tonleitern, Fehler in allen Modi, Tempo und alles gemischt.
+
+/** Kirchentonarten, die anders klingen als Dur und natürlich Moll. */
+const OWN_MODES: readonly ScaleId[] = [
+  'dorisch',
+  'phrygisch',
+  'lydisch',
+  'mixolydisch',
+  'lokrisch',
+];
+const SEVEN_TONE: readonly ScaleId[] = ['dur', 'moll', 'mollHarmonisch', ...OWN_MODES];
+const MASTER_POOL = scaleItems([...ALL_TAUGHT, ...OWN_MODES]);
+
+UNITS.push(
+  {
+    slug: 'modi-ohne-drone',
+    title: 'Modi ohne Drone',
+    summary: 'Dorisch, phrygisch, lydisch, mixolydisch und lokrisch als Tonleiter erkennen.',
+    section: 6,
+    exercise: 'scale.identify',
+    kind: 'standard',
+    newItems: scaleItems(OWN_MODES),
+    introGroups: [
+      scaleItems(['dorisch', 'mixolydisch', 'lydisch']),
+      scaleItems(['phrygisch', 'lokrisch']),
+    ],
+    related: scaleItems(['dur', 'moll']),
+    params: { direction: 'up' },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Über der Drone hast du die Modi an ihrer Farbe erkannt. Jetzt fehlt die Drone: Die Tonleiter läuft einfach vom Grundton hinauf, und du hörst sie neben Dur und Moll.',
+        'Dorisch ist Moll mit großer Sexte, phrygisch Moll mit kleiner Sekunde, lydisch Dur mit übermäßiger Quarte, mixolydisch Dur mit kleiner Septime, lokrisch hat dazu eine verminderte Quinte.',
+      ],
+      examples: OWN_MODES.map((id) => ({ item: s(id) })),
+      tip: 'Erst Dur oder Moll? Dann die eine Stufe suchen, die anders ist.',
+      confusion:
+        'Ohne Drone verrutscht leicht der Grundton. Halte den ersten Ton innerlich fest, bis die Tonleiter fertig ist.',
+    },
+  },
+  {
+    slug: 'falscher-ton-modi',
+    title: 'Falscher Ton in allen Modi',
+    summary: 'Falsche und fehlende Töne in Moll, harmonisch Moll und allen Modi.',
+    section: 6,
+    exercise: 'scale.wrongNote',
+    kind: 'review',
+    newItems: [],
+    pool: [...scaleFixItems('wrong'), ...scaleFixItems('missing')],
+    params: { scales: [...SEVEN_TONE] },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Bisher waren die Fehler in Dur und Moll versteckt. Jetzt erklingen auch harmonisch Moll und alle Modi, und ein Ton ist falsch oder fehlt.',
+        'Dafür brauchst du ein sicheres inneres Bild jeder Tonleiter. Genau das hilft beim Spielen nach Gehör: Du merkst sofort, wenn ein Ton nicht passt.',
+      ],
+      examples: [
+        { item: scaleFixItem('wrong', 6) },
+        { item: scaleFixItem('missing', 4) },
+      ],
+      tip: 'Lies zuerst, welche Tonleiter gemeint ist: Der Name steht in der Frage. Dann sing sie innerlich mit.',
+      confusion:
+        'In harmonisch Moll klingt der Schritt von der 6. zur 7. Stufe schon „falsch“. Er ist aber richtig.',
+    },
+  },
+  {
+    slug: 'modi-blitz',
+    title: 'Blitzrunde: Modi',
+    summary: 'Alle sieben Kirchentonarten über der Drone, schnell erkannt.',
+    section: 6,
+    exercise: 'scale.modeOverDrone',
+    kind: 'review',
+    newItems: [],
+    pool: modeItems(MODES),
+    tempoGoalMs: 2500,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle sieben Modi über der Drone, aber jetzt mit Zeitziel: 2,5 Sekunden nach dem Ende. Im Jazz und Pop wechseln Modi schnell, da muss die Farbe sofort sitzen.',
+      ],
+      examples: [{ item: m('lydisch') }, { item: m('phrygisch') }],
+      tip: 'Hell oder dunkel? Lydisch ist am hellsten, lokrisch am dunkelsten. Die anderen liegen dazwischen.',
+      confusion:
+        'Ionisch und mixolydisch, aeolisch und dorisch sind sich am nächsten. Achte auf Septime bzw. Sexte.',
+    },
+  },
+  {
+    slug: 'alle-klangfarben',
+    title: 'Alle Skalen auf allen Klängen',
+    summary: 'Alle Tonleitern und Modi, auf- oder abwärts, auf allen Klangfarben.',
+    section: 6,
+    exercise: 'scale.identify',
+    kind: 'review',
+    newItems: [],
+    pool: MASTER_POOL,
+    params: { direction: 'random' },
+    fixed: { voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle Tonleitern des Kurses und die Modi zusammen, zufällig auf- oder abwärts, als Klavier, E-Piano, Orgel, Sinus und Pad.',
+      ],
+      examples: [{ item: s('lokrisch') }, { item: s('bebopDominant') }, { item: s('gtht') }],
+      tip: 'Zähl kurz die Töne: fünf (Pentatonik), sechs (Blues, Ganzton), sieben, acht (vermindert, Bebop) oder zwölf (chromatisch).',
+      confusion:
+        'Abwärts gespielt klingen Modi fremd. Dreh sie innerlich um und such den Grundton am Ende.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Alle Tonleitern und Modi gemischt, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'scale.identify',
+    kind: 'review',
+    newItems: [],
+    pool: MASTER_POOL,
+    params: { direction: 'random' },
+    fixed: { voices: ALL_TIMBRES },
+    tempoGoalMs: 3000,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: alle Tonleitern und Modi, auf- und abwärts, auf allen Klangfarben. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, erkennt jede gängige Skala sofort. Halte es mit dem Tagestraining frisch.',
+      ],
+      examples: [{ item: s('dorisch') }, { item: s('alteriert') }, { item: s('mollMelodisch') }],
+      tip: 'Stufenweise vorgehen: Anzahl der Töne, Dur oder Moll, dann das besondere Merkmal.',
+      confusion:
+        'Die Statistik zeigt dir deine Verwechslungen. Übe sie gezielt mit „Vergleichen“ im Üben-Bereich.',
+    },
+  },
+);
 
 export const scalesCourse: CourseDef = {
   id: 'scales',

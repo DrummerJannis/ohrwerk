@@ -7,9 +7,15 @@ import {
   type LineLength,
 } from '@/exercises/harmony/items';
 import type { CadenceType } from '@/exercises/harmony/items';
-import { chromaticItem } from '@/exercises/harmony/chromatic';
-import { modulationItem, type ModulationTarget } from '@/exercises/harmony/modulation';
+import { chromaticItem, harmonyChromatic } from '@/exercises/harmony/chromatic';
+import {
+  harmonyModulation,
+  modulationItem,
+  type ModulationTarget,
+} from '@/exercises/harmony/modulation';
+import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const maj = (token: string) => chordDegreeItem('major', token);
 const min = (token: string) => chordDegreeItem('minor', token);
@@ -670,6 +676,206 @@ const UNITS: UnitDef[] = [
     },
   },
 ];
+
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Moll vollständig, lange Linien und Diktate, alle chromatischen Akkorde und Modulationen
+// auf allen Klangfarben, am Ende alle Stufen mit 95 %.
+
+const minCad = (type: CadenceType) => cadenceTypeItem('minor', type);
+
+UNITS.push(
+  {
+    slug: 'moll-alle-stufen',
+    title: 'Alle Stufen in Moll',
+    summary: 'III, VI, VII, v, ii° und vii° in Moll.',
+    section: 6,
+    exercise: 'harmony.chordDegree',
+    kind: 'standard',
+    newItems: [min('III'), min('VI'), min('VII'), min('v'), min('ii0'), min('vii0'), min('vii07')],
+    introGroups: [
+      [min('III'), min('VI'), min('VII')],
+      [min('v'), min('ii0'), min('vii0'), min('vii07')],
+    ],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'In Moll kennst du i, iv und V. Jetzt kommen die übrigen Akkorde dazu: die Dur-Akkorde III, VI und VII, die Moll-Dominante v und die verminderten Akkorde ii° und vii°.',
+        'Gerade III, VI und VII machen den typischen Klang von Pop- und Filmmusik in Moll aus (etwa i–VI–III–VII).',
+      ],
+      examples: [
+        { item: min('VI'), note: 'in a-Moll: F-Dur' },
+        { item: min('VII'), note: 'in a-Moll: G-Dur' },
+        { item: min('vii07'), note: 'in a-Moll: gis-h-d-f' },
+      ],
+      tip: 'III, VI und VII sind Dur-Akkorde und klingen in Moll hell. v ist die weiche Moll-Dominante ohne Leitton, V die scharfe mit Leitton.',
+      confusion:
+        'VI und iv teilen sich zwei Töne. VI ist aber ein Dur-Akkord, iv ein Moll-Akkord, und der Bass von VI liegt eine kleine Terz höher.',
+    },
+  },
+  {
+    slug: 'moll-schluesse',
+    title: 'Schlüsse in Moll',
+    summary: 'Ganz-, Halb-, plagaler und Trugschluss in Moll.',
+    section: 6,
+    exercise: 'harmony.cadenceType',
+    kind: 'standard',
+    newItems: [minCad('authentic'), minCad('half'), minCad('plagal'), minCad('deceptive')],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Die vier Schlüsse kennst du in Dur. In Moll klingen sie dunkler: Der Trugschluss führt von V nach VI, der plagale Schluss von iv nach i.',
+      ],
+      examples: [{ item: minCad('authentic') }, { item: minCad('deceptive') }],
+      tip: 'Endet es zuhause (i)? Dann Ganz- oder plagaler Schluss. Endet es offen auf V? Halbschluss. Kommt nach V etwas Unerwartetes? Trugschluss.',
+      confusion:
+        'Der Trugschluss in Moll landet auf einem Dur-Akkord (VI). Er klingt dadurch fast heller als das erwartete Ende.',
+    },
+  },
+  {
+    slug: 'basslinien-lang',
+    title: 'Lange Basslinien',
+    summary: 'Basslinien mit 6–8 Akkorden, in Moll und mit Umkehrungen.',
+    section: 6,
+    exercise: 'harmony.bassline',
+    kind: 'standard',
+    newItems: [bass('minor', 4), bass('minor', 6), bass('inv', 8), bass('diatonic', 8)],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Lange Basslinien in Moll und mit Umkehrungen: So läuft der Bass in Chorälen und in vielen Pop-Balladen.',
+      ],
+      examples: [{ item: bass('minor', 6) }, { item: bass('inv', 8) }],
+      tip: 'Sing den Bass mit. Schrittweise Bewegung deutet oft auf Umkehrungen hin, Sprünge auf Grundstellungen.',
+      confusion: 'In Moll verwechselt man ♭6 und 5 im Bass leicht. Die ♭6 will nach unten zur 5.',
+    },
+  },
+  {
+    slug: 'oberstimmen-lang',
+    title: 'Lange Oberstimmen',
+    summary: 'Oberstimmen mit 4–8 Akkorden, in Moll und mit Umkehrungen.',
+    section: 6,
+    exercise: 'harmony.topline',
+    kind: 'standard',
+    newItems: [top('minor', 4), top('minor', 6), top('inv', 6), top('diatonic', 8)],
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Die oberste Stimme ist die, die man im Satz am deutlichsten hört. Jetzt sind die Folgen länger, in Moll und mit Umkehrungen.',
+      ],
+      examples: [{ item: top('minor', 4) }, { item: top('diatonic', 8) }],
+      tip: 'Die Oberstimme bewegt sich meist schrittweise. Merk dir Anfangs- und Schlusston, dann füll die Mitte.',
+      confusion:
+        'Mittelstimmen lenken ab. Hör nur nach oben, als würdest du die Melodie mitsingen.',
+    },
+  },
+  {
+    slug: 'akkorddiktat-moll',
+    title: 'Akkorddiktat in Moll',
+    summary: '6 und 8 Akkorde in Moll aufschreiben.',
+    section: 6,
+    exercise: 'harmony.dictation',
+    kind: 'standard',
+    newItems: [dict('minor', 6), dict('minor', 8)],
+    milestoneReplays: 3,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Akkorddiktate kennst du in Dur. Jetzt in Moll, mit allen leitereigenen Akkorden, harmonischer Dominante und verminderten Akkorden.',
+      ],
+      examples: [{ item: dict('minor', 6) }, { item: dict('minor', 8) }],
+      tip: 'Erst den Bass, dann die Akkordfarbe (Dur, Moll, vermindert). Daraus folgt fast immer die Stufe.',
+      confusion:
+        'III und V klingen beide nach Dur. III steht auf der kleinen Terz der Tonart, V auf der Quinte.',
+    },
+  },
+  {
+    slug: 'chromatik-alle',
+    title: 'Alle chromatischen Akkorde',
+    summary:
+      'Zwischendominanten, Mollfarben, Neapolitaner und Co. gemischt, auf allen Klangfarben.',
+    section: 6,
+    exercise: 'harmony.chromatic',
+    kind: 'review',
+    newItems: [],
+    pool: harmonyChromatic.allItems(),
+    fixed: { voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle chromatischen Akkorde des Kurses gemischt, in Dur und Moll, auf Klavier, E-Piano, Orgel, Sinus und Pad.',
+      ],
+      examples: [{ item: chr('V7/vi') }, { item: chr('bVI') }, { item: chrMin('It6') }],
+      tip: 'Frag dich: Wohin löst sich der fremde Akkord auf? Das Ziel verrät fast immer, was er war.',
+      confusion:
+        'V7/ii und V7/vi klingen ähnlich. Achte auf den Zielakkord: Moll auf der 2 oder auf der 6.',
+    },
+  },
+  {
+    slug: 'modulation-alle',
+    title: 'Alle Modulationen',
+    summary: 'Wohin moduliert das Stück? Alle Ziele aus Dur und Moll, auf allen Klangfarben.',
+    section: 6,
+    exercise: 'harmony.modulation',
+    kind: 'review',
+    newItems: [],
+    pool: harmonyModulation.allItems(),
+    fixed: { voices: ALL_TIMBRES },
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle Modulationen gemischt: in die Dominante, die Subdominante, die Parallele und weiter, aus Dur und aus Moll.',
+      ],
+      examples: [{ item: modMaj('dominant') }, { item: modMin('relative') }],
+      tip: 'Sing nach dem Ende den neuen Grundton und miss ihn am alten: Quinte höher, Quarte höher, kleine Terz tiefer?',
+      confusion:
+        'Dominante und Subdominante verwechselt man leicht. Die Dominante braucht ein ♯ mehr, die Subdominante ein ♭.',
+    },
+  },
+  {
+    slug: 'akkorddiktat-meister',
+    title: 'Meisterdiktat',
+    summary: 'Acht Akkorde mit Umkehrungen, Moll, Chromatik und Prüfungsvorrat.',
+    section: 6,
+    exercise: 'harmony.dictation',
+    kind: 'review',
+    newItems: [],
+    pool: [dict('inv', 8), dict('minor', 8), dict('chroma', 8), dict('exam', 8)],
+    milestoneReplays: 3,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Die schwersten Akkorddiktate gemischt: acht Akkorde, mit Umkehrungen, in Moll, mit Zwischendominanten und Mollfarben.',
+        'Im Meilenstein darfst du jede Folge dreimal hören, wie in einer Aufnahmeprüfung.',
+      ],
+      examples: [{ item: dict('exam', 8) }],
+      tip: 'Beim ersten Hören den Bass, beim zweiten die Farben, beim dritten die Lücken.',
+      confusion:
+        'Lange Diktate verrutschen in der Mitte. Zähl die Akkorde mit und setz feste Punkte (Tonika, Dominante).',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Alle Akkordstufen in Dur und Moll, auf allen Klangfarben, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'harmony.chordDegree',
+    kind: 'review',
+    newItems: [],
+    pool: harmonyChordDegree.allItems(),
+    fixed: { voices: ALL_TIMBRES },
+    tempoGoalMs: 3000,
+    passAt: FINAL_PASS,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: jede Akkordstufe in Dur und Moll, auf allen Klangfarben, mit Zeitziel. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, hört Akkorde als Funktionen. Damit kannst du Lieder nach Gehör begleiten.',
+      ],
+      examples: [{ item: maj('iii') }, { item: min('VI') }, { item: min('vii07') }],
+      tip: 'Erst die Farbe (Dur, Moll, vermindert), dann der Bass. Beides zusammen ergibt die Stufe.',
+      confusion: 'ii und IV, iii und V, vi und I teilen sich Töne. Achte auf den tiefsten Ton.',
+    },
+  },
+);
 
 export const harmonyCourse: CourseDef = {
   id: 'harmony',

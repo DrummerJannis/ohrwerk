@@ -4,7 +4,7 @@ import type { ChordsQuestion } from '@/exercises/by-ear/chords';
 import type { MelodyQuestion } from '@/exercises/by-ear/melody';
 import type { ChordPlayQuestion } from '@/exercises/chords/play';
 import type { PlayQuestion } from '@/exercises/intervals/play';
-import type { FindNoteQuestion } from '@/exercises/pitch/find-note';
+import { parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
 import type { KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId } from '@/exercises/types';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
@@ -91,9 +91,11 @@ export function keyboardViewOf(
     }
     case 'pitch.findNote': {
       const fq = q as FindNoteQuestion;
+      // Freier Bezugston: Ziel bis eine Oktave darüber oder darunter, also symmetrisch zeigen.
+      const free = parseFindItem(fq.item)?.kind === 'free';
       return {
-        low: fq.reference - 5,
-        high: fq.reference + 16,
+        low: fq.reference - (free ? 14 : 5),
+        high: fq.reference + (free ? 14 : 16),
         root: fq.reference,
         marked: [],
         targets: [fq.target],
