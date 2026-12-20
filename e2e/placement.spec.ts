@@ -41,7 +41,7 @@ test.describe('Einstufungstest', () => {
     await expect(page.getByText(/^Einstufung, Abschnitt 1 \(Erste Schritte\)/)).toBeVisible();
     const passed = page.getByRole('heading', { level: 1, name: 'Abschnitt 1 sitzt!' });
     await answerUntil(page, passed);
-    await expect(page.getByText('1 von 5 Abschnitten erledigt').first()).toBeVisible();
+    await expect(page.getByText('1 von 6 Abschnitten erledigt').first()).toBeVisible();
     await expectNoA11yViolations(page);
 
     await page.getByRole('button', { name: 'Weiter mit Abschnitt 2' }).click();
@@ -55,7 +55,7 @@ test.describe('Einstufungstest', () => {
     await page.getByRole('button', { name: 'Einstufung beenden' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Deine Einstiege' })).toBeVisible();
     await expect(
-      page.getByText(/^ab Einheit \d+: .* · 1 von 5 Abschnitten erledigt$/),
+      page.getByText(/^ab Einheit \d+: .* · 1 von 6 Abschnitten erledigt$/),
     ).toBeVisible();
     await expectNoA11yViolations(page);
 
@@ -86,7 +86,7 @@ test.describe('Einstufungstest', () => {
     await page.getByRole('button', { name: 'Einstufung beenden' }).click();
 
     await expect(page.getByRole('heading', { level: 1, name: 'Deine Einstiege' })).toBeVisible();
-    await expect(page.getByText(/^ab Einheit 1: .* · 0 von 5 Abschnitten erledigt$/)).toBeVisible();
+    await expect(page.getByText(/^ab Einheit 1: .* · 0 von 6 Abschnitten erledigt$/)).toBeVisible();
     await expect(page.getByText('ausgelassen')).toBeVisible();
     await page.getByRole('link', { name: 'Zum Lernen' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Lernen' })).toBeVisible();
