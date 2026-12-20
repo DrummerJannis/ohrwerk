@@ -1,4 +1,8 @@
 import { dictationItem } from '@/exercises/rhythm/dictation';
+import { rhythmMeter } from '@/exercises/rhythm/meter';
+import { rhythmPolyrhythm } from '@/exercises/rhythm/polyrhythm';
+import { rhythmTempo } from '@/exercises/rhythm/tempo';
+import { rhythmTempoMemory } from '@/exercises/rhythm/tempo-memory';
 import { timingItem } from '@/exercises/rhythm/timing';
 import {
   meterCompoundUnit,
@@ -14,6 +18,7 @@ import {
   tempoUnit,
 } from './rhythm-hearing';
 import type { CourseDef, SectionNumber, UnitDef } from '@/learning/courses/types';
+import { FINAL_PASS, MASTER_PASS } from './mastery';
 
 /**
  * Kurs „Rhythmus“ (KURSE.md, 3.10): Puls und Timing mittappen, Rhythmusdiktat mit Bausteinen
@@ -416,6 +421,200 @@ const UNITS: UnitDef[] = [
     },
   }),
 ];
+
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Diktate in 9/8, 12/8 und ungeraden Takten, alle Taktarten ohne Betonung, feines Tempo,
+// Polyrhythmen getappt und am Ende vier Takte auf Meisterniveau mit 95 %.
+
+const masterDictation = (spec: DictationUnitSpec): UnitDef => ({
+  ...dictationUnit(spec),
+  passAt: MASTER_PASS,
+  milestoneReplays: 3,
+});
+const TAP = { input: 'tap' } as const;
+const FINE = { precision: 'fine' } as const;
+
+UNITS.push(
+  masterDictation({
+    slug: 'diktat-neun-zwoelf-achtel',
+    title: 'Diktat in 9/8 und 12/8',
+    summary: 'Zusammengesetzte Takte mit Punktierungen, Sechzehnteln und Bindungen.',
+    section: 6,
+    level: 'compound',
+    related: ['exam'],
+    booklet: {
+      intro: [
+        'Im 9/8- und 12/8-Takt zählt man drei oder vier große Schläge, jeder aus drei Achteln. So swingen Blues-Balladen und viele Gigues.',
+        'Die Bausteine kennst du aus dem 6/8-Takt. Jetzt kommen sie in längeren Takten und mit Punktierungen innerhalb der Dreiergruppe.',
+      ],
+      examples: [{ item: dictationItem('compound'), note: '6/8, 9/8 oder 12/8' }],
+      tip: 'Zähl die großen Schläge mit: „eins – zwei – drei“ im 9/8, „eins – zwei – drei – vier“ im 12/8. Jeder Schlag ist eine Dreiergruppe.',
+      confusion:
+        'Achtel-Punktierung in der Gruppe (lang-kurz-lang) verwechselt man mit gleichmäßigen Achteln. Hör auf das kleine Hüpfen.',
+    },
+  }),
+  masterDictation({
+    slug: 'diktat-ungerade-takte',
+    title: 'Diktat in ungeraden Takten',
+    summary: '5/8, 7/8 und 5/4 mit Zweier- und Dreiergruppen.',
+    section: 6,
+    level: 'odd',
+    related: ['compound'],
+    booklet: {
+      intro: [
+        'Ungerade Takte bestehen aus Zweier- und Dreiergruppen: 5/8 als 3 + 2, 7/8 als 2 + 2 + 3. So klingen viele Prog-Rock-Songs, Balkan-Musik und Filmmusik.',
+        'Als Schlagzeuger kennst du das vielleicht schon. Jetzt schreibst du es auf.',
+      ],
+      examples: [{ item: dictationItem('odd'), note: '5/8, 7/8 oder 5/4' }],
+      tip: 'Finde zuerst die Gruppierung: Wo liegen die langen Gruppen (drei Achtel), wo die kurzen (zwei)? Dann füll die Bausteine ein.',
+      confusion:
+        'Im 7/8 kann die lange Gruppe vorne, in der Mitte oder hinten stehen. Achte auf die Betonungen.',
+    },
+  }),
+  {
+    slug: 'taktarten-ohne-betonung',
+    title: 'Alle Taktarten ohne Betonung',
+    summary: 'Von 2/4 bis 11/8, nur am Rhythmus und an den Harmoniewechseln erkennen.',
+    section: 6,
+    exercise: 'rhythm.meter',
+    kind: 'review',
+    newItems: [],
+    pool: rhythmMeter.allItems(),
+    params: { accent: 'off' },
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Alle Taktarten des Kurses gemischt, auch 11/8 mit 3 + 3 + 3 + 2, und ohne lautere Eins. Du erkennst den Takt nur noch daran, wie sich Rhythmus und Harmonie gruppieren.',
+      ],
+      examples: rhythmMeter
+        .allItems()
+        .slice(-2)
+        .map((item) => ({ item })),
+      tip: 'Such die Wiederholung: Wann beginnt das Muster von vorn? Zähl die Achtel bis dahin.',
+      confusion: '6/8 und 3/4 haben gleich viele Achtel. 6/8 hat zwei große Schläge, 3/4 drei.',
+    },
+  },
+  {
+    slug: 'tempo-fein',
+    title: 'Tempo ganz genau',
+    summary: 'Tempo auf 2 BPM genau schätzen und auch nach Ablenkung halten.',
+    section: 6,
+    exercise: 'rhythm.tempo',
+    kind: 'custom',
+    newItems: [],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      {
+        kind: 'practice',
+        title: 'Tempo fein',
+        items: rhythmTempo.allItems(),
+        questions: 8,
+        params: FINE,
+      },
+      {
+        kind: 'mix',
+        title: 'Alle Bereiche',
+        items: rhythmTempo.allItems(),
+        questions: 10,
+        params: FINE,
+      },
+      {
+        kind: 'milestone',
+        title: 'Meilenstein',
+        items: rhythmTempo.allItems(),
+        questions: 10,
+        params: FINE,
+      },
+    ],
+    booklet: {
+      intro: [
+        'Zwei BPM Unterschied: So genau hören Produzenten und Drummer mit Klick-Erfahrung. Die Auswahl liegt jetzt dicht beieinander.',
+      ],
+      examples: rhythmTempo
+        .allItems()
+        .slice(0, 2)
+        .map((item) => ({ item })),
+      tip: 'Vergleich mit einem Tempo, das du sicher kennst (z. B. 120 BPM). Ist es ein bisschen schneller oder langsamer?',
+      confusion:
+        'Viele Achtel lassen ein Stück schneller wirken, als es ist. Hör auf den Puls, nicht auf die Notendichte.',
+    },
+  },
+  {
+    slug: 'tempo-gedaechtnis-fein',
+    title: 'Tempo-Gedächtnis fein',
+    summary: 'Ein Tempo merken, abgelenkt werden und es auf 5 % genau wiedertappen.',
+    section: 6,
+    exercise: 'rhythm.tempoMemory',
+    kind: 'review',
+    newItems: [],
+    pool: rhythmTempoMemory.allItems(),
+    params: { precision: 'fine', distract: 'on' },
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Ein Tempo im Kopf behalten, während dazwischen etwas anderes läuft: genau das brauchst du, wenn ein Song ohne Klick wieder einsetzt.',
+      ],
+      examples: rhythmTempoMemory
+        .allItems()
+        .slice(0, 1)
+        .map((item) => ({ item })),
+      tip: 'Klopf das Tempo innerlich weiter, auch während der Ablenkung. Nicht neu schätzen, sondern festhalten.',
+      confusion:
+        'Nach der Ablenkung zieht das Ohr zum zuletzt gehörten Tempo. Halte dein eigenes fest.',
+    },
+  },
+  {
+    slug: 'polyrhythmen-tappen',
+    title: 'Alle Polyrhythmen tappen',
+    summary: 'Beide Hände: alle Polyrhythmen des Kurses selbst tappen.',
+    section: 6,
+    exercise: 'rhythm.polyrhythm',
+    kind: 'review',
+    newItems: [],
+    pool: rhythmPolyrhythm.allItems(),
+    params: TAP,
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Hören reicht nicht: Jetzt tappst du jeden Polyrhythmus selbst, mit beiden Händen, von 3:2 bis zu den schweren.',
+      ],
+      examples: rhythmPolyrhythm
+        .allItems()
+        .slice(-2)
+        .map((item) => ({ item })),
+      tip: 'Sprich die gemeinsame Zählung mit, z. B. bei 3:2 „pass the gol-den but-ter“. Erst langsam, dann im Tempo.',
+      confusion:
+        'Die Hände rutschen gern in denselben Rhythmus. Lass eine Hand stur laufen und setz die andere dazu.',
+    },
+  },
+  {
+    ...masterDictation({
+      slug: 'meisterrunde',
+      title: 'Meisterrunde',
+      summary: 'Vier Takte mit allem, auch in 12/8, 5/8 und 7/8, bestanden ab 95 %.',
+      section: 6,
+      level: 'master',
+      related: ['compound', 'odd', 'exam'],
+      longer: 6,
+      tapBars: 2,
+      booklet: {
+        intro: [
+          'Die letzte Einheit des Kurses: vier bis sechs Takte mit allen Bausteinen, in geraden, zusammengesetzten und ungeraden Takten. Bestanden ist sie erst bei 95 %.',
+          'Wer das schafft, kann fast jeden Rhythmus aufschreiben, den er hört. Halte es mit dem Tagestraining frisch.',
+        ],
+        examples: [{ item: dictationItem('master'), note: 'Vier Takte Meisterniveau' }],
+        tip: 'Erst die Taktart, dann die Form (wiederholt sich etwas?), dann Takt für Takt.',
+        confusion:
+          'Bei langen Diktaten passieren die Fehler meist in der Mitte. Hör dort gezielt noch einmal hin.',
+      },
+    }),
+    passAt: FINAL_PASS,
+  },
+);
 
 export const rhythmCourse: CourseDef = {
   id: 'rhythm',

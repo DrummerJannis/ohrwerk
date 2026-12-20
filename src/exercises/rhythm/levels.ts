@@ -172,6 +172,62 @@ export const DICTATION_LEVELS: readonly DictationLevel[] = [
       maxRestsPerBar: 1,
     },
   },
+  // ── Meisterschaft (D-128) ─────────────────────────────────────────────────
+  {
+    id: 'compound',
+    meters: ['6/8', '9/8', '12/8'],
+    bars: 2,
+    tempo: [54, 72],
+    vocab: { cells: COMPOUND_EXAM, focus: ['c.8.168', 'c.881616', 'c.q.~'] },
+  },
+  {
+    id: 'odd',
+    meters: ['5/8', '7/8', '5/4'],
+    bars: 2,
+    tempo: [72, 96],
+    vocab: {
+      cells: [
+        w('q', 3),
+        w('88', 3),
+        w('qr', 1),
+        w('16x4', 1),
+        w('8.16', 1),
+        w('c.q.', 2),
+        w('c.q8', 2),
+        w('c.8q', 1),
+        w('c.888', 2),
+      ],
+    },
+  },
+  {
+    id: 'master',
+    meters: ['4/4', '3/4', '6/8', '12/8', '5/8', '7/8'],
+    bars: 4,
+    tempo: [66, 92],
+    vocab: {
+      cells: [
+        w('q', 3),
+        w('88', 3),
+        w('h', 1),
+        w('qr', 1),
+        w('8r8', 1),
+        w('q.8', 2),
+        w('16x4', 1),
+        w('81616', 1),
+        w('16168', 1),
+        w('16816', 1),
+        w('8.16', 2),
+        w('168.', 1),
+        w('8q8', 2),
+        w('88~', 1),
+        w('q~', 1),
+        w('t888', 1),
+        w('tq8', 1),
+        ...COMPOUND_EXAM,
+      ],
+      maxRestsPerBar: 1,
+    },
+  },
 ];
 
 const BY_ID = new Map(DICTATION_LEVELS.map((l) => [l.id, l]));

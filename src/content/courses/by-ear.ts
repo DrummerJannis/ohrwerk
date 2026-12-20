@@ -3,6 +3,7 @@ import { chordsProgItem, chordsSongItem } from '@/exercises/by-ear/chords';
 import { LEAD_ITEM, melodyItem, scaleMelodyItem, songItem } from '@/exercises/by-ear/melody';
 import type { ItemKey, ParamValue } from '@/exercises/types';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
+import { FINAL_PASS, MASTER_PASS } from './mastery';
 
 const penta = (length: 2 | 3 | 4 | 5 | 6) => melodyItem('penta', length);
 const song = (id: string) => songItem('song', id);
@@ -534,11 +535,212 @@ const UNITS: UnitDef[] = [
   },
 ];
 
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Alles in allen Tonarten (bis sechs Vorzeichen), Pop-Bass, ganze Lieder begleiten, lange
+// Lieder mit beiden Händen und am Ende neue Stücke mit 95 %.
+
+/** Alle Tonarten: bis sechs Vorzeichen, also jeder der zwölf Grundtöne. */
+const ALL_KEYS = { keys: 6 };
+const LONG_HANDS = ['entchen', 'haenschen', 'mary', 'london', 'macdonald', 'yankee', 'row'].map(
+  handsLong,
+);
+
+UNITS.push(
+  {
+    slug: 'alle-tonarten',
+    title: 'Melodien in allen Tonarten',
+    summary: 'Lieder und neue Melodien in Dur und Moll, in jeder Tonart.',
+    section: 6,
+    exercise: 'byEar.melody',
+    kind: 'custom',
+    newItems: [],
+    passAt: MASTER_PASS,
+    stages: [
+      stage('practice', 'Liedanfänge, viele Vorzeichen', FIRST_PHRASES, 8, { keys: 4 }),
+      stage('practice', 'Dur, alle Tonarten', [major2, major4], 8, ALL_KEYS),
+      stage('practice', 'Moll, alle Tonarten', [minor2, minor4], 8, ALL_KEYS),
+      stage('mix', 'Gemischt', [...FIRST_PHRASES, major4, minor4], 10, ALL_KEYS),
+      stage('milestone', 'Meilenstein', [major4, minor4, ...SONGS_KNOWN], 8, ALL_KEYS),
+    ],
+    milestoneReplays: 3,
+    booklet: {
+      intro: [
+        'Bisher lagen die meisten Melodien in Tonarten mit wenigen Vorzeichen. Jetzt kommen alle zwölf Tonarten dran: Fis-Dur, Des-Dur, es-Moll – alles, was in echten Songs vorkommt.',
+        'Auf dem Klavier fühlt sich jede Tonart anders an, aber die Stufen bleiben gleich. Genau das macht dich frei: Du kannst jedes Lied in jeder Tonart spielen.',
+      ],
+      examples: [{ item: major4 }, { item: minor4 }],
+      tip: 'Finde zuerst den Grundton und spiel die Tonleiter einmal durch. Dann weißt du, welche schwarzen Tasten dazugehören.',
+      confusion:
+        'In Tonarten mit vielen Vorzeichen greift man leicht eine weiße statt einer schwarzen Taste. Hör nach jedem Ton, ob er in die Tonleiter passt.',
+    },
+  },
+  {
+    slug: 'pop-bass',
+    title: 'Pop-Bass',
+    summary: 'Grundtöne zu I, IV, V und vi, vier und acht Akkorde.',
+    section: 6,
+    exercise: 'byEar.bass',
+    kind: 'custom',
+    newItems: [bassItem('pop', 4), bassItem('pop', 8)],
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Vier Akkorde mit vi', [bassItem('pop', 4)], 8),
+      stage('practice', 'Mehr Tonarten', [bassItem('pop', 4)], 8, { keys: 3 }),
+      stage('practice', 'Acht Akkorde', [bassItem('pop', 8)], 6, { keys: 3 }),
+      stage(
+        'mix',
+        'Alle Tonarten',
+        [bassItem('tsd', 8), bassItem('pop', 4), bassItem('pop', 8)],
+        8,
+        ALL_KEYS,
+      ),
+      stage('milestone', 'Meilenstein', [bassItem('pop', 4), bassItem('pop', 8)], 8, ALL_KEYS),
+    ],
+    milestoneReplays: 3,
+    booklet: {
+      intro: [
+        'Der Moll-Akkord vi kommt dazu. Mit I, IV, V und vi kannst du einen großen Teil aller Popsongs begleiten.',
+        'Der Bass von vi liegt eine kleine Terz unter dem Grundton der Tonart (in C-Dur: a unter c).',
+      ],
+      examples: [
+        { item: bassItem('pop', 4), note: 'z. B. C – G – a – F' },
+        { item: bassItem('pop', 8) },
+      ],
+      tip: 'vi klingt traurig, aber nah am Zuhause. Wenn der Bass weich nach unten fällt und es dunkel wird, ist es oft vi.',
+      confusion:
+        'vi und IV klingen beide weich. Der Bass von vi liegt eine Terz höher als der von IV.',
+    },
+  },
+  {
+    slug: 'lieder-begleiten',
+    title: 'Ganze Lieder begleiten',
+    summary: 'Die Akkorde zu Ode an die Freude, Stille Nacht und Row, Row, Row Your Boat.',
+    section: 6,
+    exercise: 'byEar.chords',
+    kind: 'custom',
+    newItems: ['ode', 'stille-nacht', 'row'].map(chordsSongItem),
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Ode an die Freude', [chordsSongItem('ode')], 3),
+      stage('intro', 'Stille Nacht und Row, Row', ['stille-nacht', 'row'].map(chordsSongItem), 4),
+      stage('practice', 'Mehr Tonarten', ['ode', 'stille-nacht', 'row'].map(chordsSongItem), 4, {
+        keys: 3,
+      }),
+      stage(
+        'mix',
+        'Alle Lieder, alle Tonarten',
+        ['mary', 'london', 'haenschen', 'entchen', 'ode', 'stille-nacht', 'row'].map(
+          chordsSongItem,
+        ),
+        6,
+        ALL_KEYS,
+      ),
+      stage(
+        'milestone',
+        'Meilenstein',
+        ['ode', 'stille-nacht', 'row'].map(chordsSongItem),
+        4,
+        ALL_KEYS,
+      ),
+    ],
+    milestoneReplays: 4,
+    booklet: {
+      intro: [
+        'Jetzt begleitest du ganze Lieder: Du hörst die Melodie und greifst dazu die passenden Akkorde. Stille Nacht steht im 6/8-Takt, die Akkorde wechseln dort langsamer.',
+      ],
+      examples: [{ item: chordsSongItem('ode') }, { item: chordsSongItem('stille-nacht') }],
+      tip: 'Achte auf die Melodietöne an betonten Stellen: Sie gehören fast immer zum Akkord. Passt der Ton nicht, wechselt der Akkord.',
+      confusion:
+        'IV und V folgen oft direkt aufeinander. Die V zieht zurück zur I, die IV klingt eher wie ein Ausatmen.',
+    },
+  },
+  {
+    slug: 'beide-haende-lang',
+    title: 'Beide Hände: lange Lieder',
+    summary: 'Acht Takte Melodie rechts und Grundtöne links.',
+    section: 6,
+    exercise: 'byEar.melody',
+    kind: 'custom',
+    newItems: [hands('morgen'), hands('ode'), ...LONG_HANDS],
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Vier Takte, große Melodien', [hands('morgen'), hands('ode')], 3),
+      stage('intro', 'Acht Takte, kleine Lieder', LONG_HANDS.slice(0, 4), 3),
+      stage('intro', 'Acht Takte, mehr Lieder', LONG_HANDS.slice(4), 3),
+      stage('mix', 'Gemischt', [hands('ode'), ...LONG_HANDS], 4, { keys: 3 }),
+      stage('milestone', 'Meilenstein', LONG_HANDS, 4, { keys: 4 }),
+    ],
+    milestoneReplays: 4,
+    booklet: {
+      intro: [
+        'Acht Takte mit beiden Händen: rechts die Melodie, links die Grundtöne. So spielst du ein ganzes Lied von Anfang bis Ende nach Gehör.',
+      ],
+      examples: [{ item: handsLong('row') }, { item: hands('ode') }],
+      tip: 'Arbeite in Hälften: erst die ersten vier Takte mit beiden Händen, dann die zweiten. Oft wiederholt sich die erste Hälfte.',
+      confusion:
+        'Die linke Hand wechselt nicht bei jedem Melodieton. Meist bleibt ein Grundton einen ganzen Takt liegen.',
+    },
+  },
+  {
+    slug: 'transponieren-alle',
+    title: 'Transponieren in jede Tonart',
+    summary: 'Gehörte Melodien in jeder Tonart nachspielen.',
+    section: 6,
+    exercise: 'byEar.melody',
+    kind: 'custom',
+    newItems: [],
+    passAt: MASTER_PASS,
+    stages: [
+      stage('practice', 'Zwei Takte', [transpose2], 8, ALL_KEYS),
+      stage('practice', 'Vier Takte', [transpose4], 6, ALL_KEYS),
+      stage('mix', 'Gemischt', [transpose2, transpose4], 8, ALL_KEYS),
+      stage('milestone', 'Meilenstein', [transpose2, transpose4], 8, ALL_KEYS),
+    ],
+    milestoneReplays: 3,
+    booklet: {
+      intro: [
+        'Hören in einer Tonart, spielen in einer anderen, und zwar in jeder. So begleitest du später eine Sängerin, die das Lied lieber einen Ton tiefer hätte.',
+      ],
+      examples: [{ item: transpose2 }, { item: transpose4 }],
+      tip: 'Hör in Stufen und spiel in Stufen. Die Tasten ergeben sich aus der neuen Tonleiter.',
+      confusion:
+        'Bei entfernten Tonarten (z. B. von C nach Fis) hilft es, die neue Tonleiter einmal anzuspielen, bevor du beginnst.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Neue Stücke und Lieder mit beiden Händen in vielen Tonarten, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'byEar.melody',
+    kind: 'custom',
+    newItems: [],
+    passAt: FINAL_PASS,
+    stages: [
+      stage('practice', 'Neue Stücke, alle Tonarten', [LEAD_ITEM], 4, ALL_KEYS),
+      stage('mix', 'Lieder, alle Tonarten', [...SONGS_KNOWN, ...SONGS_MORE, minor4], 8, ALL_KEYS),
+      stage('mix', 'Beide Hände', [LEAD_ITEM, ...LONG_HANDS.slice(0, 3)], 4, ALL_KEYS),
+      stage('milestone', 'Meilenstein', [LEAD_ITEM, major4, minor4, transpose4], 6, ALL_KEYS),
+    ],
+    milestoneReplays: 4,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: neue Stücke mit beiden Händen, Lieder, Moll-Melodien und Transponieren, in allen Tonarten. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, spielt Songs nach Gehör. Such dir jetzt Lieder, die du magst, und spiel sie nach – genau dafür hast du geübt.',
+      ],
+      examples: [{ item: LEAD_ITEM }, { item: minor4 }],
+      tip: 'Ruhig bleiben, in Durchgängen arbeiten: Melodie, Bass, Kontrolle. Nutze die Wiederholungen.',
+      confusion:
+        'Die meisten Fehler sind einzelne Töne, die einen Halbton daneben liegen. Hör nach dem Prüfen genau, wo es knirscht.',
+    },
+  },
+);
+
 export const byEarCourse: CourseDef = {
   id: 'by-ear',
   title: 'Nach Gehör spielen',
   description:
-    'Melodien, Bass und Akkorde hören und auf der Klaviatur nachspielen – von zwei Tönen bis zum Lead Sheet. Mit MIDI-Keyboard oder Bildschirmklaviatur.',
+    'Melodien, Bass und Akkorde hören und auf der Klaviatur nachspielen – von zwei Tönen bis zum Lead Sheet mit beiden Händen in allen Tonarten. Mit MIDI-Keyboard oder Bildschirmklaviatur.',
   core: true,
   // Nachspielen dauert länger als Benennen: weniger Fragen, mehr Wiederholungen.
   jump: { questions: 10, replays: 3 },

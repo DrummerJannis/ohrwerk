@@ -1,6 +1,7 @@
 import { melodyDictationItem } from '@/exercises/melody/dictation';
 import type { ItemKey, ParamValue } from '@/exercises/types';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
+import { FINAL_PASS, MASTER_PASS } from './mastery';
 
 /**
  * Kurs „Melodiediktat“ (KURSE.md 3.11, Phase 8): hören, behalten, aufschreiben. Jede Einheit
@@ -470,11 +471,159 @@ const UNITS: UnitDef[] = [
   },
 ];
 
+// ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
+// Alle Tonarten, Moll mit Chromatik, lange Basslinien, zweistimmig über vier Takte und am
+// Ende acht Takte auf Meisterniveau mit 95 %.
+
+UNITS.push(
+  {
+    slug: 'alle-tonarten',
+    title: 'Alle Tonarten',
+    summary: 'Vier Takte in Dur und Moll mit bis zu sechs Vorzeichen.',
+    section: 6,
+    exercise: 'melody.dictation',
+    kind: 'custom',
+    newItems: [m('allKeys')],
+    fixed: FIXED,
+    milestoneReplays: 5,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Zwei Takte', [m('allKeys')], 4, { bars: 2 }),
+      stage('practice', 'Vier Takte', [m('allKeys')], 4),
+      stage('mix', 'Mit Bekanntem', [m('allKeys'), m('four'), m('pickup')], 4),
+      stage('milestone', 'Meilenstein', [m('allKeys')], 4),
+    ],
+    booklet: {
+      intro: [
+        'Jetzt kommen alle Tonarten dran, bis Fis-Dur, Ges-Dur und es-Moll. Die Melodien sind gebaut wie bisher, nur die Vorzeichen werden mehr.',
+        'Hör weiter in Stufen und schreib erst am Ende in die Tonart um. Die Vorzeichen stehen vorne, du musst sie nicht vor jede Note setzen.',
+      ],
+      examples: [{ item: m('allKeys'), note: 'bis sechs Vorzeichen' }],
+      tip: 'Merke dir für jede Tonart die Lage des Halbtonschritts 7–1. Der Leitton ist dein sicherster Anker.',
+      confusion:
+        'In Tonarten mit vielen Vorzeichen vergisst man leicht ein Vorzeichen. Kontrollier am Ende jeden Ton gegen die Vorzeichnung.',
+    },
+  },
+  {
+    slug: 'moll-chromatik',
+    title: 'Moll mit Chromatik',
+    summary: 'Vier Takte in Moll mit chromatischen Wechselnoten.',
+    section: 6,
+    exercise: 'melody.dictation',
+    kind: 'custom',
+    newItems: [m('minorChromatic')],
+    fixed: FIXED,
+    milestoneReplays: 5,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Zwei Takte', [m('minorChromatic')], 4, { bars: 2 }),
+      stage('practice', 'Vier Takte', [m('minorChromatic')], 4),
+      stage('mix', 'Mit Bekanntem', [m('minorChromatic'), m('chromatic'), m('minor')], 4),
+      stage('milestone', 'Meilenstein', [m('minorChromatic')], 4),
+    ],
+    booklet: {
+      intro: [
+        'Moll-Melodien mit chromatischen Wechselnoten: Ein Ton wird kurz von unten angehoben und kehrt sofort zurück. Dazu kommen Leitton und erhöhte Sexte wie in echten Moll-Melodien.',
+      ],
+      examples: [{ item: m('minorChromatic'), note: 'Moll mit Chromatik' }],
+      tip: 'Chromatische Wechselnoten klingen wie ein kurzes Anlehnen: Der Ton davor und danach ist gleich. Schreib erst die Hauptnoten, dann die Wechselnote.',
+      confusion:
+        'Ob Kreuz oder Auflösungszeichen hängt von der Tonart ab. In c-Moll braucht der Leitton ein Auflösungszeichen (aus b wird h), eine Wechselnote unter g dagegen ein Kreuz (fis).',
+    },
+  },
+  {
+    slug: 'basslinien-lang',
+    title: 'Lange Basslinien',
+    summary: 'Vier Takte Bass mit Punktierungen und bis zu vier Vorzeichen.',
+    section: 6,
+    exercise: 'melody.dictation',
+    kind: 'custom',
+    newItems: [m('bassLong')],
+    fixed: FIXED,
+    milestoneReplays: 5,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Zwei Takte', [m('bassLong')], 4, { bars: 2 }),
+      stage('practice', 'Vier Takte', [m('bassLong')], 4),
+      stage('mix', 'Mit Bekanntem', [m('bassLong'), m('bass')], 4),
+      stage('milestone', 'Meilenstein', [m('bassLong')], 4),
+    ],
+    booklet: {
+      intro: [
+        'Basslinien über vier Takte, mit punktierten Rhythmen und in mehr Tonarten. Sie springen öfter als Melodien, weil sie die Grundtöne der Akkorde spielen.',
+      ],
+      examples: [{ item: m('bassLong'), note: 'Bassschlüssel' }],
+      tip: 'Denk in Akkorden: Ein Basston auf der Eins ist fast immer der Grundton. Dazwischen laufen Durchgänge.',
+      confusion:
+        'Im Bassschlüssel liegen die Noten anders als im Violinschlüssel. Kontrollier die erste Note am Anfangston.',
+    },
+  },
+  {
+    slug: 'zweistimmig-lang',
+    title: 'Zweistimmig: vier Takte',
+    summary: 'Ober- und Unterstimme über vier Takte, auch in Moll.',
+    section: 6,
+    exercise: 'melody.dictation',
+    kind: 'custom',
+    newItems: [m('twoVoicesLong')],
+    fixed: FIXED,
+    milestoneReplays: 6,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Zwei Takte', [m('twoVoicesLong')], 3, { bars: 2 }),
+      stage('practice', 'Vier Takte', [m('twoVoicesLong')], 3),
+      stage('mix', 'Mit Bekanntem', [m('twoVoicesLong'), m('twoVoices')], 3),
+      stage('milestone', 'Meilenstein', [m('twoVoicesLong')], 3),
+    ],
+    booklet: {
+      intro: [
+        'Zwei Stimmen über vier Takte, in Dur und Moll. So sieht ein zweistimmiges Diktat in der Aufnahmeprüfung aus.',
+      ],
+      examples: [{ item: m('twoVoicesLong'), note: 'Ober- und Unterstimme' }],
+      tip: 'Schreib erst die Oberstimme ganz, dann die Unterstimme. Beim zweiten Durchgang nur auf den Bass hören.',
+      confusion:
+        'Wenn beide Stimmen sich kreuzen oder auf demselben Ton landen, verliert man leicht die Spur. Folge einer Stimme bis zum Ende.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Acht Takte mit Chromatik in bis zu vier Vorzeichen, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'melody.dictation',
+    kind: 'custom',
+    newItems: [m('master')],
+    fixed: FIXED,
+    milestoneReplays: 6,
+    passAt: FINAL_PASS,
+    stages: [
+      stage('intro', 'Vier Takte', [m('master')], 3, { bars: 4 }),
+      stage('practice', 'Acht Takte', [m('master')], 3),
+      stage(
+        'mix',
+        'Alles gemischt',
+        [m('master'), m('allKeys'), m('minorChromatic'), m('eight')],
+        4,
+      ),
+      stage('milestone', 'Meilenstein', [m('master')], 4),
+    ],
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: acht Takte als Periode oder Satz, mit Sprüngen bis zur Sexte, Punktierungen, chromatischen Wechselnoten, in Dur und Moll. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, schreibt Melodien sicherer auf als in den meisten Aufnahmeprüfungen verlangt. Halte es mit dem Tagestraining frisch.',
+      ],
+      examples: [{ item: m('master'), note: 'Meisterniveau' }],
+      tip: 'Plan die Durchgänge: 1. Form und Schluss, 2. Rhythmus, 3. Tonhöhen, 4. Kontrolle.',
+      confusion: 'Die letzten Fehler sind oft Rhythmusdetails in der Mitte. Zähl dort laut mit.',
+    },
+  },
+);
+
 export const melodyCourse: CourseDef = {
   id: 'melody',
   title: 'Melodiediktat',
   description:
-    'Melodien hören, behalten und in Noten aufschreiben – von drei Tönen bis zu acht Takten auf Prüfungsniveau.',
+    'Melodien hören, behalten und in Noten aufschreiben – von drei Tönen bis zu acht Takten auf Meisterniveau in allen Tonarten.',
   core: true,
   jump: { questions: 8, replays: 3 },
   units: UNITS,

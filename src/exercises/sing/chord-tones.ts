@@ -21,17 +21,34 @@ import {
   voiceSpanOf,
 } from './shared';
 
-/** Akkordtöne singen: Grundton, Terz, Quinte und (beim Dominantseptakkord) Septime. */
+/** Akkordtöne singen: Grundton, Terz, Quinte und (bei Septakkorden) Septime. */
 export const CHORD_TONES = ['root', 'third', 'fifth', 'seventh'] as const;
 export type ChordTone = (typeof CHORD_TONES)[number];
 
-export const SING_CHORD_TYPES = ['dur', 'moll', 'dom7'] as const satisfies readonly ChordTypeId[];
+export const SING_CHORD_TYPES = [
+  'dur',
+  'moll',
+  'dom7',
+  'verm',
+  'uebm',
+  'maj7',
+  'm7',
+  'm7b5',
+] as const satisfies readonly ChordTypeId[];
 export type SingChordType = (typeof SING_CHORD_TYPES)[number];
 
+const TRIAD_TONES: readonly ChordTone[] = ['root', 'third', 'fifth'];
+const SEVENTH_TONES: readonly ChordTone[] = ['root', 'third', 'fifth', 'seventh'];
+
 const TONES_OF: Record<SingChordType, readonly ChordTone[]> = {
-  dur: ['root', 'third', 'fifth'],
-  moll: ['root', 'third', 'fifth'],
-  dom7: ['root', 'third', 'fifth', 'seventh'],
+  dur: TRIAD_TONES,
+  moll: TRIAD_TONES,
+  dom7: SEVENTH_TONES,
+  verm: TRIAD_TONES,
+  uebm: TRIAD_TONES,
+  maj7: SEVENTH_TONES,
+  m7: SEVENTH_TONES,
+  m7b5: SEVENTH_TONES,
 };
 
 export function chordToneItem(type: SingChordType, tone: ChordTone): ItemKey {

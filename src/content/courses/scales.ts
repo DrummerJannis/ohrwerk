@@ -539,10 +539,7 @@ UNITS.push(
         'Bisher waren die Fehler in Dur und Moll versteckt. Jetzt erklingen auch harmonisch Moll und alle Modi, und ein Ton ist falsch oder fehlt.',
         'Dafür brauchst du ein sicheres inneres Bild jeder Tonleiter. Genau das hilft beim Spielen nach Gehör: Du merkst sofort, wenn ein Ton nicht passt.',
       ],
-      examples: [
-        { item: scaleFixItem('wrong', 6) },
-        { item: scaleFixItem('missing', 4) },
-      ],
+      examples: [{ item: scaleFixItem('wrong', 6) }, { item: scaleFixItem('missing', 4) }],
       tip: 'Lies zuerst, welche Tonleiter gemeint ist: Der Name steht in der Frage. Dann sing sie innerlich mit.',
       confusion:
         'In harmonisch Moll klingt der Schritt von der 6. zur 7. Stufe schon „falsch“. Er ist aber richtig.',

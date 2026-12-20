@@ -41,7 +41,7 @@ import {
   voiceSpanOf,
 } from './shared';
 
-/** Vom Blatt singen: Stufen von Schritten bis zur achttaktigen Prüfungsmelodie. */
+/** Vom Blatt singen: Stufen von Schritten bis zur achttaktigen Meistermelodie. */
 export interface SightLevel {
   id: string;
   modes: readonly Mode[];
@@ -132,10 +132,39 @@ export const SIGHT_LEVELS: readonly SightLevel[] = [
     timed: true,
     tempo: 66,
   },
+  {
+    id: 'allKeys',
+    modes: ['major', 'minor'],
+    keys: 6,
+    bars: 4,
+    meters: ['4/4', '3/4', '2/4', '6/8'],
+    rhythm: 'dotted',
+    range: 'octave',
+    maxLeap: 5,
+    stepShare: 0.65,
+    arpeggio: true,
+    timed: true,
+    tempo: 72,
+  },
+  {
+    id: 'master',
+    modes: ['major', 'minor'],
+    keys: 5,
+    bars: 8,
+    meters: ['4/4', '3/4', '6/8'],
+    rhythm: 'dotted',
+    range: 'octave',
+    maxLeap: 7,
+    stepShare: 0.6,
+    chromatic: true,
+    form: true,
+    timed: true,
+    tempo: 72,
+  },
 ];
 
-/** Unterstimme zu einer gespielten Oberstimme: zwei oder vier Takte. */
-export const LOWER_VOICE_BARS = [2, 4] as const;
+/** Unterstimme zu einer gespielten Oberstimme: zwei, vier oder acht Takte. */
+export const LOWER_VOICE_BARS = [2, 4, 8] as const;
 
 export function sightItem(level: string): ItemKey {
   return `ssr:${level}`;
@@ -192,6 +221,13 @@ interface BuildInput {
 /** Versuche, bis eine Melodie (über die Tonart) ganz in den Stimmumfang passt. */
 const ATTEMPTS = 12;
 
+function withoutChromatic(input: BuildInput): BuildInput {
+  const options = { ...input.options };
+  delete options.chromatic;
+  delete options.modulate;
+  return { ...input, options };
+}
+
 function buildQuestion(
   makeInput: (rng: Rng) => BuildInput,
   rng: Rng,
@@ -202,8 +238,16 @@ function buildQuestion(
     null;
   let bestOverflow = Infinity;
   for (let attempt = 0; attempt < ATTEMPTS && bestOverflow > 0; attempt++) {
-    const input = makeInput(rng);
-    const generated = generateMelody(rng, input.options);
+    const drawn = makeInput(rng);
+    // Nicht jede Tonart erlaubt jede chromatische Wechselnote: Der letzte Versuch geht ohne.
+    const input: BuildInput = attempt === ATTEMPTS - 1 && !best ? withoutChromatic(drawn) : drawn;
+    let generated: ReturnType<typeof generateMelody>;
+    try {
+      generated = generateMelody(rng, input.options);
+    } catch (error) {
+      if (attempt === ATTEMPTS - 1 && !best) throw error;
+      continue;
+    }
     const lower = input.lowerVoice ? generateLowerVoice(rng, generated) : null;
     const sung = lower ?? generated.melody;
     const pitches = melodyPitches(sung);

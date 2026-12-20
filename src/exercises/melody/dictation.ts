@@ -277,6 +277,78 @@ export const DICTATION_LEVELS: readonly DictationLevelDef[] = [
     tempo: 96,
     forms: ['period', 'sentence'],
   },
+  // ── Meisterschaft (D-128) ─────────────────────────────────────────────────
+  {
+    id: 'allKeys',
+    mode: 'both',
+    range: 'wide',
+    rhythm: 'dotted',
+    bars: 4,
+    meters: ['4/4', '3/4', '6/8'],
+    keys: 6,
+    modes: BOTH,
+    maxLeap: 5,
+    stepShare: 0.7,
+    tempo: 92,
+  },
+  {
+    id: 'minorChromatic',
+    mode: 'both',
+    range: 'octave',
+    rhythm: 'basic',
+    bars: 4,
+    meters: ['4/4', '3/4'],
+    keys: 3,
+    modes: ['minor'],
+    maxLeap: 4,
+    stepShare: 0.8,
+    tempo: 84,
+    chromatic: true,
+  },
+  {
+    id: 'bassLong',
+    mode: 'both',
+    range: 'octave',
+    rhythm: 'dotted',
+    bars: 4,
+    meters: ['4/4', '3/4'],
+    keys: 4,
+    modes: BOTH,
+    maxLeap: 5,
+    stepShare: 0.55,
+    tempo: 88,
+    register: 'bass',
+    bassLine: true,
+  },
+  {
+    id: 'twoVoicesLong',
+    mode: 'both',
+    range: 'octave',
+    rhythm: 'basic',
+    bars: 4,
+    meters: ['4/4', '3/4'],
+    keys: 2,
+    modes: BOTH,
+    maxLeap: 3,
+    stepShare: 0.8,
+    tempo: 80,
+    twoVoices: true,
+  },
+  {
+    id: 'master',
+    mode: 'both',
+    range: 'wide',
+    rhythm: 'dotted',
+    bars: 8,
+    meters: ['4/4', '3/4', '6/8'],
+    keys: 4,
+    modes: BOTH,
+    maxLeap: 6,
+    stepShare: 0.65,
+    tempo: 100,
+    chromatic: true,
+    forms: ['period', 'sentence'],
+  },
 ];
 
 export function dictationLevel(id: string): DictationLevelDef | null {
@@ -365,27 +437,43 @@ function build(
   const bars = numberParam(config, 'bars') ?? level.bars;
   const keys = numberParam(config, 'keys') ?? level.keys;
   const mode = modeParam(config) ?? level.mode;
-  const modeOfKey = rng.pick(level.modes);
-  const key = rng.pick(keysUpTo(keys, modeOfKey));
-  const meter = rng.pick(level.meters);
-  const form = level.forms && bars === 8 ? rng.pick(level.forms) : undefined;
-  const options = {
-    key,
-    meter,
-    bars,
-    rhythm: level.rhythm,
-    range: level.range,
-    maxLeap: level.maxLeap,
-    stepShare: level.stepShare,
-    register: level.register ?? 'treble',
-    ...(level.arpeggio ? { arpeggio: true } : {}),
-    ...(level.chromatic ? { chromatic: true } : {}),
-    ...(level.modulate ? { modulate: true } : {}),
-    ...(level.pickup && meter !== '6/8' ? { pickup: true } : {}),
-    ...(level.bassLine ? { bassLine: true } : {}),
-    ...(form ? { form } : {}),
-  } as const;
-  const upper = generateMelody(rng, options);
+  const setup = (chromatic: boolean) => {
+    const modeOfKey = rng.pick(level.modes);
+    const key = rng.pick(keysUpTo(keys, modeOfKey));
+    const meter = rng.pick(level.meters);
+    const form = level.forms && bars === 8 ? rng.pick(level.forms) : undefined;
+    return {
+      key,
+      meter,
+      bars,
+      rhythm: level.rhythm,
+      range: level.range,
+      maxLeap: level.maxLeap,
+      stepShare: level.stepShare,
+      register: level.register ?? 'treble',
+      ...(level.arpeggio ? { arpeggio: true } : {}),
+      ...(chromatic ? { chromatic: true } : {}),
+      ...(level.modulate ? { modulate: true } : {}),
+      ...(level.pickup && meter !== '6/8' ? { pickup: true } : {}),
+      ...(level.bassLine ? { bassLine: true } : {}),
+      ...(form ? { form } : {}),
+    } as const;
+  };
+  // Nicht jede Vorgabe geht in jeder Tonart auf (chromatische Wechselnoten ohne Eis und His,
+  // D-128): dann eine andere Tonart, im letzten Versuch ohne Chromatik. Nie eine leere Frage.
+  const generated = (() => {
+    for (let attempt = 0; attempt < 6; attempt++) {
+      const options = setup(level.chromatic === true && attempt < 5);
+      try {
+        return { options, upper: generateMelody(rng, options) };
+      } catch (error) {
+        if (attempt === 5) throw error;
+      }
+    }
+    throw new Error(`Kein Diktat für ${level.id}`);
+  })();
+  const { options, upper } = generated;
+  const { key, meter } = options;
   const voices: DictationVoice[] = [
     { melody: upper.melody, clef: level.register === 'bass' ? 'bass' : 'treble' },
   ];

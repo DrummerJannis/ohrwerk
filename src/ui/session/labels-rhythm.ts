@@ -471,7 +471,10 @@ type LevelId =
   | 'triplet'
   | 'tuplets'
   | 'quint'
-  | 'exam';
+  | 'exam'
+  | 'compound'
+  | 'odd'
+  | 'master';
 
 function levelName(level: LevelId): string {
   return t(`session.rhythmLevels.${level}`);

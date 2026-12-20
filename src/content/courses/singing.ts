@@ -8,6 +8,7 @@ import type { ItemKey, ParamValue } from '@/exercises/types';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
 import type { IntervalId } from '@/theory/intervals';
 import type { Mode } from '@/theory/keys';
+import { FINAL_PASS, MASTER_PASS } from './mastery';
 
 /**
  * Kurs „Singen“ (KURSE.md 3.12, Phase 9): Mit Mikrofon nachsingen, Intervalle und Stufen singen,
@@ -34,6 +35,8 @@ const leaps = sightItem('leaps');
 const minor = sightItem('minor');
 const chromatic = sightItem('chromatic');
 const exam = sightItem('exam');
+const allKeys = sightItem('allKeys');
+const master = sightItem('master');
 
 const stage = (
   kind: StageDef['kind'],
@@ -53,6 +56,32 @@ const WIDE = ['k6', 'g6', 'k7', 'g7'] as const satisfies readonly IntervalId[];
 
 const MAJOR_DEGREES: readonly DegreeId[] = ['1', '2', '3', '4', '5', '6', '7'];
 const MINOR_DEGREES: readonly DegreeId[] = ['1', '2', 'b3', '4', '5', 'b6', 'b7'];
+
+/** Alle singbaren Intervalle (kleine Sekunde bis Oktave, mit Tritonus). */
+const ALL_INTERVALS = [
+  ...SECONDS,
+  'r4',
+  'tt',
+  'r5',
+  ...WIDE,
+  'r8',
+] as const satisfies readonly IntervalId[];
+const ALL_DEGREES: ItemKey[] = [
+  ...MAJOR_DEGREES.map((d) => degree('major', d)),
+  ...MINOR_DEGREES.map((d) => degree('minor', d)),
+];
+const NEW_CHORDS = ['verm', 'uebm', 'maj7', 'm7', 'm7b5'] as const;
+const SEVENTH_CHORDS = ['dom7', 'maj7', 'm7', 'm7b5'] as const;
+/** Grundton, Terz und Quinte im Dominantseptakkord kamen bisher nur nebenbei vor. */
+const DOM7_REST: ItemKey[] = (['root', 'third', 'fifth'] as const).map((tone) =>
+  chordToneItem('dom7', tone),
+);
+const NEW_CHORD_TONES: ItemKey[] = NEW_CHORDS.flatMap((type) =>
+  (type === 'verm' || type === 'uebm'
+    ? (['root', 'third', 'fifth'] as const)
+    : (['root', 'third', 'fifth', 'seventh'] as const)
+  ).map((tone) => chordToneItem(type, tone)),
+);
 
 const UNITS: UnitDef[] = [
   // ── Abschnitt 1: Die eigene Stimme ─────────────────────────────────────────
@@ -600,13 +629,257 @@ const UNITS: UnitDef[] = [
         'Punktierte Viertel und Achtel werden oft gleichmäßig gesungen. Die punktierte Note ist lang, die Achtel danach kurz – wie „Taaa-ta“.',
     },
   },
+
+  // ── Abschnitt 6: Meisterschaft ─────────────────────────────────────────────
+  {
+    slug: 'alle-intervalle',
+    title: 'Alle Intervalle',
+    summary: 'Jedes Intervall bis zur Oktave auf und ab singen, kreuz und quer gemischt.',
+    section: 6,
+    exercise: 'sing.interval',
+    kind: 'custom',
+    newItems: [],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('practice', 'Alle aufwärts', both(ALL_INTERVALS, 'up'), 8),
+      stage('practice', 'Alle abwärts', both(ALL_INTERVALS, 'down'), 8),
+      stage('mix', 'Kreuz und quer', both(ALL_INTERVALS), 8),
+      stage('milestone', 'Meilenstein', both(ALL_INTERVALS), 10),
+    ],
+    booklet: {
+      intro: [
+        'Bisher kamen die Intervalle in Gruppen. Jetzt kommt jedes Intervall von der kleinen Sekunde bis zur Oktave, aufwärts und abwärts, ohne Vorwarnung.',
+        'Ziel ist, dass du jedes Intervall sofort singen kannst, ohne die Tonleiter dazwischen mitzudenken. Bestanden ist die Einheit ab 85 %, der Meilenstein ab 90 %.',
+      ],
+      examples: [
+        { item: iv('tt', 'down'), note: 'Tritonus abwärts' },
+        { item: iv('k6', 'up'), note: 'kleine Sexte aufwärts' },
+        { item: iv('g7', 'down'), note: 'große Septime abwärts' },
+      ],
+      tip: 'Abwärts hilft ein bekannter Weg: Eine Quinte abwärts ist der Schluss sol – do, eine kleine Sexte abwärts führt vom hohen do hinunter zum mi.',
+      confusion:
+        'Große Sexte und kleine Septime liegen nur einen Halbton auseinander. Die Septime hat Spannung und will weiter, die Sexte klingt ruhig und offen.',
+    },
+  },
+  {
+    slug: 'akkordtoene-septakkorde',
+    title: 'Akkordtöne in allen Akkorden',
+    summary: 'Töne aus verminderten, übermäßigen und allen Septakkorden singen.',
+    section: 6,
+    exercise: 'chord.singTones',
+    kind: 'custom',
+    newItems: [...NEW_CHORD_TONES, ...DOM7_REST],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage(
+        'intro',
+        'Vermindert und übermäßig',
+        (['verm', 'uebm'] as const).flatMap((type) =>
+          (['third', 'fifth'] as const).map((tone) => chordToneItem(type, tone)),
+        ),
+        6,
+      ),
+      stage(
+        'intro',
+        'Die Septimen',
+        SEVENTH_CHORDS.map((type) => chordToneItem(type, 'seventh')),
+        6,
+      ),
+      stage(
+        'practice',
+        'Terzen in Septakkorden',
+        SEVENTH_CHORDS.map((type) => chordToneItem(type, 'third')),
+        6,
+      ),
+      stage(
+        'practice',
+        'Halbvermindert',
+        NEW_CHORD_TONES.filter((i) => i.includes(':m7b5:')),
+        6,
+      ),
+      stage('mix', 'Alles gemischt', [...NEW_CHORD_TONES, ...DOM7_REST], 8),
+      stage(
+        'milestone',
+        'Meilenstein',
+        [...NEW_CHORD_TONES, chordToneItem('dom7', 'seventh'), chordToneItem('moll', 'third')],
+        10,
+      ),
+    ],
+    booklet: {
+      intro: [
+        'Jetzt kommen alle wichtigen Akkorde dazu: der verminderte Dreiklang (zwei kleine Terzen), der übermäßige (zwei große Terzen), der große Septakkord (Dur mit großer Septime), der Mollseptakkord und der halbverminderte Septakkord.',
+        'Wer aus jedem Akkord jeden Ton heraussingen kann, hört Akkorde wirklich von innen. Das brauchst du in der Prüfung beim Akkordsingen und beim Begleiten nach Gehör.',
+      ],
+      examples: [
+        { item: chordToneItem('verm', 'fifth'), note: 'verminderte Quinte' },
+        { item: chordToneItem('uebm', 'fifth'), note: 'übermäßige Quinte' },
+        { item: chordToneItem('maj7', 'seventh'), note: 'große Septime' },
+        { item: chordToneItem('m7b5', 'seventh'), note: 'kleine Septime im halbverminderten' },
+      ],
+      tip: 'Die Septime findest du am schnellsten vom Grundton eine Oktave höher aus: Die große Septime liegt einen Halbton darunter, die kleine einen Ganzton.',
+      confusion:
+        'Im verminderten Dreiklang ist die Quinte tiefer als gewohnt, im übermäßigen höher. Sing zuerst die normale Quinte innerlich und geh dann einen Halbton nach unten oder oben.',
+    },
+  },
+  {
+    slug: 'stufen-alle',
+    title: 'Alle Stufen in Dur und Moll',
+    summary: 'Nach der Kadenz jede Stufe in Dur und Moll sicher treffen.',
+    section: 6,
+    exercise: 'sing.scaleTriad',
+    kind: 'custom',
+    newItems: [],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage(
+        'practice',
+        'Dur, alle Stufen',
+        MAJOR_DEGREES.map((d) => degree('major', d)),
+        8,
+      ),
+      stage(
+        'practice',
+        'Moll, alle Stufen',
+        MINOR_DEGREES.map((d) => degree('minor', d)),
+        8,
+      ),
+      stage('mix', 'Dur und Moll', ALL_DEGREES, 10),
+      stage('milestone', 'Meilenstein', ALL_DEGREES, 10),
+    ],
+    booklet: {
+      intro: [
+        'Hier kommen alle Stufen in Dur und Moll gemischt. Nach jeder Kadenz kann es eine andere Tonart sein, und du springst direkt auf die gefragte Stufe.',
+        'Am Ende solltest du nicht mehr die Leiter hinaufsteigen müssen: Du hörst den Grundton und weißt, wie sich die 6 oder die ♭3 anfühlt.',
+      ],
+      examples: [
+        { item: degree('major', '7'), note: 'ti, knapp unter do' },
+        { item: degree('minor', 'b6'), note: 'le in Moll' },
+        { item: degree('minor', '4'), note: 'fa in Moll' },
+      ],
+      tip: 'Jede Stufe hat ihren Charakter: Die 7 zieht nach oben, die 4 nach unten zur 3, die 6 klingt weich. Merk dir das Gefühl, nicht den Abstand.',
+      confusion:
+        'In Moll heißt der Grundton hier do, und die Terz ist me. Wer la-basiert denkt, muss umdenken – die Anzeige nennt die Stufe immer vom Grundton aus.',
+    },
+  },
+  {
+    slug: 'blatt-alle-tonarten',
+    title: 'Vom Blatt: alle Tonarten',
+    summary: 'Vier Takte in Tonarten bis sechs Vorzeichen, auch im 6/8-Takt.',
+    section: 6,
+    exercise: 'sing.sightReading',
+    kind: 'custom',
+    newItems: [allKeys],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Viele Vorzeichen', [allKeys], 4),
+      stage('practice', 'Weiter üben', [allKeys], 5),
+      stage('mix', 'Mit Prüfungsmelodien', [allKeys, exam], 5),
+      stage('milestone', 'Meilenstein', [allKeys], 6),
+    ],
+    booklet: {
+      intro: [
+        'Jetzt kommen alle Tonarten bis sechs Kreuze oder Bs, in Dur und Moll, mit punktierten Rhythmen und auch im 6/8-Takt.',
+        'Für deine Stimme ist jede Tonart gleich schwer: Du singst Stufen, nicht Notennamen. Schwer ist nur das Lesen. Such vor dem Singen den Grundton und merk dir, welche Töne erhöht oder erniedrigt sind.',
+      ],
+      examples: [{ item: allKeys, note: 'vier Takte, alle Tonarten' }],
+      tip: 'Im 6/8-Takt zählst du zwei große Schläge mit je drei Achteln: EINS-und-a ZWEI-und-a. Das Metronom tickt die Viertel.',
+      confusion:
+        'Bei vielen Vorzeichen ist der Grundton nicht leicht zu finden. Bei Kreuzen liegt der Dur-Grundton einen Halbton über dem letzten Kreuz, bei Bs ist das vorletzte B der Dur-Grundton. Die Moll-Tonart liegt eine kleine Terz darunter – den Unterschied hörst du an der Kadenz.',
+    },
+  },
+  {
+    slug: 'unterstimme-lang',
+    title: 'Lange Unterstimmen',
+    summary: 'Acht Takte Unterstimme zu einer gespielten Oberstimme singen.',
+    section: 6,
+    exercise: 'sing.lowerVoice',
+    kind: 'custom',
+    newItems: [lowerVoiceItem(8)],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Acht Takte', [lowerVoiceItem(8)], 3),
+      stage('practice', 'Weiter üben', [lowerVoiceItem(8)], 4),
+      stage('mix', 'Gemischt', [lowerVoiceItem(4), lowerVoiceItem(8)], 4),
+      stage('milestone', 'Meilenstein', [lowerVoiceItem(8)], 5),
+    ],
+    booklet: {
+      intro: [
+        'Die Unterstimme wird doppelt so lang: acht Takte zu einer Oberstimme, die das Klavier spielt. Jetzt zählt Ausdauer – dranbleiben, auch wenn die Oberstimme sich viel bewegt.',
+        'Kopfhörer sind Pflicht, sonst hört das Mikrofon die Oberstimme mit.',
+      ],
+      examples: [{ item: lowerVoiceItem(8), note: 'acht Takte zweistimmig' }],
+      tip: 'Lies die Unterstimme vorher als Folge von Grundtönen: Meist ist es eine einfache Kadenz, 1 – 4 – 5 – 1. Wer das Muster sieht, singt sicherer.',
+      confusion:
+        'Nach vier Takten kommt oft ein Halbschluss auf der 5. Dort ist die Melodie nicht zu Ende – bleib im Takt und sing weiter.',
+    },
+  },
+  {
+    slug: 'blatt-meister',
+    title: 'Vom Blatt: Meisterniveau',
+    summary: 'Acht Takte mit Chromatik, Ausweichung, großen Sprüngen und 6/8-Takt.',
+    section: 6,
+    exercise: 'sing.sightReading',
+    kind: 'custom',
+    newItems: [master],
+    fixed: FIXED,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Meistermelodien', [master], 3),
+      stage('practice', 'Weiter üben', [master], 4),
+      stage('mix', 'Gemischt', [master, allKeys, chromatic], 4),
+      stage('milestone', 'Meilenstein', [master], 5),
+    ],
+    booklet: {
+      intro: [
+        'Die schwersten Melodien: acht Takte in Dur oder Moll bis fünf Vorzeichen, mit Chromatik oder einer Ausweichung, Sprüngen bis zur Oktave und punktierten Rhythmen, auch im 6/8-Takt.',
+        'Das ist mehr, als die meisten Aufnahmeprüfungen verlangen. Wer das sicher singt, kann fast alles vom Blatt.',
+      ],
+      examples: [{ item: master, note: 'acht Takte, Meisterniveau' }],
+      tip: 'Nimm dir vor dem Singen die schwierigen Stellen vor: große Sprünge, Vorzeichen, punktierte Rhythmen. Sing sie einmal innerlich, dann das ganze Stück.',
+      confusion:
+        'Große Sprünge abwärts landen oft zu tief. Denk den Zielton als Stufe der Tonart und nicht als Abstand – dann triffst du ihn.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Vom Blatt auf allen Stufen bis zum Meisterniveau, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'sing.sightReading',
+    kind: 'custom',
+    newItems: [],
+    fixed: FIXED,
+    passAt: FINAL_PASS,
+    milestoneReplays: 4,
+    stages: [
+      stage('practice', 'Prüfungsniveau', [exam, chromatic], 3),
+      stage('practice', 'Alle Tonarten', [allKeys, minor], 3),
+      stage('mix', 'Alles gemischt', [master, allKeys, exam, chromatic], 4),
+      stage('milestone', 'Meilenstein', [master, allKeys, exam], 5),
+    ],
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: Vom-Blatt-Singen auf allen Stufen bis zum Meisterniveau, gemischt. Bestanden ist sie erst bei 95 %.',
+        'Wer das schafft, singt vom Blatt sicherer, als es eine Aufnahmeprüfung verlangt. Halte es frisch: ein paar Minuten am Tag reichen.',
+      ],
+      examples: [{ item: master }, { item: allKeys }],
+      tip: 'Ruhig bleiben, Tonart und Takt anschauen, den Grundton innerlich halten. Ein danebengegangener Ton ist kein Grund aufzuhören – fang dich und sing weiter.',
+      confusion:
+        'Wenn es nicht klappt, liegt es meist am Rhythmus, nicht an den Tönen. Lies schwierige Takte zuerst nur rhythmisch.',
+    },
+  },
 ];
 
 export const singingCourse: CourseDef = {
   id: 'singing',
   title: 'Singen',
   description:
-    'Mit Mikrofon: Töne nachsingen, Intervalle und Stufen treffen, vom Blatt singen – in deinem Stimmumfang, bis zum Prüfungsniveau.',
+    'Mit Mikrofon: Töne nachsingen, Intervalle, Akkordtöne und Stufen treffen, vom Blatt singen – in deinem Stimmumfang, bis über das Prüfungsniveau hinaus.',
   core: true,
   jump: { questions: 8 },
   units: UNITS,

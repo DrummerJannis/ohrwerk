@@ -215,6 +215,8 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
         }
       });
     },
+    // Lange Vom-Blatt- und Diktat-Einheiten erzeugen hier über 800 achttaktige Melodien.
+    30_000,
   );
 });
 
@@ -514,7 +516,7 @@ describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
   const byEar = COURSES.find((c) => c.id === 'by-ear');
   const units = byEar?.units ?? [];
 
-  it('alle 14 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
+  it('alle 20 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
     expect(byEar?.core).toBe(true);
     expect(units.map((u) => `${String(u.section)} ${u.title} ${u.exercise}`)).toEqual([
       '1 Einen Ton nachspielen byEar.melody',
@@ -531,6 +533,12 @@ describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
       '4 Ganze Volkslieder byEar.melody',
       '5 ii–V–I mit Voicings byEar.chords',
       '5 Lead Sheet nach Gehör byEar.melody',
+      '6 Melodien in allen Tonarten byEar.melody',
+      '6 Pop-Bass byEar.bass',
+      '6 Ganze Lieder begleiten byEar.chords',
+      '6 Beide Hände: lange Lieder byEar.melody',
+      '6 Transponieren in jede Tonart byEar.melody',
+      '6 Meisterrunde byEar.melody',
     ]);
     expect(units[1]?.requires).toEqual([{ course: 'degrees', unit: 'dreiklangstoene' }]);
     expect(units[2]?.params).toEqual({ keys: 3 });
@@ -582,7 +590,7 @@ describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
 });
 
 describe('Kurs aus Phase 7', () => {
-  it('Rhythmus: alle 26 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
+  it('Rhythmus: alle 33 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
     const rhythm = COURSES.find((c) => c.id === 'rhythm');
     expect(rhythm?.units.map((u) => `${String(u.section)} ${u.title}`)).toEqual([
       '1 Den Puls finden',
@@ -611,6 +619,13 @@ describe('Kurs aus Phase 7', () => {
       '5 Quintolen und Septolen',
       '5 5:4, 5:3, 7:4',
       '5 Rhythmusdiktat: 4 Takte',
+      '6 Diktat in 9/8 und 12/8',
+      '6 Diktat in ungeraden Takten',
+      '6 Alle Taktarten ohne Betonung',
+      '6 Tempo ganz genau',
+      '6 Tempo-Gedächtnis fein',
+      '6 Alle Polyrhythmen tappen',
+      '6 Meisterrunde',
     ]);
     const exercises = new Set(rhythm?.units.map((u) => u.exercise));
     expect([...exercises].sort()).toEqual([
@@ -627,7 +642,7 @@ describe('Kurs aus Phase 7', () => {
 });
 
 describe('Kurs aus Phase 8', () => {
-  it('Melodiediktat: alle 16 Einheiten aus KURSE.md 3.11 mit ihren Voraussetzungen', () => {
+  it('Melodiediktat: alle 21 Einheiten aus KURSE.md 3.11 mit ihren Voraussetzungen', () => {
     const melody = COURSES.find((c) => c.id === 'melody');
     expect(melody?.units.map((u) => `${String(u.section)} ${u.title}`)).toEqual([
       '2 Drei Töne',
@@ -646,6 +661,11 @@ describe('Kurs aus Phase 8', () => {
       '5 Modulierende Melodien',
       '5 Zweistimmig',
       '5 Acht Takte',
+      '6 Alle Tonarten',
+      '6 Moll mit Chromatik',
+      '6 Lange Basslinien',
+      '6 Zweistimmig: vier Takte',
+      '6 Meisterrunde',
     ]);
     const requires = Object.fromEntries(
       (melody?.units ?? []).map((u) => [u.slug, (u.requires ?? []).map((r) => r.unit)]),
@@ -667,10 +687,12 @@ describe('Kurs aus Phase 9: Singen', () => {
   const course = COURSES.find((c) => c.id === 'singing');
   const units = course?.units ?? [];
 
-  it('15 Einheiten aus KURSE.md 3.12, ein Kernkurs ohne Tempo-Lektionen', () => {
+  it('22 Einheiten aus KURSE.md 3.12, ein Kernkurs ohne Tempo-Lektionen', () => {
     expect(course?.core).toBe(true);
-    expect(units).toHaveLength(15);
-    expect(units.map((u) => u.section)).toEqual([1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5]);
+    expect(units).toHaveLength(22);
+    expect(units.map((u) => u.section)).toEqual([
+      1, 1, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6, 6,
+    ]);
     expect(units.map((u) => u.exercise)).toEqual([
       'sing.match',
       'sing.match',
@@ -683,6 +705,13 @@ describe('Kurs aus Phase 9: Singen', () => {
       'sing.scaleTriad',
       'sing.sightReading',
       'sing.sightReading',
+      'sing.sightReading',
+      'sing.lowerVoice',
+      'sing.sightReading',
+      'sing.sightReading',
+      'sing.interval',
+      'chord.singTones',
+      'sing.scaleTriad',
       'sing.sightReading',
       'sing.lowerVoice',
       'sing.sightReading',
@@ -706,7 +735,7 @@ describe('Kurs aus Phase 9: Singen', () => {
 
   it('jede Gesangsübung kommt im Kurs vor, alle Intervalle und Vom-Blatt-Stufen auch', () => {
     const items = new Set(units.flatMap((u) => u.newItems));
-    for (const id of ['sing.interval', 'sing.sightReading', 'sing.lowerVoice']) {
+    for (const id of ['sing.interval', 'sing.sightReading', 'sing.lowerVoice', 'chord.singTones']) {
       for (const item of exerciseLogic(id).allItems()) expect(items.has(item), item).toBe(true);
     }
   });
