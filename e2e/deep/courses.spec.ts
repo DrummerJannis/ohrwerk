@@ -14,7 +14,7 @@ import { midiOf, skipHearing, submitCurrent, unlockAudio, writeDictation } from 
  *
  * Umgebungsvariablen:
  * - DEEP_COURSE: nur diese Kurse (Komma-Liste, z. B. 'rhythm,melody')
- * - DEEP_UNIT: nur diese Einheit
+ * - DEEP_UNIT: nur diese Einheiten (Komma-Liste von Kennungen, z. B. 'meisterrunde,blitz-alle')
  * - DEEP_LESSONS: 'first', 'last', 'all' oder 'ends' (Standard)
  * - DEEP_SHARDS: Kurse in so viele Teile aufteilen (Standard 1)
  * - DEEP_WAIT: Pause vor jeder Antwort in ms (Standard 600, wie ein Mensch)
@@ -343,6 +343,7 @@ function pickLessons(all: string[]): string[] {
 }
 
 const ONLY = env.DEEP_COURSE ? env.DEEP_COURSE.split(',').map((c) => c.trim()) : null;
+const UNITS = env.DEEP_UNIT ? env.DEEP_UNIT.split(',').map((u) => u.trim()) : null;
 const jobs = COURSES.filter((c) => !ONLY || ONLY.includes(c)).flatMap((courseId) =>
   Array.from({ length: SHARDS }, (_, shard) => ({ courseId, shard })),
 );
@@ -375,7 +376,7 @@ for (const { courseId, shard } of jobs) {
     await expect(page.getByText('Kurs abgeschlossen').first()).toBeVisible();
 
     const mine = slugs.filter(
-      (slug, i) => (!env.DEEP_UNIT || slug === env.DEEP_UNIT) && i % SHARDS === shard,
+      (slug, i) => (!UNITS || UNITS.includes(slug)) && i % SHARDS === shard,
     );
     for (const slug of mine) {
       await page.goto(`./#/lernen/${courseId}/${slug}`);

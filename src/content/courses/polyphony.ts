@@ -3,8 +3,13 @@ import { middleItem } from '@/exercises/poly/middle-voice';
 import { motionItem, motionSequenceItem } from '@/exercises/poly/motion';
 import { partItem } from '@/exercises/poly/which-voice';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { ALL_TIMBRES, FINAL_PASS, MASTER_PASS } from './mastery';
 
 const motions = [motionItem('parallel'), motionItem('contrary'), motionItem('oblique')];
+const counts = [countItem(2), countItem(3), countItem(4), countItem(5), countItem(6)];
+const parts = [partItem('s'), partItem('a'), partItem('t'), partItem('b')];
+const middles = [middleItem('up'), middleItem('same'), middleItem('down')];
+const TIMBRES = { voices: ALL_TIMBRES } as const;
 
 /**
  * Zusatzkurs „Mehrstimmiges Hören“ (KURSE.md, 3.13): Töne in einem Klang zählen, Stimmen
@@ -177,13 +182,126 @@ const UNITS: UnitDef[] = [
         'Nach einer Gegenbewegung kommt oft eine Parallelbewegung. Rate nicht nach Muster, sondern hör jeden Schritt einzeln.',
     },
   },
+
+  // ── Abschnitt 6: Meisterschaft ─────────────────────────────────────────────
+  {
+    slug: 'zweistimmig-lang',
+    title: 'Lange zweistimmige Sätze',
+    summary: 'Sieben Zusammenklänge: sechs Bewegungen der Reihe nach benennen.',
+    section: 6,
+    exercise: 'poly.motion',
+    kind: 'standard',
+    newItems: [motionSequenceItem(6)],
+    related: [motionSequenceItem(4)],
+    passAt: MASTER_PASS,
+    milestoneReplays: 3,
+    booklet: {
+      intro: [
+        'Der Satz wird länger: sieben Zusammenklänge, also sechs Bewegungen hintereinander. Das ist so lang wie eine kurze Phrase in einem Choral oder einer Invention.',
+        'Jetzt reicht es nicht mehr, sich jede Bewegung einzeln zu merken. Du hörst den Satz als Ganzes: Wo laufen die Stimmen zusammen, wo auseinander, wo bleibt eine stehen?',
+      ],
+      examples: [{ item: motionSequenceItem(6), note: 'sechs Bewegungen' }],
+      tip: 'Teile den Satz in zwei Hälften. Beim ersten Hören die ersten drei Bewegungen, beim zweiten den Rest. Die Wiederholungen sind dafür da.',
+      confusion:
+        'Nach einer Gegenbewegung nach außen kommt oft eine nach innen zurück. Lass dich davon nicht verleiten, sondern hör jede Bewegung neu.',
+    },
+  },
+  {
+    slug: 'zaehlen-klangfarben',
+    title: 'Töne zählen in allen Klangfarben',
+    summary: 'Zwei bis sechs Töne zählen – auf Klavier, E-Piano, Orgel, Sinus und Pad.',
+    section: 6,
+    exercise: 'poly.count',
+    kind: 'review',
+    newItems: [],
+    pool: counts,
+    fixed: TIMBRES,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Jetzt klingen die Töne nicht mehr nur auf dem Klavier. Orgel und Pad halten den Klang gleichmäßig, der Sinus hat gar keine Obertöne. So verschmelzen die Töne noch stärker.',
+        'Wer auch hier sicher zählt, hört Akkorde in jeder Musik auseinander: im Synthesizer-Teppich genauso wie im Orgelchoral.',
+      ],
+      examples: [{ item: countItem(4) }, { item: countItem(5) }],
+      tip: 'Bei Sinustönen hilft ein Trick: Hör auf die leichten Schwebungen zwischen nahen Tönen. Jede Reibung verrät einen weiteren Ton.',
+      confusion:
+        'Bei der Orgel klingt der tiefste Ton oft wie zwei, weil er so voll ist. Zähl nur, was wirklich eine eigene Höhe hat.',
+    },
+  },
+  {
+    slug: 'satz-klangfarben',
+    title: 'Vier Stimmen in allen Klangfarben',
+    summary: 'Sopran, Alt, Tenor oder Bass – mit wechselnden Klangfarben.',
+    section: 6,
+    exercise: 'poly.whichVoice',
+    kind: 'review',
+    newItems: [],
+    pool: parts,
+    fixed: TIMBRES,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Der vierstimmige Satz klingt jetzt auf allen Klangfarben. Auf der Orgel hörst du ihn wie in der Kirche, auf dem Pad wie einen Chor aus dem Synthesizer.',
+        'Alt und Tenor sind wieder dabei, und keine Klangfarbe hilft dir mit einem Anschlag. Du verlässt dich ganz auf die Tonhöhe.',
+      ],
+      examples: [{ item: partItem('a') }, { item: partItem('t') }],
+      tip: 'Sing nach dem Hören die Stimme nach, die du für die bewegte hältst. Wenn es passt, spürst du den Schritt in der eigenen Stimme.',
+      confusion:
+        'Beim Sinus fehlt das Klangbild der Stimmen fast ganz. Tenor und Alt liegen dann dicht zusammen: Achte darauf, ob der Schritt eher in der Mitte oder unten passiert.',
+    },
+  },
+  {
+    slug: 'mittelstimme-klangfarben',
+    title: 'Die Mittelstimme in allen Klangfarben',
+    summary: 'Die mittlere Stimme verfolgen, auch auf Orgel, Sinus und Pad.',
+    section: 6,
+    exercise: 'poly.middleVoice',
+    kind: 'review',
+    newItems: [],
+    pool: middles,
+    fixed: TIMBRES,
+    passAt: MASTER_PASS,
+    booklet: {
+      intro: [
+        'Die schwerste Hörübung des Kurses, jetzt mit allen Klangfarben: Die Außenstimmen bewegen sich, du verfolgst nur die Mitte.',
+        'Gerade auf Orgel und Pad verschwimmt die Mitte leicht. Wer sie hier hört, hört sie überall.',
+      ],
+      examples: [{ item: middleItem('up') }, { item: middleItem('same') }],
+      tip: 'Halte den mittleren Ton innerlich fest, während der zweite Klang kommt. Ist er noch da, ist er liegen geblieben.',
+      confusion:
+        'Weiche Klangfarben lassen kleine Schritte fast verschwinden. Ein Halbtonschritt in der Mitte klingt auf dem Pad wie eine leichte Farbänderung – es ist trotzdem eine Bewegung.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Zweistimmige Sätze in allen Längen und Klangfarben, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'poly.motion',
+    kind: 'review',
+    newItems: [],
+    pool: [motionSequenceItem(3), motionSequenceItem(4), motionSequenceItem(6)],
+    fixed: TIMBRES,
+    passAt: FINAL_PASS,
+    milestoneReplays: 3,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: zweistimmige Sätze mit drei bis sechs Bewegungen, auf allen Klangfarben. Bestanden ist sie erst bei 95 %.',
+        'Wer das kann, verfolgt zwei Stimmen über eine ganze Phrase. Genau das brauchst du für zweistimmige Diktate und um Bach-Inventionen zu hören.',
+      ],
+      examples: [{ item: motionSequenceItem(6) }],
+      tip: 'Ruhig bleiben und die Wiederholungen nutzen: erst die Oberstimme, dann die Unterstimme, dann beide zusammen.',
+      confusion:
+        'Seitwärts ist die häufigste Falle: Eine Stimme bleibt liegen, während die andere springt. Prüf bei jeder Bewegung, ob beide sich wirklich bewegt haben.',
+    },
+  },
 ];
 
 export const polyphonyCourse: CourseDef = {
   id: 'polyphony',
   title: 'Mehrstimmiges Hören',
   description:
-    'Zusatzkurs: Töne in einem Klang zählen, Stimmbewegungen erkennen und einzelne Stimmen aus dem Satz heraushören.',
+    'Zusatzkurs: Töne in einem Klang zählen, Stimmbewegungen erkennen und einzelne Stimmen aus dem Satz heraushören – bis zu langen Sätzen in allen Klangfarben.',
   core: false,
   units: UNITS,
 };

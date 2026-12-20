@@ -220,6 +220,25 @@ describe.each(COURSES.map((c) => [c.id, c] as const))('Kurs %s', (_, course) => 
   );
 });
 
+describe('Abschnitt 6: Meisterschaft (D-128)', () => {
+  it.each(COURSES.filter((c) => c.id !== EXAM_PREP_ID).map((c) => [c.id, c] as const))(
+    '%s endet mit einer Meisterrunde ab 95 Prozent, davor strengere Grenzen',
+    (_id, course) => {
+      const mastery = course.units.filter((u) => u.section === 6);
+      expect(mastery.length).toBeGreaterThanOrEqual(3);
+      // Abschnitt 6 steht am Ende, die Meisterrunde zuletzt.
+      expect(course.units.slice(-mastery.length)).toEqual(mastery);
+      const last = mastery.at(-1);
+      expect(last?.slug).toMatch(/^meister(runde|pruefung)$/);
+      expect(last?.passAt?.milestone).toBe(0.95);
+      for (const unit of mastery) {
+        expect(unit.passAt?.milestone ?? 0, unit.slug).toBeGreaterThanOrEqual(0.9);
+        expect(unit.passAt?.lesson ?? 0, unit.slug).toBeGreaterThanOrEqual(0.85);
+      }
+    },
+  );
+});
+
 describe('Kurse aus Phase 4', () => {
   it('Tonhöhe, Absolutes Gehör und Musiklehre (alle 22 Einheiten, Phase 4, 7 und 8)', () => {
     const titles = (id: string) => COURSES.find((c) => c.id === id)?.units.map((u) => u.title);
@@ -248,14 +267,27 @@ describe('Kurse aus Phase 4', () => {
       'Modi und Skalen',
       'Jazz-Symbole und Optionstöne',
       'Erweiterte Funktionstheorie',
+      'Alle Tonarten',
+      'Jedes Intervall bauen',
+      'Optionsakkorde lesen und bauen',
+      'Stufen und Funktionen in Moll',
+      'Notenwerte und Takt im Tempo',
+      'Meisterrunde',
     ]);
     const theory = COURSES.find((c) => c.id === 'theory')?.units ?? [];
     // Abschnitte wie in KURSE.md 3.4.
     expect(theory.map((u) => u.section)).toEqual([
-      1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5,
+      1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 6, 6, 6, 6, 6, 6,
     ]);
+    // Abschnitt 6: Jede Wissensfrage kommt irgendwo im Kurs vor.
+    const taught = new Set(
+      theory.flatMap((_unit, i) => buildLessons(theory, i, exerciseLogic).flatMap((l) => l.items)),
+    );
+    for (const id of new Set(theory.map((u) => u.exercise))) {
+      for (const item of exerciseLogic(id).allItems()) expect(taught.has(item), item).toBe(true);
+    }
     // Phase 8: fünf Wissensübungen mit Notenbild.
-    expect(new Set(theory.slice(9).map((u) => u.exercise))).toEqual(
+    expect(new Set(theory.slice(9, 22).map((u) => u.exercise))).toEqual(
       new Set(['theory.interval', 'theory.key', 'theory.chord', 'theory.function', 'theory.scale']),
     );
     expect(COURSES.find((c) => c.id === 'absolute')?.core).toBe(false);
@@ -745,7 +777,7 @@ describe('Kurs aus Phase 11: Mehrstimmiges Hören', () => {
   const course = COURSES.find((c) => c.id === 'polyphony');
   const units = course?.units ?? [];
 
-  it('7 Einheiten aus KURSE.md 3.13, ein Zusatzkurs', () => {
+  it('12 Einheiten aus KURSE.md 3.13, ein Zusatzkurs', () => {
     expect(course?.core).toBe(false);
     expect(units.map((u) => [u.title, u.section, u.exercise])).toEqual([
       ['Wie viele Töne? (2–3)', 3, 'poly.count'],
@@ -755,6 +787,11 @@ describe('Kurs aus Phase 11: Mehrstimmiges Hören', () => {
       ['Die Mittelstimme', 4, 'poly.middleVoice'],
       ['Außenstimmen im Satz', 5, 'poly.whichVoice'],
       ['Zweistimmige Sätze', 5, 'poly.motion'],
+      ['Lange zweistimmige Sätze', 6, 'poly.motion'],
+      ['Töne zählen in allen Klangfarben', 6, 'poly.count'],
+      ['Vier Stimmen in allen Klangfarben', 6, 'poly.whichVoice'],
+      ['Die Mittelstimme in allen Klangfarben', 6, 'poly.middleVoice'],
+      ['Meisterrunde', 6, 'poly.motion'],
     ]);
     const items = new Set(units.flatMap((u) => u.newItems));
     for (const id of ['poly.count', 'poly.motion', 'poly.whichVoice', 'poly.middleVoice']) {
@@ -797,7 +834,7 @@ describe('Kurs aus Phase 11: Tontechnisches Hören', () => {
     return config;
   };
 
-  it('10 Einheiten aus KURSE.md 3.14, ein Zusatzkurs', () => {
+  it('14 Einheiten aus KURSE.md 3.14, ein Zusatzkurs', () => {
     expect(course?.core).toBe(false);
     expect(units.map((u) => [u.title, u.section, u.exercise])).toEqual([
       ['Lauter oder leiser?', 2, 'eng.level'],
@@ -810,8 +847,12 @@ describe('Kurs aus Phase 11: Tontechnisches Hören', () => {
       ['Kompression', 4, 'eng.compression'],
       ['Terzbänder', 5, 'eng.eq'],
       ['Verzerrung und Mix', 5, 'eng.distortion'],
+      ['Terzbänder in Musik', 6, 'eng.eq'],
+      ['Terzband-Absenkungen', 6, 'eng.eq'],
+      ['Kleine EQ-Änderungen', 6, 'eng.eq'],
+      ['Meisterrunde', 6, 'eng.distortion'],
     ]);
-    // Alles wird gelernt, nur abgesenkte Terzbänder bleiben dem freien Üben vorbehalten (D-110).
+    // Alles wird gelernt, seit Abschnitt 6 auch die abgesenkten Terzbänder (D-128).
     const items = new Set(units.flatMap((u) => [...u.newItems, ...(u.pool ?? [])]));
     for (const id of [
       'eng.level',
@@ -821,10 +862,7 @@ describe('Kurs aus Phase 11: Tontechnisches Hören', () => {
       'eng.compression',
       'eng.distortion',
     ]) {
-      for (const item of exerciseLogic(id).allItems()) {
-        if (/^eq:third:\d+:down$/.test(item)) continue;
-        expect(items.has(item), item).toBe(true);
-      }
+      for (const item of exerciseLogic(id).allItems()) expect(items.has(item), item).toBe(true);
     }
   });
 

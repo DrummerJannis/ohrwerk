@@ -851,3 +851,82 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Fotos auf Handy (430 px) und Mac (1440 px) vor und nach dem Umbau.
 
 **Begründung:** Wer etwas sucht, soll es in höchstens zwei Schritten finden: über die Navigation und eine geordnete Übersicht, oder direkt über die Suche. Gruppen mit Überschrift und einem Satz Erklärung lassen sich schneller überfliegen als gleich große Kacheln. Der Rest des Designs (Farben, Schrift, Karten) bleibt, wie er ist.
+
+### D-128 · 20.12.2026 · Abschnitt 6 „Meisterschaft“: Kurse enden erst bei voller Sicherheit
+
+**Anlass:** Rückmeldung, dass man nach einem abgeschlossenen Kurs noch nicht so gut ist, wie man werden kann, zum Beispiel beim absoluten Gehör. Eine Bestandsaufnahme bestätigte das:
+
+- Die Kurse endeten in Abschnitt 5 mit 85 % im Meilenstein.
+- Viele Übungsstufen kamen in keinem Kurs vor, zum Beispiel abgesenkte Terzbänder, Moll-Tonarten mit mehr als vier Vorzeichen, Optionsakkorde bauen, Funktionen in Moll und lange Unterstimmen.
+- Klangfarben, Lagen und Tonarten waren oft auf Klavier, mittlere Lage und wenige Vorzeichen beschränkt.
+
+**Entscheidung:**
+
+- **Abschnitt 6 „Meisterschaft“** in allen Kursen außer der Prüfungsvorbereitung. Er kommt nach Abschnitt 5 und endet mit einer **Meisterrunde** (beim absoluten Gehör: Meisterprüfung).
+- **Strengere Grenzen** (`src/content/courses/mastery.ts`):
+  - Abschnitt 6: 85 % je Lektion und 90 % im Meilenstein;
+  - Meisterrunde: 95 %;
+  - Meisterrunden mischen alle Klangfarben (Klavier, E-Piano, Orgel, Sinus, Pad), wo die Übung Klangfarben kennt.
+- **Umfang:** 264 → 360 Einheiten. Neu je Kurs:
+  - Intervalle 28 → 34;
+  - Tonhöhe 10 → 20;
+  - Absolutes Gehör 12 → 26;
+  - Musiklehre 22 → 28;
+  - Akkorde 27 → 33;
+  - Tonleitern 19 → 24;
+  - Tonstufen 21 → 27;
+  - Harmonik 27 → 36;
+  - Nach Gehör 14 → 20;
+  - Rhythmus 26 → 33;
+  - Melodiediktat 16 → 21;
+  - Singen 15 → 22;
+  - Mehrstimmiges Hören 7 → 12;
+  - Tontechnisches Hören 10 → 14.
+  - Die Einheiten stehen in KURSE.md (Spalte Ph. = **M**).
+- **Neue Übungsstufen:**
+  - **Absolutes Gehör:** `pitch.absolute` hat neue Arten, nämlich kurze Töne, verstimmte Töne (15–35 Cent), der untere Ton eines Zweiklangs, der Grundton eines Akkords, die Tonart einer Kadenz und der letzte Ton einer Melodie. Neu ist auch `sing.absolute`: einen genannten Ton ohne Vorgabe singen, die Oktave ist egal. Ältere gespeicherte Fragen ohne Art gelten als einzelner Ton.
+  - **Intervalle:** Ketten mit 7 und 8 Tönen.
+  - **Tonhöhe:**
+    - gleich oder anders bis 10 und 5 Cent;
+    - Intonation gegen Referenz bis 10 Cent, über Drone bis 3 Cent;
+    - Ton finden in zwei weiteren Oktaven und frei: von einem beliebigen Bezugston höchstens eine Oktave entfernt.
+  - **Rhythmus:**
+    - neue Diktatstufen in 6/8, 9/8 und 12/8;
+    - ungerade Takte;
+    - eine Meisterstufe mit vier Takten in vielen Taktarten.
+  - **Melodiediktat:**
+    - alle Tonarten (bis sechs Vorzeichen);
+    - Moll mit Chromatik;
+    - lange Basslinien;
+    - zweistimmig über vier Takte;
+    - eine Meisterstufe.
+    - Lässt sich in einer Tonart keine chromatische Melodie bauen, würfelt der Generator Tonart, Takt und Form neu; der letzte Versuch geht ohne Chromatik. Vorher scheiterte die Meisterstufe in etwa 4 % der Fälle.
+  - **Singen:**
+    - Vom Blatt in allen Tonarten und auf Meisterniveau (acht Takte, Chromatik, Sprünge bis zur Oktave, 6/8);
+    - die Unterstimme über acht Takte;
+    - Akkordtöne aus vermindertem und übermäßigem Dreiklang, großem Sept-, Mollsept- und halbvermindertem Septakkord.
+    - Der Vom-Blatt-Generator fängt gescheiterte chromatische Versuche ab, statt abzubrechen.
+  - **Mehrstimmiges Hören:** zweistimmige Sätze mit sechs Bewegungen.
+- **Jede Übungsstufe kommt vor:**
+  - Musiklehre, Mehrstimmiges Hören und Tontechnisches Hören lehren jetzt alle Karten ihrer Übungen. Für die Tontechnik ersetzt das die Ausnahme aus D-110: Abgesenkte Terzbänder haben jetzt eine eigene Einheit.
+  - Ein Test prüft das.
+
+**Nebenbei gefundene Fehler:**
+
+- **Falscher oder fehlender Ton (Tonleitern):** Die Frage nannte die Tonleiter nicht. Bei Modi war deshalb unklar, welcher Ton falsch ist. Jetzt steht die gemeinte Tonleiter in der Frage.
+- **Ähnlichkeit zweistimmiger Sätze:** Mit sechs Bewegungen wäre sie negativ geworden; jetzt ist sie mindestens 0,1.
+- **Lernheft-Texte geprüft und korrigiert:**
+  - VI und iv in Moll;
+  - Tempo-Gedächtnis: 5 %, nicht 2 BPM;
+  - Kreuz oder Auflösungszeichen beim Leitton in Moll;
+  - kleine Sexte abwärts;
+  - Sprungweite in der Meisterstufe.
+
+**Prüfung:**
+
+- Kurstests mit den neuen Einheitenlisten.
+- Ein neuer Test für alle Kurse prüft: Abschnitt 6 steht am Ende, die Meisterrunde zuletzt, 95 % in der Meisterrunde, mindestens 85 % / 90 % davor.
+- Jede Einheit liefert 200 lösbare Fragen je Lektion. Das Zeitlimit dafür ist 30 s, weil achttaktige Melodien länger brauchen.
+- Proben über viele Zufallswerte: neue Diktat- und Vom-Blatt-Stufen scheitern nie und liegen immer im Stimmumfang.
+
+**Begründung:** Wer einen Kurs abschließt, soll das Thema wirklich können: in jeder Tonart, Lage und Klangfarbe, auch bei feinen Unterschieden und unter Zeitdruck. Alle bisherigen Einheiten bleiben erhalten; gespeicherter Fortschritt hängt an ihren Kennungen und bleibt gültig. Wer einen Kurs schon abgeschlossen hatte, macht mit den neuen Einheiten am Ende weiter. Eingeschobene Einheiten (beim absoluten Gehör „Weiße Tasten in drei Oktaven“) sind als „neu“ markiert.

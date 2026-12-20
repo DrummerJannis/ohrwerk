@@ -2,6 +2,7 @@ import { BLACK_PCS, keysItem, WHITE_PCS } from '@/exercises/theory/keys';
 import { theoryRhythmItem } from '@/exercises/theory/rhythm';
 import { naturalsIn, staffItem } from '@/exercises/theory/staff';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
+import { THEORY_MASTERY_UNITS } from './theory-mastery';
 import { THEORY_NOTATION_UNITS } from './theory-notation';
 
 /**
@@ -551,13 +552,14 @@ const UNITS: UnitDef[] = [
   BASS_UNIT,
   OCTAVES_UNIT,
   ...THEORY_NOTATION_UNITS,
+  ...THEORY_MASTERY_UNITS,
 ];
 
 export const theoryCourse: CourseDef = {
   id: 'theory',
   title: 'Musiklehre',
   description:
-    'Das Wissen hinter dem Hören: Tasten, Notenwerte, Takt, Noten lesen, Intervalle, Tonarten, Akkorde und Funktionen bis zur Jazz-Harmonik. Jede Frage hat ein Hörbeispiel.',
+    'Das Wissen hinter dem Hören: Tasten, Notenwerte, Takt, Noten lesen, Intervalle, alle 30 Tonarten, Akkorde und Funktionen bis zur Jazz-Harmonik. Jede Frage hat ein Hörbeispiel.',
   core: true,
   units: UNITS,
 };

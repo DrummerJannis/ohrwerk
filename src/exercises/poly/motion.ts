@@ -9,7 +9,7 @@ export const MOTIONS = ['parallel', 'contrary', 'oblique'] as const;
 export type Motion = (typeof MOTIONS)[number];
 
 /** Längen zweistimmiger Sätze (Anzahl Bewegungen). */
-export const MOTION_LENGTHS = [2, 3, 4] as const;
+export const MOTION_LENGTHS = [2, 3, 4, 6] as const;
 export type MotionLength = (typeof MOTION_LENGTHS)[number];
 
 /** Karte „eine Bewegung“, z. B. `motion:contrary`. */
@@ -142,8 +142,17 @@ const EXAMPLE_SEQUENCE: Dyad[] = [
   [0, 5],
   [0, 4],
   [1, 3],
+  [2, 4],
+  [0, 4],
 ];
-const EXAMPLE_MOTIONS: Motion[] = ['contrary', 'parallel', 'oblique', 'contrary'];
+const EXAMPLE_MOTIONS: Motion[] = [
+  'contrary',
+  'parallel',
+  'oblique',
+  'contrary',
+  'parallel',
+  'oblique',
+];
 
 function toQuestion(
   item: ItemKey,
@@ -262,7 +271,7 @@ export const polyMotion: ExerciseLogic<MotionQuestion, ItemKey | ItemKey[]> = {
     if (x && y) return 0.4;
     const m = parseMotionSequenceItem(a);
     const n = parseMotionSequenceItem(b);
-    if (m !== null && n !== null) return 1 - Math.abs(m - n) / 3;
+    if (m !== null && n !== null) return Math.max(0.1, 1 - Math.abs(m - n) / 4);
     return (x || m !== null) && (y || n !== null) ? 0.2 : 0;
   },
 

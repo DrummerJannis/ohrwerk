@@ -6,10 +6,12 @@ import { panItem } from '@/exercises/eng/pan';
 import { reverbItem } from '@/exercises/eng/reverb';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
 import { OCTAVE_BANDS, THIRD_BANDS } from '@/audio/effects';
+import { FINAL_PASS, MASTER_PASS } from './mastery';
 
 const octUp = (hz: number) => eqItem('oct', hz, 'up');
 const octDown = (hz: number) => eqItem('oct', hz, 'down');
 const thirdUp = (hz: number) => eqItem('third', hz, 'up');
+const thirdDown = (hz: number) => eqItem('third', hz, 'down');
 
 /** Erst drei weit auseinanderliegende Anker, dann die Bänder dazwischen, zuletzt die Ränder. */
 const OCTAVE_GROUPS: readonly (readonly number[])[] = [
@@ -303,13 +305,116 @@ const UNITS: UnitDef[] = [
         'Kompression und Verzerrung machen beide dichter. Verzerrung fügt aber neue, raue Obertöne hinzu, Kompression nur ein gleichmäßigeres Laut und Leise.',
     },
   },
+
+  // ── Abschnitt 6: Meisterschaft ─────────────────────────────────────────────
+  {
+    slug: 'terzbaender-musik',
+    title: 'Terzbänder in Musik',
+    summary: 'Angehobene Terzbänder in einer laufenden Mischung finden.',
+    section: 6,
+    exercise: 'eng.eq',
+    kind: 'review',
+    newItems: [],
+    pool: THIRD_BANDS.map(thirdUp),
+    params: { source: 'loop' },
+    passAt: MASTER_PASS,
+    milestoneReplays: 2,
+    booklet: {
+      intro: [
+        'Die Terzbänder kennst du vom Rauschen. Jetzt sind sie in Musik versteckt: Schlagzeug, Bass und Akkorde, eines der 25 Bänder auf B angehoben.',
+        'In Musik ist nicht jedes Band gleich gut zu hören. Ein Band, in dem gerade kein Instrument spielt, verändert wenig. Hör dorthin, wo Energie ist.',
+      ],
+      examples: [{ item: thirdUp(250) }, { item: thirdUp(3150) }],
+      tip: 'Ordne zuerst grob zu: Bassdrum und Bass (bis 160 Hz), Wärme und Mulm (200–500 Hz), Präsenz (2–5 kHz), Glanz (ab 6,3 kHz). Dann entscheide zwischen den Nachbarn.',
+      confusion:
+        'Ein angehobenes Band um 2,5 kHz klingt in Musik schnell „näher“, nicht heller. Diese Präsenz-Wirkung ist typisch für die hohen Mitten.',
+    },
+  },
+  {
+    slug: 'terz-absenkungen',
+    title: 'Terzband-Absenkungen',
+    summary: 'Ein abgesenktes Terzband finden – die feinste EQ-Aufgabe.',
+    section: 6,
+    exercise: 'eng.eq',
+    kind: 'standard',
+    newItems: THIRD_BANDS.map(thirdDown),
+    introGroups: THIRD_GROUPS.map((group) => group.map(thirdDown)),
+    related: [],
+    params: { source: 'mixed' },
+    passAt: MASTER_PASS,
+    milestoneReplays: 2,
+    booklet: {
+      intro: [
+        'Jetzt fehlt etwas: Auf B ist ein Terzband abgesenkt. Absenkungen hört man schwerer als Anhebungen, schmale Bänder schwerer als breite. Das hier ist die schwerste EQ-Aufgabe des Kurses.',
+        'Genau das braucht man beim Mischen: Problemfrequenzen finden, die man herausnehmen will. Du lernst die Bänder wieder bereichsweise kennen, auf Rauschen und auf Musik.',
+      ],
+      examples: [{ item: thirdDown(400) }, { item: thirdDown(4000) }],
+      tip: 'Hör nicht, was dazukommt, sondern was fehlt: Wo wird der Klang hohl, dünn oder matt? Die Lücke liegt in diesem Bereich.',
+      confusion:
+        'Eine Absenkung um 400 Hz klingt oft „besser“, klarer. Das ist kein Fehler: Viele Mischungen haben dort zu viel. Die Frage ist nur, welches Band es war.',
+    },
+  },
+  {
+    slug: 'eq-kleiner-hub',
+    title: 'Kleine EQ-Änderungen',
+    summary: 'Oktavbänder mit nur 6 dB Hub in Musik finden, angehoben und abgesenkt.',
+    section: 6,
+    exercise: 'eng.eq',
+    kind: 'review',
+    newItems: [],
+    pool: [...OCTAVE_BANDS.map(octUp), ...OCTAVE_BANDS.map(octDown)],
+    params: { source: 'loop', gainDb: 6 },
+    passAt: MASTER_PASS,
+    milestoneReplays: 2,
+    booklet: {
+      intro: [
+        'Bisher waren die EQ-Änderungen kräftig, 10 bis 15 dB. In echten Mischungen sind es oft nur ein paar dB. Hier sind es 6 dB, angehoben oder abgesenkt, in Musik.',
+        'Kleine Änderungen hört man vor allem im direkten Vergleich. Schalte oft zwischen A und B hin und her.',
+      ],
+      examples: [{ item: octUp(1000) }, { item: octDown(125) }],
+      tip: 'Hör nicht auf die Lautstärke, sondern auf die Farbe: wärmer, dünner, heller, dumpfer? Jede Oktave hat ihr eigenes Wort.',
+      confusion:
+        '6 dB in den Höhen fallen mehr auf als 6 dB im Bass. Lass dich davon nicht täuschen: Auch der Bass hat sich verändert, nur leiser für das Ohr.',
+    },
+  },
+  {
+    slug: 'meisterrunde',
+    title: 'Meisterrunde',
+    summary: 'Jeden Effekt am Klang erkennen, in Musik, bestanden ab 95 %.',
+    section: 6,
+    exercise: 'eng.distortion',
+    kind: 'review',
+    newItems: [],
+    pool: [
+      fxItem('level'),
+      fxItem('pan'),
+      fxItem('eq'),
+      fxItem('reverb'),
+      fxItem('compression'),
+      fxItem('distortion'),
+      distItem('light'),
+      distItem('medium'),
+    ],
+    passAt: FINAL_PASS,
+    milestoneReplays: 2,
+    booklet: {
+      intro: [
+        'Die letzte Einheit des Kurses: B hat einen Effekt – Pegel, Panorama, EQ, Hall, Kompression oder Verzerrung. Dazu kommt leichte Verzerrung, die man kaum hört. Bestanden ist sie erst bei 95 %.',
+        'Wer das sicher erkennt, hört in jeder Mischung, was gemacht wurde. Hör dir danach eigene Lieblingssongs genau so an.',
+      ],
+      examples: [{ item: fxItem('compression') }, { item: distItem('light') }],
+      tip: 'Geh die Liste immer in derselben Reihenfolge durch: Lautstärke, Ort, Farbe, Raum, Dynamik, Rauheit. Die erste Antwort, die passt, ist meist richtig.',
+      confusion:
+        'Leichte Kompression und ein kleiner Pegelunterschied klingen ähnlich. Kompression verändert aber nur die lauten Stellen, Pegel alles gleichmäßig.',
+    },
+  },
 ];
 
 export const engineeringCourse: CourseDef = {
   id: 'engineering',
   title: 'Tontechnisches Hören',
   description:
-    'Pegel, Panorama, EQ, Hall, Kompression und Verzerrung im A/B-Vergleich hören: für alle, die aufnehmen oder mischen.',
+    'Pegel, Panorama, EQ bis zum einzelnen Terzband, Hall, Kompression und Verzerrung im A/B-Vergleich hören: für alle, die aufnehmen oder mischen.',
   core: false,
   units: UNITS,
 };

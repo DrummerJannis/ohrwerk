@@ -38,7 +38,7 @@ Danach kommen standardmäßig fünf Lektionen und ein Meilenstein:
 
 ### 1.2 Bestehen, Wiederholen, Gold
 
-- Eine Lektion ist bestanden ab **80 % richtig**, der Meilenstein ab **85 %**. Sonst wiederholst du sie einfach. Es gibt keine Leben oder Herzen: Fehler kosten nichts (D-029).
+- Eine Lektion ist bestanden ab **80 % richtig**, der Meilenstein ab **85 %**. In Abschnitt 6 „Meisterschaft“ gelten strengere Grenzen: **85 %** je Lektion, **90 %** im Meilenstein, in der Meisterrunde am Kursende **95 %** (D-128). Sonst wiederholst du sie einfach. Es gibt keine Leben oder Herzen: Fehler kosten nichts (D-029).
 - Falsch beantwortete Fragen kommen in derselben Lektion ein paar Fragen später noch einmal (neuer Grundton, gleiche Aufgabe).
 - Nach dem Meilenstein ist die Einheit **abgeschlossen**, und die nächste wird frei.
 - **Gold** bekommt eine Einheit erst, wenn das Gelernte auch nach Tagen noch sitzt: Das Tagestraining fragt sie verteilt wieder ab, und erst wenn alle Elemente stabil sind (mindestens 7 Tage behalten, 90 % richtig, schnell genug), wird sie golden. Das ist das „langsam, aber sicher“ (D-030).
@@ -62,7 +62,7 @@ Danach kommen standardmäßig fünf Lektionen und ein Meilenstein:
 - **Wochenrückblick und Meilensteine** (z. B. „Alle Intervalle aufwärts sicher“).
 - Keine Ranglisten (bräuchten einen Server) und keine Punkte (D-029).
 
-### 1.5 Die fünf Abschnitte
+### 1.5 Die sechs Abschnitte
 
 | Abschnitt | Name | grob | Niveau |
 |---|---|---|---|
@@ -71,6 +71,7 @@ Danach kommen standardmäßig fünf Lektionen und ein Meilenstein:
 | 3 | Fortgeschritten | Monat 3–6 | Septakkorde, Moll, Pop-Harmonik, Synkopen, erste Diktate |
 | 4 | Vertiefung | Monat 6–12 | Chromatik, Voicings, Zwischendominanten, ungerade Takte, 4-taktige Diktate |
 | 5 | Prüfungsreife | ab Monat 12 | Jazz-Harmonik, Modulation, 8-taktige und zweistimmige Diktate, Prüfungssimulation |
+| 6 | Meisterschaft | ab Monat 18 | alles in allen Tonarten, Lagen und Klangfarben, feinste Unterschiede, lange Diktate, Meisterrunde ab 95 % |
 
 Die Zeiten sind Richtwerte bei etwa 20 Minuten am Tag.
 
@@ -80,23 +81,23 @@ Die Zeiten sind Richtwerte bei etwa 20 Minuten am Tag.
 
 | # | Kurs | Art | Einheiten | ab Phase |
 |---|---|---|---|---|
-| 1 | Intervalle | Kern | 28 | 3 |
-| 2 | Tonhöhe | Kern | 10 | 4 |
-| 3 | Absolutes Gehör | Zusatz | 12 | 4 |
-| 4 | Musiklehre | Kern | 22 | 4 |
-| 5 | Akkorde | Kern | 27 | 5 |
-| 6 | Tonleitern und Modi | Kern | 19 | 5 |
-| 7 | Tonstufen | Kern | 21 | 6 |
-| 8 | Harmonik und Akkordfolgen | Kern | 27 | 6 |
-| 9 | Nach Gehör spielen | Kern | 14 | 6 |
-| 10 | Rhythmus | Kern | 26 | 7 |
-| 11 | Melodiediktat | Kern | 16 | 8 |
-| 12 | Singen | Kern | 15 | 9 |
-| 13 | Mehrstimmiges Hören | Zusatz | 7 | 11 |
-| 14 | Tontechnisches Hören | Zusatz | 10 | 11 |
+| 1 | Intervalle | Kern | 34 | 3 |
+| 2 | Tonhöhe | Kern | 20 | 4 |
+| 3 | Absolutes Gehör | Zusatz | 26 | 4 |
+| 4 | Musiklehre | Kern | 28 | 4 |
+| 5 | Akkorde | Kern | 33 | 5 |
+| 6 | Tonleitern und Modi | Kern | 24 | 5 |
+| 7 | Tonstufen | Kern | 27 | 6 |
+| 8 | Harmonik und Akkordfolgen | Kern | 36 | 6 |
+| 9 | Nach Gehör spielen | Kern | 20 | 6 |
+| 10 | Rhythmus | Kern | 33 | 7 |
+| 11 | Melodiediktat | Kern | 21 | 8 |
+| 12 | Singen | Kern | 22 | 9 |
+| 13 | Mehrstimmiges Hören | Zusatz | 12 | 11 |
+| 14 | Tontechnisches Hören | Zusatz | 14 | 11 |
 | 15 | Prüfungsvorbereitung | Kern | 10 | 12 |
 
-Spalten in den Kurstabellen: **A** = Abschnitt, **Übung** = Übungstyp aus dem Katalog (PLAN.md, Abschnitt 10), **Ph.** = Phase, in der die Einheit erscheint. Einheiten erscheinen erst, wenn ihre Übung gebaut ist (D-016). Erscheint später eine Einheit vor deiner aktuellen Position, ist sie als „neu“ markiert, und dein Fortschritt bleibt.
+Spalten in den Kurstabellen: **A** = Abschnitt, **Übung** = Übungstyp aus dem Katalog (PLAN.md, Abschnitt 10), **Ph.** = Phase, in der die Einheit erscheint (**M** = Abschnitt 6 „Meisterschaft“, D-128). Einheiten erscheinen erst, wenn ihre Übung gebaut ist (D-016). Erscheint später eine Einheit vor deiner aktuellen Position, ist sie als „neu“ markiert, und dein Fortschritt bleibt.
 
 ---
 
@@ -134,6 +135,12 @@ Spalten in den Kurstabellen: **A** = Abschnitt, **Übung** = Übungstyp aus dem 
 | 26 | 4 | Undezime bis Doppeloktave | alle zusammengesetzten Intervalle | `interval.identify` | 3 |
 | 27 | 4 | Blitzrunde | alle einfachen Intervalle mit knappem Zeitziel | `interval.identify` | 3 |
 | 28 | 5 | Prüfungsrunde | alles gemischt bis zur Doppeloktave, Prüfungsbedingungen | `interval.identify` | 3 |
+| 29 | 6 | Weite Intervalle abwärts | None bis Doppeloktave abwärts. | `interval.identify` | M |
+| 30 | 6 | Weite Intervalle zusammen | None bis Doppeloktave als Zusammenklang. | `interval.identify` | M |
+| 31 | 6 | Intervallketten: 7–8 Töne | Lange Folgen, so lang wie eine kurze Melodie. | `interval.chain` | M |
+| 32 | 6 | Alle Klangfarben und Lagen | Alle 75 Intervalle auf Klavier, E-Piano, Orgel, Sinus und Pad, tief und hoch. | `interval.identify` | M |
+| 33 | 6 | Blitzrunde: alle Intervalle | Einfache und weite Intervalle unter echtem Zeitdruck. | `interval.identify` | M |
+| 34 | 6 | Meisterrunde | Alle 75 Intervalle, alle Klangfarben und Lagen, bestanden ab 95 %. | `interval.identify` | M |
 
 ### 3.2 Tonhöhe
 
@@ -149,25 +156,49 @@ Spalten in den Kurstabellen: **A** = Abschnitt, **Übung** = Übungstyp aus dem 
 | 8 | 2 | Ton finden: alle Lagen | Bass, Mitte, Höhe | `pitch.findNote` | 4 |
 | 9 | 2 | Sauber oder verstimmt? | gegen einen Referenzton, 50 bis 15 Cent | `pitch.intonation` | 4 |
 | 10 | 3 | Intonation über Drone | über einem liegenden Grundton, 25 bis 5 Cent | `pitch.intonation` | 4 |
+| 11 | 4 | Gleich oder anders? 10 Cent | Höher, tiefer oder gleich bei nur noch einem Zehntel Halbton. | `pitch.compare` | M |
+| 12 | 4 | Intonation: 10 Cent | Zu tief, sauber oder zu hoch bei nur noch 10 Cent gegen einen Referenzton. | `pitch.intonation` | M |
+| 13 | 4 | Ton finden von jedem Ton aus | Der Bezugston ist irgendein Ton, gesucht ist ein Ton bis eine Oktave darüber oder darunter. | `pitch.findNote` | M |
+| 14 | 4 | Ton finden: ganz hoch | Töne in der dreigestrichenen Oktave finden. | `pitch.findNote` | M |
+| 15 | 5 | Melodiebögen überall | Alle Melodiebögen auf allen Klangfarben, tief und hoch. | `pitch.contour` | M |
+| 16 | 5 | Ton finden mit allen Klängen | Alle Lagen und freie Bezugstöne, auf allen Klangfarben. | `pitch.findNote` | M |
+| 17 | 5 | Intonation über Drone: 3 Cent | Die feinste Stufe: Schwebungen bei nur 3 Cent hören. | `pitch.intonation` | M |
+| 18 | 6 | Gleich oder anders? 5 Cent | Die Grenze des Hörbaren: höher, tiefer oder gleich bei 5 Cent. | `pitch.compare` | M |
+| 19 | 6 | Meisterrunde Intonation | Alle Intonations-Stufen gemischt, gegen Referenzton und über Drone. | `pitch.intonation` | M |
+| 20 | 6 | Meisterrunde | Feinste Tonhöhen-Unterschiede auf allen Klangfarben, bestanden ab 95 %. | `pitch.compare` | M |
 
 ### 3.3 Absolutes Gehör (Zusatzkurs)
 
 Tonklassen ohne Referenz erkennen. Neue Töne kommen erst dazu, wenn die bisherigen zu 90 % sitzen. Zwischen den Fragen löschen Störtöne das Gedächtnis.
 
-| Nr | A | Einheit | Tonklassen | Übung | Ph. |
+| Nr | A | Einheit | Was du lernst | Übung | Ph. |
 |---|---|---|---|---|---|
-| 1 | 2 | Zwei Töne | c, g | `pitch.absolute` | 4 |
-| 2 | 2 | Drei Töne | + e | `pitch.absolute` | 4 |
-| 3 | 3 | Vier Töne | + a | `pitch.absolute` | 4 |
-| 4 | 3 | Fünf Töne | + d | `pitch.absolute` | 4 |
-| 5 | 3 | Sechs Töne | + f | `pitch.absolute` | 4 |
-| 6 | 4 | Sieben Töne | + h (alle weißen Tasten) | `pitch.absolute` | 4 |
-| 7 | 4 | Acht Töne | + b | `pitch.absolute` | 4 |
-| 8 | 4 | Neun Töne | + fis | `pitch.absolute` | 4 |
-| 9 | 5 | Zehn Töne | + es | `pitch.absolute` | 4 |
-| 10 | 5 | Elf Töne | + cis | `pitch.absolute` | 4 |
-| 11 | 5 | Alle zwölf | + gis | `pitch.absolute` | 4 |
-| 12 | 5 | Andere Klangfarben und Lagen | alle zwölf auf allen Instrumenten und in allen Oktaven | `pitch.absolute` | 4 |
+| 1 | 2 | Zwei Töne | Neu: C und G. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 2 | 2 | Drei Töne | Neu: E. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 3 | 3 | Vier Töne | Neu: A. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 4 | 3 | Fünf Töne | Neu: D. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 5 | 3 | Sechs Töne | Neu: F. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 6 | 4 | Sieben Töne | Neu: H. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 7 | 4 | Weiße Tasten in drei Oktaven | C, D, E, F, G, A, H tief, mittel und hoch. | `pitch.absolute` | M |
+| 8 | 4 | Acht Töne | Neu: B. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 9 | 4 | Neun Töne | Neu: Fis. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 10 | 5 | Zehn Töne | Neu: Es. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 11 | 5 | Elf Töne | Neu: Cis. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 12 | 5 | Alle zwölf | Neu: Gis. Erkennen ohne Vergleichston. | `pitch.absolute` | 4 |
+| 13 | 5 | Andere Klangfarben und Lagen | Alle zwölf Töne auf allen Klangfarben und in allen Oktaven. | `pitch.absolute` | 4 |
+| 14 | 6 | Kurze Töne | Alle zwölf Töne, aber nur einen Augenblick lang. | `pitch.absolute` | M |
+| 15 | 6 | Blitzrunde | Alle zwölf Töne in allen Klangfarben und Lagen, mit knappem Zeitziel. | `pitch.absolute` | M |
+| 16 | 6 | Verstimmte Töne | Töne, die 15 bis 35 Cent daneben liegen, trotzdem richtig benennen. | `pitch.absolute` | M |
+| 17 | 6 | Der untere Ton: weiße Tasten | Zwei Töne gleichzeitig: den unteren benennen, zuerst auf den weißen Tasten. | `pitch.absolute` | M |
+| 18 | 6 | Der untere Ton: alle zwölf | Der untere Ton eines Zweiklangs auf allen zwölf Tasten. | `pitch.absolute` | M |
+| 19 | 6 | Akkorde benennen: weiße Tasten | Den Grundton eines Dur- oder Mollakkords benennen, zuerst auf den weißen Tasten. | `pitch.absolute` | M |
+| 20 | 6 | Akkorde benennen: alle zwölf | Dur- und Mollakkorde auf allen zwölf Grundtönen. | `pitch.absolute` | M |
+| 21 | 6 | Tonarten erkennen: weiße Tasten | Die Tonart einer Kadenz in Dur oder Moll benennen, zuerst die weißen Grundtöne. | `pitch.absolute` | M |
+| 22 | 6 | Tonarten erkennen: alle zwölf | Alle zwölf Tonarten, in Dur und in Moll. | `pitch.absolute` | M |
+| 23 | 6 | Der letzte Ton | In einer kurzen Tonfolge den letzten Ton benennen. | `pitch.absolute` | M |
+| 24 | 6 | Töne singen: weiße Tasten | Einen genannten Ton ohne Vorgabeton singen: C, D, E, F, G, A, H. | `sing.absolute` | M |
+| 25 | 6 | Töne singen: alle zwölf | Jeden der zwölf Töne auf Ansage singen. | `sing.absolute` | M |
+| 26 | 6 | Meisterprüfung | Alles gemischt: einzelne, kurze und verstimmte Töne, Zweiklänge, Akkorde, Tonarten, Melodien. | `pitch.absolute` | M |
 
 ### 3.4 Musiklehre
 
@@ -197,6 +228,12 @@ Das Wissen hinter dem Hören: Tasten, Noten, Tonarten, Akkorde. Jede Frage hat e
 | 20 | 4 | Modi und Skalen | Kirchentonarten, Pentatonik, Blues im Notenbild | `theory.scale` | | 8 |
 | 21 | 5 | Jazz-Symbole und Optionstöne | 9, 11, 13, b9, #9, #11, b13, alt | `theory.chord` | | 8 |
 | 22 | 5 | Erweiterte Funktionstheorie | DD, (D), sN, verkürzter Dominantseptakkord, Periode und Satz | `theory.function` | | 8 |
+| 23 | 6 | Alle Tonarten | Moll-Tonarten und Parallelen bis sieben Kreuze oder Bs. | `theory.key` | – | M |
+| 24 | 6 | Jedes Intervall bauen | Alle Intervalle von der übermäßigen Prime bis zur verminderten Oktave bauen. | `theory.interval` | – | M |
+| 25 | 6 | Optionsakkorde lesen und bauen | 9, 11, 13 und alterierte Akkorde im Notenbild erkennen und selbst bauen. | `theory.chord` | – | M |
+| 26 | 6 | Stufen und Funktionen in Moll | Alle Stufen in Moll und die 7. Stufe als verkürzte Dominante. | `theory.function` | – | M |
+| 27 | 6 | Notenwerte und Takt im Tempo | Alle Notenwerte, Pausen, Verhältnisse und Taktarten – schnell und sicher. | `theory.rhythm` | – | M |
+| 28 | 6 | Meisterrunde | Die ganze Akkordlehre: jeder Akkord, jedes Symbol, jede Umkehrung, bestanden ab 95 %. | `theory.chord` | – | M |
 
 ### 3.5 Akkorde
 
@@ -214,11 +251,11 @@ Das Wissen hinter dem Hören: Tasten, Noten, Tonarten, Akkorde. Jede Frage hat e
 | 10 | 3 | Bass und Oberstimme | welcher Akkordton liegt unten, welcher oben? | `chord.outerVoice` | | 5 |
 | 11 | 3 | Dur oder Dominantseptakkord? | der erste Vierklang | `chord.quality` | Intervalle 7 | 5 |
 | 12 | 3 | maj7 oder 7? | große gegen kleine Septime im Akkord | `chord.quality` | | 5 |
-| 13 | 3 | m7 oder m7b5? | Moll-Septakkord gegen halbvermindert | `chord.quality` | | 5 |
+| 13 | 3 | m7 oder m7♭5? | Moll-Septakkord gegen halbvermindert | `chord.quality` | | 5 |
 | 14 | 3 | Vermindert 7 | der vollverminderte Septakkord | `chord.quality` | | 5 |
 | 15 | 3 | Alle Septakkorde | maj7, 7, m7, m7b5, dim7 gemischt | `chord.quality` | | 5 |
 | 16 | 3 | Akkordtöne singen | Grundton, Terz, Quinte, Septime aus dem Akkord singen | `chord.singTones` | Singen 2 | 9 |
-| 17 | 4 | Sextakkorde | 6 und m6 | `chord.quality` | | 5 |
+| 17 | 4 | Akkorde mit Sexte | 6 und m6 | `chord.quality` | | 5 |
 | 18 | 4 | Seltene Vierklänge | mMaj7, 7sus4, maj7#5 | `chord.quality` | | 5 |
 | 19 | 4 | Vierklang-Umkehrungen | Grundstellung bis dritte Umkehrung | `chord.inversion` | | 5 |
 | 20 | 4 | Lagen: eng, weit, Drop-2 | gleicher Akkord, andere Verteilung | `chord.quality` | | 5 |
@@ -226,9 +263,15 @@ Das Wissen hinter dem Hören: Tasten, Noten, Tonarten, Akkorde. Jede Frage hat e
 | 22 | 4 | Neunerakkorde | add9, 9, maj9, m9 | `chord.quality` | | 5 |
 | 23 | 4 | Vierklänge nachspielen | Septakkorde auf der Klaviatur greifen | `chord.play` | | 5 |
 | 24 | 5 | 11 und 13 | m11, 11, 13 | `chord.quality` | | 5 |
-| 25 | 5 | 7b9 oder 7#9? | alterierte None | `chord.quality` | | 5 |
-| 26 | 5 | 7#11, 7b13, alt | weitere Alterationen | `chord.quality` | | 5 |
+| 25 | 5 | 7♭9 oder 7♯9? | alterierte None | `chord.quality` | | 5 |
+| 26 | 5 | 7♯11, 7♭13 und alt | weitere Alterationen | `chord.quality` | | 5 |
 | 27 | 5 | Alle Akkorde | alles gemischt, Prüfungsbedingungen | `chord.quality` | | 5 |
+| 28 | 6 | Umkehrungen in weiter Lage | Drei- und Vierklang-Umkehrungen, auch weit gegriffen und mit allen Septakkorden. | `chord.inversion` | – | M |
+| 29 | 6 | Alle Akkorde in allen Lagen | Alle 28 Akkordarten, eng, weit und Drop-2, auf allen Klangfarben. | `chord.quality` | – | M |
+| 30 | 6 | Jazz-Griffe | Sept- und Nonenakkorde als Shell, Rootless und Drop-2. | `chord.quality` | – | M |
+| 31 | 6 | Blitzrunde: Akkorde | Dreiklänge, Septakkorde und Spannungen unter Zeitdruck. | `chord.quality` | – | M |
+| 32 | 6 | Alle Akkorde nachspielen | Alle Drei- und Vierklänge hören und auf der Klaviatur greifen. | `chord.play` | – | M |
+| 33 | 6 | Meisterrunde | Alle 28 Akkordarten in allen Lagen und Klangfarben, bestanden ab 95 %. | `chord.quality` | – | M |
 
 ### 3.6 Tonleitern und Modi
 
@@ -248,11 +291,16 @@ Das Wissen hinter dem Hören: Tasten, Noten, Tonarten, Akkorde. Jede Frage hat e
 | 12 | 3 | Falscher Ton | welcher Ton passt nicht in die Tonleiter? | `scale.wrongNote` | 5 |
 | 13 | 4 | Fehlender Ton | welcher Ton fehlt? | `scale.wrongNote` | 5 |
 | 14 | 4 | Ganzton und chromatisch | symmetrische Skalen | `scale.identify` | 5 |
-| 15 | 4 | Halbton-Ganzton | HTGT und GTHT (vermindert) | `scale.identify` | 5 |
+| 15 | 4 | Halbton–Ganzton | HTGT und GTHT (vermindert) | `scale.identify` | 5 |
 | 16 | 4 | Lydisch ♭7 und Alteriert | Jazz-Skalen über Dominanten | `scale.identify` | 5 |
 | 17 | 4 | Phrygisch-Dur und Bebop | Bebop-Dur und Bebop-Dominant | `scale.identify` | 5 |
 | 18 | 5 | Modi von Melodisch Moll | Dorisch ♭2, Lydisch übermäßig, Mixolydisch ♭6, Lokrisch ♮2 | `scale.identify` | 5 |
 | 19 | 5 | Alle Skalen | alles gemischt | `scale.identify` | 5 |
+| 20 | 6 | Modi ohne Drone | Dorisch, phrygisch, lydisch, mixolydisch und lokrisch als Tonleiter erkennen. | `scale.identify` | M |
+| 21 | 6 | Falscher Ton in allen Modi | Falsche und fehlende Töne in Moll, harmonisch Moll und allen Modi. | `scale.wrongNote` | M |
+| 22 | 6 | Blitzrunde: Modi | Alle sieben Kirchentonarten über der Drone, schnell erkannt. | `scale.modeOverDrone` | M |
+| 23 | 6 | Alle Skalen auf allen Klängen | Alle Tonleitern und Modi, auf- oder abwärts, auf allen Klangfarben. | `scale.identify` | M |
+| 24 | 6 | Meisterrunde | Alle Tonleitern und Modi gemischt, bestanden ab 95 %. | `scale.identify` | M |
 
 ### 3.7 Tonstufen
 
@@ -281,6 +329,12 @@ Jeder Ton wird in einer Tonart gehört: erst Kadenz oder Drone, dann der Ton, da
 | 19 | 4 | Modale Stufen | Stufen über dorischem und mixolydischem Drone | `degree.single` | 6 |
 | 20 | 5 | Tonfolgen: 6–8 Töne | lange Folgen mit Chromatik | `degree.sequence` | 6 |
 | 21 | 5 | Blitzrunde | alle Stufen mit knappem Zeitziel | `degree.single` | 6 |
+| 22 | 6 | Moll chromatisch | Die letzten Stufen in Moll: ♭2, 3 und ♯4. | `degree.single` | M |
+| 23 | 6 | Lange Tonfolgen in Moll | 5–8 Töne in Moll, mit allen chromatischen Stufen. | `degree.sequence` | M |
+| 24 | 6 | Alle modalen Stufen | Alle sieben Stufen über dorischem und mixolydischem Drone. | `degree.single` | M |
+| 25 | 6 | Modale Tonfolgen | 4–6 Töne über dorischem und mixolydischem Drone. | `degree.sequence` | M |
+| 26 | 6 | Alle Stufen über Drone | Alle Stufen in Dur und Moll über einem Drone, in allen Lagen und Klangfarben. | `degree.single` | M |
+| 27 | 6 | Meisterrunde | Alle Stufen in Dur, Moll und modal, schnell und bestanden ab 95 %. | `degree.single` | M |
 
 ### 3.8 Harmonik und Akkordfolgen
 
@@ -313,6 +367,15 @@ Jeder Ton wird in einer Tonart gehört: erst Kadenz oder Drone, dann der Ton, da
 | 25 | 5 | Modulation: wohin? | zur Dominante, Subdominante, Parallele | `harmony.modulation` | | 6 |
 | 26 | 5 | Modulation erkennen | Zieltonart nach einer längeren Folge | `harmony.modulation` | | 6 |
 | 27 | 5 | Akkorddiktat: 8 Akkorde | chromatisch, Prüfungsniveau | `harmony.dictation` | | 6 |
+| 28 | 6 | Alle Stufen in Moll | III, VI, VII, v, ii° und vii° in Moll. | `harmony.chordDegree` | – | M |
+| 29 | 6 | Schlüsse in Moll | Ganz-, Halb-, plagaler und Trugschluss in Moll. | `harmony.cadenceType` | – | M |
+| 30 | 6 | Lange Basslinien | Basslinien mit 6–8 Akkorden, in Moll und mit Umkehrungen. | `harmony.bassline` | – | M |
+| 31 | 6 | Lange Oberstimmen | Oberstimmen mit 4–8 Akkorden, in Moll und mit Umkehrungen. | `harmony.topline` | – | M |
+| 32 | 6 | Akkorddiktat in Moll | 6 und 8 Akkorde in Moll aufschreiben. | `harmony.dictation` | – | M |
+| 33 | 6 | Alle chromatischen Akkorde | Zwischendominanten, Mollfarben, Neapolitaner und Co. gemischt, auf allen Klangfarben. | `harmony.chromatic` | – | M |
+| 34 | 6 | Alle Modulationen | Wohin moduliert das Stück? Alle Ziele aus Dur und Moll, auf allen Klangfarben. | `harmony.modulation` | – | M |
+| 35 | 6 | Meisterdiktat | Acht Akkorde mit Umkehrungen, Moll, Chromatik und Prüfungsvorrat. | `harmony.dictation` | – | M |
+| 36 | 6 | Meisterrunde | Alle Akkordstufen in Dur und Moll, auf allen Klangfarben, bestanden ab 95 %. | `harmony.chordDegree` | – | M |
 
 ### 3.9 Nach Gehör spielen
 
@@ -334,6 +397,12 @@ Dein Hauptziel: Songs nach Gehör auf dem Klavier spielen. Gespielt wird auf der
 | 12 | 4 | Ganze Volkslieder | 8–24 Takte mit Begleitung | `byEar.melody` | | 10 |
 | 13 | 5 | ii–V–I mit Voicings | Jazz-Griffe nach Gehör | `byEar.chords` | Harmonik 20 | 10 |
 | 14 | 5 | Lead Sheet nach Gehör | Melodie und Harmonik eines neuen Stücks | `byEar.melody` + `byEar.chords` | | 10 |
+| 15 | 6 | Melodien in allen Tonarten | Lieder und neue Melodien in Dur und Moll, in jeder Tonart. | `byEar.melody` | – | M |
+| 16 | 6 | Pop-Bass | Grundtöne zu I, IV, V und vi, vier und acht Akkorde. | `byEar.bass` | – | M |
+| 17 | 6 | Ganze Lieder begleiten | Die Akkorde zu Ode an die Freude, Stille Nacht und Row, Row, Row Your Boat. | `byEar.chords` | – | M |
+| 18 | 6 | Beide Hände: lange Lieder | Acht Takte Melodie rechts und Grundtöne links. | `byEar.melody` | – | M |
+| 19 | 6 | Transponieren in jede Tonart | Gehörte Melodien in jeder Tonart nachspielen. | `byEar.melody` | – | M |
+| 20 | 6 | Meisterrunde | Neue Stücke und Lieder mit beiden Händen in vielen Tonarten, bestanden ab 95 %. | `byEar.melody` | – | M |
 
 ### 3.10 Rhythmus
 
@@ -367,6 +436,13 @@ Als Schlagzeuger kannst du hier mit dem Springen-Test ganze Abschnitte überspri
 | 24 | 5 | Quintolen und Septolen | ungerade Unterteilungen | `rhythm.dictation` | 7 |
 | 25 | 5 | 5:4, 5:3, 7:4 | schwere Polyrhythmen | `rhythm.polyrhythm` | 7 |
 | 26 | 5 | Rhythmusdiktat: 4 Takte | alles gemischt, Prüfungsniveau | `rhythm.dictation` | 7 |
+| 27 | 6 | Diktat in 9/8 und 12/8 | Zusammengesetzte Takte mit Punktierungen, Sechzehnteln und Bindungen. | `rhythm.dictation` | M |
+| 28 | 6 | Diktat in ungeraden Takten | 5/8, 7/8 und 5/4 mit Zweier- und Dreiergruppen. | `rhythm.dictation` | M |
+| 29 | 6 | Alle Taktarten ohne Betonung | Von 2/4 bis 11/8, nur am Rhythmus und an den Harmoniewechseln erkennen. | `rhythm.meter` | M |
+| 30 | 6 | Tempo ganz genau | Tempo auf 2 BPM genau schätzen und auch nach Ablenkung halten. | `rhythm.tempo` | M |
+| 31 | 6 | Tempo-Gedächtnis fein | Ein Tempo merken, abgelenkt werden und es auf 5 % genau wiedertappen. | `rhythm.tempoMemory` | M |
+| 32 | 6 | Alle Polyrhythmen tappen | Beide Hände: alle Polyrhythmen des Kurses selbst tappen. | `rhythm.polyrhythm` | M |
+| 33 | 6 | Meisterrunde | Vier Takte mit allem, auch in 12/8, 5/8 und 7/8, bestanden ab 95 %. | `rhythm.dictation` | M |
 
 ### 3.11 Melodiediktat
 
@@ -388,6 +464,11 @@ Als Schlagzeuger kannst du hier mit dem Springen-Test ganze Abschnitte überspri
 | 14 | 5 | Modulierende Melodien | Ausweichung zur Dominante | `melody.dictation` | | 8 |
 | 15 | 5 | Zweistimmig | Ober- und Unterstimme | `melody.dictation` | | 8 |
 | 16 | 5 | Acht Takte | Prüfungsniveau | `melody.dictation` | | 8 |
+| 17 | 6 | Alle Tonarten | Vier Takte in Dur und Moll mit bis zu sechs Vorzeichen. | `melody.dictation` | – | M |
+| 18 | 6 | Moll mit Chromatik | Vier Takte in Moll mit chromatischen Wechselnoten. | `melody.dictation` | – | M |
+| 19 | 6 | Lange Basslinien | Vier Takte Bass mit Punktierungen und bis zu vier Vorzeichen. | `melody.dictation` | – | M |
+| 20 | 6 | Zweistimmig: vier Takte | Ober- und Unterstimme über vier Takte, auch in Moll. | `melody.dictation` | – | M |
+| 21 | 6 | Meisterrunde | Acht Takte mit Chromatik in bis zu vier Vorzeichen, bestanden ab 95 %. | `melody.dictation` | – | M |
 
 ### 3.12 Singen
 
@@ -410,6 +491,13 @@ Mit Mikrofon. Alle Übungen werden in deinen Stimmumfang transponiert.
 | 13 | 4 | Die Unterstimme | zu einer gespielten Oberstimme singen | `sing.lowerVoice` | 9 |
 | 14 | 5 | Vom Blatt: chromatisch | Chromatik und Modulation | `sing.sightReading` | 9 |
 | 15 | 5 | Prüfungsniveau | 8 Takte vom Blatt | `sing.sightReading` | 9 |
+| 16 | 6 | Alle Intervalle | Jedes Intervall bis zur Oktave auf und ab singen, kreuz und quer gemischt. | `sing.interval` | M |
+| 17 | 6 | Akkordtöne in allen Akkorden | Töne aus verminderten, übermäßigen und allen Septakkorden singen. | `chord.singTones` | M |
+| 18 | 6 | Alle Stufen in Dur und Moll | Nach der Kadenz jede Stufe in Dur und Moll sicher treffen. | `sing.scaleTriad` | M |
+| 19 | 6 | Vom Blatt: alle Tonarten | Vier Takte in Tonarten bis sechs Vorzeichen, auch im 6/8-Takt. | `sing.sightReading` | M |
+| 20 | 6 | Lange Unterstimmen | Acht Takte Unterstimme zu einer gespielten Oberstimme singen. | `sing.lowerVoice` | M |
+| 21 | 6 | Vom Blatt: Meisterniveau | Acht Takte mit Chromatik, Ausweichung, großen Sprüngen und 6/8-Takt. | `sing.sightReading` | M |
+| 22 | 6 | Meisterrunde | Vom Blatt auf allen Stufen bis zum Meisterniveau, bestanden ab 95 %. | `sing.sightReading` | M |
 
 ### 3.13 Mehrstimmiges Hören (Zusatzkurs)
 
@@ -422,6 +510,11 @@ Mit Mikrofon. Alle Übungen werden in deinen Stimmumfang transponiert.
 | 5 | 4 | Die Mittelstimme | eine innere Stimme heraushören | `poly.middleVoice` | 11 |
 | 6 | 5 | Außenstimmen im Satz | Sopran und Bass in vierstimmigen Sätzen | `poly.whichVoice` | 11 |
 | 7 | 5 | Zweistimmige Sätze | beide Stimmen verfolgen | `poly.motion` | 11 |
+| 8 | 6 | Lange zweistimmige Sätze | Sieben Zusammenklänge: sechs Bewegungen der Reihe nach benennen. | `poly.motion` | M |
+| 9 | 6 | Töne zählen in allen Klangfarben | Zwei bis sechs Töne zählen – auf Klavier, E-Piano, Orgel, Sinus und Pad. | `poly.count` | M |
+| 10 | 6 | Vier Stimmen in allen Klangfarben | Sopran, Alt, Tenor oder Bass – mit wechselnden Klangfarben. | `poly.whichVoice` | M |
+| 11 | 6 | Die Mittelstimme in allen Klangfarben | Die mittlere Stimme verfolgen, auch auf Orgel, Sinus und Pad. | `poly.middleVoice` | M |
+| 12 | 6 | Meisterrunde | Zweistimmige Sätze in allen Längen und Klangfarben, bestanden ab 95 %. | `poly.motion` | M |
 
 ### 3.14 Tontechnisches Hören (Zusatzkurs)
 
@@ -437,6 +530,10 @@ Mit Mikrofon. Alle Übungen werden in deinen Stimmumfang transponiert.
 | 8 | 4 | Kompression | komprimiert oder nicht (lautheitsangeglichen) | `eng.compression` | 11 |
 | 9 | 5 | Terzbänder | feinere EQ-Bänder (Anhebungen, je sechs benachbarte zur Wahl) | `eng.eq` | 11 |
 | 10 | 5 | Verzerrung und Mix | Verzerrung und alles gemischt | `eng.distortion` | 11 |
+| 11 | 6 | Terzbänder in Musik | Angehobene Terzbänder in einer laufenden Mischung finden. | `eng.eq` | M |
+| 12 | 6 | Terzband-Absenkungen | Ein abgesenktes Terzband finden – die feinste EQ-Aufgabe. | `eng.eq` | M |
+| 13 | 6 | Kleine EQ-Änderungen | Oktavbänder mit nur 6 dB Hub in Musik finden, angehoben und abgesenkt. | `eng.eq` | M |
+| 14 | 6 | Meisterrunde | Jeden Effekt am Klang erkennen, in Musik, bestanden ab 95 %. | `eng.distortion` | M |
 
 ### 3.15 Prüfungsvorbereitung
 
