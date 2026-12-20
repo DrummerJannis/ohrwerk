@@ -5,6 +5,7 @@ import { midiOf } from '@/theory/pitch';
 import { barTicks, meterDef, TPQ } from '@/theory/rhythm';
 import type { ExerciseConfig } from '../types';
 import {
+  DICTATION_KEYBOARD,
   DICTATION_LEVELS,
   dictationReview,
   melodyDictation,
@@ -20,6 +21,26 @@ function config(items: string[], params: ExerciseConfig['params'] = {}): Exercis
 const SEEDS = Array.from({ length: 25 }, (_, i) => 300 + i * 13);
 
 describe('melody.dictation', () => {
+  it('jeder Ton liegt auf der Klaviatur der Eingabe (auch am Handy erreichbar)', () => {
+    for (const level of DICTATION_LEVELS) {
+      for (let seed = 0; seed < 300; seed++) {
+        const q = melodyDictation.generate(
+          config([melodyDictationItem(level.id)]),
+          createRng(seed * 7 + 1),
+        );
+        for (const voice of q.voices) {
+          const { low, high } = DICTATION_KEYBOARD[voice.clef];
+          for (const e of voice.melody.events) {
+            if (e.pitch === null) continue;
+            const midi = midiOf(e.pitch);
+            expect(midi, `${level.id} ${voice.clef} ${e.pitch}`).toBeGreaterThanOrEqual(low);
+            expect(midi, `${level.id} ${voice.clef} ${e.pitch}`).toBeLessThanOrEqual(high);
+          }
+        }
+      }
+    }
+  }, 60_000);
+
   it('jede Stufe erzeugt vollständige Diktate in ihrem Rahmen', () => {
     for (const level of DICTATION_LEVELS) {
       for (const seed of SEEDS) {

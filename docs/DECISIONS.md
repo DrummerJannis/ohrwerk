@@ -930,3 +930,31 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Proben über viele Zufallswerte: neue Diktat- und Vom-Blatt-Stufen scheitern nie und liegen immer im Stimmumfang.
 
 **Begründung:** Wer einen Kurs abschließt, soll das Thema wirklich können: in jeder Tonart, Lage und Klangfarbe, auch bei feinen Unterschieden und unter Zeitdruck. Alle bisherigen Einheiten bleiben erhalten; gespeicherter Fortschritt hängt an ihren Kennungen und bleibt gültig. Wer einen Kurs schon abgeschlossen hatte, macht mit den neuen Einheiten am Ende weiter. Eingeschobene Einheiten (beim absoluten Gehör „Weiße Tasten in drei Oktaven“) sind als „neu“ markiert.
+
+### D-129 · 20.12.2026 · Gesamtprüfung nach der Meisterschaft: Bindebögen, Unterstimme am Handy, Lernheft-Fakten
+
+**Anlass:** Nach D-128 wurde die ganze App noch einmal durchgesehen: alle 96 Lernhefte aus Abschnitt 6 gelesen, die neuen Lektionen am Handy (390 px) und am Mac (1440 px) fotografiert und die Tiefenprüfung über alle neuen Einheiten laufen gelassen.
+
+**Gefundene und behobene Fehler:**
+
+- **Bindebögen auf den Rhythmus-Bausteinen fehlten:** Ein Bogen wurde nur gezeichnet, wenn eine nächste Note folgte. Auf den Knöpfen sah deshalb „Viertel übergebunden“ genau aus wie „Viertel“. Dasselbe galt für „zwei Achtel, die zweite übergebunden“ und „punktierte Viertel übergebunden“. In der Einheit „Überbindungen“ und in jedem Diktat mit Bindebögen konnte man die Knöpfe nur raten. Jetzt bekommt eine übergebundene Note ohne Folgenote einen kurzen offenen Bogen (VexFlow „laissez vibrer“). Das gilt auch für den letzten Baustein eines angefangenen Diktats. Ein Browser-Test prüft beide Fälle.
+- **Zweistimmiges Diktat über vier Takte: Unterstimme am Handy nicht eingebbar.** Die Unterstimme liegt eine Oktave unter dem Grundton der Oberstimme und bis zu fünf Stufen darüber. Bei hohem Grundton (d²) reichte sie bis a¹. Die Klaviatur der Eingabe zeigt im Bassschlüssel aber nur C bis g¹. Am Handy (feste Ausschnitte) ließ sich der Ton gar nicht eingeben; die Tiefenprüfung am Handy hat das gefunden. Jetzt:
+  - Der Ausschnitt der Klaviatur je Schlüssel steht als `DICTATION_KEYBOARD` an einer Stelle. Die Eingabe und der Generator nutzen ihn beide.
+  - `generateLowerVoice` nimmt einen erlaubten Umfang und wählt nur Töne darin.
+  - Ein Test erzeugt für jede Diktatstufe 300 Diktate und prüft, dass jeder Ton jeder Stimme auf der Klaviatur liegt. Eine Probe über 3000 Diktate je zweistimmiger Stufe ergab keinen Fehlschlag beim Erzeugen; die Unterstimme liegt jetzt zwischen D und g¹.
+  - Die anderen Klaviatur-Eingaben (Nach Gehör, Akkorde greifen, Intervalle spielen, Ton finden) berechnen ihren Ausschnitt aus den Tönen der Frage und waren nicht betroffen.
+- **Lernheft-Fakten:**
+  - Polyrhythmen tappen: „Pass the golden butter“ ist der Merksatz für 4:3, nicht für 3:2. Für 3:2 gilt „Nicht so schwie-rig“, wie in Einheit 23.
+  - Modulation: Statt „die Subdominante braucht ein ♭“ heißt es jetzt: In der Dominante kommt ein erhöhter Ton dazu, in der Subdominante ein erniedrigter.
+  - Lokrisch ist eindeutig „phrygisch mit verminderter Quinte“.
+  - Grundton bei Bs: Die Ausnahme F-Dur (nur ein B) ist genannt.
+  - Satz in allen Klangfarben: klarere Erklärung, warum Orgel, Sinus und Pad schwerer sind.
+- **Einstufungstest (E2E):** erwartet „von 6 Abschnitten“.
+
+**Kein Fehler, aber dokumentiert:** Mit `DEEP_WAIT` unter 400 ms antwortet die Tiefenprüfung, bevor die Lektion abspielt (sie startet nach 350 ms). Eine Antwort vor dem Hören zählt richtigerweise nicht als schnell, also bestehen Blitz-Meilensteine dann nicht. Mit 600 ms bestehen sie. Der Hinweis steht jetzt in der Tiefenprüfung.
+
+**Prüfung:**
+
+- Tiefenprüfung am Mac über alle 80 neuen und geänderten Einheiten (erste und letzte Lektion), dazu alle Seiten in hell und dunkel: 51 von 53 bestanden. Die zwei anderen sind die erklärten Blitz-Meilensteine; mit 600 ms bestehen sie.
+- Tiefenprüfung am Handy mit absichtlich falscher erster Antwort über die Meisterrunden und die 20 eingabereichsten neuen Einheiten: 52 von 53 bestanden. Der eine Fehlschlag war die Unterstimme oben. Nach der Korrektur bestehen alle acht Lektionen von „Zweistimmig: vier Takte“ und der Meisterrunde am Handy.
+- Fotos der neuen Lektionen am Handy und am Mac: kein seitliches Überlaufen, keine Konsolenfehler.

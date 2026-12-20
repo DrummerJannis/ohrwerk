@@ -366,6 +366,15 @@ export function parseMelodyDictationItem(item: ItemKey): DictationLevelDef | nul
 }
 
 /** Eine Stimme des Diktats mit Schlüssel. */
+/**
+ * Ausschnitt der Klaviatur bei der Eingabe, je Schlüssel (MIDI). Jeder Ton eines Diktats liegt
+ * darin, damit man ihn auch am Handy eingeben kann (ein Test prüft das für alle Stufen).
+ */
+export const DICTATION_KEYBOARD = {
+  treble: { low: 55, high: 84 },
+  bass: { low: 36, high: 67 },
+} as const;
+
 export interface DictationVoice {
   melody: Melody;
   clef: 'treble' | 'bass';
@@ -477,7 +486,9 @@ function build(
   const voices: DictationVoice[] = [
     { melody: upper.melody, clef: level.register === 'bass' ? 'bass' : 'treble' },
   ];
-  if (level.twoVoices) voices.push({ melody: generateLowerVoice(rng, upper), clef: 'bass' });
+  if (level.twoVoices) {
+    voices.push({ melody: generateLowerVoice(rng, upper, DICTATION_KEYBOARD.bass), clef: 'bass' });
+  }
   const starts = voices.map((v) => v.melody.events.find((e) => e.pitch !== null)?.pitch ?? 'C4');
   return {
     item,

@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
 import {
+  DICTATION_KEYBOARD,
   voiceScore,
   voiceTicks,
   type MelodyAnswer,
@@ -57,9 +58,6 @@ const VALUE_KEY = {
   8: 'eighth',
   16: 'sixteenth',
 } as const satisfies Record<NoteValue, string>;
-
-/** Ausschnitt der Klaviatur je Schlüssel (deckt den Umfang des Generators mit Rand ab). */
-const RANGE = { treble: { low: 55, high: 84 }, bass: { low: 36, high: 67 } } as const;
 
 /** Notenwert-Symbol für die Knöpfe. */
 function valueScore(value: NoteValue, dots: 0 | 1, rest: boolean): Score {
@@ -330,7 +328,7 @@ export function MelodyInput({ q, voice, onChange, onListen, review }: MelodyInpu
   );
   const keyboardView = useMemo(
     (): KeyboardView => ({
-      ...RANGE[clef],
+      ...DICTATION_KEYBOARD[clef],
       root: midiOf(start),
       marked: [],
       targets: [],

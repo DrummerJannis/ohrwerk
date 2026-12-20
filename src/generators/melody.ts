@@ -737,9 +737,14 @@ export function generateMelody(rng: Rng, options: MelodyOptions): GeneratedMelod
 /**
  * Unterstimme zu einer Melodie: ein Ton je halbem Takt (4/4) bzw. je Takt, Grundton oder Terz
  * der Funktion, eine Oktave tiefer, ohne Quint- und Oktavparallelen zur Oberstimme,
- * Schluss Dominante → Tonika.
+ * Schluss Dominante → Tonika. Mit `range` bleibt jeder Ton in diesem Umfang (MIDI), z. B. damit
+ * er auf der Klaviatur der Eingabe liegt.
  */
-export function generateLowerVoice(rng: Rng, upper: GeneratedMelody): Melody {
+export function generateLowerVoice(
+  rng: Rng,
+  upper: GeneratedMelody,
+  range?: { low: number; high: number },
+): Melody {
   const { melody, key, tonic, harmony } = upper;
   const meter = melody.meter as MelodyMeter;
   const bar = barTicks(meterDef(meter));
@@ -776,9 +781,10 @@ export function generateLowerVoice(rng: Rng, upper: GeneratedMelody): Melody {
       const prev = steps[k - 1];
       const fitting = choices.filter((s) => {
         if (prev !== undefined && Math.abs(s - prev) > 4) return false;
+        const low = speller.midi(s, span.dominant);
+        if (range && (low < range.low || low > range.high)) return false;
         const top = upperAt(at);
         if (top?.midi == null) return true;
-        const low = speller.midi(s, span.dominant);
         if (low >= top.midi - 2) return false;
         if (prev === undefined) return true;
         const prevAt = onsets[k - 1] ?? 0;
