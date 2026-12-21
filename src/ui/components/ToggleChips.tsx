@@ -55,10 +55,10 @@ export function ToggleChips<T extends string | number>({
               aria-pressed={on}
               onClick={() => toggle(option.value)}
               className={cx(
-                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-150',
+                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors duration-150',
                 on
-                  ? 'border-accent bg-accent-soft text-accent'
-                  : 'border-border bg-surface-2 text-fg hover:bg-surface-3',
+                  ? 'border-accent/60 bg-accent-soft text-accent'
+                  : 'border-border bg-transparent text-fg hover:bg-surface-2',
               )}
             >
               {on ? <Check aria-hidden="true" className="size-4" /> : null}

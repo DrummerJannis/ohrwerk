@@ -40,7 +40,7 @@ export function AudioGate({ children }: { children: ReactNode }) {
           <div
             role="dialog"
             aria-labelledby="audio-gate-title"
-            className="sticky top-24 h-fit w-full max-w-md rounded-card border border-border bg-surface p-6 text-center shadow-lg sm:top-32"
+            className="sticky top-24 h-fit w-full max-w-md rounded-card border border-border bg-surface p-6 text-center shadow-card sm:top-32"
           >
             <span className="mx-auto mb-3 flex size-12 items-center justify-center rounded-full bg-accent-soft text-accent">
               <Volume2 aria-hidden="true" />

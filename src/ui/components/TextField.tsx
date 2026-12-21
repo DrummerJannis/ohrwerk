@@ -27,7 +27,7 @@ export function TextField({ label, value, onChange, hint, className, ...rest }: 
         aria-describedby={hint ? hintId : undefined}
         onChange={(e) => onChange(e.currentTarget.value)}
         className={cx(
-          'min-h-11 w-full rounded-control border border-border-strong bg-surface-2 px-3 py-2 text-fg placeholder:text-muted',
+          'min-h-11 w-full rounded-control border border-border-strong bg-surface px-3 py-2 text-fg placeholder:text-muted',
         )}
       />
       {hint ? (

@@ -23,7 +23,7 @@ export function StatGrid({
 }) {
   return (
     <div className={cx('@container', className)}>
-      <dl className={cx('grid gap-3', COLUMNS[columns])}>{children}</dl>
+      <dl className={cx('grid gap-x-4 gap-y-5', COLUMNS[columns])}>{children}</dl>
     </div>
   );
 }

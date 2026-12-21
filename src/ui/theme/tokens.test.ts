@@ -31,6 +31,14 @@ const PAIRS: [string, string, number][] = [
   ['muted', 'canvas', 4.5],
   ['muted', 'surface', 4.5],
   ['muted', 'surface-2', 4.5],
+  // Navigationsleiste und Klangfiguren-Platte
+  ['fg', 'rail', 4.5],
+  ['muted', 'rail', 4.5],
+  ['accent', 'rail', 4.5],
+  ['fg', 'plate', 4.5],
+  ['muted', 'plate', 4.5],
+  ['sand', 'plate', 3],
+  ['sand', 'surface', 3],
   // Akzent als Text (Links, aktive Navigation) und Text auf Akzentflächen
   ['accent', 'canvas', 4.5],
   ['accent', 'surface', 4.5],

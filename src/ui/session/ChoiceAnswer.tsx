@@ -1,5 +1,7 @@
 import { Check, X } from 'lucide-react';
 import { cx } from '@/ui/cx';
+import { keyMode, type PlateMode } from '@/ui/figures/chladni';
+import { NodalFigure } from '@/ui/figures/NodalFigure';
 import { answerKeyLabel } from './keys';
 
 export interface Choice {
@@ -17,6 +19,8 @@ export interface ChoiceAnswerProps {
   debugCorrect?: string | null;
   /** Zwei große Knöpfe nebeneinander statt Raster. */
   wide?: boolean;
+  /** Klangfigur je Antwort (sonst die feste Figur des Werts). */
+  figures?: ReadonlyMap<string, PlateMode> | null;
 }
 
 /**
@@ -43,9 +47,13 @@ export function ChoiceAnswer({
   marks = null,
   debugCorrect = null,
   wide = false,
+  figures: figureMap = null,
 }: ChoiceAnswerProps) {
   const answered = marks !== null;
   const word = wide ? 0 : longestWord(choices);
+  // Jede Antwort trägt ihre Klangfigur – dieselbe, in die sich nach der Antwort der Sand auf
+  // der Platte legt. Bei sehr langen Wörtern bleibt der Platz dem Text.
+  const figures = word < MEDIUM_WORD;
   return (
     <div
       role="group"
@@ -75,19 +83,29 @@ export function ChoiceAnswer({
             data-correct={debugCorrect === choice.value ? 'true' : undefined}
             onClick={() => onChoose(choice.value)}
             className={cx(
-              'relative flex items-center justify-center gap-1.5 rounded-control border px-2 text-center font-medium [overflow-wrap:anywhere] transition-colors duration-150',
+              'relative flex items-center justify-center gap-2 rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere] transition-[background-color,box-shadow,color] duration-150',
               wide ? 'min-h-20 text-base' : 'min-h-14 text-sm sm:text-[0.9375rem]',
               isCorrect
-                ? 'border-success bg-success-soft text-success'
+                ? 'bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
                 : isWrong
-                  ? 'border-danger bg-danger-soft text-danger'
+                  ? 'bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
                   : answered
-                    ? 'border-border bg-surface text-muted'
-                    : 'border-border bg-surface-2 text-fg hover:border-border-strong hover:bg-surface-3 active:bg-surface-3',
+                    ? 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--border)]'
+                    : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong)] active:bg-surface-3',
             )}
           >
             {isCorrect ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
             {isWrong ? <X aria-hidden="true" className="size-4 shrink-0" /> : null}
+            {figures && !isCorrect && !isWrong ? (
+              <NodalFigure
+                mode={figureMap?.get(choice.value) ?? keyMode(choice.value)}
+                className={cx(
+                  'shrink-0',
+                  wide ? 'size-6' : 'size-5',
+                  answered ? 'text-muted/50' : 'text-sand/70',
+                )}
+              />
+            ) : null}
             <span>{choice.label}</span>
             {key && !answered ? (
               <span

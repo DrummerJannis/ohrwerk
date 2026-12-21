@@ -7,6 +7,8 @@ export interface CardProps {
   /** Überschriftenebene des Titels, Standard h2. */
   headingLevel?: 2 | 3;
   actions?: ReactNode;
+  /** „open“: ohne Fläche, nur eine Haarlinie darüber – für Abschnitte im Lesefluss. */
+  variant?: 'boxed' | 'open';
   className?: string;
   children?: ReactNode;
 }
@@ -16,6 +18,7 @@ export function Card({
   description,
   headingLevel = 2,
   actions,
+  variant = 'boxed',
   className,
   children,
 }: CardProps) {
@@ -25,7 +28,9 @@ export function Card({
     <section
       aria-labelledby={title ? id : undefined}
       className={cx(
-        'rounded-card border border-border bg-surface p-5 shadow-card sm:p-6',
+        variant === 'open'
+          ? 'border-t border-border pt-6'
+          : 'rounded-card bg-surface p-5 shadow-[inset_0_1px_0_oklch(1_0_0/0.04)] sm:p-6',
         className,
       )}
     >
@@ -33,7 +38,15 @@ export function Card({
         <div className="mb-4 flex flex-wrap items-start justify-between gap-x-4 gap-y-3">
           <div className="min-w-0 flex-1 basis-48">
             {title ? (
-              <Heading id={id} className="text-lg leading-snug font-semibold">
+              <Heading
+                id={id}
+                className={cx(
+                  'leading-snug',
+                  variant === 'open'
+                    ? 'text-xl font-bold tracking-[-0.01em]'
+                    : 'text-lg font-semibold',
+                )}
+              >
                 {title}
               </Heading>
             ) : null}

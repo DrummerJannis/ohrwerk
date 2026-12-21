@@ -88,7 +88,7 @@ export function RhythmBuilder({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-card border border-border bg-surface p-3">
+      <div className="rounded-card bg-surface p-3">
         <div className="mb-1 flex items-center justify-between gap-3">
           <p className="text-sm text-muted" aria-live="polite">
             {next

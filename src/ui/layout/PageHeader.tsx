@@ -30,7 +30,7 @@ export function PageHeader({ title, intro, actions, search = false }: PageHeader
   return (
     <header
       className={cx(
-        'mb-6 flex justify-between gap-4 sm:mb-8',
+        'mb-8 flex justify-between gap-4 sm:mb-10',
         search ? 'items-start' : 'flex-wrap items-end',
       )}
     >
@@ -38,11 +38,11 @@ export function PageHeader({ title, intro, actions, search = false }: PageHeader
         <h1
           id={PAGE_TITLE_ID}
           tabIndex={-1}
-          className="text-[1.75rem] leading-tight font-semibold tracking-tight outline-none sm:text-3xl"
+          className="text-[2rem] leading-[1.1] font-bold tracking-[-0.025em] outline-none sm:text-[2.5rem]"
         >
           {title}
         </h1>
-        {intro ? <p className="mt-2 text-muted">{intro}</p> : null}
+        {intro ? <p className="mt-3 max-w-[60ch] text-muted">{intro}</p> : null}
       </div>
       {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
       {search ? (

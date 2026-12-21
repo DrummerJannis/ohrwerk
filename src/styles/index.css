@@ -24,16 +24,21 @@
   --color-danger-soft: var(--danger-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-rail: var(--rail);
+  --color-sand: var(--sand);
+  --color-plate: var(--plate);
+  --color-plate-edge: var(--plate-edge);
   --shadow-card: var(--shadow);
 }
 
 @theme {
+  /* Schibsted Grotesk (OFL, selbst gehostet über @fontsource), Systemschrift als Rückfall. */
   --font-sans:
-    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', system-ui, Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    'Schibsted Grotesk Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
+    system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
-  --radius-control: 0.75rem;
-  --radius-card: 1.25rem;
+  --radius-control: 0.875rem;
+  --radius-card: 1.375rem;
   --breakpoint-xs: 24rem;
 }
 
@@ -50,6 +55,7 @@
     @apply bg-canvas font-sans text-fg antialiased;
     min-height: 100dvh;
     font-feature-settings: 'kern';
+    font-optical-sizing: auto;
     overscroll-behavior-y: none;
     /* Lange deutsche Wörter (bei großer Schrift, auf schmalen Handys) brechen um,
        statt aus ihrem Kasten zu ragen. Greift nur, wenn ein Wort allein nicht passt.
@@ -63,8 +69,21 @@
     outline-offset: 2px;
   }
 
+  /* Browser-Flächen tragen dieselbe Welt: Auswahl, Schreibmarke, Bildlaufleisten, Formularfarbe. */
   ::selection {
-    background: var(--accent-soft);
+    background: color-mix(in oklch, var(--accent) 32%, transparent);
+    color: var(--fg);
+  }
+
+  :root {
+    caret-color: var(--accent);
+    accent-color: var(--accent);
+    scrollbar-color: var(--border-strong) transparent;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 0.08em;
   }
 
   h1,
@@ -78,7 +97,7 @@
   }
 
   dialog::backdrop {
-    background: oklch(0 0 0 / 0.55);
+    background: oklch(0.12 0.03 210 / 0.62);
   }
 }
 
@@ -160,53 +179,6 @@
   animation: ohrwerk-pop 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/*
- * Lektionsende: ein Ring und ein paar Funken lösen sich einmal vom Abzeichen. Ohne Animation
- * (reduzierte Bewegung) bleiben beide unsichtbar.
- */
-@keyframes ohrwerk-ring {
-  from {
-    opacity: 0.55;
-    transform: scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: scale(1.9);
-  }
-}
-
-.ohrwerk-ring {
-  position: absolute;
-  inset: 0;
-  border: 2px solid currentColor;
-  border-radius: 9999px;
-  opacity: 0;
-  animation: ohrwerk-ring 800ms ease-out 120ms;
-}
-
-@keyframes ohrwerk-spark {
-  from {
-    opacity: 1;
-    transform: rotate(var(--spark-angle)) translateY(-1.5rem) scale(0.4);
-  }
-  to {
-    opacity: 0;
-    transform: rotate(var(--spark-angle)) translateY(-3.25rem) scale(1);
-  }
-}
-
-.ohrwerk-spark {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0.45rem;
-  height: 0.45rem;
-  margin: -0.225rem;
-  border-radius: 9999px;
-  opacity: 0;
-  animation: ohrwerk-spark 750ms cubic-bezier(0.2, 0.7, 0.3, 1) 160ms;
-}
-
 /* Tipp-Fläche: kurzes Aufleuchten bei jedem Tipp. */
 @keyframes ohrwerk-tap-flash {
   from {
@@ -229,4 +201,10 @@
   hyphenate-limit-chars: 12 5 5;
   -webkit-hyphenate-limit-before: 5;
   -webkit-hyphenate-limit-after: 5;
+}
+
+/* Segmente: passen alle in eine Zeile, teilen sie sie gleichmäßig; sonst je zwei pro Zeile statt
+   eines einzelnen Nachzüglers. --seg-fit schätzt SegmentedControl aus den Beschriftungen. */
+@utility seg-option {
+  flex: 1 1 clamp(0px, calc((var(--seg-fit, 0px) - 100%) * 999), calc(50% - 0.125rem));
 }

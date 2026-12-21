@@ -1,0 +1,287 @@
+---
+name: Ohrwerk
+description: Ear training from the first interval to the entrance exam, drawn as sand settling on a sounding plate.
+colors:
+  plate-night: "oklch(0.205 0.03 203)"
+  rail-night: "oklch(0.178 0.028 206)"
+  surface: "oklch(0.245 0.034 202)"
+  surface-2: "oklch(0.285 0.037 201)"
+  surface-3: "oklch(0.325 0.039 200)"
+  hairline: "oklch(0.355 0.035 201)"
+  hairline-strong: "oklch(0.6 0.04 196)"
+  sand-ink: "oklch(0.955 0.02 88)"
+  sand-muted: "oklch(0.8 0.032 100)"
+  brass: "oklch(0.83 0.12 82)"
+  brass-hover: "oklch(0.88 0.11 86)"
+  brass-ink: "oklch(0.24 0.045 72)"
+  brass-soft: "oklch(0.83 0.12 82 / 0.15)"
+  right-bluish-green: "oklch(0.8 0.13 166)"
+  wrong-vermilion: "oklch(0.76 0.15 40)"
+  caution-straw: "oklch(0.87 0.12 102)"
+  sand: "oklch(0.93 0.035 88)"
+  plate: "oklch(0.3 0.04 198)"
+  plate-edge: "oklch(0.42 0.045 196)"
+  day-canvas: "oklch(0.966 0.012 190)"
+  day-surface: "oklch(0.992 0.005 190)"
+  day-ink: "oklch(0.255 0.035 212)"
+  day-muted: "oklch(0.46 0.035 206)"
+  day-bronze: "oklch(0.5 0.1 62)"
+  day-sand: "oklch(0.36 0.05 205)"
+  day-plate: "oklch(0.93 0.02 192)"
+typography:
+  display:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "clamp(2rem, 5vw, 2.5rem)"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "1.25rem"
+    fontWeight: 700
+    lineHeight: 1.3
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 600
+    lineHeight: 1.35
+  body:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.5
+  reading:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "1.0625rem"
+    fontWeight: 400
+    lineHeight: 1.625
+  label:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 600
+    lineHeight: 1.4
+  figure:
+    fontFamily: "Schibsted Grotesk Variable, -apple-system, system-ui, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 700
+    lineHeight: 1.2
+    fontFeature: "\"tnum\" 1"
+rounded:
+  control: "0.875rem"
+  card: "1.375rem"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+  section: "28px"
+components:
+  button-primary:
+    backgroundColor: "{colors.brass}"
+    textColor: "{colors.brass-ink}"
+    rounded: "{rounded.full}"
+    padding: "0 20px"
+    height: "44px"
+  button-primary-hover:
+    backgroundColor: "{colors.brass-hover}"
+  button-secondary:
+    backgroundColor: "{colors.surface-2}"
+    textColor: "{colors.sand-ink}"
+    rounded: "{rounded.full}"
+    padding: "0 20px"
+    height: "44px"
+  button-secondary-hover:
+    backgroundColor: "{colors.surface-3}"
+  button-ghost:
+    textColor: "{colors.sand-ink}"
+    rounded: "{rounded.full}"
+    padding: "0 20px"
+    height: "44px"
+  answer-button:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.sand-ink}"
+    rounded: "{rounded.control}"
+    height: "64px"
+  card:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    padding: "24px"
+  list-row:
+    textColor: "{colors.sand-ink}"
+    rounded: "{rounded.control}"
+    padding: "12px"
+    height: "64px"
+  segmented-checked:
+    backgroundColor: "{colors.brass}"
+    textColor: "{colors.brass-ink}"
+    rounded: "{rounded.full}"
+    height: "40px"
+  nav-item-active:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.sand-ink}"
+    rounded: "{rounded.full}"
+    height: "48px"
+---
+
+# Design System: Ohrwerk
+
+## Overview
+
+**Creative North Star: "Klangfiguren"**
+
+Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night. A deep verdigris-slate ground carries everything, the text is sand-white, and brass marks the one thing to do next. Each question plays on a round plate; while the sound runs the sand shivers loose, and when the learner answers it settles into the figure of the answer. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons and on the daily plate.
+
+The density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.
+
+The world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.
+
+**Key Characteristics:**
+- Dark verdigris ground by default (light "day plate" theme selectable), never neutral black.
+- One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.
+- Schibsted Grotesk everywhere, bold display, tabular numerals.
+- Round forms: pill buttons, round plates, round icon wells.
+- Chladni figures computed from `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` are the only decoration.
+
+## Colors
+
+A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at ~88, and brass at ~82 as the single voice of action.
+
+### Primary
+- **Brass** (`{colors.brass}`): the primary button, the checked segment, progress bars, the active week dots and the plate's medallion. Brass means "this is what you do next" or "this is how far you are".
+- **Brass Ink** (`{colors.brass-ink}`): text and icons on brass.
+- **Brass Haze** (`{colors.brass-soft}`): the selected state of chips, the active course row and the current unit's halo.
+
+### Secondary
+- **Bluish Green "Richtig"** (`{colors.right-bluish-green}`): a correct answer, a reached goal, a passed lesson. Always with a check icon and the word.
+- **Vermilion "Falsch"** (`{colors.wrong-vermilion}`): a wrong answer or a destructive action. Always with an X icon and the word.
+- **Straw** (`{colors.caution-straw}`): warnings such as "Typische Verwechslung" and a lesson that did not pass yet.
+
+### Neutral
+- **Verdigris Night** (`{colors.plate-night}`): the page ground.
+- **Rail** (`{colors.rail-night}`): the sidebar and the bottom tab bar, one step deeper than the page.
+- **Surface 1–3** (`{colors.surface}`, `{colors.surface-2}`, `{colors.surface-3}`): raised controls and their hover and pressed steps.
+- **Hairline** (`{colors.hairline}`) and **Strong Hairline** (`{colors.hairline-strong}`): 1px rules between list rows and sections, and the course path's spine.
+- **Sand Ink** (`{colors.sand-ink}`) and **Sand Muted** (`{colors.sand-muted}`): body text and secondary text.
+- **Sand** (`{colors.sand}`), **Plate** (`{colors.plate}`) and **Plate Edge** (`{colors.plate-edge}`): the material of the signature plate. Sand is drawn as grains on a canvas, the plate is the round disc underneath, and the edge is its 1px rim.
+- **Day plate** (`{colors.day-canvas}`, `{colors.day-surface}`, `{colors.day-ink}`, `{colors.day-muted}`, `{colors.day-bronze}`, `{colors.day-sand}`, `{colors.day-plate}`): the light theme. It is the same plate by day: pale patina ground, verdigris ink, bronze action and dark sand.
+
+### Named Rules
+**The One Brass Rule.** Brass marks action and progress only. It is never used for decoration, for headings or for a second competing button on the same row.
+
+**The Signal Pair Rule.** Right and wrong are never colour alone. Bluish green comes with a check icon and "Richtig", vermilion with an X and "Falsch".
+
+**The Tested Contrast Rule.** Every text/ground pair is held to WCAG AA in `src/ui/theme/tokens.test.ts`: 4.5:1 for text, 3:1 for sand grains on the plate. A new token pair is added there before it ships.
+
+## Typography
+
+**Display Font:** Schibsted Grotesk Variable (self-hosted via @fontsource, OFL-1.1), falling back to the system sans.
+**Body Font:** the same family.
+**Label/Mono Font:** the system monospace, only for keyboard hints and the lesson timer.
+
+**Character:** A sturdy newspaper grotesk with firm bold weights and a friendly, open lowercase. It reads easily at night and in sunlight without becoming cute or bureaucratic.
+
+### Hierarchy
+- **Display** (700, 2rem on phones and 2.5rem from 640px, line-height 1.1, tracking -0.025em): the page title, once per page.
+- **Headline** (700, 1.25rem, -0.01em): section headings in open sections and course sections.
+- **Title** (600, 1.125rem): card titles, unit titles and list-row titles.
+- **Body** (400, 1rem, 1.5): everything else. Intros are capped at 60ch.
+- **Reading** (400, 1.0625rem, 1.625): booklet ("Lernheft") paragraphs, capped at 65ch.
+- **Label** (600, 0.875rem, muted): the name above a value ("Tagesziel", "Streak"), with a small brass icon.
+- **Figure** (700, 1.25–1.5rem, tabular): numbers that matter, such as goal progress, streak and statistics.
+
+### Named Rules
+**The Heading Speaks Rule.** No kicker or eyebrow sits above a heading. Context ("Einheit 3 · offen", "Abschnitt 1 von 6") goes below the heading in muted text.
+
+**The Tabular Rule.** Every number that can change (counts, minutes, percentages, timers) uses tabular figures so it does not jitter.
+
+## Layout
+
+The mobile layout is a single column with 16px side padding and a fixed bottom tab bar (Start, Lernen, Üben, Statistik, Einstellungen) on the rail colour. From 1024px a 256px sidebar replaces the tab bar. Content columns stay narrow (48rem; 72rem only for wide data pages), so lines remain readable on a Mac. The spacing base is 4px. Rows inside a group sit 8–12px apart, sections are separated by 28–40px and a top hairline, and there is more space above a heading than below it.
+
+Lessons use their own full-height screen without the navigation: header with progress, the plate in the centre (11–13rem, 6rem on very low landscape screens), answers below in a one- or two-column grid, and feedback directly underneath.
+
+**The Open Page Rule.** A page is built from open sections ruled by hairlines. A box is used only when the content is one thing the hand works with (a settings group, the unit card, the training plan), never as the default wrapper.
+
+## Elevation & Depth
+
+Depth is mostly tonal: rail below the canvas, surfaces one step above it. Raised controls carry a 1px inset hairline (`inset 0 0 0 1px var(--border)`) instead of a border, so the edges stay crisp in both themes. Real shadows always have an offset and a blur and appear in only three places: the brass primary button, the plate, and floating layers (dialogs and toasts).
+
+### Shadow Vocabulary
+- **Brass lift** (`inset 0 1px 0 oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.15 0.03 210 / 0.35), 0 8px 20px -10px oklch(0.55 0.12 75 / 0.7)`): the primary button. A light top edge and a warm cast shadow.
+- **Plate rest** (`inset 0 0 0 1px var(--plate-edge), inset 0 3px 14px oklch(0.1 0.03 210 / 0.28), 0 16px 36px -16px oklch(0.1 0.03 210 / 0.75)`): the round plate lying on the page.
+- **Floating** (`var(--shadow)`: `0 1px 2px …/0.45, 0 12px 32px -8px …/0.55`): dialogs, toasts and the audio gate.
+
+### Named Rules
+**The Flat Until Touched Rule.** Sections, lists and stats are flat. Shadows belong to things that are pressed or that float.
+
+## Shapes
+
+Everything a finger presses is round or softly rounded. Buttons, chips, the segmented track, navigation items and icon wells are pills or circles (9999px). Answer buttons and list rows use the control radius (0.875rem), and cards and notices use the card radius (1.375rem). The plate is always a perfect circle with a 1px edge. Nodal figures are thin lines (1.4px, non-scaling) in sand. On the course path they are drawn as dotted grains (stroke-dasharray `0 5`, round caps), so each unit node reads as a tiny sand figure.
+
+## Components
+
+### Buttons
+- **Shape:** pill (9999px); heights 36px (sm), 44px (md) and 56px (lg); weight 600.
+- **Primary:** brass with brass ink and the brass lift shadow, at most one per view.
+- **Secondary:** surface-2 with an inset hairline, hover surface-3.
+- **Ghost:** text only, hover surface-2; used for "Lernheft", "Darstellung anpassen" and quiet actions.
+- **Danger:** secondary shape with vermilion text, hover vermilion haze.
+- **Focus / Press:** a 2px brass outline offset by 2px; pressing moves the button down by 1px. Disabled is 45% opacity.
+
+### Chips
+- **Style:** pills 44px high with a 1px hairline; off state transparent, on state brass haze with brass text, a 60% brass hairline and a check icon. Quick links on the start page are pills with a brass icon.
+
+### Cards / Containers
+- **Corner Style:** 1.375rem.
+- **Background:** surface with a faint inset top light (`inset 0 1px 0 oklch(1 0 0 / 0.04)`).
+- **Shadow Strategy:** none at rest (see Elevation).
+- **Border:** none. The "open" variant has no background, only a hairline above and a headline-size title.
+- **Internal Padding:** 20px on phones and 24px from 640px.
+
+### Inputs / Fields
+- **Style:** surface background, control radius, inset hairline.
+- **Focus:** 2px brass outline with a 2px offset; the caret is brass.
+- **Segmented control:** a surface-2 track with pill segments; the checked segment is brass. When the labels do not fit on one line, the segments wrap two per row instead of leaving one alone (`seg-option`).
+
+### Navigation
+- **Sidebar (≥1024px):** rail background with a 1px inset right hairline, the wordmark in bold, a search pill on the canvas, and pill items 48px high. The active item sits on surface with a hairline and a brass icon.
+- **Tab bar (<1024px):** rail at 95% with a backdrop blur and a top hairline. The active icon sits in a 56×28px brass-haze pill with a bold label.
+- **Tabs:** underline tabs; the active tab has a 2px brass underline.
+
+### List rows
+- **Style:** open rows divided by hairlines, 64px minimum height. A 44px round icon well in plate colour with a brass icon, title and muted description, and a chevron that nudges 2px right on hover. Hover fills the row with surface.
+
+### Sound Plate (signature)
+A round plate (bg plate, plate-edge rim, plate rest shadow) with a canvas of 320–1500 sand grains (`SoundPlate`). With `figure` set, a share of the grains walks onto the nodal lines of that Chladni mode over 950ms with an ease-out quart and staggered grain delays. While audio plays (`shiver`) the grains jitter loose. With reduced motion the final state is drawn at once. It appears in three places:
+- **Question:** the play button is the brass medallion at the plate's centre; after the answer the sand settles into the figure of the correct answer.
+- **Start ("Heute"):** today's figure, settled to the share of the daily goal reached.
+- **Lesson end:** the lesson's figure, fully formed on a pass and half-formed otherwise.
+
+### Nodal Figure glyph
+A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit.
+
+### Feedback
+A soft tinted panel (success or danger haze, no border) with an icon, the word "Richtig" or "Falsch", the solution and a large "Weiter" button, full width on phones.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** keep the dark verdigris plate (`{colors.plate-night}`) as the default ground and offer the day plate as an option.
+- **Do** use brass only for the next action and for progress.
+- **Do** pair every right/wrong colour with its icon and its word.
+- **Do** use Chladni figures from `src/ui/figures/chladni.ts` as the only ornament, and give a new figure its meaning (answer, unit, day).
+- **Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.
+- **Do** keep every motion to one settle per event (about 900ms, ease-out) and draw the end state at once under reduced motion.
+- **Do** add every new text/ground pair to the contrast test.
+
+### Don't:
+- **Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand is the reward.
+- **Don't** put a kicker or eyebrow label above a heading.
+- **Don't** wrap a page in stacks of same-size boxed cards, and never nest a card in a card.
+- **Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.
+- **Don't** add a coloured side stripe wider than 1px to cards, rows or notices.
+- **Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.
+- **Don't** make it childish, office-grey, restless and colourful, or harder to read.

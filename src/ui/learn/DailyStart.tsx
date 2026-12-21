@@ -43,13 +43,13 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
 
   return (
     <div className="flex flex-col gap-4">
-      <section
-        aria-labelledby="daily-plan-title"
-        className="rounded-card border border-border bg-surface p-5 shadow-card sm:p-6"
-      >
+      <section aria-labelledby="daily-plan-title" className="rounded-card bg-surface p-5 sm:p-6">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
-            <h2 id="daily-plan-title" className="text-xl font-semibold text-balance tabular-nums">
+            <h2
+              id="daily-plan-title"
+              className="text-[1.75rem] leading-tight font-bold tracking-tight text-balance tabular-nums"
+            >
               {ready
                 ? plan.questions === 1
                   ? t('daily.questionsOne')
@@ -125,7 +125,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
                     {included.map((course) => (
                       <li
                         key={course.id}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 py-1 pr-3 pl-2 text-sm"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-plate py-1 pr-3 pl-2 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--plate-edge)]"
                       >
                         {createElement(courseIcon(course.id), {
                           'aria-hidden': true,
@@ -150,11 +150,8 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
       </section>
 
       {excludedTopics.length > 0 ? (
-        <section
-          aria-labelledby="daily-topics-title"
-          className="rounded-card border border-border bg-surface p-5 shadow-card sm:p-6"
-        >
-          <h2 id="daily-topics-title" className="font-semibold">
+        <section aria-labelledby="daily-topics-title" className="border-t border-border pt-6">
+          <h2 id="daily-topics-title" className="text-xl font-bold tracking-tight">
             {t('daily.topicsTitle')}
           </h2>
           <p className="mt-1 text-sm text-muted">{t('daily.topicsHint')}</p>

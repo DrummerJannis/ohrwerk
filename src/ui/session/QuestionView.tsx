@@ -46,6 +46,8 @@ import { usePlayer } from './use-player';
 import { RhythmBuilder } from './RhythmBuilder';
 import { TapAnswer } from './TapAnswer';
 import { Notation } from '@/ui/notation/Notation';
+import { choiceModes, hash32, keyMode } from '@/ui/figures/chladni';
+import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { SingAnswer } from '@/ui/sing/SingAnswer';
 
 /** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
@@ -127,6 +129,11 @@ export function QuestionView({
     [mode, logic, config, q, labeler, exercise],
   );
   const solution = useMemo(() => logic.solution(q), [logic, q]);
+  // Klangfigur der Lösung: bei Auswahlfragen dieselbe wie auf dem richtigen Antwortknopf.
+  const figureKey = typeof solution === 'string' ? solution : q.item;
+  const figureModes = useMemo(() => choiceModes(choices.map((c) => c.value)), [choices]);
+  const plateFigure = figureModes.get(figureKey) ?? keyMode(figureKey);
+  const plateSeed = useMemo(() => hash32(`${q.item}:${exercise}`), [q.item, exercise]);
   const questionScore = useMemo(() => logic.notation?.(q) ?? null, [logic, q]);
   const rhythmQ = mode === 'rhythm' ? (q as RhythmDictationQuestion) : null;
   const melodyQ = mode === 'notation' ? (q as MelodyDictationQuestion) : null;
@@ -531,6 +538,8 @@ export function QuestionView({
         ) : null}
         {listening ? (
           <>
+            {/* Die Platte ist der Abspielknopf: Beim Hören tanzt der Sand, nach der Antwort
+                legt er sich in die Figur der Lösung. */}
             <button
               type="button"
               onClick={() => playMain(played ? 'replay' : 'first')}
@@ -543,18 +552,34 @@ export function QuestionView({
                     ? t('session.replay')
                     : t('session.play')
               }
-              className={cx(
-                'flex size-20 items-center justify-center rounded-full transition-colors duration-150 sm:size-24 short:size-14',
-                canReplay
-                  ? 'bg-accent text-accent-fg hover:bg-accent-hover'
-                  : 'bg-surface-2 text-muted',
-              )}
+              data-plate=""
+              className="group relative flex size-44 items-center justify-center rounded-full disabled:cursor-not-allowed sm:size-52 short:size-24"
             >
-              {player.playing ? (
-                <AudioLines aria-hidden="true" className="size-9 short:size-6" />
-              ) : (
-                <Play aria-hidden="true" className="ml-1 size-9 short:size-6" />
-              )}
+              <span
+                aria-hidden="true"
+                className="absolute inset-0 rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge),inset_0_3px_14px_oklch(0.1_0.03_210/0.28),0_14px_34px_-14px_oklch(0.1_0.03_210/0.7)]"
+              />
+              <SoundPlate
+                figure={answered ? plateFigure : null}
+                shiver={player.playing}
+                seed={plateSeed}
+                className="absolute inset-0 size-full rounded-full"
+              />
+              <span
+                aria-hidden="true"
+                className={cx(
+                  'relative flex size-16 items-center justify-center rounded-full transition-[background-color,transform] duration-150 group-active:scale-95 sm:size-[4.5rem] short:size-12',
+                  canReplay
+                    ? 'bg-accent text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.35),0_6px_18px_-6px_oklch(0.1_0.03_210/0.8)] group-hover:bg-accent-hover'
+                    : 'bg-surface-3 text-muted',
+                )}
+              >
+                {player.playing ? (
+                  <AudioLines className="size-8 short:size-6" />
+                ) : (
+                  <Play className="ml-1 size-8 short:size-6" />
+                )}
+              </span>
             </button>
             <p className="min-h-5 text-sm text-muted" aria-live="polite">
               {player.preparing
@@ -647,6 +672,7 @@ export function QuestionView({
           choices={choices}
           onChoose={submit}
           wide={choices.length <= 2}
+          figures={figureModes}
           marks={
             result
               ? {

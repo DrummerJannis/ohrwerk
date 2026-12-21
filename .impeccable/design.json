@@ -1,0 +1,623 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-21T17:03:33+00:00",
+  "title": "Design System: Ohrwerk",
+  "extensions": {
+    "colorMeta": {
+      "plate-night": {
+        "role": "neutral",
+        "displayName": "Verdigris Night",
+        "canonical": "oklch(0.205 0.03 203)",
+        "tonalRamp": [
+          "oklch(0.15 0.03 203)",
+          "oklch(0.26 0.03 203)",
+          "oklch(0.37 0.03 203)",
+          "oklch(0.48 0.03 203)",
+          "oklch(0.60 0.03 203)",
+          "oklch(0.71 0.03 203)",
+          "oklch(0.83 0.03 203)",
+          "oklch(0.95 0.03 203)"
+        ]
+      },
+      "rail-night": {
+        "role": "neutral",
+        "displayName": "Rail",
+        "canonical": "oklch(0.178 0.028 206)",
+        "tonalRamp": [
+          "oklch(0.15 0.028 206)",
+          "oklch(0.26 0.028 206)",
+          "oklch(0.37 0.028 206)",
+          "oklch(0.48 0.028 206)",
+          "oklch(0.60 0.028 206)",
+          "oklch(0.71 0.028 206)",
+          "oklch(0.83 0.028 206)",
+          "oklch(0.95 0.028 206)"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Surface",
+        "canonical": "oklch(0.245 0.034 202)",
+        "tonalRamp": [
+          "oklch(0.15 0.034 202)",
+          "oklch(0.26 0.034 202)",
+          "oklch(0.37 0.034 202)",
+          "oklch(0.48 0.034 202)",
+          "oklch(0.60 0.034 202)",
+          "oklch(0.71 0.034 202)",
+          "oklch(0.83 0.034 202)",
+          "oklch(0.95 0.034 202)"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Surface 2",
+        "canonical": "oklch(0.285 0.037 201)",
+        "tonalRamp": [
+          "oklch(0.15 0.037 201)",
+          "oklch(0.26 0.037 201)",
+          "oklch(0.37 0.037 201)",
+          "oklch(0.48 0.037 201)",
+          "oklch(0.60 0.037 201)",
+          "oklch(0.71 0.037 201)",
+          "oklch(0.83 0.037 201)",
+          "oklch(0.95 0.037 201)"
+        ]
+      },
+      "surface-3": {
+        "role": "neutral",
+        "displayName": "Surface 3",
+        "canonical": "oklch(0.325 0.039 200)",
+        "tonalRamp": [
+          "oklch(0.15 0.039 200)",
+          "oklch(0.26 0.039 200)",
+          "oklch(0.37 0.039 200)",
+          "oklch(0.48 0.039 200)",
+          "oklch(0.60 0.039 200)",
+          "oklch(0.71 0.039 200)",
+          "oklch(0.83 0.039 200)",
+          "oklch(0.95 0.039 200)"
+        ]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(0.355 0.035 201)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 201)",
+          "oklch(0.26 0.035 201)",
+          "oklch(0.37 0.035 201)",
+          "oklch(0.48 0.035 201)",
+          "oklch(0.60 0.035 201)",
+          "oklch(0.71 0.035 201)",
+          "oklch(0.83 0.035 201)",
+          "oklch(0.95 0.035 201)"
+        ]
+      },
+      "hairline-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(0.6 0.04 196)",
+        "tonalRamp": [
+          "oklch(0.15 0.04 196)",
+          "oklch(0.26 0.04 196)",
+          "oklch(0.37 0.04 196)",
+          "oklch(0.48 0.04 196)",
+          "oklch(0.60 0.04 196)",
+          "oklch(0.71 0.04 196)",
+          "oklch(0.83 0.04 196)",
+          "oklch(0.95 0.04 196)"
+        ]
+      },
+      "sand-ink": {
+        "role": "neutral",
+        "displayName": "Sand Ink",
+        "canonical": "oklch(0.955 0.02 88)",
+        "tonalRamp": [
+          "oklch(0.15 0.02 88)",
+          "oklch(0.26 0.02 88)",
+          "oklch(0.37 0.02 88)",
+          "oklch(0.48 0.02 88)",
+          "oklch(0.60 0.02 88)",
+          "oklch(0.71 0.02 88)",
+          "oklch(0.83 0.02 88)",
+          "oklch(0.95 0.02 88)"
+        ]
+      },
+      "sand-muted": {
+        "role": "neutral",
+        "displayName": "Sand Muted",
+        "canonical": "oklch(0.8 0.032 100)",
+        "tonalRamp": [
+          "oklch(0.15 0.032 100)",
+          "oklch(0.26 0.032 100)",
+          "oklch(0.37 0.032 100)",
+          "oklch(0.48 0.032 100)",
+          "oklch(0.60 0.032 100)",
+          "oklch(0.71 0.032 100)",
+          "oklch(0.83 0.032 100)",
+          "oklch(0.95 0.032 100)"
+        ]
+      },
+      "brass": {
+        "role": "primary",
+        "displayName": "Brass",
+        "canonical": "oklch(0.83 0.12 82)",
+        "tonalRamp": [
+          "oklch(0.15 0.12 82)",
+          "oklch(0.26 0.12 82)",
+          "oklch(0.37 0.12 82)",
+          "oklch(0.48 0.12 82)",
+          "oklch(0.60 0.12 82)",
+          "oklch(0.71 0.12 82)",
+          "oklch(0.83 0.12 82)",
+          "oklch(0.95 0.12 82)"
+        ]
+      },
+      "brass-hover": {
+        "role": "primary",
+        "displayName": "Brass Hover",
+        "canonical": "oklch(0.88 0.11 86)",
+        "tonalRamp": [
+          "oklch(0.15 0.11 86)",
+          "oklch(0.26 0.11 86)",
+          "oklch(0.37 0.11 86)",
+          "oklch(0.48 0.11 86)",
+          "oklch(0.60 0.11 86)",
+          "oklch(0.71 0.11 86)",
+          "oklch(0.83 0.11 86)",
+          "oklch(0.95 0.11 86)"
+        ]
+      },
+      "brass-ink": {
+        "role": "primary",
+        "displayName": "Brass Ink",
+        "canonical": "oklch(0.24 0.045 72)",
+        "tonalRamp": [
+          "oklch(0.15 0.045 72)",
+          "oklch(0.26 0.045 72)",
+          "oklch(0.37 0.045 72)",
+          "oklch(0.48 0.045 72)",
+          "oklch(0.60 0.045 72)",
+          "oklch(0.71 0.045 72)",
+          "oklch(0.83 0.045 72)",
+          "oklch(0.95 0.045 72)"
+        ]
+      },
+      "brass-soft": {
+        "role": "primary",
+        "displayName": "Brass Haze",
+        "canonical": "oklch(0.83 0.12 82 / 0.15)",
+        "tonalRamp": [
+          "oklch(0.15 0.12 82)",
+          "oklch(0.26 0.12 82)",
+          "oklch(0.37 0.12 82)",
+          "oklch(0.48 0.12 82)",
+          "oklch(0.60 0.12 82)",
+          "oklch(0.71 0.12 82)",
+          "oklch(0.83 0.12 82)",
+          "oklch(0.95 0.12 82)"
+        ]
+      },
+      "right-bluish-green": {
+        "role": "secondary",
+        "displayName": "Bluish Green (Richtig)",
+        "canonical": "oklch(0.8 0.13 166)",
+        "tonalRamp": [
+          "oklch(0.15 0.13 166)",
+          "oklch(0.26 0.13 166)",
+          "oklch(0.37 0.13 166)",
+          "oklch(0.48 0.13 166)",
+          "oklch(0.60 0.13 166)",
+          "oklch(0.71 0.13 166)",
+          "oklch(0.83 0.13 166)",
+          "oklch(0.95 0.13 166)"
+        ]
+      },
+      "wrong-vermilion": {
+        "role": "secondary",
+        "displayName": "Vermilion (Falsch)",
+        "canonical": "oklch(0.76 0.15 40)",
+        "tonalRamp": [
+          "oklch(0.15 0.15 40)",
+          "oklch(0.26 0.15 40)",
+          "oklch(0.37 0.15 40)",
+          "oklch(0.48 0.15 40)",
+          "oklch(0.60 0.15 40)",
+          "oklch(0.71 0.15 40)",
+          "oklch(0.83 0.15 40)",
+          "oklch(0.95 0.15 40)"
+        ]
+      },
+      "caution-straw": {
+        "role": "secondary",
+        "displayName": "Straw",
+        "canonical": "oklch(0.87 0.12 102)",
+        "tonalRamp": [
+          "oklch(0.15 0.12 102)",
+          "oklch(0.26 0.12 102)",
+          "oklch(0.37 0.12 102)",
+          "oklch(0.48 0.12 102)",
+          "oklch(0.60 0.12 102)",
+          "oklch(0.71 0.12 102)",
+          "oklch(0.83 0.12 102)",
+          "oklch(0.95 0.12 102)"
+        ]
+      },
+      "sand": {
+        "role": "neutral",
+        "displayName": "Sand",
+        "canonical": "oklch(0.93 0.035 88)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 88)",
+          "oklch(0.26 0.035 88)",
+          "oklch(0.37 0.035 88)",
+          "oklch(0.48 0.035 88)",
+          "oklch(0.60 0.035 88)",
+          "oklch(0.71 0.035 88)",
+          "oklch(0.83 0.035 88)",
+          "oklch(0.95 0.035 88)"
+        ]
+      },
+      "plate": {
+        "role": "neutral",
+        "displayName": "Plate",
+        "canonical": "oklch(0.3 0.04 198)",
+        "tonalRamp": [
+          "oklch(0.15 0.04 198)",
+          "oklch(0.26 0.04 198)",
+          "oklch(0.37 0.04 198)",
+          "oklch(0.48 0.04 198)",
+          "oklch(0.60 0.04 198)",
+          "oklch(0.71 0.04 198)",
+          "oklch(0.83 0.04 198)",
+          "oklch(0.95 0.04 198)"
+        ]
+      },
+      "plate-edge": {
+        "role": "neutral",
+        "displayName": "Plate Edge",
+        "canonical": "oklch(0.42 0.045 196)",
+        "tonalRamp": [
+          "oklch(0.15 0.045 196)",
+          "oklch(0.26 0.045 196)",
+          "oklch(0.37 0.045 196)",
+          "oklch(0.48 0.045 196)",
+          "oklch(0.60 0.045 196)",
+          "oklch(0.71 0.045 196)",
+          "oklch(0.83 0.045 196)",
+          "oklch(0.95 0.045 196)"
+        ]
+      },
+      "day-canvas": {
+        "role": "neutral",
+        "displayName": "Day Plate Ground",
+        "canonical": "oklch(0.966 0.012 190)",
+        "tonalRamp": [
+          "oklch(0.15 0.012 190)",
+          "oklch(0.26 0.012 190)",
+          "oklch(0.37 0.012 190)",
+          "oklch(0.48 0.012 190)",
+          "oklch(0.60 0.012 190)",
+          "oklch(0.71 0.012 190)",
+          "oklch(0.83 0.012 190)",
+          "oklch(0.95 0.012 190)"
+        ]
+      },
+      "day-surface": {
+        "role": "neutral",
+        "displayName": "Day Surface",
+        "canonical": "oklch(0.992 0.005 190)",
+        "tonalRamp": [
+          "oklch(0.15 0.005 190)",
+          "oklch(0.26 0.005 190)",
+          "oklch(0.37 0.005 190)",
+          "oklch(0.48 0.005 190)",
+          "oklch(0.60 0.005 190)",
+          "oklch(0.71 0.005 190)",
+          "oklch(0.83 0.005 190)",
+          "oklch(0.95 0.005 190)"
+        ]
+      },
+      "day-ink": {
+        "role": "neutral",
+        "displayName": "Verdigris Ink",
+        "canonical": "oklch(0.255 0.035 212)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 212)",
+          "oklch(0.26 0.035 212)",
+          "oklch(0.37 0.035 212)",
+          "oklch(0.48 0.035 212)",
+          "oklch(0.60 0.035 212)",
+          "oklch(0.71 0.035 212)",
+          "oklch(0.83 0.035 212)",
+          "oklch(0.95 0.035 212)"
+        ]
+      },
+      "day-muted": {
+        "role": "neutral",
+        "displayName": "Verdigris Muted",
+        "canonical": "oklch(0.46 0.035 206)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 206)",
+          "oklch(0.26 0.035 206)",
+          "oklch(0.37 0.035 206)",
+          "oklch(0.48 0.035 206)",
+          "oklch(0.60 0.035 206)",
+          "oklch(0.71 0.035 206)",
+          "oklch(0.83 0.035 206)",
+          "oklch(0.95 0.035 206)"
+        ]
+      },
+      "day-bronze": {
+        "role": "primary",
+        "displayName": "Bronze",
+        "canonical": "oklch(0.5 0.1 62)",
+        "tonalRamp": [
+          "oklch(0.15 0.1 62)",
+          "oklch(0.26 0.1 62)",
+          "oklch(0.37 0.1 62)",
+          "oklch(0.48 0.1 62)",
+          "oklch(0.60 0.1 62)",
+          "oklch(0.71 0.1 62)",
+          "oklch(0.83 0.1 62)",
+          "oklch(0.95 0.1 62)"
+        ]
+      },
+      "day-sand": {
+        "role": "neutral",
+        "displayName": "Day Sand",
+        "canonical": "oklch(0.36 0.05 205)",
+        "tonalRamp": [
+          "oklch(0.15 0.05 205)",
+          "oklch(0.26 0.05 205)",
+          "oklch(0.37 0.05 205)",
+          "oklch(0.48 0.05 205)",
+          "oklch(0.60 0.05 205)",
+          "oklch(0.71 0.05 205)",
+          "oklch(0.83 0.05 205)",
+          "oklch(0.95 0.05 205)"
+        ]
+      },
+      "day-plate": {
+        "role": "neutral",
+        "displayName": "Day Plate",
+        "canonical": "oklch(0.93 0.02 192)",
+        "tonalRamp": [
+          "oklch(0.15 0.02 192)",
+          "oklch(0.26 0.02 192)",
+          "oklch(0.37 0.02 192)",
+          "oklch(0.48 0.02 192)",
+          "oklch(0.60 0.02 192)",
+          "oklch(0.71 0.02 192)",
+          "oklch(0.83 0.02 192)",
+          "oklch(0.95 0.02 192)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title, once per page (2rem phones, 2.5rem from 640px)."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings of open sections and course sections."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card, unit and list-row titles."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; intros capped at 60ch."
+      },
+      "reading": {
+        "displayName": "Reading",
+        "purpose": "Booklet paragraphs, capped at 65ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Muted name above a value, with a small brass icon."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Numbers that matter, tabular."
+      }
+    },
+    "shadows": [
+      {
+        "name": "brass-lift",
+        "value": "inset 0 1px 0 oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.15 0.03 210 / 0.35), 0 8px 20px -10px oklch(0.55 0.12 75 / 0.7)",
+        "purpose": "Primary brass button."
+      },
+      {
+        "name": "plate-rest",
+        "value": "inset 0 0 0 1px var(--plate-edge), inset 0 3px 14px oklch(0.1 0.03 210 / 0.28), 0 16px 36px -16px oklch(0.1 0.03 210 / 0.75)",
+        "purpose": "The round sound plate lying on the page."
+      },
+      {
+        "name": "floating",
+        "value": "0 1px 2px oklch(0.1 0.03 210 / 0.45), 0 12px 32px -8px oklch(0.1 0.03 210 / 0.55)",
+        "purpose": "Dialogs, toasts and the audio gate (dark); light theme uses 0.1/0.2 alphas."
+      },
+      {
+        "name": "hairline",
+        "value": "inset 0 0 0 1px var(--border)",
+        "purpose": "Edge of raised controls instead of a border."
+      }
+    ],
+    "motion": [
+      {
+        "name": "settle",
+        "value": "950ms cubic ease-out quart (1 - (1 - t)^4), per-grain delay up to 28%",
+        "purpose": "Sand settling into a figure after an answer, at the lesson end and on the daily plate."
+      },
+      {
+        "name": "shiver",
+        "value": "per-frame jitter ±0.01 plate radius while audio plays",
+        "purpose": "Sand loosening while a question sounds."
+      },
+      {
+        "name": "state",
+        "value": "150ms",
+        "purpose": "Colour, shadow and 1px press transitions on controls."
+      },
+      {
+        "name": "reduced",
+        "value": "none",
+        "purpose": "With reduced motion the final state is drawn at once; nothing animates."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "xs",
+        "value": "384px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px (sidebar replaces the tab bar)"
+      },
+      {
+        "name": "short",
+        "value": "max-height 500px (compact lesson layout)"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one next action per view: brass pill with a light top edge and a warm cast shadow.",
+      "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Lektion starten</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--accent);color:var(--accent-fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 1px 0 oklch(1 0 0/.35),0 1px 2px oklch(.15 .03 210/.35),0 8px 20px -10px oklch(.55 .12 75/.7);transition:background-color .15s,transform .15s;cursor:pointer}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Quiet alternative action on a raised surface with an inset hairline.",
+      "html": "<button class=\"ds-btn-secondary\">Training starten</button>",
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--surface-2);color:var(--fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 0 0 1px var(--border);transition:background-color .15s;cursor:pointer}.ds-btn-secondary:hover{background:var(--surface-3)}.ds-btn-secondary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Text-only action such as Lernheft or Darstellung anpassen.",
+      "html": "<button class=\"ds-btn-ghost\">Lernheft</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:transparent;color:var(--fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;transition:background-color .15s;cursor:pointer}.ds-btn-ghost:hover{background:var(--surface-2)}.ds-btn-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "input",
+      "refersTo": "segmented-checked",
+      "description": "Single choice as pill segments on a surface track; the checked segment is brass.",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">10 min</button><button class=\"ds-seg-opt ds-on\" role=\"radio\" aria-checked=\"true\">15 min</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">20 min</button></div>",
+      "css": ".ds-seg{display:flex;gap:4px;padding:4px;border-radius:1.375rem;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border);max-width:360px}.ds-seg-opt{flex:1;min-height:40px;border:0;border-radius:9999px;background:transparent;color:var(--muted);font:600 .875rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}.ds-seg-opt:hover{color:var(--fg)}.ds-seg-opt.ds-on{background:var(--accent);color:var(--accent-fg);box-shadow:inset 0 1px 0 oklch(1 0 0/.3)}.ds-seg-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "Choice Chip",
+      "kind": "chip",
+      "refersTo": "",
+      "description": "Toggle chip for filters; on state brass haze with a check.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Akkorde</button> <button class=\"ds-chip ds-on\" aria-pressed=\"true\">Intervalle</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:9999px;background:transparent;color:var(--fg);font:600 .875rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s}.ds-chip:hover{background:var(--surface-2)}.ds-chip.ds-on{border-color:color-mix(in oklch,var(--accent) 60%,transparent);background:var(--accent-soft);color:var(--accent)}.ds-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+    },
+    {
+      "name": "List Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Open, hairline-divided row with a round plate icon well, title, description and chevron.",
+      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-well\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/></svg></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Intervalle frei üben</span><span class=\"ds-row-desc\">Erkennen, vergleichen, nachspielen oder als Kette.</span></span><svg class=\"ds-chev\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></a>",
+      "css": ".ds-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:12px;border-radius:.875rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--fg);text-decoration:none;font-family:'Schibsted Grotesk Variable',system-ui,sans-serif;transition:background-color .15s;max-width:520px}.ds-row:hover{background:var(--surface)}.ds-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.ds-well{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:9999px;background:var(--plate);color:var(--accent);box-shadow:inset 0 0 0 1px var(--plate-edge)}.ds-row-text{flex:1;min-width:0}.ds-row-title{display:block;font-weight:500}.ds-row-desc{display:block;margin-top:2px;font-size:.875rem;color:var(--muted)}.ds-chev{color:var(--muted);transition:transform .15s}.ds-row:hover .ds-chev{transform:translateX(2px)}"
+    },
+    {
+      "name": "Sound Plate",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "Signature: round plate with sand grains and the brass play medallion at its centre (static snapshot; the app draws the grains on a canvas and lets them settle on the nodal lines).",
+      "html": "<button class=\"ds-plate\" aria-label=\"Abspielen\"><svg class=\"ds-plate-fig\" viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"47\" fill=\"none\"/><path d=\"M22 22 78 78M78 22 22 78M38 8a14 14 0 0 0 24 0M38 92a14 14 0 0 1 24 0M8 38a14 14 0 0 1 0 24M92 38a14 14 0 0 0 0 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-dasharray=\"0 5\"/></svg><span class=\"ds-medal\"><svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg></span></button>",
+      "css": ".ds-plate{position:relative;display:grid;place-items:center;width:208px;height:208px;border:0;border-radius:9999px;background:var(--plate);color:var(--sand);box-shadow:inset 0 0 0 1px var(--plate-edge),inset 0 3px 14px oklch(.1 .03 210/.28),0 16px 36px -16px oklch(.1 .03 210/.75);cursor:pointer}.ds-plate-fig{position:absolute;inset:0;width:100%;height:100%}.ds-medal{position:relative;display:grid;place-items:center;width:64px;height:64px;border-radius:9999px;background:var(--accent);color:var(--accent-fg);box-shadow:inset 0 1px 0 oklch(1 0 0/.35),0 8px 20px -10px oklch(.55 .12 75/.7);transition:transform .15s}.ds-plate:hover .ds-medal{transform:scale(1.04)}.ds-plate:focus-visible{outline:2px solid var(--accent);outline-offset:4px}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "",
+      "description": "Mobile bottom navigation on the rail; the active icon sits in a brass-haze pill.",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab ds-on\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10 12 3l9 7v11H3z\"/></svg></span>Start</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/></svg></span>Lernen</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 3v18h18\"/><path d=\"M8 17v-5M13 17V8M18 17v-9\"/></svg></span>Statistik</a></nav>",
+      "css": ".ds-tabbar{display:flex;max-width:390px;border-top:1px solid var(--border);background:color-mix(in oklch,var(--rail) 95%,transparent);font-family:'Schibsted Grotesk Variable',system-ui,sans-serif}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;color:var(--muted);font-size:.6875rem;font-weight:500;text-decoration:none}.ds-tab:hover{color:var(--fg)}.ds-pill{display:grid;place-items:center;width:56px;height:28px;border-radius:9999px}.ds-tab.ds-on{color:var(--fg);font-weight:700}.ds-tab.ds-on .ds-pill{background:var(--accent-soft);color:var(--accent)}.ds-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Klangfiguren",
+    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night. A deep verdigris-slate ground carries everything, the text is sand-white, and brass marks the one thing to do next. Each question plays on a round plate; while the sound runs the sand shivers loose, and when the learner answers it settles into the figure of the answer. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons and on the daily plate.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
+    "keyCharacteristics": [
+      "Dark verdigris ground by default (light \"day plate\" theme selectable), never neutral black.",
+      "One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
+      "Schibsted Grotesk everywhere, bold display, tabular numerals.",
+      "Round forms: pill buttons, round plates, round icon wells.",
+      "Chladni figures computed from `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` are the only decoration."
+    ],
+    "rules": [
+      {
+        "name": "The One Brass Rule",
+        "body": "Brass marks action and progress only. It is never used for decoration, for headings or for a second competing button on the same row.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Pair Rule",
+        "body": "Right and wrong are never colour alone. Bluish green comes with a check icon and \"Richtig\", vermilion with an X and \"Falsch\".",
+        "section": "colors"
+      },
+      {
+        "name": "The Tested Contrast Rule",
+        "body": "Every text/ground pair is held to WCAG AA in `src/ui/theme/tokens.test.ts`: 4.5:1 for text, 3:1 for sand grains on the plate. A new token pair is added there before it ships.",
+        "section": "colors"
+      },
+      {
+        "name": "The Heading Speaks Rule",
+        "body": "No kicker or eyebrow sits above a heading. Context (\"Einheit 3 · offen\", \"Abschnitt 1 von 6\") goes below the heading in muted text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "Every number that can change (counts, minutes, percentages, timers) uses tabular figures so it does not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Open Page Rule",
+        "body": "A page is built from open sections ruled by hairlines. A box is used only when the content is one thing the hand works with (a settings group, the unit card, the training plan), never as the default wrapper.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat Until Touched Rule",
+        "body": "Sections, lists and stats are flat. Shadows belong to things that are pressed or that float.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the dark verdigris plate (`{colors.plate-night}`) as the default ground and offer the day plate as an option.",
+      "**Do** use brass only for the next action and for progress.",
+      "**Do** pair every right/wrong colour with its icon and its word.",
+      "**Do** use Chladni figures from `src/ui/figures/chladni.ts` as the only ornament, and give a new figure its meaning (answer, unit, day).",
+      "**Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.",
+      "**Do** keep every motion to one settle per event (about 900ms, ease-out) and draw the end state at once under reduced motion.",
+      "**Do** add every new text/ground pair to the contrast test."
+    ],
+    "donts": [
+      "**Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand is the reward.",
+      "**Don't** put a kicker or eyebrow label above a heading.",
+      "**Don't** wrap a page in stacks of same-size boxed cards, and never nest a card in a card.",
+      "**Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.",
+      "**Don't** add a coloured side stripe wider than 1px to cards, rows or notices.",
+      "**Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.",
+      "**Don't** make it childish, office-grey, restless and colourful, or harder to read."
+    ]
+  }
+}

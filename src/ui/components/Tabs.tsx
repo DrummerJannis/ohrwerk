@@ -75,7 +75,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="flex w-full gap-1 overflow-x-auto rounded-control border border-border bg-surface-2 p-1"
+        className="flex w-full gap-1 overflow-x-auto border-b border-border"
       >
         {options.map((option, index) => {
           const selected = index === selectedIndex;
@@ -94,10 +94,10 @@ export function Tabs<T extends string>({
               onClick={() => onChange(option.value)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cx(
-                'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] px-3 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+                '-mb-px inline-flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2',
                 selected
-                  ? 'bg-surface text-fg shadow-card ring-1 ring-border'
-                  : 'text-muted hover:text-fg',
+                  ? 'border-accent text-fg'
+                  : 'border-transparent text-muted hover:border-border-strong hover:text-fg',
               )}
             >
               {option.icon ? (

@@ -42,7 +42,7 @@ export function Select<T extends string>({
             const next = options.find((o) => o.value === e.currentTarget.value);
             if (next) onChange(next.value);
           }}
-          className="min-h-11 w-full appearance-none rounded-control border border-border-strong bg-surface-2 py-2 pr-10 pl-3 text-fg disabled:opacity-45"
+          className="min-h-11 w-full appearance-none rounded-control border border-border-strong bg-surface py-2 pr-10 pl-3 text-fg disabled:opacity-45"
         >
           {options.map((o) => (
             <option key={o.value} value={o.value}>

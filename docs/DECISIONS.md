@@ -984,3 +984,27 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Unit-Tests für Blockgrößen, die Mischung über 300 Zufallsfälle, den Themen-Deckel, das Auffüllen bei wenigen Themen, die Auswahl nach Kursen und Themen, das Herausnehmen in der Sitzung und die Einstellungen samt Übernahme alter Daten.
 - Eine Probe mit 163 echten Karten aus fünf Kursen (Musiklehre mit 132 davon): 75 Fragen, längster Lauf 4, kein Thema über 18 Fragen.
 - E2E am Mac und am Handy: Kurs abwählen, neu laden (gespeichert), alles abwählen (Start gesperrt), in der Frage herausnehmen, rückgängig, wirklich herausnehmen, nächste Runde, wieder aufnehmen; Barrierefreiheit geprüft.
+
+### D-131 · 21.12.2026 · Neues Design „Klangfiguren“
+
+**Anlass:** Das Design gefiel noch nicht. Auf Rückfrage störten: überall gleiche Kästen, es fühlt sich nicht nach Musik an, die Fragen wirken langweilig. Bloß nicht: kindisch oder comichaft, nüchtern wie ein Amt, unruhig und bunt, schwerer lesbar. Bleiben muss nur „Dunkel als Standard“. Geübt wird abends am iPhone, unterwegs und gemischt am Mac.
+
+**Richtungswahl:** Sieben Bildwelten standen zur Wahl: Urtext-Notensatz, Plattenhüllen im ECM-Stil, Konzertprogramm, Klangfiguren (Chladni), Proberaum-Setlist, visuelle Musik (Fischinger/Kandinsky), Philharmonie Scharoun. Das Auswahlverfahren des Design-Werkzeugs zog Platz 4, die Klangfiguren. Die Vergleichsbilder des Werkzeugs ließen sich aus der Cloud-Umgebung nicht laden (Server gesperrt). Darum lief die Wahl ohne Gegenvorschläge und ohne Qualitäts-Tafeln. Nicht gewählt wurden die „Nachtausgabe“ (Notenheft-Blau mit Serifenschrift, wirkt aber vertraut redaktionell) und der vertraute Standard-App-Look.
+
+**Entscheidung:**
+
+- **Welt:** Ernst Chladnis Klangfiguren. Sand auf einer schwingenden Platte sammelt sich auf den Knotenlinien. Die App ist diese Platte bei Nacht: dunkler Grünspan-Schiefer als Grund, Sand-weiße Schrift, Messing als einzige Akzentfarbe für Handlung und Fortschritt. Hell ist dieselbe Platte bei Tag. Richtig/Falsch bleiben Blaugrün/Zinnober (Okabe-Ito) mit Icon und Wort.
+- **Schrift:** Schibsted Grotesk (OFL-1.1, selbst gehostet über `@fontsource-variable/schibsted-grotesk`, rund 68 KB für Latein und Latein erweitert, offline im Cache), fette Überschriften, Tabellenziffern.
+- **Die Platte (`SoundPlate`):** Jede Frage spielt auf einer runden Platte, der Abspielknopf ist das Messing-Medaillon in der Mitte. Während der Ton läuft, zittert der Sand los. Nach der Antwort legt er sich in rund 950 ms in die Figur der richtigen Antwort, bei reduzierter Bewegung sofort. Auf der Startseite zeigt die Platte die Figur des Tages, so weit gefüllt wie das Tagesziel. Am Lektionsende ist die Figur ganz (bestanden) oder halb fertig.
+- **Figuren (`chladni.ts`):** Die Figuren werden aus `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` berechnet, die Knotenlinien per Marching Squares als SVG. Jede Antwort einer Frage bekommt ihre eigene, gut unterscheidbare Figur (`choiceModes`, zwölf ausgesuchte Formen zuerst). Dieselbe Figur erscheint nach der Antwort auf der Platte. Die Einheiten im Kurspfad zeigen ihre Figur aus Sandkörnern, von Einheit zu Einheit reicher.
+- **Aufbau:** Offene Abschnitte und Listen mit Haarlinien statt Kästen. Flächen gibt es nur noch für Dinge, die man anfasst: Antwortknöpfe, die Platte, Hauptknöpfe, Einstellungsgruppen, die aufgeklappte Einheit. Knöpfe, Chips und Navigation sind rund. Keine Überzeilen über Überschriften, kein Konfetti, keine Punkte.
+- **Kleinigkeiten:** Auswahl-Segmente brechen am Handy gleichmäßig zwei pro Zeile um statt mit einem einzelnen Nachzügler. Textauswahl, Einfügemarke, Scrollbalken und Formular-Akzent sind in den Designfarben. Das Lernheft liest sich als Text mit Hörbeispielen als runde Knöpfe.
+- `DESIGN.md` beschreibt das System mit allen Werten, `.impeccable/design.json` ist die maschinenlesbare Fassung, `PRODUCT.md` den Produktrahmen.
+
+**Prüfung:**
+
+- Kontrast-Unit-Tests für alle neuen Farbpaare (Schrift auf Rail und Platte, Sand auf Platte und Fläche) in beiden Designs.
+- Unit-Tests für die Figuren: Reihenfolge, Knotenlinien, verschiedene Figuren je Frage, Sand bleibt auf der Platte, Absetzen senkt die Schwingung.
+- Bilder am Handy (390 px) und am Mac (1440 px) von Start, Kurs, Frage, Rückmeldung, Lektionsende, Üben, Statistik, Einstellungen, Lernheft und Suche, hell und dunkel.
+- Abschlussprüfung nach der Checkliste des Design-Werkzeugs in zwei Runden. Der dafür vorgesehene Prüf-Agent war hier nicht verfügbar, die Prüfung lief deshalb im selben Durchgang. Funde: Antwortfiguren am Handy kaum zu unterscheiden, Tagesplatte am Handy zu klein; beide behoben. Der Detektor meldete keine Befunde.
+- `npm run check` grün; alle 166 E2E-Tests grün. Dabei fielen drei Punkte auf, die behoben sind: Kontrast der aktiven Suche im hellen Design, Überlauf der Tagesplatte bei 150 % Schrift, ein Test, der noch die alte Rahmenfarbe prüfte.

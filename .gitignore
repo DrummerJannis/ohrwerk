@@ -10,3 +10,6 @@ blob-report
 *.tsbuildinfo
 .vite
 .vitest
+
+# Design-Werkzeug: Arbeitsbilder der Abschlussprüfung
+.impeccable/review/

@@ -58,7 +58,9 @@ export function CourseBadge({
         className={cx(
           'flex items-center justify-center rounded-full',
           size === 'lg' ? 'size-11' : 'size-8',
-          done ? 'bg-success-soft text-success' : 'bg-accent-soft text-accent',
+          done
+            ? 'bg-success-soft text-success'
+            : 'bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]',
         )}
       >
         {createElement(courseIcon(courseId), {

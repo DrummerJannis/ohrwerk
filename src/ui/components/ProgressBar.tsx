@@ -30,7 +30,7 @@ export function ProgressBar({
       aria-valuemax={100}
       aria-valuenow={percent}
       aria-valuetext={valueText ?? `${percent} %`}
-      className={cx('h-2 w-full overflow-hidden rounded-full bg-surface-3', className)}
+      className={cx('h-1.5 w-full overflow-hidden rounded-full bg-surface-3', className)}
     >
       <div
         className={cx(

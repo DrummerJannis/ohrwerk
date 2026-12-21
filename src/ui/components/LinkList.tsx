@@ -34,12 +34,12 @@ export function LinkRow({
       <Link
         to={to}
         aria-label={ariaLabel}
-        className="group flex min-h-16 items-center gap-4 px-4 py-3 transition-colors duration-150 hover:bg-surface-2 focus-visible:bg-surface-2 focus-visible:-outline-offset-2 sm:px-5"
+        className="group flex min-h-16 items-center gap-4 rounded-control px-2 py-3 transition-colors duration-150 hover:bg-surface focus-visible:bg-surface focus-visible:-outline-offset-2 sm:px-3"
       >
         {Icon ? (
           <span
             aria-hidden="true"
-            className="flex size-10 shrink-0 items-center justify-center rounded-control bg-accent-soft text-accent"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
           >
             <Icon className="size-5" />
           </span>
@@ -62,7 +62,7 @@ export function LinkRow({
   );
 }
 
-/** Zeilen untereinander in einem Kasten, getrennt durch feine Linien. */
+/** Zeilen untereinander, getrennt durch feine Linien (offene Liste, kein Kasten). */
 export function LinkList({
   label,
   className,
@@ -75,10 +75,7 @@ export function LinkList({
   return (
     <ul
       aria-label={label}
-      className={cx(
-        'divide-y divide-border overflow-hidden rounded-card border border-border bg-surface shadow-card',
-        className,
-      )}
+      className={cx('divide-y divide-border border-y border-border', className)}
     >
       {children}
     </ul>
@@ -106,8 +103,8 @@ export function ListSection({
       aria-labelledby={headingId}
       className={cx('flex scroll-mt-6 flex-col gap-3', className)}
     >
-      <div className="px-1">
-        <h2 id={headingId} className="text-lg leading-snug font-semibold">
+      <div>
+        <h2 id={headingId} className="text-xl leading-snug font-bold tracking-tight">
           {title}
         </h2>
         {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}

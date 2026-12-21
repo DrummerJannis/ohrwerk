@@ -70,6 +70,8 @@ export const de = {
     goalTitle: 'Tagesziel',
     goalValue: '{done} von {goal} Lektionen',
     goalReached: 'Tagesziel erreicht. Stark!',
+    todayTitle: 'Heute',
+    plateHint: 'Mit jeder Lektion legt sich der Sand weiter zur Figur des Tages.',
     streakTitle: 'Streak',
     streakDays: '{value} Tage in Folge',
     streakOne: '1 Tag',
@@ -423,7 +425,7 @@ export const de = {
     assetsIcon: 'App-Symbol: eigene Gestaltung für Ohrwerk.',
     assetsIcons: 'Symbole in der Oberfläche: Lucide (ISC-Lizenz).',
     assetsFonts:
-      'Schrift: die Systemschrift deines Geräts. Für Notenbilder bringt VexFlow die Notenschriften Bravura und Academico von Steinberg mit (SIL Open Font License 1.1).',
+      'Schrift: Schibsted Grotesk, © 2023 The Schibsted-Grotesk Project Authors (SIL Open Font License 1.1), mit der App ausgeliefert. Für Notenbilder bringt VexFlow die Notenschriften Bravura und Academico von Steinberg mit (ebenfalls SIL Open Font License 1.1).',
     assetsPiano:
       'Klavier: Salamander Grand Piano von Alexander Holm (CC-BY 3.0), Auswahl aus dem Repository Tonejs/audio. Die Aufnahmen sind unverändert, die Stimmung wird beim Abspielen korrigiert.',
     assetsSynths:

@@ -26,6 +26,8 @@ import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
 import { LessonDots } from '@/ui/learn/LessonDots';
+import { unitMode } from '@/ui/figures/chladni';
+import { NodalFigure } from '@/ui/figures/NodalFigure';
 import { lessonPath, unitAnchor, unitPath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
@@ -60,38 +62,45 @@ function statusText(unit: UnitState): string {
   return parts.join(' · ');
 }
 
-/** Wegpunkt einer Einheit im Lernpfad (rein visuell; der Status steht als Text in der Karte). */
-function UnitNode({
-  unit,
-  number,
-  current,
-}: {
-  unit: UnitState;
-  number: number;
-  current: boolean;
-}) {
+/**
+ * Wegpunkt einer Einheit im Lernpfad: eine kleine Platte mit der Klangfigur der Einheit. Von
+ * der ersten bis zur letzten Einheit werden die Figuren reicher. Rein visuell; der Status
+ * steht als Text daneben.
+ */
+function UnitNode({ unit, total, current }: { unit: UnitState; total: number; current: boolean }) {
+  const locked = unit.status === 'locked';
   return (
     <span
       aria-hidden="true"
       className={cx(
         // Bei sehr wenig Platz (große Schrift auf kleinem Handy) bekommt der Text den Vorrang.
-        'relative z-[1] mt-4.5 flex size-10 shrink-0 items-center justify-center rounded-full border-2 text-sm font-semibold tabular-nums sm:mt-5.5 @max-[16rem]:hidden',
-        unit.status === 'gold' && 'border-warning bg-warning-soft text-warning',
-        unit.status === 'completed' && 'border-success bg-success-soft text-success',
+        'relative z-[1] mt-2 flex size-12 shrink-0 items-center justify-center rounded-full sm:mt-3 @max-[16rem]:hidden',
+        unit.status === 'gold' &&
+          'bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]',
+        unit.status === 'completed' &&
+          'bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]',
         unit.status === 'open' &&
           (current
-            ? 'border-accent bg-accent text-accent-fg ring-4 ring-accent-soft'
-            : 'border-accent bg-surface text-accent'),
-        unit.status === 'locked' && 'border-border bg-surface-2 text-muted',
+            ? 'bg-plate text-sand shadow-[inset_0_0_0_2px_var(--accent),0_0_0_4px_var(--accent-soft)]'
+            : 'bg-plate text-sand shadow-[inset_0_0_0_1px_var(--plate-edge)]'),
+        locked && 'bg-surface text-muted/45 shadow-[inset_0_0_0_1px_var(--border)]',
       )}
     >
-      {unit.status === 'gold' ? (
-        <Star className="size-5" fill="currentColor" />
-      ) : unit.status === 'completed' ? (
-        <Check className="size-5" strokeWidth={3} />
-      ) : (
-        number
-      )}
+      <NodalFigure mode={unitMode(unit.index, total)} grain className="size-10" />
+      {unit.status === 'gold' || unit.status === 'completed' ? (
+        <span
+          className={cx(
+            'absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full shadow-[0_0_0_2px_var(--canvas)]',
+            unit.status === 'gold' ? 'bg-accent text-accent-fg' : 'bg-success text-canvas',
+          )}
+        >
+          {unit.status === 'gold' ? (
+            <Star className="size-3" fill="currentColor" />
+          ) : (
+            <Check className="size-3" strokeWidth={3.5} />
+          )}
+        </span>
+      ) : null}
     </span>
   );
 }
@@ -187,10 +196,12 @@ function UnitCard({
   state,
   unit,
   number,
+  total,
 }: {
   state: CourseState;
   unit: UnitState;
   number: number;
+  total: number;
 }) {
   const courseId = state.course.id;
   const current = state.current;
@@ -200,25 +211,27 @@ function UnitCard({
   const locked = unit.status === 'locked';
 
   return (
-    <li id={unitAnchor(unit.unit.slug)} className="flex scroll-mt-6 gap-3">
-      <UnitNode unit={unit} number={number} current={unit.index === current} />
+    <li id={unitAnchor(unit.unit.slug)} className="flex scroll-mt-6 gap-3 sm:gap-4">
+      <UnitNode unit={unit} total={total} current={unit.index === current} />
       <details
         open={highlighted}
         className={cx(
-          'group min-w-0 flex-1 rounded-card border',
-          locked ? 'border-border bg-surface/60' : 'bg-surface shadow-card',
-          !locked && (highlighted ? 'border-accent/50' : 'border-border'),
+          'group min-w-0 flex-1 rounded-card transition-colors duration-150 open:bg-surface',
+          highlighted && !locked && 'open:shadow-[inset_0_0_0_1px_var(--accent-soft)]',
         )}
       >
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-card px-3 py-3 transition-colors duration-150 group-not-open:hover:bg-surface/60 sm:px-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
-            <span className="block text-sm text-muted">
-              {t('learn.unit', { number })} · {statusText(unit)}
-            </span>
             <span
-              className={cx('block hyphenate', locked ? 'font-medium text-muted' : 'font-semibold')}
+              className={cx(
+                'block text-[1.0625rem] leading-snug hyphenate',
+                locked ? 'font-medium text-muted' : 'font-bold',
+              )}
             >
               {unit.unit.title}
+            </span>
+            <span className="mt-0.5 block text-sm text-muted">
+              {t('learn.unit', { number })} · {statusText(unit)}
             </span>
             {locked ? null : <LessonDots lessons={unit.lessons} className="mt-1.5" />}
           </span>
@@ -230,7 +243,7 @@ function UnitCard({
             className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
           />
         </summary>
-        <div className="border-t border-border px-4 pt-4 pb-5 sm:px-5">
+        <div className="border-t border-border px-3 pt-4 pb-5 sm:px-4">
           <p className="text-muted">{unit.unit.summary}</p>
           {unit.missing.length > 0 ? (
             <Notice tone="info" className="mt-3">
@@ -311,14 +324,14 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
   const headingId = `section-${String(section)}`;
 
   return (
-    <section aria-labelledby={headingId} className="@container mb-8">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <h2 id={headingId} className="text-lg font-semibold">
-          <span className="block text-sm font-normal text-muted">
-            {t('learn.sectionOf', { number: section })}
-          </span>
-          {sectionName(section)}
-        </h2>
+    <section aria-labelledby={headingId} className="@container mb-10">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
+        <div>
+          <h2 id={headingId} className="text-xl font-bold tracking-tight">
+            {sectionName(section)}
+          </h2>
+          <p className="mt-0.5 text-sm text-muted">{t('learn.sectionOf', { number: section })}</p>
+        </div>
         {canSkip ? (
           <Link
             to={lessonPath(state.course.id, firstUnit.slug, JUMP_ID)}
@@ -329,9 +342,15 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
           </Link>
         ) : null}
       </div>
-      <ol className="relative flex flex-col gap-3 before:absolute before:top-8 before:bottom-8 before:left-5 before:w-0.5 before:-translate-x-1/2 before:rounded-full before:bg-border @max-[16rem]:before:hidden">
+      <ol className="relative flex flex-col gap-2 before:absolute before:top-8 before:bottom-8 before:left-6 before:w-px before:-translate-x-1/2 before:bg-border-strong/50 @max-[16rem]:before:hidden">
         {units.map((unit) => (
-          <UnitCard key={unit.id} state={state} unit={unit} number={unit.index + 1} />
+          <UnitCard
+            key={unit.id}
+            state={state}
+            unit={unit}
+            number={unit.index + 1}
+            total={state.units.length}
+          />
         ))}
       </ol>
     </section>
@@ -391,7 +410,7 @@ export function CoursePage() {
       />
       {state ? (
         <>
-          <div className="mb-8 flex flex-wrap items-center gap-4 rounded-card border border-border bg-surface p-4 sm:p-5">
+          <div className="mb-10 flex flex-wrap items-center gap-4 border-y border-border py-5">
             <CourseBadge
               courseId={course.id}
               ratio={total > 0 ? state.completedCount / total : 0}

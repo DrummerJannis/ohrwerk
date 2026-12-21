@@ -117,10 +117,7 @@ function IntervalSection({
   const label = `${names.intervalLong(interval)} ${t(`directions.${direction}`)}`;
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="rounded-card border border-border bg-surface p-4 sm:p-5"
-    >
+    <section aria-labelledby={headingId} className="rounded-card bg-surface p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="font-semibold">
           {label}

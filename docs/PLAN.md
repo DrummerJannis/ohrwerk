@@ -432,7 +432,7 @@ Kurs → Abschnitt (1 Erste Schritte … 5 Prüfungsreife) → Einheit (ein Them
 ## 11. UI/UX
 
 - **Layout:** Mobile-first. Ab 1024 px Breite eine Sidebar links, auf schmaleren Bildschirmen eine Tab-Leiste unten in Daumenreichweite. Safe Areas über `env(safe-area-inset-*)`.
-- **Design:** dunkles Theme als Standard (hell und System umschaltbar), eine Akzentfarbe, Systemschrift (auf Apple-Geräten SF Pro), Tabellenziffern für Zahlen, ruhige Flächen, keine Emojis als UI-Elemente. Richtig/falsch mit farbenblind-tauglichem Paar plus Icon plus Text.
+- **Design:** Welt „Klangfiguren“ (D-131, Einzelheiten in `DESIGN.md`): dunkle Grünspan-Platte als Standard (hell und System umschaltbar), Sand-Schrift, Messing als einzige Akzentfarbe für Handlung und Fortschritt, Schibsted Grotesk mit Tabellenziffern, offene Listen mit Haarlinien statt Kästen, Chladni-Figuren als einziger Schmuck. Keine Emojis als UI-Elemente. Richtig/falsch mit farbenblind-tauglichem Paar plus Icon plus Text.
 - **Übungsscreen:**
 
 ```

@@ -39,8 +39,8 @@ function CourseItem({ state }: { state: CourseState }) {
   return (
     <li
       className={cx(
-        'group relative flex h-full items-start gap-4 rounded-card border bg-surface p-4 shadow-card transition-colors duration-150 hover:bg-surface-2 sm:p-5',
-        active ? 'border-accent/50' : 'border-border hover:border-border-strong',
+        'group relative flex h-full items-start gap-4 border-b border-border px-2 py-4 transition-colors duration-150 hover:bg-surface sm:px-3 sm:py-5',
+        active && 'bg-accent-soft hover:bg-accent-soft',
       )}
     >
       <CourseBadge
@@ -50,11 +50,11 @@ function CourseItem({ state }: { state: CourseState }) {
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-semibold hyphenate">
+          <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-bold tracking-tight hyphenate">
             <Link
               to={coursePath(state.course.id)}
               aria-describedby={metaId}
-              className="after:absolute after:inset-0 after:rounded-card focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-accent"
+              className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
             >
               {state.course.title}
             </Link>
@@ -62,7 +62,7 @@ function CourseItem({ state }: { state: CourseState }) {
           {active ? (
             <span
               aria-hidden="true"
-              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-fg"
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1 text-sm font-semibold text-accent-fg"
             >
               {t('learn.continue')}
               <ArrowRight className="size-3.5" />
@@ -95,11 +95,16 @@ export function LearnPage() {
       <PageHeader title={t('learn.title')} intro={t('learn.intro')} search />
       <section
         aria-labelledby="placement-card"
-        className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card border border-accent/30 bg-accent-soft p-4 sm:p-5"
+        className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 sm:p-5"
       >
-        <Compass aria-hidden="true" className="size-7 shrink-0 text-accent" />
+        <span
+          aria-hidden="true"
+          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+        >
+          <Compass className="size-6" />
+        </span>
         <div className="min-w-0 flex-1 basis-60">
-          <h2 id="placement-card" className="font-semibold">
+          <h2 id="placement-card" className="font-bold">
             {t('placement.cardTitle')}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{t('placement.cardText')}</p>
@@ -116,7 +121,7 @@ export function LearnPage() {
             if (list.length === 0) return null;
             return (
               <ListSection key={group.id} title={t(group.title)} description={t(group.text)}>
-                <ul className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+                <ul className="grid grid-cols-1 border-t border-border xl:grid-cols-2 xl:gap-x-8">
                   {list.map((state) => (
                     <CourseItem key={state.course.id} state={state} />
                   ))}

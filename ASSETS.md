@@ -12,7 +12,13 @@ Alle Medien in Ohrwerk sind entweder selbst erstellt oder stehen unter einer fre
 
 ## Schriften
 
-Für die Oberfläche keine: Ohrwerk nutzt die Systemschrift des Geräts (auf Mac und iPhone SF Pro).
+Für die Oberfläche eine, mit der App ausgeliefert (kein Abruf von fremden Servern):
+
+| Schrift | Wofür | Urheber | Lizenz | Bezug |
+|---|---|---|---|---|
+| Schibsted Grotesk (variabel, Latein und Latein erweitert) | gesamte Oberfläche | The Schibsted-Grotesk Project Authors (2023) | [SIL Open Font License 1.1](https://openfontlicense.org) | npm-Paket `@fontsource-variable/schibsted-grotesk`, Quelle https://github.com/schibsted/schibsted-grotesk |
+
+Zeichen, die Schibsted Grotesk nicht hat (etwa ♯, ♭ und Pfeile), kommen aus der Systemschrift des Geräts.
 
 Für Notenbilder bringt VexFlow zwei Schriften mit. Sie stecken im nachgeladenen Notenteil und werden nur geladen, wenn ein Notenbild gebraucht wird:
 
@@ -53,6 +59,7 @@ Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervalle
 | Dexie.js, dexie-react-hooks | Apache-2.0 |
 | ts-fsrs (FSRS-Wiederholungsplanung) | MIT |
 | Lucide React | ISC |
+| Schibsted Grotesk (über @fontsource-variable/schibsted-grotesk) | OFL-1.1 |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |
 | VexFlow (Notensatz, nachgeladen) | MIT |

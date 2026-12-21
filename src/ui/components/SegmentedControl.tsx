@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useRef, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../cx';
 
 export interface SegmentedOption<T extends string> {
@@ -28,6 +28,8 @@ export function SegmentedControl<T extends string>({
 }: SegmentedControlProps<T>) {
   const labelId = useId();
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  // Grobe Breite, die alle Segmente nebeneinander brauchen (halbe rem je Zeichen plus Innenabstand).
+  const fit = options.reduce((sum, o) => sum + o.label.length * 0.5 + (o.icon ? 2.75 : 1.25), 0.75);
   const selectedIndex = Math.max(
     0,
     options.findIndex((o) => o.value === value),
@@ -72,7 +74,8 @@ export function SegmentedControl<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex w-full flex-wrap gap-1 rounded-control border border-border bg-surface-2 p-1"
+        className="flex w-full flex-wrap gap-1 rounded-[1.375rem] bg-surface-2 p-1 shadow-[inset_0_0_0_1px_var(--border)]"
+        style={{ '--seg-fit': `${String(fit)}rem` } as CSSProperties}
       >
         {options.map((option, index) => {
           const checked = index === selectedIndex;
@@ -89,9 +92,9 @@ export function SegmentedControl<T extends string>({
               onClick={() => onChange(option.value)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cx(
-                'inline-flex min-h-10 flex-1 items-center justify-center gap-2 rounded-[calc(var(--radius-control)-0.25rem)] px-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150',
+                'inline-flex min-h-10 seg-option items-center justify-center gap-2 rounded-full px-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150',
                 checked
-                  ? 'bg-surface text-fg shadow-card ring-1 ring-border'
+                  ? 'bg-accent text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.3)]'
                   : 'text-muted hover:text-fg',
               )}
             >

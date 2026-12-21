@@ -1,53 +1,65 @@
 /*
  * Design-Tokens. Einzige Quelle für Farben und Flächen.
  * Kontraste werden in src/ui/theme/tokens.test.ts nach WCAG AA geprüft.
- * Akzent: ruhiges Violett. Richtig/Falsch: Blaugrün/Zinnober (farbenblind-tauglich,
- * zusätzlich immer Icon + Text).
+ *
+ * Welt „Klangfiguren“: Sand auf einer schwingenden Platte. Dunkel ist eine patinierte
+ * Bronzeplatte bei Nacht (Grünspan-Schiefer), die Schrift ist Sand, Handlungen und Fortschritt
+ * sind Messing. Hell ist dieselbe Platte bei Tag: blasse Patina, Grünspan-Tinte, Bronze.
+ * Richtig/Falsch: Blaugrün/Zinnober (Okabe-Ito, farbenblind-tauglich, immer mit Icon + Text).
  */
 
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --canvas: oklch(0.17 0.012 285);
-  --surface: oklch(0.205 0.014 285);
-  --surface-2: oklch(0.25 0.016 285);
-  --surface-3: oklch(0.3 0.018 285);
-  --border: oklch(0.32 0.016 285);
-  --border-strong: oklch(0.55 0.02 285);
-  --fg: oklch(0.96 0.006 285);
-  --muted: oklch(0.74 0.018 285);
-  --accent: oklch(0.75 0.13 287);
-  --accent-hover: oklch(0.8 0.12 287);
-  --accent-fg: oklch(0.2 0.04 287);
-  --accent-soft: oklch(0.75 0.13 287 / 0.16);
-  --success: oklch(0.78 0.13 168);
-  --success-soft: oklch(0.78 0.13 168 / 0.14);
-  --danger: oklch(0.74 0.15 42);
-  --danger-soft: oklch(0.74 0.15 42 / 0.14);
-  --warning: oklch(0.84 0.13 85);
-  --warning-soft: oklch(0.84 0.13 85 / 0.14);
-  --shadow: 0 1px 2px oklch(0 0 0 / 0.4), 0 8px 24px oklch(0 0 0 / 0.28);
+  --canvas: oklch(0.205 0.03 203);
+  --rail: oklch(0.178 0.028 206);
+  --surface: oklch(0.245 0.034 202);
+  --surface-2: oklch(0.285 0.037 201);
+  --surface-3: oklch(0.325 0.039 200);
+  --border: oklch(0.355 0.035 201);
+  --border-strong: oklch(0.6 0.04 196);
+  --fg: oklch(0.955 0.02 88);
+  --muted: oklch(0.8 0.032 100);
+  --accent: oklch(0.83 0.12 82);
+  --accent-hover: oklch(0.88 0.11 86);
+  --accent-fg: oklch(0.24 0.045 72);
+  --accent-soft: oklch(0.83 0.12 82 / 0.15);
+  --success: oklch(0.8 0.13 166);
+  --success-soft: oklch(0.8 0.13 166 / 0.14);
+  --danger: oklch(0.76 0.15 40);
+  --danger-soft: oklch(0.76 0.15 40 / 0.14);
+  --warning: oklch(0.87 0.12 102);
+  --warning-soft: oklch(0.87 0.12 102 / 0.13);
+  /* Sand der Klangfiguren und die Platte, auf der er liegt. */
+  --sand: oklch(0.93 0.035 88);
+  --plate: oklch(0.3 0.04 198);
+  --plate-edge: oklch(0.42 0.045 196);
+  --shadow: 0 1px 2px oklch(0.1 0.03 210 / 0.45), 0 12px 32px -8px oklch(0.1 0.03 210 / 0.55);
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --canvas: oklch(0.975 0.004 285);
-  --surface: oklch(1 0 0);
-  --surface-2: oklch(0.955 0.006 285);
-  --surface-3: oklch(0.92 0.008 285);
-  --border: oklch(0.89 0.01 285);
-  --border-strong: oklch(0.58 0.018 285);
-  --fg: oklch(0.2 0.018 285);
-  --muted: oklch(0.47 0.02 285);
-  --accent: oklch(0.5 0.19 287);
-  --accent-hover: oklch(0.45 0.19 287);
-  --accent-fg: oklch(0.99 0.005 287);
-  --accent-soft: oklch(0.5 0.19 287 / 0.1);
-  --success: oklch(0.48 0.11 168);
-  --success-soft: oklch(0.48 0.11 168 / 0.1);
+  --canvas: oklch(0.966 0.012 190);
+  --rail: oklch(0.935 0.017 192);
+  --surface: oklch(0.992 0.005 190);
+  --surface-2: oklch(0.945 0.014 190);
+  --surface-3: oklch(0.915 0.018 190);
+  --border: oklch(0.87 0.02 192);
+  --border-strong: oklch(0.56 0.03 200);
+  --fg: oklch(0.255 0.035 212);
+  --muted: oklch(0.46 0.035 206);
+  --accent: oklch(0.5 0.1 62);
+  --accent-hover: oklch(0.45 0.1 60);
+  --accent-fg: oklch(0.99 0.008 85);
+  --accent-soft: oklch(0.5 0.1 62 / 0.11);
+  --success: oklch(0.48 0.1 168);
+  --success-soft: oklch(0.48 0.1 168 / 0.1);
   --danger: oklch(0.52 0.17 40);
   --danger-soft: oklch(0.52 0.17 40 / 0.1);
-  --warning: oklch(0.52 0.12 75);
-  --warning-soft: oklch(0.52 0.12 75 / 0.12);
-  --shadow: 0 1px 2px oklch(0.2 0.02 285 / 0.08), 0 8px 24px oklch(0.2 0.02 285 / 0.08);
+  --warning: oklch(0.49 0.1 98);
+  --warning-soft: oklch(0.49 0.1 98 / 0.12);
+  --sand: oklch(0.36 0.05 205);
+  --plate: oklch(0.93 0.02 192);
+  --plate-edge: oklch(0.8 0.03 194);
+  --shadow: 0 1px 2px oklch(0.3 0.03 210 / 0.1), 0 12px 32px -10px oklch(0.3 0.03 210 / 0.2);
 }

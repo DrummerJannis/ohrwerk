@@ -44,7 +44,7 @@ export function Switch({
         onClick={() => onChange(!checked)}
         className={cx(
           'relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45',
-          checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-3',
+          checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-2',
         )}
       >
         <span

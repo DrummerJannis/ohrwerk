@@ -64,13 +64,18 @@ function Examples({
             type="button"
             onClick={() => play(index, example.item)}
             className={cx(
-              'flex min-h-14 w-full items-center gap-3 rounded-control border px-4 py-2 text-left transition-colors duration-150',
+              'group flex min-h-14 w-full items-center gap-3 rounded-full py-2 ps-2 pe-5 text-left transition-colors duration-150',
               active === index && (player.playing || player.preparing)
-                ? 'border-accent bg-accent-soft'
-                : 'border-border bg-surface-2 hover:bg-surface-3',
+                ? 'bg-accent-soft shadow-[inset_0_0_0_1px_var(--accent)]'
+                : 'bg-surface shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-2',
             )}
           >
-            <Volume2 aria-hidden="true" className="size-5 shrink-0 text-accent" />
+            <span
+              aria-hidden="true"
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+            >
+              <Volume2 className="size-[1.125rem]" />
+            </span>
             <span className="min-w-0">
               <span className="block font-medium">{labeler.item(example.item)}</span>
               {example.note ? (
@@ -114,7 +119,7 @@ function Mnemonics({ items }: { items: readonly ItemKey[] }) {
   if (groups.length === 0) return null;
 
   return (
-    <Card title={t('booklet.songs')} description={t('booklet.songsHint')}>
+    <Card variant="open" title={t('booklet.songs')} description={t('booklet.songsHint')}>
       <div className="flex flex-col gap-4">
         {groups.map((group) => (
           <div key={`${group.interval}:${group.direction}`}>
@@ -196,15 +201,19 @@ export function BookletPage() {
         title={unit.title}
         intro={`${t('learn.unit', { number: index + 1 })} · ${t('learn.booklet')}`}
       />
-      <div className="flex flex-col gap-5">
-        <div className="flex flex-col gap-3 text-[1.0625rem] leading-relaxed">
+      <div className="flex flex-col gap-7">
+        <div className="flex max-w-[65ch] flex-col gap-3 text-[1.0625rem] leading-relaxed">
           {unit.booklet.intro.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
         </div>
 
         {unit.booklet.examples.length > 0 ? (
-          <Card title={t('booklet.examples')} description={t('booklet.examplesHint')}>
+          <Card
+            variant="open"
+            title={t('booklet.examples')}
+            description={t('booklet.examplesHint')}
+          >
             <Examples
               exercise={unit.exercise}
               examples={unit.booklet.examples}

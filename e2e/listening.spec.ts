@@ -81,7 +81,7 @@ test.describe('Tontechnisches Hören', () => {
     await expect(page.getByRole('heading', { name: 'Lauter oder leiser?' })).toBeVisible();
     const example = page.getByRole('button', { name: /6 dB Pegelunterschied/ });
     await example.click();
-    await expect(example).toHaveClass(/border-accent/);
+    await expect(example).toHaveClass(/bg-accent-soft/);
     await expectNoA11yViolations(page);
     expect(consoleErrors).toEqual([]);
   });

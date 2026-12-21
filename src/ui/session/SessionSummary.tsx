@@ -1,10 +1,12 @@
 import { Check, CircleCheck, CircleDashed, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
 import type { ItemKey } from '@/exercises/types';
 import { playCue } from '@/ui/audio/cues';
 import { cx } from '@/ui/cx';
+import { hash32, keyMode } from '@/ui/figures/chladni';
+import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { StatGrid } from '@/ui/stats/StatGrid';
 import { useLabeler } from './labels';
@@ -55,29 +57,11 @@ function Criterion({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
-const SPARK_COLORS = ['bg-success', 'bg-accent', 'bg-warning'] as const;
-
-/** Ring und zehn Funken, die einmal vom Abzeichen wegfliegen (rein dekorativ). */
-function Sparks() {
-  return (
-    <span aria-hidden="true">
-      <span className="ohrwerk-ring" />
-      {Array.from({ length: 10 }, (_, i) => (
-        <span
-          key={i}
-          className={cx('ohrwerk-spark', SPARK_COLORS[i % SPARK_COLORS.length])}
-          style={{ '--spark-angle': `${String(i * 36 + 18)}deg` } as CSSProperties}
-        />
-      ))}
-    </span>
-  );
-}
-
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
   return (
-    <div className="rounded-control border border-border bg-surface p-4">
+    <div className="min-w-0 border-l border-border-strong/40 pl-4">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-2xl font-semibold tabular-nums">{value}</dd>
+      <dd className="mt-1 text-2xl leading-tight font-bold tracking-tight tabular-nums">{value}</dd>
       {hint ? <dd className="mt-0.5 text-sm text-muted">{hint}</dd> : null}
     </div>
   );
@@ -117,20 +101,30 @@ export function SessionSummaryView({
     <div className="flex flex-col gap-6">
       <PageHeader title={title} />
       <div className="flex flex-col items-center gap-3 text-center">
-        <span
-          className={cx(
-            'ohrwerk-pop relative flex size-16 items-center justify-center rounded-full',
-            !graded || passed ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning',
-          )}
-        >
-          {!graded || passed ? (
-            <CircleCheck aria-hidden="true" className="size-9" />
-          ) : (
-            <CircleDashed aria-hidden="true" className="size-9" />
-          )}
-          {celebrate ? <Sparks /> : null}
+        {/* Lektionsende: Der Sand legt sich einmal ruhig zur Figur dieser Lektion. Nicht
+            bestanden bleibt die Figur halb fertig – ehrlich, aber ohne Drama. */}
+        <span aria-hidden="true" className="relative flex size-40 items-center justify-center">
+          <span className="absolute inset-0 rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge),inset_0_3px_14px_oklch(0.1_0.03_210/0.28),0_16px_36px_-16px_oklch(0.1_0.03_210/0.75)]" />
+          <SoundPlate
+            figure={keyMode(title)}
+            settled={celebrate ? 1 : 0.45}
+            seed={hash32(`ende:${title}`)}
+            className="absolute inset-0 size-full rounded-full"
+          />
+          <span
+            className={cx(
+              'ohrwerk-pop relative flex size-14 items-center justify-center rounded-full shadow-[0_0_0_4px_var(--plate)]',
+              !graded || passed ? 'bg-success text-canvas' : 'bg-surface-3 text-warning',
+            )}
+          >
+            {!graded || passed ? (
+              <CircleCheck className="size-8" />
+            ) : (
+              <CircleDashed className="size-8" />
+            )}
+          </span>
         </span>
-        <h2 className="text-2xl font-semibold" aria-live="polite">
+        <h2 className="text-[1.75rem] leading-tight font-bold tracking-tight" aria-live="polite">
           {headline}
         </h2>
         {perfect ? (
@@ -220,7 +214,7 @@ export function SessionSummaryView({
       {notices}
 
       {newItems.length > 0 && passed ? (
-        <section aria-labelledby="summary-new" className="rounded-card border border-border p-4">
+        <section aria-labelledby="summary-new" className="border-t border-border pt-4">
           <h3 id="summary-new" className="text-sm font-medium text-muted">
             {t('session.summary.newItems')}
           </h3>

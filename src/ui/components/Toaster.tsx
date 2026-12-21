@@ -33,7 +33,7 @@ function ToastItem({ toast }: { toast: Toast }) {
   }, [dismiss, duration, toast.id]);
 
   return (
-    <li className="ohrwerk-toast pointer-events-auto flex w-full items-center gap-3 rounded-control border border-border bg-surface-2 py-2 pr-2 pl-4 shadow-card">
+    <li className="ohrwerk-toast pointer-events-auto flex w-full items-center gap-3 rounded-[1.375rem] border border-border bg-surface-2 py-1.5 pr-1.5 pl-4 shadow-card">
       <Icon aria-hidden="true" className={cx('size-5 shrink-0', iconColors[tone])} />
       <p className="min-w-0 flex-1 py-1.5 text-sm">{toast.message}</p>
       {toast.action ? (

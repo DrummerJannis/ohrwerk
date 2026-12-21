@@ -39,7 +39,7 @@ function unitTitle(courseId: string, unitId: string): string | null {
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section aria-labelledby={id}>
-      <h2 id={id} className="mb-3 text-lg font-semibold">
+      <h2 id={id} className="mb-4 text-xl font-bold tracking-tight">
         {title}
       </h2>
       {children}
@@ -161,10 +161,7 @@ function WeekCard() {
       {extras.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
           {extras.map((e) => (
-            <li
-              key={e.label}
-              className="rounded-full border border-border bg-surface-2 px-3 py-1 tabular-nums"
-            >
+            <li key={e.label} className="rounded-full border border-border px-3 py-1 tabular-nums">
               {e.label}: <span className="font-semibold">{e.value}</span>
             </li>
           ))}
@@ -464,7 +461,7 @@ function RecentLessons() {
 /** Reiter „Überblick“: heute, die Woche, Stärken und Schwächen, Erfolge, Lektionen. */
 export function OverviewTab() {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <TodayTiles />
       <WeekCard />
       <StrengthsCard />

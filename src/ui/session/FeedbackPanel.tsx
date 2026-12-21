@@ -84,8 +84,8 @@ export function FeedbackPanel({
     <section
       aria-labelledby="feedback-title"
       className={cx(
-        'ohrwerk-enter rounded-card border p-4 sm:p-5',
-        correct ? 'border-success/40 bg-success-soft' : 'border-danger/40 bg-danger-soft',
+        'ohrwerk-enter rounded-card p-4 sm:p-5',
+        correct ? 'bg-success-soft' : 'bg-danger-soft',
       )}
     >
       <div className="flex items-start gap-3">
@@ -121,7 +121,7 @@ export function FeedbackPanel({
       </div>
 
       {!correct ? (
-        <div className="mt-4 flex flex-col gap-3 border-t border-danger/20 pt-4">
+        <div className="mt-4 flex flex-col gap-3 border-t border-danger/25 pt-4">
           <div className="flex flex-wrap gap-2">
             {onHearYours ? (
               <Button size="sm" icon={<Volume2 />} onClick={onHearYours}>
@@ -143,7 +143,14 @@ export function FeedbackPanel({
       ) : null}
 
       <div className="mt-4 flex justify-end">
-        <Button ref={nextRef} variant="primary" onClick={onNext} aria-keyshortcuts="Enter">
+        <Button
+          ref={nextRef}
+          variant="primary"
+          size="lg"
+          onClick={onNext}
+          aria-keyshortcuts="Enter"
+          className="w-full sm:w-auto"
+        >
           {t('session.next')}
           <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
             <Kbd>⏎</Kbd>
