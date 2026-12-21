@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { absoluteCourse } from '@/content/courses/absolute';
+import { theoryCourse } from '@/content/courses/theory';
 import { intervalsCourse } from '@/content/courses/intervals';
 import { singingCourse } from '@/content/courses/singing';
 import { db } from '@/data/db';
@@ -9,7 +10,12 @@ import { exerciseLogic } from '@/exercises/registry';
 import { createSession, partFor } from '@/exercises/runner/session';
 import { unitItems } from '@/learning/courses/lessons';
 import { availableUnits } from './catalog';
-import { loadContrastPairs, loadDailyTraining } from './daily-data';
+import {
+  buildDailyTraining,
+  loadContrastPairs,
+  loadDailySource,
+  loadDailyTraining,
+} from './daily-data';
 
 const NOW = new Date(2026, 11, 14, 12).getTime();
 const DAY = 24 * 60 * 60 * 1000;
@@ -127,5 +133,49 @@ describe('Tagestraining aus der Datenbank', () => {
     expect(without.cards).toBe(unitItems(intervalUnit).length);
     expect(without.spec?.parts.map((p) => p.exercise)).not.toContain('sing.match');
     expect(without.spec?.parts.length).toBeGreaterThan(0);
+  });
+
+  it('lässt abgewählte Kurse und herausgenommene Themen weg und zählt sie für die Auswahl', async () => {
+    const intervalUnit = availableUnits(intervalsCourse)[0];
+    const absUnit = availableUnits(absoluteCourse)[0];
+    const rhythmUnit = availableUnits(theoryCourse).find((u) => u.exercise === 'theory.rhythm');
+    if (!intervalUnit || !absUnit || !rhythmUnit) throw new Error('Testdaten fehlen');
+    await learn('intervals', intervalUnit.exercise, unitItems(intervalUnit), NOW - 10 * DAY);
+    await learn('absolute', absUnit.exercise, unitItems(absUnit), NOW - 10 * DAY);
+    await learn('theory', 'theory.rhythm', unitItems(rhythmUnit), NOW - 10 * DAY);
+    const source = await loadDailySource(NOW);
+    const base = { minutes: 15, defaultVoice: 'piano', now: NOW, seed: 3 } as const;
+    const exercises = (training: ReturnType<typeof buildDailyTraining>) =>
+      new Set(training.spec?.parts.map((p) => p.exercise));
+
+    const all = buildDailyTraining(source, base);
+    expect(exercises(all)).toEqual(
+      new Set([intervalUnit.exercise, absUnit.exercise, 'theory.rhythm']),
+    );
+    expect(all.excludedTopics).toEqual([]);
+
+    const chosen = buildDailyTraining(source, {
+      ...base,
+      excludedCourses: ['absolute'],
+      excludedTopics: ['theory.rhythm'],
+    });
+    expect(exercises(chosen)).toEqual(new Set([intervalUnit.exercise]));
+    expect(chosen.cards).toBe(unitItems(intervalUnit).length);
+    expect(chosen.available).toBe(all.available);
+    // Kurse in Kursreihenfolge; Musiklehre hat nur Notenwerte und taucht deshalb nicht auf.
+    expect(chosen.courses).toEqual([
+      { id: 'intervals', cards: unitItems(intervalUnit).length, included: true },
+      { id: 'absolute', cards: unitItems(absUnit).length, included: false },
+    ]);
+    expect(chosen.excludedTopics).toEqual([
+      { exercise: 'theory.rhythm', cards: unitItems(rhythmUnit).length },
+    ]);
+
+    const nothing = buildDailyTraining(source, {
+      ...base,
+      excludedCourses: ['intervals', 'absolute', 'theory'],
+    });
+    expect(nothing.spec).toBeNull();
+    expect(nothing.available).toBe(all.available);
   });
 });

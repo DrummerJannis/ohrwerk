@@ -546,8 +546,12 @@ test.describe('Tagestraining', () => {
     await expect(card.getByText(/Lernkarten/)).toBeVisible();
     await expectNoA11yViolations(page);
     await card.getByRole('link', { name: 'Training starten' }).click();
+    // Erst der Überblick: wie viele Fragen, welche Kurse heute dabei sind.
+    await expect(page.getByRole('heading', { level: 2, name: /^\d+ Fragen$/ })).toBeVisible();
+    await expect(page.getByRole('listitem').filter({ hasText: /^Intervalle$/ })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Los geht’s' }).click();
     await unlockAudio(page);
-    await expect(page.getByText(/^\d+ Fragen: /)).toBeVisible();
     await answerAllCorrectly(page, 80);
     await expect(summaryHeading(page)).toHaveText('Geschafft');
     await expect(page.getByText(/^Training geschafft/)).toBeVisible();
@@ -557,6 +561,93 @@ test.describe('Tagestraining', () => {
     await expect(page.getByText('1 von 2 Lektionen').or(page.getByText('2 von 2'))).toBeVisible();
     await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Lernkarten' })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+});
+
+test.describe('Tagestraining auswählen', () => {
+  test('Kurse abwählen, Thema in der Frage herausnehmen, rückgängig und wieder aufnehmen', async ({
+    page,
+    consoleErrors,
+  }) => {
+    test.setTimeout(150_000);
+    await startFirstLesson(page, 'intervals');
+    await answerAllCorrectly(page);
+    // Zweiter Kurs (der Ton ist schon an).
+    await page.goto('./#/lernen/pitch');
+    await page
+      .getByRole('link', { name: /: Starten$/ })
+      .first()
+      .click();
+    await skipHearing(page);
+    await answerAllCorrectly(page);
+
+    await page.goto('./#/training');
+    const plan = page.getByRole('heading', { level: 2, name: /^\d+ Fragen$/ });
+    await expect(plan).toBeVisible();
+    const before = await plan.textContent();
+    const chips = page.getByRole('region', { name: /^\d+ Fragen$/ }).getByRole('listitem');
+    await expect(chips.filter({ hasText: /^Intervalle$/ })).toBeVisible();
+    await expect(chips.filter({ hasText: /^Tonhöhe$/ })).toBeVisible();
+
+    // Tonhöhe für heute abwählen: die Auswahl bleibt gespeichert.
+    await page.getByRole('button', { name: 'Anpassen' }).click();
+    const pitch = page.getByRole('switch', { name: 'Tonhöhe' });
+    await expect(pitch).toBeChecked();
+    await expectNoA11yViolations(page);
+    await pitch.click();
+    await expect(pitch).not.toBeChecked();
+    await page.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByText('Heute nicht dabei: Tonhöhe')).toBeVisible();
+    await expect(plan).not.toHaveText(before ?? '');
+    await page.reload();
+    await expect(page.getByText('Heute nicht dabei: Tonhöhe')).toBeVisible();
+
+    // Alles abgewählt: Start geht nicht, die Schalter sind gleich offen.
+    await page.getByRole('button', { name: 'Anpassen' }).click();
+    await page.getByRole('switch', { name: 'Intervalle' }).click();
+    await expect(page.getByText(/^Heute ist nichts ausgewählt/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Los geht’s' })).toBeDisabled();
+    await page.getByRole('switch', { name: 'Intervalle' }).click();
+    await page.getByRole('switch', { name: 'Tonhöhe' }).click();
+    await expect(page.getByRole('switch', { name: 'Tonhöhe' })).toBeChecked();
+
+    await page.getByRole('button', { name: 'Los geht’s' }).click();
+    await unlockAudio(page);
+    const exclude = page.getByRole('button', { name: /^„.+“ nicht mehr im Tagestraining$/ });
+    await expect(exclude).toBeVisible();
+    const topic = (await exclude.textContent())?.match(/„(.+)“/)?.[1] ?? '';
+    expect(topic.length).toBeGreaterThan(0);
+    const progressText = page.getByText(/^Frage 1 von \d+$/);
+    await expect(progressText).toBeVisible();
+    const total = Number((await progressText.textContent())?.match(/von (\d+)/)?.[1]);
+
+    // Herausnehmen: Hinweis mit Rückgängig, weniger Fragen.
+    await exclude.click();
+    const notice = page
+      .getByRole('status')
+      .filter({ hasText: 'kommt nicht mehr im Tagestraining' });
+    await expect(notice).toContainText(`„${topic}“`);
+    await expect(
+      page.getByText(new RegExp(`^Frage 1 von (?!${String(total)}$)\\d+$`)),
+    ).toBeVisible();
+    await expectNoA11yViolations(page);
+    await notice.getByRole('button', { name: 'Rückgängig' }).click();
+    await expect(notice).toBeHidden();
+    await expect(page.getByText(`Frage 1 von ${String(total)}`, { exact: true })).toBeVisible();
+
+    // Diesmal wirklich herausnehmen und das Training beenden.
+    await page.getByRole('button', { name: `„${topic}“ nicht mehr im Tagestraining` }).click();
+    await answerAllCorrectly(page, 80);
+    await expect(summaryHeading(page)).toHaveText('Geschafft');
+
+    // Bei der nächsten Runde steht das Thema unter „Nicht im Tagestraining“ und lässt sich zurückholen.
+    await page.getByRole('button', { name: 'Noch eine Runde' }).click();
+    const topics = page.getByRole('region', { name: 'Nicht im Tagestraining' });
+    await expect(topics.getByText(topic, { exact: true })).toBeVisible();
+    await expectNoA11yViolations(page);
+    await topics.getByRole('button', { name: `Wieder aufnehmen: „${topic}“` }).click();
+    await expect(topics).toBeHidden();
     expect(consoleErrors).toEqual([]);
   });
 });

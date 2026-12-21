@@ -49,7 +49,7 @@ Danach kommen standardmäßig fünf Lektionen und ein Meilenstein:
 - Manche Einheiten brauchen etwas aus einem anderen Kurs (Spalte „braucht“), z. B. braucht das erste Melodiediktat das Notenlesen aus der Musiklehre.
 - **Springen:** Jede Einheit und jeder Abschnitt hat einen Test zum Überspringen. Wer ihn besteht, hat alles davor abgeschlossen (aber noch nicht Gold). Praktisch für dich im Rhythmus-Kurs.
 - **Weiter lernen:** Die Startseite schlägt immer die nächste sinnvolle Lektion vor. Sie bleibt im Kurs, in dem du gerade bist, und holt einen Kernkurs nach vorn, wenn er mehr als einen Abschnitt hinter den anderen liegt. So lernst du ausgewogen, ohne selbst planen zu müssen.
-- **Tagestraining:** Wiederholungen aus allen Kursen, die gerade fällig sind, plus deine Schwachstellen. Neues kommt nur über Lektionen.
+- **Tagestraining:** Wiederholungen aus allen Kursen, die gerade fällig sind, plus deine Schwachstellen, in kurzen Häppchen gemischt. Neues kommt nur über Lektionen. Welche Kurse dabei sind, wählst du beim Start; einzelne Themen nimmst du direkt in der Frage heraus (D-130).
 - **Kernkurse:** Tonhöhe, Intervalle, Musiklehre, Akkorde, Tonleitern, Tonstufen, Harmonik, Nach Gehör spielen, Rhythmus, Melodiediktat, Singen, Prüfungsvorbereitung.
 - **Zusatzkurse** (nur auf Wunsch, ohne Empfehlung auf der Startseite): Absolutes Gehör, Mehrstimmiges Hören, Tontechnisches Hören.
 

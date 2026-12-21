@@ -254,6 +254,45 @@ export function advance(state: SessionState): SessionState {
     : { ...state, pos, phase: 'question' };
 }
 
+/**
+ * Nimmt alle noch offenen Fragen einer Übung aus der Sitzung (Tagestraining: „Nicht mehr
+ * im Tagestraining“). Steht gerade eine Frage dieser Übung offen, fällt sie mit weg und die
+ * nächste kommt dran; nach einer Antwort bleibt die beantwortete stehen.
+ */
+export function dropExercise(state: SessionState, exercise: ExerciseId): SessionState {
+  if (state.phase === 'done') return state;
+  const from = state.phase === 'question' ? state.pos : state.pos + 1;
+  const keep = state.slots.map((slot, i) => i < from || slot.exercise !== exercise);
+  const removed = state.slots.filter((slot, i) => !keep[i] && slot.retryOf === null).length;
+  if (keep.every(Boolean)) return state;
+  const slots = state.slots.filter((_, i) => keep[i]);
+  const results = state.results.filter((_, i) => keep[i]);
+
+  // Die geplante Reihenfolge um die weggefallenen ersten Versuche kürzen (von hinten).
+  let sequence = state.spec.sequence;
+  if (sequence) {
+    const out = [...sequence];
+    let left = removed;
+    for (let i = out.length - 1; i >= 0 && left > 0; i--) {
+      const entry = out[i];
+      if (entry && state.spec.parts[entry.part]?.exercise === exercise) {
+        out.splice(i, 1);
+        left -= 1;
+      }
+    }
+    sequence = out;
+  }
+  const spec: SessionSpec = {
+    ...state.spec,
+    count: Math.max(0, state.spec.count - removed),
+    ...(sequence ? { sequence } : {}),
+  };
+  if (state.phase === 'question' && state.pos >= slots.length) {
+    return { spec, slots, results, pos: slots.length, phase: 'done' };
+  }
+  return { ...state, spec, slots, results };
+}
+
 /** Fortschritt für die Anzeige: beantwortete und gesamte Fragen (mit Wiederholungen). */
 export function progress(state: SessionState): { done: number; total: number } {
   const done = state.results.filter((r) => r !== null).length;

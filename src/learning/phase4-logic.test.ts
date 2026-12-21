@@ -7,6 +7,7 @@ import {
   planDaily,
   secondsPerQuestion,
   smoothedAccuracy,
+  topicShare,
   type DailyBlock,
   type PlannerCard,
 } from './daily';
@@ -101,12 +102,13 @@ function plannerCard(item: string, extra: Partial<PlannerCard> = {}): PlannerCar
 }
 
 describe('Tagestraining', () => {
-  it('Blöcke von 4–8 Fragen', () => {
+  it('kurze Häppchen: Blöcke von höchstens 4 Fragen', () => {
     expect(blockSizes(0)).toEqual([]);
-    expect(blockSizes(5)).toEqual([5]);
-    expect(blockSizes(8)).toEqual([8]);
-    expect(blockSizes(9)).toEqual([5, 4]);
-    expect(blockSizes(20)).toEqual([7, 7, 6]);
+    expect(blockSizes(3)).toEqual([3]);
+    expect(blockSizes(4)).toEqual([4]);
+    expect(blockSizes(5)).toEqual([3, 2]);
+    expect(blockSizes(9)).toEqual([3, 3, 3]);
+    expect(blockSizes(20)).toEqual([4, 4, 4, 4, 4]);
   });
 
   it('mischt Blöcke ohne gleiche Übung nebeneinander, wo es geht', () => {
@@ -118,6 +120,42 @@ describe('Tagestraining', () => {
     }));
     const out = interleaveBlocks(blocks, createRng(1));
     for (let i = 1; i < out.length; i++) expect(out[i]?.exercise).not.toBe(out[i - 1]?.exercise);
+  });
+
+  it('nie zwei Blöcke desselben Themas hintereinander, wenn es irgendwie geht', () => {
+    for (let seed = 1; seed <= 300; seed++) {
+      const rng = createRng(seed);
+      const names = ['a', 'b', 'c', 'd'].slice(0, rng.int(2, 4));
+      const blocks: DailyBlock[] = names.flatMap((exercise) =>
+        Array.from({ length: rng.int(1, 6) }, () => ({
+          group: exercise,
+          exercise,
+          kind: 'due' as const,
+          items: ['x'],
+        })),
+      );
+      const out = interleaveBlocks(blocks, createRng(seed));
+      expect(out).toHaveLength(blocks.length);
+      const counts = names.map((n) => blocks.filter((b) => b.exercise === n).length);
+      const biggest = Math.max(...counts);
+      if (biggest <= blocks.length - biggest + 1) {
+        for (let i = 1; i < out.length; i++)
+          expect(out[i]?.exercise).not.toBe(out[i - 1]?.exercise);
+      }
+    }
+  });
+
+  it('verteilt ein übergroßes Thema gleichmäßig zwischen die anderen', () => {
+    const blocks: DailyBlock[] = ['a', 'a', 'a', 'a', 'a', 'a', 'b', 'b'].map((exercise) => ({
+      group: exercise,
+      exercise,
+      kind: 'due',
+      items: ['x'],
+    }));
+    const out = interleaveBlocks(blocks, createRng(3))
+      .map((b) => b.exercise)
+      .join('');
+    expect(out).toBe('aabaabaa');
   });
 
   it('geglättete Trefferquote', () => {
@@ -153,7 +191,7 @@ describe('Tagestraining', () => {
     const all = plan.blocks.flatMap((b) => b.items);
     expect(all).toContain('interval:weak:up');
     expect(all).not.toContain('abs:7');
-    for (const block of plan.blocks) expect(block.items.length).toBeLessThanOrEqual(8);
+    for (const block of plan.blocks) expect(block.items.length).toBeLessThanOrEqual(4);
     const counts = new Map<string, number>();
     for (const item of all) counts.set(item, (counts.get(item) ?? 0) + 1);
     expect(Math.max(...counts.values())).toBeLessThanOrEqual(2);
@@ -197,10 +235,78 @@ describe('Tagestraining', () => {
       secondsPerQuestion: {},
       rng: createRng(2),
     });
-    const contrast = plan.blocks.find((b) => b.kind === 'contrast');
-    expect(contrast?.items).toHaveLength(6);
-    expect(contrast?.pair).toEqual(['interval:r4:up', 'interval:r5:up']);
-    expect(new Set(contrast?.items)).toEqual(new Set(['interval:r4:up', 'interval:r5:up']));
+    const contrast = plan.blocks.filter((b) => b.kind === 'contrast');
+    // Sechs Fragen in zwei Häppchen, jedes mit beiden Antworten.
+    expect(contrast.map((b) => b.items.length)).toEqual([3, 3]);
+    expect(plan.counts.contrast).toBe(6);
+    for (const block of contrast) {
+      expect(block.pair).toEqual(['interval:r4:up', 'interval:r5:up']);
+      expect(new Set(block.items)).toEqual(new Set(['interval:r4:up', 'interval:r5:up']));
+    }
+  });
+
+  it('kein Thema bekommt mehr als ein Viertel der Zeit, solange andere genug haben', () => {
+    const topics = [
+      'interval.identify',
+      'pitch.absolute',
+      'theory.keys',
+      'chord.quality',
+      'scale.identify',
+    ];
+    const cards: PlannerCard[] = topics.flatMap((exercise, t) =>
+      Array.from({ length: t === 0 ? 80 : 30 }, (_, i) =>
+        plannerCard(`${exercise}:${String(i)}`, {
+          exercise,
+          group: exercise,
+          due: NOW - DAY,
+          // Das erste Thema ist am unsichersten: ohne Deckel bekäme es fast alles.
+          retrievability: t === 0 ? 0.1 : 0.8,
+        }),
+      ),
+    );
+    const plan = planDaily({
+      now: NOW,
+      minutes: 15,
+      cards,
+      history: new Map(),
+      contrast: [],
+      secondsPerQuestion: {},
+      rng: createRng(9),
+    });
+    const all = plan.blocks.flatMap((b) => b.items.map(() => b.exercise));
+    for (const topic of topics) {
+      expect(all.filter((e) => e === topic).length * 12).toBeLessThanOrEqual(15 * 60 * 0.25);
+    }
+    expect(plan.plannedSeconds).toBeGreaterThan(15 * 60 * 0.9);
+    for (let i = 1; i < plan.blocks.length; i++) {
+      expect(plan.blocks[i]?.exercise).not.toBe(plan.blocks[i - 1]?.exercise);
+      expect(plan.blocks[i]?.items.length).toBeLessThanOrEqual(4);
+    }
+  });
+
+  it('bei zwei Themen je die Hälfte; ein großes Thema füllt nur auf, wenn sonst nichts da ist', () => {
+    expect(topicShare(1)).toBe(1);
+    expect(topicShare(2)).toBe(0.5);
+    expect(topicShare(3)).toBeCloseTo(1 / 3, 9);
+    expect(topicShare(8)).toBe(0.25);
+    const cards: PlannerCard[] = [
+      ...Array.from({ length: 60 }, (_, i) =>
+        plannerCard(`interval:i${String(i)}:up`, { due: NOW - DAY, retrievability: 0.2 }),
+      ),
+      plannerCard('abs:0', { due: NOW - DAY, retrievability: 0.9 }),
+    ];
+    const plan = planDaily({
+      now: NOW,
+      minutes: 10,
+      cards,
+      history: new Map(),
+      contrast: [],
+      secondsPerQuestion: {},
+      rng: createRng(4),
+    });
+    // Das kleine Thema ist dabei, das große füllt den Rest der 10 Minuten.
+    expect(plan.blocks.some((b) => b.exercise === 'pitch.absolute')).toBe(true);
+    expect(plan.plannedSeconds).toBe(600);
   });
 
   it('ohne Karten gibt es nichts zu tun', () => {

@@ -13,7 +13,7 @@ export const EXERCISE_TITLES: Readonly<Record<ExerciseId, string>> = {
   'pitch.intonation': 'Intonation',
   'pitch.absolute': 'Absolutes Gehör',
   'theory.keys': 'Tasten benennen',
-  'theory.rhythm': 'Notenwerte',
+  'theory.rhythm': 'Notenwerte und Pausen',
   'theory.staff': 'Noten lesen',
   'theory.interval': 'Intervalle im Notenbild',
   'theory.key': 'Tonarten und Vorzeichen',

@@ -1,6 +1,7 @@
 import { GraduationCap, House, RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
 import { recordDailyTraining } from '@/data/repos';
 import type { SessionSummary } from '@/exercises/runner/session';
@@ -10,36 +11,53 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Notice } from '@/ui/components';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
-import { loadDailyTraining, type DailyTraining } from '@/ui/learn/daily-data';
+import {
+  buildDailyTraining,
+  loadDailySource,
+  type DailySource,
+  type DailyTraining,
+} from '@/ui/learn/daily-data';
+import { DailyStart } from '@/ui/learn/DailyStart';
 import { refreshGold } from '@/ui/learn/gold';
 import { GoalNotice } from '@/ui/learn/GoalNotice';
 import { goalJustReached, type GoalReached } from '@/ui/learn/record';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 
-/** Tagestraining: fällige Karten, Schwächen und ein Kontrast-Block in einer Sitzung. */
+interface LoadedSource {
+  round: number;
+  data: DailySource;
+  now: number;
+  seed: number;
+}
+
+/**
+ * Tagestraining: erst ein kurzer Überblick („Heute dabei“, Kurse an- und abwählen), dann
+ * fällige Karten, Schwächen und Verwechslungen in kurzen Häppchen (D-130).
+ */
 export function TrainingPage() {
   const navigate = useNavigate();
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const singing = useSettings((s) => s.singInDaily);
+  const excludedCourses = useSettings((s) => s.dailyExcludedCourses);
+  const excludedTopics = useSettings((s) => s.dailyExcludedTopics);
+  const setDailyCourse = useSettings((s) => s.setDailyCourse);
+  const setDailyTopic = useSettings((s) => s.setDailyTopic);
   const [round, setRound] = useState(0);
-  const [training, setTraining] = useState<{ round: number; data: DailyTraining } | null>(null);
+  const [source, setSource] = useState<LoadedSource | null>(null);
+  /** Das gestartete Training (bleibt fest, auch wenn sich die Auswahl unterwegs ändert). */
+  const [started, setStarted] = useState<DailyTraining | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [goal, setGoal] = useState<GoalReached | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    loadDailyTraining({
-      minutes,
-      defaultVoice,
-      singing,
-      now: Date.now(),
-      seed: newSeed(Math.random),
-    })
+    const now = Date.now();
+    loadDailySource(now)
       .then((data) => {
-        if (!cancelled) setTraining({ round, data });
+        if (!cancelled) setSource({ round, data, now, seed: newSeed(Math.random) });
       })
       .catch(() => {
         if (!cancelled) setFailed(true);
@@ -47,9 +65,23 @@ export function TrainingPage() {
     return () => {
       cancelled = true;
     };
-    // Nur pro Runde neu zusammenstellen, nicht bei Änderungen der Einstellungen mittendrin.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [round]);
+
+  const training = useMemo(
+    () =>
+      source
+        ? buildDailyTraining(source.data, {
+            minutes,
+            defaultVoice,
+            singing,
+            now: source.now,
+            seed: source.seed,
+            excludedCourses,
+            excludedTopics,
+          })
+        : null,
+    [source, minutes, defaultVoice, singing, excludedCourses, excludedTopics],
+  );
 
   if (failed) {
     return (
@@ -59,10 +91,9 @@ export function TrainingPage() {
       </>
     );
   }
-  if (training?.round !== round) return <PageFallback />;
+  if (source?.round !== round || !training) return <PageFallback />;
 
-  const { data } = training;
-  if (!data.spec) {
+  if (training.available === 0) {
     return (
       <>
         <PageHeader title={t('daily.title')} />
@@ -102,6 +133,7 @@ export function TrainingPage() {
               icon={<RotateCcw />}
               onClick={() => {
                 setSummary(null);
+                setStarted(null);
                 setRound((r) => r + 1);
               }}
             >
@@ -113,22 +145,34 @@ export function TrainingPage() {
     );
   }
 
-  const { plan } = data;
+  if (!started?.spec) {
+    return (
+      <>
+        <PageHeader title={t('daily.title')} intro={t('daily.intro')} />
+        <DailyStart
+          training={training}
+          onStart={() => setStarted(training)}
+          onCourse={setDailyCourse}
+          onTopic={setDailyTopic}
+        />
+      </>
+    );
+  }
+
   return (
     <AudioGate>
       <SessionScreen
         key={round}
         title={t('daily.title')}
-        spec={data.spec}
+        spec={started.spec}
         hearing={null}
-        rules={t('daily.plan', {
-          questions: plan.questions,
-          due: plan.counts.due,
-          weak: plan.counts.weak,
-          contrast: plan.counts.contrast,
-          fill: plan.counts.fill,
-        })}
+        rules={null}
         meta={{ type: 'daily' }}
+        exclude={{
+          label: exerciseTitle,
+          onExclude: (exercise) => setDailyTopic(exercise, false),
+          onUndo: (exercise) => setDailyTopic(exercise, true),
+        }}
         quitText={t('daily.quitText')}
         onQuit={() => void navigate('/')}
         onFinish={(finished) => {

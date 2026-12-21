@@ -196,4 +196,33 @@ describe('Einstellungen', () => {
       },
     );
   });
+
+  it('Tagestraining: Notenwerte und Pausen sind anfangs aus, Kurse und Themen umschaltbar', () => {
+    // Auch wer schon Einstellungen hat (ältere Version), bekommt den Standard dazu.
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      dailyExcludedCourses: [],
+      dailyExcludedTopics: ['theory.rhythm'],
+    });
+    expect(
+      sanitizeSettings({
+        dailyExcludedCourses: ['rhythm', 'rhythm', 3, ''],
+        dailyExcludedTopics: 'theory.rhythm',
+      }),
+    ).toMatchObject({ dailyExcludedCourses: ['rhythm'], dailyExcludedTopics: ['theory.rhythm'] });
+    // Wer Notenwerte wieder aufgenommen hat, behält das.
+    expect(sanitizeSettings({ dailyExcludedTopics: [] }).dailyExcludedTopics).toEqual([]);
+
+    const s = useSettings.getState();
+    s.setDailyCourse('singing', false);
+    s.setDailyCourse('singing', false);
+    s.setDailyCourse('rhythm', false);
+    s.setDailyTopic('theory.rhythm', true);
+    s.setDailyTopic('theory.keys', false);
+    expect(currentSettings()).toMatchObject({
+      dailyExcludedCourses: ['singing', 'rhythm'],
+      dailyExcludedTopics: ['theory.keys'],
+    });
+    useSettings.getState().setDailyCourse('singing', true);
+    expect(useSettings.getState().dailyExcludedCourses).toEqual(['rhythm']);
+  });
 });

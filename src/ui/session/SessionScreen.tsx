@@ -1,4 +1,4 @@
-import { X } from 'lucide-react';
+import { EyeOff, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
@@ -10,6 +10,7 @@ import {
   createSession,
   currentResult,
   currentSlot,
+  dropExercise,
   partFor,
   partMaxReplays,
   progress,
@@ -65,6 +66,26 @@ export interface SessionScreenProps {
   onQuit: () => void;
   onFinish: (finished: FinishedSession) => void;
   mode?: SessionMode;
+  /**
+   * Tagestraining: Knopf „Nicht mehr im Tagestraining“ unter der Frage. Nimmt das Thema
+   * (die Übung) aus dieser Sitzung und meldet es zum Speichern; mit Rückgängig.
+   */
+  exclude?: SessionExclude;
+}
+
+export interface SessionExclude {
+  /** Name des Themas für Knopf und Hinweis. */
+  label: (exercise: ExerciseId) => string;
+  onExclude: (exercise: ExerciseId) => void;
+  onUndo: (exercise: ExerciseId) => void;
+}
+
+interface Excluded {
+  exercise: ExerciseId;
+  /** Stand vor dem Herausnehmen (für Rückgängig). */
+  before: SessionState;
+  /** Stand direkt danach: Nur solange er noch gilt, kommen die Fragen zurück. */
+  after: SessionState;
 }
 
 function clock(seconds: number): string {
@@ -142,6 +163,7 @@ export function SessionScreen({
   onQuit,
   onFinish,
   mode = NORMAL_MODE,
+  exclude,
 }: SessionScreenProps) {
   const autoAdvance = useSettings((s) => s.autoAdvance);
   const [state, setState] = useState(() => {
@@ -163,6 +185,10 @@ export function SessionScreen({
   const goNext = useRef<() => void>(() => undefined);
   /** Prüfung: Zahl gespeicherter Antworten (für die Ansage „Antwort gespeichert“). */
   const [saved, setSaved] = useState(0);
+  /** Zuletzt herausgenommenes Thema (Hinweis mit Rückgängig bis zur nächsten Antwort). */
+  const [excluded, setExcluded] = useState<Excluded | null>(null);
+  /** Zählt Herausnehmen und Rückgängig: Die Frage an derselben Stelle ist dann eine andere. */
+  const [revision, setRevision] = useState(0);
 
   useWakeLock(true);
 
@@ -224,6 +250,7 @@ export function SessionScreen({
     const res = next.results[current.pos];
     stateRef.current = next;
     setState(next);
+    setExcluded(null);
     if (!res) return;
     if (modeRef.current.feedback === 'end') {
       setSaved((n) => n + 1);
@@ -301,6 +328,45 @@ export function SessionScreen({
     );
   }, [closeSession, onFinish]);
 
+  /** Beendet die Sitzung regulär (alle Fragen beantwortet oder keine mehr übrig). */
+  const finishNow = useCallback(
+    (done: SessionState) => {
+      if (finished.current) return;
+      finished.current = true;
+      const summary = summarize(done);
+      void closeSession(summary).then((id) =>
+        onFinish({ state: done, summary, sessionId: id, timedOut: false }),
+      );
+    },
+    [closeSession, onFinish],
+  );
+
+  const excludeCurrent = useCallback(() => {
+    const before = stateRef.current;
+    const current = currentSlot(before);
+    if (!exclude || !current) return;
+    const after = dropExercise(before, current.exercise);
+    stateRef.current = after;
+    setState(after);
+    // Nur wenn die offene Frage wegfällt, kommt eine neue (nach einer Antwort bleibt sie stehen).
+    if (before.phase === 'question') setRevision((r) => r + 1);
+    setExcluded({ exercise: current.exercise, before, after });
+    exclude.onExclude(current.exercise);
+    if (after.phase === 'done') finishNow(after);
+  }, [exclude, finishNow]);
+
+  const undoExclude = useCallback(() => {
+    if (!exclude || !excluded) return;
+    // Noch nichts weiter beantwortet: Die Fragen kommen zurück, sonst nur die Einstellung.
+    if (stateRef.current === excluded.after && !finished.current) {
+      stateRef.current = excluded.before;
+      setState(excluded.before);
+      if (excluded.before.phase === 'question') setRevision((r) => r + 1);
+    }
+    exclude.onUndo(excluded.exercise);
+    setExcluded(null);
+  }, [exclude, excluded]);
+
   const quit = useCallback(() => {
     setQuitOpen(false);
     if (!finished.current) {
@@ -371,6 +437,21 @@ export function SessionScreen({
         <Notice tone="info">{rules}</Notice>
       ) : null}
 
+      {exclude && excluded ? (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-control border border-border bg-surface-2 py-2 pr-2 pl-4"
+        >
+          <EyeOff aria-hidden="true" className="size-5 shrink-0 text-muted" />
+          <p className="min-w-0 flex-1 basis-48 py-1 text-sm">
+            {t('daily.excluded', { topic: exclude.label(excluded.exercise) })}
+          </p>
+          <Button size="sm" icon={<Undo2 />} onClick={undoExclude}>
+            {t('daily.undo')}
+          </Button>
+        </div>
+      ) : null}
+
       {stage === 'hearing' && hearing ? (
         <HearingPhase
           exercise={hearing.exercise}
@@ -381,7 +462,7 @@ export function SessionScreen({
 
       {stage === 'questions' && slot ? (
         <QuestionView
-          key={state.pos}
+          key={`${String(state.pos)}:${String(revision)}`}
           slot={slot}
           config={part?.config ?? partFor(state, slot).config}
           spec={state.spec}
@@ -394,6 +475,19 @@ export function SessionScreen({
           onAnswer={onAnswer}
           onNext={onNext}
         />
+      ) : null}
+
+      {exclude && stage === 'questions' && slot ? (
+        <div className="flex justify-center">
+          <button
+            type="button"
+            onClick={excludeCurrent}
+            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-control px-3 py-1 text-left text-sm text-muted underline-offset-4 transition-colors hover:text-fg hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <EyeOff aria-hidden="true" className="size-4 shrink-0" />
+            {t('daily.exclude', { topic: exclude.label(slot.exercise) })}
+          </button>
+        </div>
       ) : null}
 
       <Dialog

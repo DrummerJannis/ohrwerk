@@ -958,3 +958,29 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Tiefenprüfung am Mac über alle 80 neuen und geänderten Einheiten (erste und letzte Lektion), dazu alle Seiten in hell und dunkel: 51 von 53 bestanden. Die zwei anderen sind die erklärten Blitz-Meilensteine; mit 600 ms bestehen sie.
 - Tiefenprüfung am Handy mit absichtlich falscher erster Antwort über die Meisterrunden und die 20 eingabereichsten neuen Einheiten: 52 von 53 bestanden. Der eine Fehlschlag war die Unterstimme oben. Nach der Korrektur bestehen alle acht Lektionen von „Zweistimmig: vier Takte“ und der Meisterrunde am Handy.
 - Fotos der neuen Lektionen am Handy und am Mac: kein seitliches Überlaufen, keine Konsolenfehler.
+
+### D-130 · 21.12.2026 · Tagestraining: kurze Häppchen, „Heute dabei“ und Themen herausnehmen
+
+**Anlass:** Im Tagestraining kam dieselbe Art Frage bis zu acht Mal hintereinander, z. B. „Welcher Notenwert ist das?“. Außerdem soll nicht alles aus den Lektionen auch im Tagestraining abgefragt werden; Notenwerte und Pausen zum Beispiel gar nicht. Rückfragen ergaben:
+
+- Auswahl über einen Schalter pro Kurs **und** einen Knopf direkt in der Frage;
+- standardmäßig nur Notenwerte und Pausen draußen;
+- kurze Häppchen mit viel Abwechslung;
+- Auswahl beim Start des Trainings, gespeichert.
+
+**Entscheidung:**
+
+- **Kurze Häppchen:** höchstens 4 Fragen am Stück zum selben Thema (vorher Blöcke von 4–8). Ein Thema ist eine Übungsart, z. B. „Intervalle bestimmen“ oder „Notenwerte und Pausen“. Zwei Blöcke desselben Themas folgen nie aufeinander, solange es rechnerisch geht. Geht es nicht (ein Thema hat mehr Blöcke als alle anderen zusammen), werden seine Blöcke gleichmäßig verteilt. Die sechs Fragen zum stärksten Verwechslungspaar kommen in zwei Häppchen zu je drei.
+- **Kein Thema füllt das Training:** Jedes Thema bekommt höchstens ein Viertel der Zeit, bei zwei oder drei Themen die Hälfte bzw. ein Drittel. Erst wenn die anderen Themen nichts mehr hergeben, darf eins die restliche Zeit füllen. Sonst würde das Training bei wenigen Themen unnötig kurz.
+- **Startbildschirm:** Statt sofort loszulegen, zeigt das Tagestraining zuerst die Zahl der Fragen, die Dauer und die Aufteilung, dazu „Heute dabei“ mit allen Kursen, die Lernkarten haben. Über „Anpassen“ gibt es einen Schalter pro Kurs. Die Auswahl wird gespeichert (`dailyExcludedCourses`), der Plan rechnet sofort neu. Ist nichts ausgewählt, lässt sich nicht starten; die Schalter sind dann gleich offen.
+- **Knopf in der Frage:** Unter jeder Frage im Tagestraining steht „‚Thema‘ nicht mehr im Tagestraining“. Er nimmt nur dieses Thema heraus, nicht den ganzen Kurs: die offene Frage und alle späteren Fragen des Themas fallen weg. Das Thema wird gespeichert (`dailyExcludedTopics`). Ein Hinweis mit „Rückgängig“ bleibt bis zur nächsten Antwort stehen; Rückgängig holt die Fragen zurück. Herausgenommene Themen stehen auf dem Startbildschirm unter „Nicht im Tagestraining“ und lassen sich dort wieder aufnehmen.
+- **Standard:** „Notenwerte und Pausen“ (`theory.rhythm`, so heißt die Übungsart jetzt überall) ist von Anfang an draußen, auch für alle, die schon Einstellungen haben (Einstellungen Version 11). Wer es wieder aufnimmt, behält das.
+- Die Startseite zählt „fällig“ und „Lernkarten“ nur für Karten, die nach der Auswahl ins Tagestraining kommen.
+
+**Technik:** `planDaily` plant in zwei Durchgängen: erst mit Themen-Deckel, dann ohne für die Restzeit. `interleaveBlocks` wählt das nächste Thema gewichtet zufällig und erzwingt das große Thema, wenn es sonst später zweimal hintereinander käme. `dropExercise` im Sitzungs-Runner nimmt offene Fragen einer Übung heraus und kürzt die geplante Reihenfolge. `buildDailyTraining` plant aus einmal geladenen Karten, damit die Schalter ohne Neuladen wirken.
+
+**Prüfung:**
+
+- Unit-Tests für Blockgrößen, die Mischung über 300 Zufallsfälle, den Themen-Deckel, das Auffüllen bei wenigen Themen, die Auswahl nach Kursen und Themen, das Herausnehmen in der Sitzung und die Einstellungen samt Übernahme alter Daten.
+- Eine Probe mit 163 echten Karten aus fünf Kursen (Musiklehre mit 132 davon): 75 Fragen, längster Lauf 4, kein Thema über 18 Fragen.
+- E2E am Mac und am Handy: Kurs abwählen, neu laden (gespeichert), alles abwählen (Start gesperrt), in der Frage herausnehmen, rückgängig, wirklich herausnehmen, nächste Runde, wieder aufnehmen; Barrierefreiheit geprüft.

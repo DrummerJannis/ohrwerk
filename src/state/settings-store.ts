@@ -69,6 +69,10 @@ export interface Settings {
   singOctave: boolean;
   /** Gesangskarten im Tagestraining (aus: nur in Kursen). */
   singInDaily: boolean;
+  /** Kurse, deren Karten nicht ins Tagestraining kommen (Kurs-IDs). */
+  dailyExcludedCourses: string[];
+  /** Themen (Übungsarten), die nicht ins Tagestraining kommen. */
+  dailyExcludedTopics: string[];
   /** MIDI-Keyboard wurde verbunden: beim Start wieder verbinden (ohne neue Nachfrage). */
   midiEnabled: boolean;
   /** Gewählter MIDI-Eingang (ID); null = alle Geräte. */
@@ -88,7 +92,9 @@ export const SING_TOLERANCES: readonly SingTolerance[] = [25, 50];
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 10;
+export const SETTINGS_VERSION = 11;
+/** Standard: Notenwerte und Pausen kommen nicht ins Tagestraining (D-130). */
+export const DEFAULT_DAILY_EXCLUDED_TOPICS: readonly string[] = ['theory.rhythm'];
 
 export const FONT_SCALE = { min: 1, max: 1.5, step: 0.1 } as const;
 export const A4_RANGE = { min: 415, max: 466, default: 440 } as const;
@@ -116,6 +122,8 @@ export const DEFAULT_SETTINGS: Settings = {
   singTolerance: 50,
   singOctave: true,
   singInDaily: true,
+  dailyExcludedCourses: [],
+  dailyExcludedTopics: [...DEFAULT_DAILY_EXCLUDED_TOPICS],
   midiEnabled: false,
   midiDevice: null,
   midiSound: true,
@@ -143,6 +151,10 @@ interface SettingsActions {
   setSingTolerance: (cents: SingTolerance) => void;
   setSingOctave: (on: boolean) => void;
   setSingInDaily: (on: boolean) => void;
+  /** Kurs ins Tagestraining aufnehmen (true) oder herausnehmen (false). */
+  setDailyCourse: (courseId: string, included: boolean) => void;
+  /** Thema (Übungsart) ins Tagestraining aufnehmen oder herausnehmen. */
+  setDailyTopic: (exercise: string, included: boolean) => void;
   setMidiEnabled: (on: boolean) => void;
   setMidiDevice: (id: string | null) => void;
   setMidiSound: (on: boolean) => void;
@@ -200,6 +212,20 @@ export function sanitizeVoiceRange(raw: unknown): VoiceRange | null {
   return { low, high };
 }
 
+/** Liste kurzer IDs ohne Doppelte; ungültig → Standard. */
+function sanitizeIds(raw: unknown, fallback: readonly string[]): string[] {
+  if (!Array.isArray(raw)) return [...fallback];
+  const ids = raw.filter(
+    (id): id is string => typeof id === 'string' && id.length > 0 && id.length < 100,
+  );
+  return [...new Set(ids)].slice(0, 200);
+}
+
+function toggleId(list: readonly string[], id: string, excluded: boolean): string[] {
+  const rest = list.filter((x) => x !== id);
+  return excluded ? [...rest, id] : rest;
+}
+
 function sanitizeVolumes(raw: unknown): VolumeSettings {
   const input =
     typeof raw === 'object' && raw !== null
@@ -254,6 +280,8 @@ export function sanitizeSettings(raw: unknown): Settings {
       typeof input.singOctave === 'boolean' ? input.singOctave : DEFAULT_SETTINGS.singOctave,
     singInDaily:
       typeof input.singInDaily === 'boolean' ? input.singInDaily : DEFAULT_SETTINGS.singInDaily,
+    dailyExcludedCourses: sanitizeIds(input.dailyExcludedCourses, []),
+    dailyExcludedTopics: sanitizeIds(input.dailyExcludedTopics, DEFAULT_DAILY_EXCLUDED_TOPICS),
     midiEnabled:
       typeof input.midiEnabled === 'boolean' ? input.midiEnabled : DEFAULT_SETTINGS.midiEnabled,
     midiDevice:
@@ -288,6 +316,8 @@ function persisted(state: Settings): Settings {
     singTolerance: state.singTolerance,
     singOctave: state.singOctave,
     singInDaily: state.singInDaily,
+    dailyExcludedCourses: state.dailyExcludedCourses,
+    dailyExcludedTopics: state.dailyExcludedTopics,
     midiEnabled: state.midiEnabled,
     midiDevice: state.midiDevice,
     midiSound: state.midiSound,
@@ -332,6 +362,14 @@ export const useSettings = create<Settings & SettingsActions>()(
       setSingTolerance: (singTolerance) => set({ singTolerance }),
       setSingOctave: (singOctave) => set({ singOctave }),
       setSingInDaily: (singInDaily) => set({ singInDaily }),
+      setDailyCourse: (courseId, included) =>
+        set((s) => ({
+          dailyExcludedCourses: toggleId(s.dailyExcludedCourses, courseId, !included),
+        })),
+      setDailyTopic: (exercise, included) =>
+        set((s) => ({
+          dailyExcludedTopics: toggleId(s.dailyExcludedTopics, exercise, !included),
+        })),
       setMidiEnabled: (midiEnabled) => set({ midiEnabled }),
       setMidiDevice: (midiDevice) => set({ midiDevice }),
       setMidiSound: (midiSound) => set({ midiSound }),

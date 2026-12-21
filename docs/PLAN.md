@@ -328,7 +328,7 @@ Neues lernst du in den Lektionen der Kurse (Abschnitt 9). Das Tagestraining sorg
 2. **75 % fällige Karten** aus allen Kursen, geringste Abrufwahrscheinlichkeit zuerst.
 3. **25 % Schwachstellen:** niedrigste geglättete Trefferquote der letzten 20 Versuche plus Kontrastübungen aus der Verwechslungsmatrix.
 4. Fehlt etwas, wird mit Festigung der zuletzt gelernten Einheiten aufgefüllt.
-5. Fragen werden zu Blöcken von 4–8 Fragen pro Übungstyp gruppiert und die Blöcke gemischt. So bleibt der Tonartkontext stabil, und trotzdem wird abgewechselt.
+5. Fragen werden zu Blöcken von höchstens 4 Fragen pro Übungstyp gruppiert und die Blöcke gemischt, nie zwei Blöcke desselben Themas hintereinander; kein Thema bekommt mehr als ein Viertel der Zeit (geändert mit D-130, vorher 4–8 Fragen).
 
 ### 7.4 Verwechslungsmatrix und Kontrastübungen
 

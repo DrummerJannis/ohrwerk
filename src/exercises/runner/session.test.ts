@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createRng } from '@/generators/rng';
 import { intervalItem } from '../intervals/items';
+import { absoluteItem } from '../pitch/absolute';
 import { exerciseLogic } from '../registry';
 import type { ExerciseConfig } from '../types';
 import { hearingSequence, mostSimilar } from '@/learning/hearing';
@@ -9,6 +10,7 @@ import {
   answerCurrent,
   createSession,
   currentSlot,
+  dropExercise,
   median,
   NO_HELPS,
   planTargets,
@@ -277,5 +279,75 @@ describe('Hörphase', () => {
     const seq = hearingSequence([R8, R5, R4], [], similarity);
     expect(seq).toHaveLength(8);
     expect(new Set(seq)).toEqual(new Set([R8, R5, R4]));
+  });
+});
+
+describe('dropExercise (Tagestraining: Thema herausnehmen)', () => {
+  const A0 = absoluteItem(0);
+  const A7 = absoluteItem(7);
+  const twoTopics = (): SessionSpec =>
+    spec({
+      parts: [
+        { exercise: 'interval.identify', config },
+        {
+          exercise: 'pitch.absolute',
+          config: { items: [A0, A7], voices: ['piano'], register: 'normal' },
+        },
+      ],
+      sequence: [
+        { item: R8, part: 0 },
+        { item: A0, part: 1 },
+        { item: R5, part: 0 },
+        { item: A7, part: 1 },
+        { item: R8, part: 0 },
+      ],
+      count: 5,
+      passAt: 0,
+    });
+
+  it('nimmt die offene Frage und alle späteren dieser Übung heraus', () => {
+    let state = createSession(twoTopics(), exerciseLogic);
+    state = step(state, true);
+    expect(currentSlot(state)?.exercise).toBe('pitch.absolute');
+    state = dropExercise(state, 'pitch.absolute');
+    expect(state.phase).toBe('question');
+    expect(state.pos).toBe(1);
+    expect(state.slots.map((s) => s.exercise)).toEqual([
+      'interval.identify',
+      'interval.identify',
+      'interval.identify',
+    ]);
+    expect(state.spec.sequence).toHaveLength(3);
+    while (state.phase !== 'done') state = step(state, true);
+    const summary = summarize(state);
+    expect(summary.answered).toBe(3);
+    expect(progress(state)).toEqual({ done: 3, total: 3 });
+  });
+
+  it('nach einer Antwort bleibt die beantwortete Frage stehen', () => {
+    let state = createSession(twoTopics(), exerciseLogic);
+    state = step(state, true);
+    const slot = currentSlot(state);
+    if (!slot) throw new Error('keine Frage');
+    const solution = exerciseLogic(slot.exercise).solution(slot.q);
+    state = answerCurrent(state, exerciseLogic, solution, 900, NO_HELPS);
+    state = dropExercise(state, 'pitch.absolute');
+    expect(state.phase).toBe('feedback');
+    expect(state.slots.map((s) => s.exercise)).toEqual([
+      'interval.identify',
+      'pitch.absolute',
+      'interval.identify',
+      'interval.identify',
+    ]);
+    state = advance(state);
+    expect(currentSlot(state)?.exercise).toBe('interval.identify');
+  });
+
+  it('endet, wenn nichts mehr übrig ist, und ändert sonst nichts', () => {
+    let state = createSession(twoTopics(), exerciseLogic);
+    expect(dropExercise(state, 'chord.quality')).toBe(state);
+    state = dropExercise(dropExercise(state, 'pitch.absolute'), 'interval.identify');
+    expect(state.phase).toBe('done');
+    expect(state.slots).toHaveLength(0);
   });
 });

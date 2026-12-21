@@ -20,6 +20,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
 import { db } from '@/data/db';
+import { inDailySelection } from '@/learning/daily-filter';
 import { isDue } from '@/learning/srs/srs';
 import type { CourseState } from '@/learning/courses/progress';
 import { whyNoRecommendation } from '@/learning/courses/recommend';
@@ -152,14 +153,18 @@ function ContinueCard() {
 
 function TrainingCard() {
   const minutes = useSettings((s) => s.dailyMinutes);
+  const excludedCourses = useSettings((s) => s.dailyExcludedCourses);
+  const excludedTopics = useSettings((s) => s.dailyExcludedTopics);
   // Am neuen Tag (auch nach einer Nacht im Hintergrund) neu zählen, was fällig ist.
   const day = useDayKey();
   const stats = useLiveQuery(async () => {
     const now = Date.now();
     const cards = await db.cards.toArray();
-    const active = cards.filter((c) => !c.paused);
+    const active = cards.filter(
+      (c) => !c.paused && inDailySelection(c, { excludedCourses, excludedTopics }),
+    );
     return { total: active.length, due: active.filter((c) => isDue(c, now)).length };
-  }, [day]);
+  }, [day, excludedCourses, excludedTopics]);
   if (!stats) return <div className="mb-6 min-h-32" aria-hidden="true" />;
   if (stats.total === 0) return null;
   return (

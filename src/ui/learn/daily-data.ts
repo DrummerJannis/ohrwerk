@@ -3,7 +3,7 @@ import { COURSES } from '@/content/courses';
 import { db, type AttemptRecord, type CardRecord } from '@/data/db';
 import type { SessionSpec } from '@/exercises/runner/session';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
-import type { ItemKey } from '@/exercises/types';
+import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { createRng } from '@/generators/rng';
 import { contrastPairs, type ConfusionEvent, type ConfusionPair } from '@/learning/confusion';
 import { unitItems } from '@/learning/courses/lessons';
@@ -15,6 +15,7 @@ import {
   type DailyPlan,
   type PlannerCard,
 } from '@/learning/daily';
+import { inDailySelection } from '@/learning/daily-filter';
 import { cardGroup, dailySessionSpec, type DailyGroupConfig } from '@/learning/daily-spec';
 import { retrievability } from '@/learning/srs/srs';
 import { availableUnits } from './catalog';
@@ -63,32 +64,100 @@ export async function loadContrastPairs(now = Date.now(), limit = 5): Promise<Co
   return contrastPairs(confusionEvents(await recentAttempts(now)), now, limit);
 }
 
-export interface DailyTraining {
-  plan: DailyPlan;
-  spec: SessionSpec | null;
-  /** Lernkarten insgesamt (ohne pausierte). */
+/** Ein Kurs mit Lernkarten: für die Auswahl „Heute dabei“. */
+export interface DailyCourse {
+  /** Kurs-ID; leer für Karten ohne Kurs (z. B. aus alten Sicherungen). */
+  id: string;
+  cards: number;
+  included: boolean;
+}
+
+/** Ein herausgenommenes Thema, zu dem es Lernkarten gibt. */
+export interface DailyTopic {
+  exercise: ExerciseId;
   cards: number;
 }
 
-/** Stellt das Tagestraining aus Lernkarten und Verlauf zusammen. */
-export async function loadDailyTraining(input: {
+export interface DailyTraining {
+  plan: DailyPlan;
+  spec: SessionSpec | null;
+  /** Lernkarten im heutigen Training (ohne pausierte und herausgenommene). */
+  cards: number;
+  /** Alle Lernkarten, die ins Tagestraining kommen könnten (vor der Auswahl). */
+  available: number;
+  /** Kurse mit Lernkarten in Kursreihenfolge. */
+  courses: DailyCourse[];
+  /** Herausgenommene Themen, zu denen es Karten gibt. */
+  excludedTopics: DailyTopic[];
+}
+
+/** Was das Tagestraining aus der Datenbank braucht (einmal laden, dann beliebig oft planen). */
+export interface DailySource {
+  cards: readonly CardRecord[];
+  attempts: readonly AttemptRecord[];
+}
+
+export async function loadDailySource(now: number): Promise<DailySource> {
+  const [cards, attempts] = await Promise.all([db.cards.toArray(), recentAttempts(now)]);
+  return { cards, attempts };
+}
+
+export interface DailyOptions {
   minutes: number;
   defaultVoice: PitchedVoice;
   now: number;
   seed: number;
   /** Gesangskarten mitnehmen (Einstellung „Singen im Tagestraining“, Standard: ja). */
   singing?: boolean;
-}): Promise<DailyTraining> {
+  /** Kurse, die heute nicht dabei sind. */
+  excludedCourses?: readonly string[];
+  /** Themen (Übungsarten), die nicht ins Tagestraining kommen. */
+  excludedTopics?: readonly ExerciseId[];
+}
+
+const COURSE_ORDER = new Map(COURSES.map((c, i) => [c.id, i]));
+
+/** Stellt das Tagestraining aus geladenen Karten und Verlauf zusammen. */
+export function buildDailyTraining(source: DailySource, input: DailyOptions): DailyTraining {
   const { now } = input;
-  const [cards, attempts] = await Promise.all([db.cards.toArray(), recentAttempts(now)]);
-  const usable = cards.filter(
+  const excludedCourses = new Set(input.excludedCourses ?? []);
+  const excludedTopics = new Set(input.excludedTopics ?? []);
+  const candidates = source.cards.filter(
     (c) =>
+      !c.paused &&
       hasExercise(c.exercise) &&
       (input.singing !== false || exerciseLogic(c.exercise).answerMode !== 'sing'),
   );
 
+  const courseCards = new Map<string, number>();
+  const topicCards = new Map<ExerciseId, number>();
+  for (const card of candidates) {
+    if (excludedTopics.has(card.exercise)) {
+      topicCards.set(card.exercise, (topicCards.get(card.exercise) ?? 0) + 1);
+      continue;
+    }
+    const id = card.courseId ?? '';
+    courseCards.set(id, (courseCards.get(id) ?? 0) + 1);
+  }
+  const courses: DailyCourse[] = [...courseCards]
+    .map(([id, count]) => ({ id, cards: count, included: !excludedCourses.has(id) }))
+    .sort(
+      (a, b) =>
+        (COURSE_ORDER.get(a.id) ?? COURSES.length) - (COURSE_ORDER.get(b.id) ?? COURSES.length),
+    );
+  const topics: DailyTopic[] = [...topicCards]
+    .map(([exercise, count]) => ({ exercise, cards: count }))
+    .sort((a, b) => a.exercise.localeCompare(b.exercise));
+
+  const usable = candidates.filter((c) =>
+    inDailySelection(c, {
+      excludedCourses: input.excludedCourses ?? [],
+      excludedTopics: input.excludedTopics ?? [],
+    }),
+  );
+
   const history = new Map<ItemKey, boolean[]>();
-  for (const a of [...attempts].sort((x, y) => y.at - x.at)) {
+  for (const a of [...source.attempts].sort((x, y) => y.at - x.at)) {
     if (a.retry) continue;
     const list = history.get(a.item) ?? [];
     if (list.length < WEAK_WINDOW) list.push(a.correct);
@@ -118,8 +187,8 @@ export async function loadDailyTraining(input: {
     minutes: input.minutes,
     cards: planner,
     history,
-    contrast: contrastPairs(confusionEvents(attempts), now),
-    secondsPerQuestion: secondsPerQuestion(attempts),
+    contrast: contrastPairs(confusionEvents(source.attempts), now),
+    secondsPerQuestion: secondsPerQuestion(source.attempts),
     rng,
   });
 
@@ -151,7 +220,19 @@ export async function loadDailyTraining(input: {
     },
     input.seed,
   );
-  return { plan, spec, cards: usable.filter((c) => !c.paused).length };
+  return {
+    plan,
+    spec,
+    cards: usable.length,
+    available: candidates.length,
+    courses,
+    excludedTopics: topics,
+  };
+}
+
+/** Lädt Karten und Verlauf und stellt das Tagestraining zusammen. */
+export async function loadDailyTraining(input: DailyOptions): Promise<DailyTraining> {
+  return buildDailyTraining(await loadDailySource(input.now), input);
 }
 
 /** Fragen in einem Kontrast-Drill. */
