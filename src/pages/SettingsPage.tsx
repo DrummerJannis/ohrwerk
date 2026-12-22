@@ -176,7 +176,7 @@ function NamesCard() {
           value={intervalNames}
           onChange={setIntervalNames}
         />
-        <p className="tabular rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
+        <p className="rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
           {t('settings.preview', {
             note: ['F#4', 'Bb3', 'B4', 'Eb5'].map(names.note).join(', '),
             interval: names.interval('k6'),
@@ -207,7 +207,7 @@ function NamesCard() {
           />
           <p className="mt-2 text-sm text-muted">{t('settings.minorSolfege.hint')}</p>
         </div>
-        <p className="tabular rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
+        <p className="rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
           {t('settings.degreePreview', {
             major: degreePreview(PREVIEW_MAJOR, DIATONIC.major),
             minor: degreePreview(PREVIEW_MINOR, DIATONIC.minor),
@@ -225,7 +225,7 @@ function NamesCard() {
           />
           <p className="mt-2 text-sm text-muted">{t('settings.harmonyNames.hint')}</p>
         </div>
-        <p className="tabular rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
+        <p className="rounded-control bg-surface-2 px-4 py-3 text-sm" aria-live="polite">
           {t('settings.harmonyPreview', {
             major: chordPreview('major'),
             minor: chordPreview('minor'),

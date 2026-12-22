@@ -59,7 +59,7 @@ function History() {
   return (
     <Card title={t('threshold.history')}>
       {rows && rows.length > 0 ? (
-        <ul className="flex flex-col gap-1 text-sm tabular-nums">
+        <ul className="flex flex-col gap-1 text-sm">
           {rows.slice(0, 10).map((row) => (
             <li key={row.id}>
               {t('threshold.historyItem', {
@@ -173,7 +173,7 @@ function Measurement({
   return (
     <div className="flex flex-col gap-6" data-cents={debug ? state.cents : undefined}>
       <div>
-        <p className="mb-2 text-sm text-muted tabular-nums">
+        <p className="mb-2 text-sm text-muted">
           {t('threshold.progress', {
             trial: state.trials.length + 1,
             reversals: state.reversals.length,

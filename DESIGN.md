@@ -141,7 +141,7 @@ The world rejects four things the learner named: childish or comic looks, office
 **Key Characteristics:**
 - Dark verdigris ground by default (light "day plate" theme selectable), never neutral black.
 - One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.
-- Schibsted Grotesk everywhere, bold display, tabular numerals.
+- Schibsted Grotesk everywhere, bold display, tabular numerals where figures change or line up.
 - Round forms: pill buttons, round plates, round icon wells.
 - Chladni figures computed from `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` are the only decoration.
 
@@ -195,7 +195,7 @@ A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at 
 ### Named Rules
 **The Heading Speaks Rule.** No kicker or eyebrow sits above a heading. Context ("Einheit 3 · offen", "Abschnitt 1 von 6") goes below the heading in muted text.
 
-**The Tabular Rule.** Every number that can change (counts, minutes, percentages, timers) uses tabular figures so it does not jitter.
+**The Tabular Rule.** Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures so they do not jitter. Prose, meta lines, dates, versions and stat values stay proportional: in Schibsted Grotesk tabular figures also widen the colon, comma and full stop to figure width, which reads as "Abschnitt 1 : …" or "0 . 1 . 0".
 
 ## Layout
 
@@ -229,7 +229,8 @@ Everything a finger presses is round or softly rounded. Buttons, chips, the segm
 - **Secondary:** surface-2 with an inset hairline, hover surface-3.
 - **Ghost:** text only, hover surface-2; used for "Lernheft", "Darstellung anpassen" and quiet actions.
 - **Danger:** secondary shape with vermilion text, hover vermilion haze.
-- **Focus / Press:** a 2px brass outline offset by 2px; pressing moves the button down by 1px. Disabled is 45% opacity.
+- **Focus / Press:** a 2px brass outline offset by 2px; pressing moves the button down by 1px.
+- **Disabled:** secondary, ghost and danger drop to 45% opacity. A disabled primary becomes a quiet surface-2 pill with muted text and a hairline instead of dimmed brass, so "Prüfen" lights up in brass only once the answer is complete.
 
 ### Chips
 - **Style:** pills 44px high with a 1px hairline; off state transparent, on state brass haze with brass text, a 60% brass hairline and a check icon. Quick links on the start page are pills with a brass icon.
@@ -249,7 +250,7 @@ Everything a finger presses is round or softly rounded. Buttons, chips, the segm
 ### Navigation
 - **Sidebar (≥1024px):** rail background with a 1px inset right hairline, the wordmark in bold, a search pill on the canvas, and pill items 48px high. The active item sits on surface with a hairline and a brass icon.
 - **Tab bar (<1024px):** rail at 95% with a backdrop blur and a top hairline. The active icon sits in a 56×28px brass-haze pill with a bold label.
-- **Tabs:** underline tabs; the active tab has a 2px brass underline.
+- **Tabs:** underline tabs; the active tab has a 2px brass underline. When the row does not fit (320px phones, large text) it scrolls sideways and keeps the selected tab in view.
 
 ### List rows
 - **Style:** open rows divided by hairlines, 64px minimum height. A 44px round icon well in plate colour with a brass icon, title and muted description, and a chevron that nudges 2px right on hover. Hover fills the row with surface.
@@ -262,6 +263,12 @@ A round plate (bg plate, plate-edge rim, plate rest shadow) with a canvas of 320
 
 ### Nodal Figure glyph
 A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit.
+
+### Answer grid
+Answer buttons and answer slots sit in `answer-grid`: rows are filled evenly (4 answers become 2 × 2, 7 become 4 + 3) and a shorter last row is centred, never a lone straggler at the left. The column limit per width comes from the labels: on phones the longest word decides, from 640px the whole label, so "große Sekunde" stays on one line on the Mac.
+
+### Keyboard marks
+Pressed and active keys are brass; right and wrong use the feedback colours; a hint is warm straw; the given note (start tone, root) is patina blue (white key `oklch(0.85 0.07 225)`, black key `oklch(0.4 0.08 228)`), taken from the plate's world and clearly apart from brass, green and vermilion.
 
 ### Feedback
 A soft tinted panel (success or danger haze, no border) with an icon, the word "Richtig" or "Falsch", the solution and a large "Weiter" button, full width on phones.

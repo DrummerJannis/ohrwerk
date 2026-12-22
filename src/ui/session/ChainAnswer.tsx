@@ -2,6 +2,7 @@ import { Check, Delete, X } from 'lucide-react';
 import { t } from '@/content/i18n';
 import { Button } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { answerGridStyle } from './answer-grid';
 import { ChoiceAnswer, type Choice } from './ChoiceAnswer';
 
 export interface ChainAnswerProps {
@@ -80,9 +81,10 @@ export function ChainAnswer({
           )}
         </div>
         <ol
-          className={cx(
-            'grid',
-            compact ? 'grid-cols-6 gap-1.5 sm:grid-cols-8' : 'grid-cols-3 gap-2 sm:grid-cols-6',
+          className={cx('answer-grid', compact && '[--answer-gap:0.375rem]')}
+          style={answerGridStyle(
+            length + (first !== null ? 1 : 0),
+            compact ? [6, 8, 8, 8] : [4, 6, 6, 6],
           )}
         >
           {first !== null ? (

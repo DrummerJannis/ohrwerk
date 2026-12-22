@@ -421,8 +421,10 @@ function keyColor(black: boolean, mark: KeyMark | undefined, pressed: boolean): 
     // Weiße Tasten bleiben hell, damit die dunkle Beschriftung lesbar bleibt (auch im Dunkelmodus).
     case 'hint':
       return black ? 'bg-warning text-black' : 'bg-[oklch(0.88_0.11_85)]';
+    // Vorgegebener Ton: Patina-Blau aus der Welt der Klangplatte, klar getrennt von Messing
+    // (gedrückt), Grün (richtig) und Orange (falsch).
     case 'root':
-      return black ? 'bg-[oklch(0.35_0.08_287)]' : 'bg-[oklch(0.86_0.07_287)]';
+      return black ? 'bg-[oklch(0.4_0.08_228)]' : 'bg-[oklch(0.85_0.07_225)]';
     default:
       return black ? 'bg-[oklch(0.2_0.01_280)]' : 'bg-[oklch(0.98_0.003_280)]';
   }

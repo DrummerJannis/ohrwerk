@@ -159,7 +159,7 @@ function Setup({
   return (
     <>
       <PageHeader title={t('placement.title')} intro={t('placement.intro')} />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-8">
         <Card title={t('placement.all')}>
           {open.length > 0 ? (
             <>
@@ -177,8 +177,8 @@ function Setup({
             <p className="text-muted">{t('placement.allDone')}</p>
           )}
         </Card>
-        <Card title={t('placement.howTitle')}>
-          <ul className="list-disc space-y-1.5 pl-5 text-muted">
+        <Card variant="open" title={t('placement.howTitle')}>
+          <ul className="max-w-[65ch] list-disc space-y-1.5 pl-5 text-muted">
             <li>{t('placement.how1')}</li>
             <li>{t('placement.how2', { percent: PERCENT })}</li>
             <li>{t('placement.how3')}</li>
@@ -190,8 +190,8 @@ function Setup({
           { title: t('placement.extra'), list: extra },
         ].map((group) =>
           group.list.length > 0 ? (
-            <Card key={group.title} title={group.title}>
-              <ul className="-my-3 divide-y divide-border">
+            <Card key={group.title} variant="open" title={group.title}>
+              <ul className="-mt-3 divide-y divide-border">
                 {group.list.map((state) => (
                   <CourseRow
                     key={state.course.id}
@@ -547,7 +547,7 @@ export function PlacementPage() {
           label={progress}
           valueText={progress}
         />
-        <p className="mt-2 text-sm text-muted tabular-nums">{progress}</p>
+        <p className="mt-2 text-sm text-muted">{progress}</p>
       </Card>
       {!flow.ended && nextStep ? (
         <div className="flex flex-wrap justify-end gap-3">

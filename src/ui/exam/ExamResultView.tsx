@@ -147,7 +147,7 @@ export function ExamResultView({
         <span className="text-sm text-muted">{t('exam.result.grade')}</span>
         <span
           className={cx(
-            'ohrwerk-pop flex size-24 items-center justify-center rounded-full text-4xl font-semibold tabular-nums',
+            'ohrwerk-pop flex size-24 items-center justify-center rounded-full text-4xl font-semibold',
             passed ? 'bg-success-soft text-success' : 'bg-warning-soft text-warning',
           )}
         >
@@ -160,7 +160,7 @@ export function ExamResultView({
             {t('exam.result.grade')} {formatGrade(score.grade)}
           </span>
         </h2>
-        <p className="text-muted tabular-nums">
+        <p className="text-muted">
           {t('exam.result.points', {
             points: formatPoints(score.points),
             max: formatPoints(score.max),
@@ -183,7 +183,7 @@ export function ExamResultView({
                 <li key={part.id} className="flex flex-col gap-1">
                   <div className="flex items-baseline justify-between gap-3 text-sm">
                     <span className="font-medium">{part.title}</span>
-                    <span className="text-muted tabular-nums">
+                    <span className="text-muted">
                       {t('exam.result.partPoints', {
                         points: formatPoints(part.points),
                         max: formatPoints(part.max),

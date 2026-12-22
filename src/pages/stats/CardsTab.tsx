@@ -37,7 +37,7 @@ function CardItem({ row, now }: { row: CardRow; now: number }) {
           <span className="block font-medium">{name}</span>
           <span className="block text-sm text-muted">{exerciseTitle(row.exercise)}</span>
         </span>
-        <span className="shrink-0 text-right text-sm tabular-nums">
+        <span className="shrink-0 text-right text-sm">
           <span className="sr-only">{t('stats.accuracy')}: </span>
           {rate}
         </span>

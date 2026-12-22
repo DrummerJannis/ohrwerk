@@ -373,7 +373,7 @@ function SingReview({
               key={i}
               data-note-ok={ok ? 'true' : 'false'}
               className={cx(
-                'rounded-full px-3 py-1 text-sm font-medium tabular-nums',
+                'rounded-full px-3 py-1 text-sm font-medium',
                 ok ? 'bg-success-soft text-success' : 'bg-danger-soft text-danger',
               )}
             >

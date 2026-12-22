@@ -161,7 +161,7 @@ function WeekCard() {
       {extras.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
           {extras.map((e) => (
-            <li key={e.label} className="rounded-full border border-border px-3 py-1 tabular-nums">
+            <li key={e.label} className="rounded-full border border-border px-3 py-1">
               {e.label}: <span className="font-semibold">{e.value}</span>
             </li>
           ))}

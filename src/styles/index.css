@@ -106,6 +106,35 @@
     font-variant-numeric: tabular-nums;
   }
 
+  /* Antwortraster: gleich volle Reihen, eine kürzere letzte Reihe steht mittig. Die Spaltenzahl
+     je Breite (--cols-base, --cols-sm, --cols-md, --cols-lg) rechnet answerGridStyle aus. */
+  .answer-grid {
+    --cols: var(--cols-base, 2);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--answer-gap, 0.5rem);
+  }
+  .answer-grid > * {
+    flex: 0 0 calc((100% - (var(--cols) - 1) * var(--answer-gap, 0.5rem)) / var(--cols));
+    min-width: 0;
+  }
+  @media (width >= 40rem) {
+    .answer-grid {
+      --cols: var(--cols-sm, var(--cols-base, 2));
+    }
+  }
+  @media (width >= 48rem) {
+    .answer-grid {
+      --cols: var(--cols-md, var(--cols-sm, var(--cols-base, 2)));
+    }
+  }
+  @media (width >= 64rem) {
+    .answer-grid {
+      --cols: var(--cols-lg, var(--cols-md, var(--cols-sm, var(--cols-base, 2))));
+    }
+  }
+
   .pt-safe {
     padding-top: env(safe-area-inset-top);
   }

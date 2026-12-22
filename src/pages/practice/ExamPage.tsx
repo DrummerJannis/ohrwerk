@@ -62,7 +62,7 @@ function History() {
     [],
   );
   return (
-    <Card title={t('exam.history')}>
+    <Card variant="open" title={t('exam.history')}>
       {exams && exams.length > 0 ? (
         <ul className="divide-y divide-border">
           {exams.map((e) => (
@@ -196,7 +196,7 @@ export function ExamPage() {
   return (
     <>
       <PageHeader title={t('exam.title')} intro={t('exam.intro')} />
-      <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-8">
         <Card title={t('exam.profile')}>
           <div className="flex flex-col gap-4">
             <SegmentedControl<ExamProfile>
@@ -216,12 +216,12 @@ export function ExamPage() {
           </div>
         </Card>
 
-        <Card title={t('exam.parts')}>
+        <Card variant="open" title={t('exam.parts')}>
           <ExamOverview parts={parts} conditions={EXAM_CONDITIONS} caption={t('exam.parts')} />
         </Card>
 
-        <Card title={t('exam.rulesTitle')}>
-          <ul className="flex list-disc flex-col gap-1.5 pl-5 text-sm">
+        <Card variant="open" title={t('exam.rulesTitle')}>
+          <ul className="flex max-w-[65ch] list-disc flex-col gap-1.5 pl-5 text-sm">
             <li>{t('exam.rule1')}</li>
             <li>{t('exam.rule2')}</li>
             <li>{t('exam.rule3')}</li>

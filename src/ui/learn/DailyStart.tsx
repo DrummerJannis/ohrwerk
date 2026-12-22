@@ -57,7 +57,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
                 : t('daily.todayTitle')}
             </h2>
             {ready ? (
-              <p className="mt-1 text-sm text-muted tabular-nums">
+              <p className="mt-1 text-sm text-muted">
                 {[t('daily.length', { value: minutes }), ...parts].map((part, i) => (
                   <span key={part}>
                     {i > 0 ? ' · ' : null}

@@ -1,4 +1,4 @@
-import { useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cx } from '../cx';
 
 export interface TabOption<T extends string> {
@@ -36,6 +36,14 @@ export function Tabs<T extends string>({
     0,
     options.findIndex((o) => o.value === value),
   );
+  // Passt die Leiste nicht ganz (schmales Handy, große Schrift), scrollt sie; der gewählte
+  // Reiter wird dann sichtbar gehalten – auch beim Öffnen über einen Link wie ?ansicht=karten.
+  useEffect(() => {
+    const tab = refs.current[selectedIndex];
+    const list = tab?.parentElement;
+    if (!tab || !list || list.scrollWidth <= list.clientWidth) return;
+    list.scrollTo({ left: tab.offsetLeft - (list.clientWidth - tab.offsetWidth) / 2 });
+  }, [selectedIndex]);
   const tabId = (v: string) => `${base}-tab-${v}`;
   const panelId = `${base}-panel`;
 
@@ -75,7 +83,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="flex w-full gap-1 overflow-x-auto border-b border-border"
+        className="relative flex w-full gap-0.5 overflow-x-auto border-b border-border sm:gap-1"
       >
         {options.map((option, index) => {
           const selected = index === selectedIndex;
@@ -94,7 +102,7 @@ export function Tabs<T extends string>({
               onClick={() => onChange(option.value)}
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cx(
-                '-mb-px inline-flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 px-3 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2',
+                '-mb-px inline-flex min-h-11 flex-1 items-center justify-center gap-2 border-b-2 px-2 text-sm font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:-outline-offset-2 sm:px-3',
                 selected
                   ? 'border-accent text-fg'
                   : 'border-transparent text-muted hover:border-border-strong hover:text-fg',

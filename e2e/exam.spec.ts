@@ -4,21 +4,28 @@ import { answerCurrent, submitCurrent, unlockAudio, useDebugMode } from './helpe
 useDebugMode();
 
 test.describe('Prüfungsmodus', () => {
-  test('Ablauf ansehen, Profil und Singen wählen', async ({ page, consoleErrors }) => {
+  test('Ablauf ansehen, Profil und Singen wählen', async ({ page, consoleErrors, isMobile }) => {
     await page.goto('./#/ueben');
     await page.getByRole('link', { name: /^Prüfungsmodus/ }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Prüfungsmodus' })).toBeVisible();
-    const table = page.getByRole('table', { name: 'Ablauf' });
-    await expect(table.getByRole('rowheader', { name: 'Zweistimmiges Diktat' })).toBeVisible();
-    await expect(table.getByRole('rowheader', { name: 'Vom-Blatt-Singen' })).toBeVisible();
+    // Breit eine Tabelle, auf dem Handy eine Liste (eine fünfspaltige Tabelle passt dort nicht).
+    const overview = isMobile
+      ? page.getByRole('list', { name: 'Ablauf' })
+      : page.getByRole('table', { name: 'Ablauf' });
+    const part = (name: string) =>
+      isMobile
+        ? overview.getByText(name, { exact: true })
+        : overview.getByRole('rowheader', { name });
+    await expect(part('Zweistimmiges Diktat')).toBeVisible();
+    await expect(part('Vom-Blatt-Singen')).toBeVisible();
     await expectNoA11yViolations(page);
 
     await page.getByRole('switch', { name: 'Mit Vom-Blatt-Singen' }).click();
-    await expect(table.getByRole('rowheader', { name: 'Vom-Blatt-Singen' })).toBeHidden();
+    await expect(part('Vom-Blatt-Singen')).toBeHidden();
 
     await page.getByRole('radio', { name: 'Jazz/Pop' }).click();
-    await expect(table.getByRole('rowheader', { name: 'Akkordfolgen' })).toBeVisible();
-    await expect(table.getByRole('rowheader', { name: 'Zweistimmiges Diktat' })).toBeHidden();
+    await expect(part('Akkordfolgen')).toBeVisible();
+    await expect(part('Zweistimmiges Diktat')).toBeHidden();
     expect(consoleErrors).toEqual([]);
   });
 

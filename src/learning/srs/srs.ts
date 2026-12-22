@@ -117,11 +117,24 @@ export function newCard(input: NewCardInput, now: number): SrsCard {
   };
 }
 
+/**
+ * FSRS bricht bei ungültigem Gedächtniszustand ab (z. B. Schwierigkeit 0 aus einer alten oder
+ * von Hand bearbeiteten Sicherung). Werte außerhalb des Bereichs werden deshalb begrenzt.
+ */
+function safeMemory(card: SrsCard): { stability: number; difficulty: number } {
+  if (card.state === 'new') return { stability: card.stability, difficulty: card.difficulty };
+  const stability =
+    Number.isFinite(card.stability) && card.stability > 0.01 ? card.stability : 0.01;
+  const difficulty = Number.isFinite(card.difficulty)
+    ? Math.min(10, Math.max(1, card.difficulty))
+    : 5;
+  return { stability, difficulty };
+}
+
 function toFsrs(card: SrsCard, now: number): Card {
   const fsrsCard: Card = {
     due: new Date(card.due),
-    stability: card.stability,
-    difficulty: card.difficulty,
+    ...safeMemory(card),
     // Wird von ts-fsrs 5 noch im Typ verlangt (in 6 entfernt); wir speichern es nicht.
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     elapsed_days:

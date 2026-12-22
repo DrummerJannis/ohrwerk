@@ -75,6 +75,17 @@ describe('reviewCard', () => {
     const reviewed = reviewCard(card(), 'easy', T0, day(0));
     expect(JSON.parse(JSON.stringify(reviewed))).toEqual(reviewed);
   });
+
+  it('übersteht einen ungültigen Gedächtniszustand (z. B. aus einer bearbeiteten Sicherung)', () => {
+    const reviewed = reviewCard(card(), 'good', T0, day(0));
+    const broken = { ...reviewed, difficulty: 0, stability: 0, lastReviewDay: null };
+    const next = reviewCard(broken, 'good', T0 + DAY_MS * 2, day(2));
+    expect(next.reps).toBe(reviewed.reps + 1);
+    expect(next.difficulty).toBeGreaterThanOrEqual(1);
+    expect(next.difficulty).toBeLessThanOrEqual(10);
+    expect(next.stability).toBeGreaterThan(0);
+    expect(Number.isFinite(next.due)).toBe(true);
+  });
 });
 
 describe('replayAttempts', () => {

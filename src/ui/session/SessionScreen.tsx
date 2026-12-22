@@ -293,7 +293,9 @@ export function SessionScreen({
           retry: answeredSlot.retryOf !== null,
         },
         card,
-      ).catch(() => undefined);
+      ).catch((error: unknown) => {
+        console.error('Antwort konnte nicht gespeichert werden', error);
+      });
     })();
   }, []);
 
@@ -400,7 +402,7 @@ export function SessionScreen({
             >
               {title}
             </h1>
-            <p className="truncate text-sm text-muted tabular-nums">
+            <p className="truncate text-sm text-muted">
               {stage === 'hearing'
                 ? t('session.hearing.title')
                 : partLabel

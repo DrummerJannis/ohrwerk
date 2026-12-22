@@ -14,7 +14,7 @@ export function StatTile({ label, value, hint }: StatTileProps) {
   return (
     <div className="min-w-0 border-l border-border-strong/40 pl-4">
       <dt className="text-sm text-muted">{label}</dt>
-      <dd className="mt-1 text-2xl leading-tight font-bold tracking-tight tabular-nums">{value}</dd>
+      <dd className="mt-1 text-2xl leading-tight font-bold tracking-tight">{value}</dd>
       {hint ? <dd className="mt-0.5 text-sm text-muted">{hint}</dd> : null}
     </div>
   );

@@ -1,4 +1,4 @@
-import { RotateCcw, SlidersHorizontal } from 'lucide-react';
+import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { t } from '@/content/i18n';
@@ -6,7 +6,7 @@ import type { SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
 import { useSettings } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
-import { Button, buttonClasses, Notice } from '@/ui/components';
+import { Button, buttonClasses, LinkList, Notice } from '@/ui/components';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import {
@@ -17,6 +17,7 @@ import {
 import { useLabeler } from '@/ui/session/labels';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { ContrastRows } from './ContrastRows';
 
 interface Loaded {
   round: number;
@@ -50,17 +51,35 @@ export function ContrastPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [exercise, a, b, round]);
 
+  const backLink = (
+    <Link to="/ueben" className={`${buttonClasses('secondary')} mt-6 self-start`}>
+      <ArrowLeft aria-hidden="true" className="size-4" />
+      {t('session.summary.toPracticeHub')}
+    </Link>
+  );
+
+  // Ohne Paar (z. B. aus einem Lesezeichen): die aktuellen Verwechslungen zur Auswahl.
+  if (!exercise && !a && !b) {
+    return (
+      <div className="flex flex-col">
+        <PageHeader title={t('contrast.title')} intro={t('contrast.text')} />
+        <LinkList>
+          <ContrastRows />
+        </LinkList>
+        {backLink}
+      </div>
+    );
+  }
+
   if (loaded?.round !== round) return <PageFallback />;
   const { drill } = loaded;
   if (!drill) {
     return (
-      <>
+      <div className="flex flex-col">
         <PageHeader title={t('contrast.title')} />
         <Notice tone="warning">{t('contrast.invalid')}</Notice>
-        <Link to="/ueben" className={`${buttonClasses('secondary')} mt-4`}>
-          {t('session.summary.toPractice')}
-        </Link>
-      </>
+        {backLink}
+      </div>
     );
   }
 
@@ -77,8 +96,8 @@ export function ContrastPage() {
         actions={
           <>
             <Link to="/ueben" className={buttonClasses('secondary')}>
-              <SlidersHorizontal aria-hidden="true" className="size-4" />
-              {t('session.summary.toPractice')}
+              <ArrowLeft aria-hidden="true" className="size-4" />
+              {t('session.summary.toPracticeHub')}
             </Link>
             <Button
               variant="primary"

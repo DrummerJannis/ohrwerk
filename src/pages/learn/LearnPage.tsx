@@ -74,10 +74,7 @@ function CourseItem({ state }: { state: CourseState }) {
             />
           )}
         </div>
-        <p
-          id={metaId}
-          className={cx('mt-0.5 text-sm tabular-nums', done ? 'text-success' : 'text-muted')}
-        >
+        <p id={metaId} className={cx('mt-0.5 text-sm', done ? 'text-success' : 'text-muted')}>
           {meta}
         </p>
         <p className="mt-2 line-clamp-2 text-sm text-muted">{state.course.description}</p>

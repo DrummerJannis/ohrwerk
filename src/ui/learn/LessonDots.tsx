@@ -2,7 +2,7 @@ import { t } from '@/content/i18n';
 import type { LessonState } from '@/learning/courses/progress';
 import { cx } from '@/ui/cx';
 
-/** Kleine Leiste: je Lektion ein Strich (bestanden grün, offen violett), daneben die Zahl. */
+/** Kleine Leiste: je Lektion ein Strich (bestanden grün, offen Messing), daneben die Zahl. */
 export function LessonDots({
   lessons,
   className,

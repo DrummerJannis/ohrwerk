@@ -560,7 +560,7 @@
     "keyCharacteristics": [
       "Dark verdigris ground by default (light \"day plate\" theme selectable), never neutral black.",
       "One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
-      "Schibsted Grotesk everywhere, bold display, tabular numerals.",
+      "Schibsted Grotesk everywhere, bold display, tabular numerals where figures change or line up.",
       "Round forms: pill buttons, round plates, round icon wells.",
       "Chladni figures computed from `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` are the only decoration."
     ],
@@ -587,7 +587,7 @@
       },
       {
         "name": "The Tabular Rule",
-        "body": "Every number that can change (counts, minutes, percentages, timers) uses tabular figures so it does not jitter.",
+        "body": "Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures. Prose, meta lines, dates, versions and stat values stay proportional, because tabular figures in Schibsted Grotesk also widen colon, comma and full stop.",
         "section": "typography"
       },
       {

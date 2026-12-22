@@ -6,6 +6,7 @@ import {
   db,
   seedMnemonics,
   type AttemptRecord,
+  type CardRecord,
   type CustomExerciseRecord,
   type MeasurementKind,
   type MeasurementRecord,
@@ -94,7 +95,14 @@ export async function recordAttempt(input: AttemptInput, card?: CardUpdate): Pro
         },
         input.at,
       );
-    const reviewed = reviewCard(base, card.rating, input.at, day);
+    // Eine kaputte Karte darf den Versuch und die Tageszahlen nicht mitreißen.
+    let reviewed: CardRecord;
+    try {
+      reviewed = reviewCard(base, card.rating, input.at, day);
+    } catch (error) {
+      console.error('Lernkarte konnte nicht aktualisiert werden', input.item, error);
+      return;
+    }
     await db.cards.put(
       card.create && card.params ? { ...reviewed, params: card.params } : reviewed,
     );

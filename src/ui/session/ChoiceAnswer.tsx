@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react';
 import { cx } from '@/ui/cx';
 import { keyMode, type PlateMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
+import { answerGridStyle, type ColumnLimits } from './answer-grid';
 import { answerKeyLabel } from './keys';
 
 export interface Choice {
@@ -32,6 +33,28 @@ function longestWord(choices: readonly Choice[]): number {
   return Math.max(0, ...choices.flatMap((c) => c.label.split(/[ \t\n]+/).map((w) => w.length)));
 }
 
+/** Längste ganze Beschriftung: bestimmt, wie viele Knöpfe auf breiten Schirmen nebeneinander passen. */
+function longestLabel(choices: readonly Choice[]): number {
+  return Math.max(0, ...choices.map((c) => c.label.length));
+}
+
+/**
+ * Höchstzahl an Spalten je Breite. Auf dem Handy entscheidet das längste Wort (Umbruch zwischen
+ * Wörtern ist dort in Ordnung), auf breiten Schirmen die ganze Beschriftung – so bleibt
+ * „große Sekunde“ auf dem Mac in einer Zeile.
+ */
+function columnLimits(choices: readonly Choice[], wide: boolean): ColumnLimits {
+  if (wide) return [2, 2, 2, 2];
+  const word = longestWord(choices);
+  const label = longestLabel(choices);
+  const base = word >= MEDIUM_WORD ? 2 : label <= 3 ? 4 : 3;
+  if (word >= LONG_WORD) return [base, 3, 3, 3];
+  if (label <= 3) return [base, 7, 7, 7];
+  if (label <= 8) return [base, 4, 5, 6];
+  if (label <= 14) return [base, 3, 4, 4];
+  return [base, 2, 3, 3];
+}
+
 /**
  * Ab diesen Wortlängen wird das Raster gröber, damit Wörter nicht mitten im Wort umbrechen –
  * auch nicht, wenn nach der Antwort das Häkchen im Knopf Platz braucht.
@@ -39,7 +62,7 @@ function longestWord(choices: readonly Choice[]): number {
 const MEDIUM_WORD = 9;
 const LONG_WORD = 12;
 
-/** Antwortraster: Knöpfe mit Tastenkürzeln (1–0, Q–P). */
+/** Antwortraster: Knöpfe mit Tastenkürzeln (1–0, Q–P), Reihen gleich voll. */
 export function ChoiceAnswer({
   label,
   choices,
@@ -58,16 +81,8 @@ export function ChoiceAnswer({
     <div
       role="group"
       aria-label={label}
-      className={cx(
-        'grid gap-2',
-        wide
-          ? 'grid-cols-2'
-          : word >= LONG_WORD
-            ? 'grid-cols-2 sm:grid-cols-3'
-            : word >= MEDIUM_WORD
-              ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
-              : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6',
-      )}
+      className="answer-grid"
+      style={answerGridStyle(choices.length, columnLimits(choices, wide))}
     >
       {choices.map((choice, index) => {
         const isCorrect = marks?.correct.includes(choice.value) === true;

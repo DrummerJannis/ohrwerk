@@ -1008,3 +1008,25 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Bilder am Handy (390 px) und am Mac (1440 px) von Start, Kurs, Frage, Rückmeldung, Lektionsende, Üben, Statistik, Einstellungen, Lernheft und Suche, hell und dunkel.
 - Abschlussprüfung nach der Checkliste des Design-Werkzeugs in zwei Runden. Der dafür vorgesehene Prüf-Agent war hier nicht verfügbar, die Prüfung lief deshalb im selben Durchgang. Funde: Antwortfiguren am Handy kaum zu unterscheiden, Tagesplatte am Handy zu klein; beide behoben. Der Detektor meldete keine Befunde.
 - `npm run check` grün; alle 166 E2E-Tests grün. Dabei fielen drei Punkte auf, die behoben sind: Kontrast der aktiven Suche im hellen Design, Überlauf der Tagesplatte bei 150 % Schrift, ein Test, der noch die alte Rahmenfarbe prüfte.
+
+### D-132 · 22.12.2026 · Rundgang durch die ganze App
+
+**Anlass:** „Gehe die App durch und verbessere alles, was es zu verbessern gibt.“
+
+**Vorgehen:** Jede Seite und jede Antwortart am Handy (390 px) und am Mac (1440 px) fotografiert, dunkel und hell, mit Fortschritt und freigeschalteten Einheiten. Dazu eine automatische Suche nach zu breiten Inhalten bei 390 px, 320 px und 150 % Schrift.
+
+**Gefunden und geändert:**
+
+- **Antworten gingen verloren, wenn eine Lernkarte kaputt war.** Eine Karte mit ungültigem Gedächtniszustand (etwa Schwierigkeit 0 aus einer bearbeiteten Sicherung) ließ FSRS abbrechen. Dann wurde der ganze Versuch nicht gespeichert, und die Statistik zeigte „0 Fragen“. Jetzt begrenzt `srs.ts` solche Werte auf den gültigen Bereich. Schlägt das Aktualisieren der Karte trotzdem fehl, bleibt der Versuch samt Tageszahlen gespeichert. Fehler beim Speichern landen in der Konsole statt still verschluckt zu werden.
+- **Tabellenziffern im Fließtext.** In Schibsted Grotesk machen Tabellenziffern auch Doppelpunkt, Komma und Punkt so breit wie eine Ziffer. Das ergab „Abschnitt 1 : Erste Schritte“, „Version 0 . 1 . 0“ und „22 . 12 .“. Tabellenziffern gelten jetzt nur noch für Uhren, Live-Werte und Tabellenspalten.
+- **Prüfungsablauf am Handy abgeschnitten.** Die fünfspaltige Tabelle war breiter als das Handy, die Spalte „Punkte“ war nur durch seitliches Wischen zu sehen. In schmalen Flächen erscheint der Ablauf jetzt als Liste („10 Fragen · 1× nochmal · 3 min“, Punkte rechts), ab 24 rem als Tabelle (Container-Abfrage, wächst mit der Schriftgröße).
+- **Kontrast-Training ohne Paar** zeigte eine Fehlermeldung. Jetzt erscheinen dort die aktuellen Verwechslungen zur Auswahl. Der Rückweg hieß fälschlich „Einstellungen ändern“ und heißt jetzt „Zum Üben“.
+- **Antwortraster mit Nachzüglern.** 4 Antworten standen als 3 + 1, die 7 Notennamen als 3 + 3 + 1. Am Mac brachen „große Sekunde“ und Ähnliches in zwei Zeilen um. Das neue `answer-grid` füllt die Reihen gleichmäßig (2 × 2, 4 + 3) und setzt eine kürzere letzte Reihe in die Mitte. Wie viele Spalten es höchstens gibt, richtet sich am Handy nach dem längsten Wort und auf breiten Schirmen nach der ganzen Beschriftung. Dasselbe gilt für die Felder bei Folgen („Akkord 1–4“ jetzt in einer Reihe).
+- **Gesperrter Hauptknopf** sah als halb durchsichtiges Messing trüb braun aus. Jetzt ist er eine ruhige Fläche und leuchtet erst, wenn die Antwort vollständig ist.
+- **Vorgegebener Ton auf der Klaviatur** war noch violett aus dem alten Design. Jetzt ist er Patina-Blau aus der Welt der Klangplatte.
+- **Statistik-Reiter** passten bei 320 px nicht ganz. Sie sind jetzt enger gesetzt, und der gewählte Reiter bleibt sichtbar, wenn die Leiste scrollt (große Schrift, Link auf `?ansicht=karten`).
+- **Einstufungstest und Prüfungsmodus** wirkten mit lauter Kästen schwer. Erklärungen, Kurslisten, Ablauf und Verlauf stehen jetzt in offenen Abschnitten mit Haarlinie wie im Lernheft. Kästen bleiben nur, wo man etwas einstellt oder startet.
+
+**Bewusst gelassen:** Die Startseite zeigt Begrüßung und „So lernst du hier“ bis zur dritten Lektion (gewollt für den Einstieg). „Tempo –“ am Lektionsende erschien nur bei den Klicks in null Sekunden der Testläufe.
+
+**Prüfung:** Unit-Tests für das gleichmäßige Raster. Die Suche nach zu breiten Inhalten meldet nur noch die scrollbare Reiterleiste bei 150 % Schrift (gewollt). Kontrollbilder am Handy (390 und 430 px) und am Mac. Der E2E-Test zum Prüfungsablauf prüft am Handy die Liste und am Mac die Tabelle.

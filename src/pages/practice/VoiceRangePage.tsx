@@ -51,7 +51,7 @@ function History() {
   if (!rows || rows.length === 0) return null;
   return (
     <Card title={t('voiceRange.history')}>
-      <ul className="flex flex-col gap-1 text-sm tabular-nums">
+      <ul className="flex flex-col gap-1 text-sm">
         {rows.slice(0, 8).map((row) => {
           const low = typeof row.details.low === 'number' ? row.details.low : null;
           const high = typeof row.details.high === 'number' ? row.details.high : null;

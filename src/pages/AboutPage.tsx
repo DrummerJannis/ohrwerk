@@ -54,7 +54,7 @@ export function AboutPage() {
         </Card>
 
         <Card title={t('about.versionTitle')}>
-          <p className="tabular text-sm">
+          <p className="text-sm">
             {t('about.version', { version: __APP_VERSION__, date: buildDate })}
           </p>
           <Link
