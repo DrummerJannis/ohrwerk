@@ -13,7 +13,12 @@ import { CustomExerciseRows } from './CustomExerciseRows';
 export function PracticePage() {
   return (
     <>
-      <PageHeader title={t('practice.title')} intro={t('practice.intro')} search />
+      <PageHeader
+        title={t('practice.title')}
+        intro={t('practice.intro')}
+        search
+        figure="practice"
+      />
       <div className="flex flex-col gap-10">
         <ListSection title={t('practice.hub.repeat')} description={t('practice.hub.repeatText')}>
           <LinkList>

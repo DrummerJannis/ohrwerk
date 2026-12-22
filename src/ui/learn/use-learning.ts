@@ -8,9 +8,22 @@ import { computeStreak, lastWeek, type Streak, type WeekDay } from '@/learning/s
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { availableUnits, courseById, unitLessons, visibleCourses } from './catalog';
 
+/**
+ * Letzter bekannter Stand. Damit steht eine Seite schon beim ersten Zeichnen fertig da (etwa
+ * die Kursseite nach dem Tipp auf einen Kurs), statt kurz leer zu sein: wichtig für den
+ * Seitenwechsel, bei dem das Kursabzeichen von der Zeile an seinen Platz fliegt.
+ */
+let lastRows: UnitProgressData[] | undefined;
+
+async function loadProgressRows(): Promise<UnitProgressData[]> {
+  const rows = await db.unitProgress.toArray();
+  lastRows = rows;
+  return rows;
+}
+
 /** Fortschritt aller Einheiten (live aus der Datenbank); undefined, solange er lädt. */
 export function useProgress(): ProgressMap | undefined {
-  const rows = useLiveQuery(() => db.unitProgress.toArray(), []);
+  const rows = useLiveQuery(loadProgressRows, [], lastRows);
   return useMemo(
     () => (rows ? new Map(rows.map((r: UnitProgressData) => [r.unitId, r])) : undefined),
     [rows],

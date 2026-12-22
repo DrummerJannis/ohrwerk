@@ -1,5 +1,6 @@
 import { createHashRouter } from 'react-router';
 import { AppLayout } from './ui/layout/AppLayout';
+import { trackNavigationDirection } from './ui/motion/page-transitions';
 import { PageFallback } from './ui/layout/PageFallback';
 import type { RouteHandle } from './ui/layout/route-handle';
 
@@ -158,3 +159,5 @@ export const router = createHashRouter([
     ],
   },
 ]);
+
+trackNavigationDirection(router);

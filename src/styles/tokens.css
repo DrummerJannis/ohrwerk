@@ -35,6 +35,11 @@
   --plate: oklch(0.3 0.04 198);
   --plate-edge: oklch(0.42 0.045 196);
   --shadow: 0 1px 2px oklch(0.1 0.03 210 / 0.45), 0 12px 32px -8px oklch(0.1 0.03 210 / 0.55);
+  /* Nachtkonzert: warmes Lampenlicht von oben, tieferer Grund unten, helles Sandkorn. */
+  --lamp: oklch(0.62 0.07 82 / 0.17);
+  --floor: oklch(0.12 0.03 212 / 0.55);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.96 0 0 0 0 0.92 0 0 0 0 0.82 0 0 0 2.6 -1.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.24;
 }
 
 :root[data-theme='light'] {
@@ -62,4 +67,9 @@
   --plate: oklch(0.93 0.02 192);
   --plate-edge: oklch(0.8 0.03 194);
   --shadow: 0 1px 2px oklch(0.3 0.03 210 / 0.1), 0 12px 32px -10px oklch(0.3 0.03 210 / 0.2);
+  /* Tag: weiches Fensterlicht oben, kaum Schatten unten, dunkles Korn. */
+  --lamp: oklch(1 0.015 90 / 0.75);
+  --floor: oklch(0.86 0.025 195 / 0.35);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.16 0 0 0 0 0.26 0 0 0 0 0.3 0 0 0 2.6 -1.52'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.24;
 }

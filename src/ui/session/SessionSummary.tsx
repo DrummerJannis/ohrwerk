@@ -1,12 +1,14 @@
 import { Check, CircleCheck, CircleDashed, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
 import type { ItemKey } from '@/exercises/types';
 import { playCue } from '@/ui/audio/cues';
 import { cx } from '@/ui/cx';
 import { hash32, keyMode } from '@/ui/figures/chladni';
+import { DIAL_SWEEP_MS, PlateDial } from '@/ui/figures/PlateDial';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
+import { useCountUp } from '@/ui/hooks/useCountUp';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { StatGrid } from '@/ui/stats/StatGrid';
 import { useLabeler } from './labels';
@@ -57,13 +59,26 @@ function Criterion({ ok, text }: { ok: boolean; text: string }) {
   );
 }
 
-function Stat({ label, value, hint }: { label: string; value: string; hint?: string | null }) {
+function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string | null }) {
   return (
     <div className="min-w-0 border-l border-border-strong/40 pl-4">
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 text-2xl leading-tight font-bold tracking-tight">{value}</dd>
       {hint ? <dd className="mt-0.5 text-sm text-muted">{hint}</dd> : null}
     </div>
+  );
+}
+
+/** Prozentwert, der im Takt der Skala hochzählt; Screenreader lesen gleich den Endwert. */
+function CountUpPercent({ value }: { value: number }) {
+  const shown = useCountUp(value, DIAL_SWEEP_MS);
+  return (
+    <>
+      <span aria-hidden="true" className="tabular-nums">
+        {shown} %
+      </span>
+      <span className="sr-only">{t('session.summary.percentSpoken', { value })}</span>
+    </>
   );
 }
 
@@ -103,24 +118,35 @@ export function SessionSummaryView({
       <div className="flex flex-col items-center gap-3 text-center">
         {/* Lektionsende: Der Sand legt sich einmal ruhig zur Figur dieser Lektion. Nicht
             bestanden bleibt die Figur halb fertig – ehrlich, aber ohne Drama. */}
-        <span aria-hidden="true" className="relative flex size-40 items-center justify-center">
-          <span className="absolute inset-0 rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge),inset_0_3px_14px_oklch(0.1_0.03_210/0.28),0_16px_36px_-16px_oklch(0.1_0.03_210/0.75)]" />
-          <SoundPlate
-            figure={keyMode(title)}
-            settled={celebrate ? 1 : 0.45}
-            seed={hash32(`ende:${title}`)}
-            className="absolute inset-0 size-full rounded-full"
+        <span
+          aria-hidden="true"
+          className="relative flex size-56 items-center justify-center sm:size-64 short:size-40"
+        >
+          {/* Finale: Der Sand legt sich zur Figur, die Skala leuchtet bis zum Ergebnis auf (der
+              helle Strich ist die Bestehensgrenze), dann kommt das Siegel. */}
+          <PlateDial
+            value={graded ? summary.score : summary.accuracy}
+            threshold={graded ? passAt : undefined}
+            thresholdMet={scoreOk}
+            className="absolute inset-0 size-full"
           />
+          <span className="absolute inset-[7.5%]">
+            <SoundPlate
+              figure={keyMode(title)}
+              settled={celebrate ? 1 : 0.45}
+              seed={hash32(`ende:${title}`)}
+            />
+          </span>
           <span
             className={cx(
-              'ohrwerk-pop relative flex size-14 items-center justify-center rounded-full shadow-[0_0_0_4px_var(--plate)]',
+              'finale-seal relative flex size-16 items-center justify-center rounded-full shadow-[0_0_0_4px_var(--plate),0_8px_24px_-6px_oklch(0.1_0.03_210/0.6)]',
               !graded || passed ? 'bg-success text-canvas' : 'bg-surface-3 text-warning',
             )}
           >
             {!graded || passed ? (
-              <CircleCheck className="size-8" />
+              <CircleCheck className="size-9" />
             ) : (
-              <CircleDashed className="size-8" />
+              <CircleDashed className="size-9" />
             )}
           </span>
         </span>
@@ -168,7 +194,11 @@ export function SessionSummaryView({
       <StatGrid>
         <Stat
           label={graded ? t('session.summary.score') : t('session.summary.accuracy')}
-          value={`${String(graded ? percentDown(summary.score) : percent(summary.accuracy))} %`}
+          value={
+            <CountUpPercent
+              value={graded ? percentDown(summary.score) : percent(summary.accuracy)}
+            />
+          }
           hint={t('session.summary.correctOf', {
             correct: summary.correct,
             total: summary.answered,
@@ -219,10 +249,11 @@ export function SessionSummaryView({
             {t('session.summary.newItems')}
           </h3>
           <ul className="mt-2 flex flex-wrap gap-2">
-            {newItems.map((item) => (
+            {newItems.map((item, i) => (
               <li
                 key={item}
-                className="rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent"
+                style={{ '--stagger': `${String(1100 + i * 70)}ms` } as CSSProperties}
+                className="finale-stagger rounded-full bg-accent-soft px-3 py-1 text-sm font-medium text-accent"
               >
                 {labeler.item(item)}
               </li>

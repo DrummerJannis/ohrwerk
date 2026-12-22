@@ -31,6 +31,11 @@ const PAIRS: [string, string, number][] = [
   ['muted', 'canvas', 4.5],
   ['muted', 'surface', 4.5],
   ['muted', 'surface-2', 4.5],
+  // Lampenlicht oben und tieferer Grund unten (Nachtkonzert)
+  ['muted', 'lamp+canvas', 4.5],
+  ['accent', 'lamp+canvas', 4.5],
+  ['muted', 'floor+canvas', 4.5],
+  ['accent', 'floor+canvas', 4.5],
   // Navigationsleiste und Klangfiguren-Platte
   ['fg', 'rail', 4.5],
   ['muted', 'rail', 4.5],

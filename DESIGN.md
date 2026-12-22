@@ -21,6 +21,8 @@ colors:
   sand: "oklch(0.93 0.035 88)"
   plate: "oklch(0.3 0.04 198)"
   plate-edge: "oklch(0.42 0.045 196)"
+  lamp: "oklch(0.62 0.07 82 / 0.17)"
+  floor: "oklch(0.12 0.03 212 / 0.55)"
   day-canvas: "oklch(0.966 0.012 190)"
   day-surface: "oklch(0.992 0.005 190)"
   day-ink: "oklch(0.255 0.035 212)"
@@ -132,7 +134,7 @@ components:
 
 **Creative North Star: "Klangfiguren"**
 
-Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night. A deep verdigris-slate ground carries everything, the text is sand-white, and brass marks the one thing to do next. Each question plays on a round plate; while the sound runs the sand shivers loose, and when the learner answers it settles into the figure of the answer. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons and on the daily plate.
+Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night, played in a quiet concert hall: a warm lamp glows from above the page, a fine grain of sand lies in the ground, and the verdigris-slate deepens towards the bottom. The text is sand-white, and brass marks the one thing to do next. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.
 
 The density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.
 
@@ -166,6 +168,7 @@ A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at 
 - **Hairline** (`{colors.hairline}`) and **Strong Hairline** (`{colors.hairline-strong}`): 1px rules between list rows and sections, and the course path's spine.
 - **Sand Ink** (`{colors.sand-ink}`) and **Sand Muted** (`{colors.sand-muted}`): body text and secondary text.
 - **Sand** (`{colors.sand}`), **Plate** (`{colors.plate}`) and **Plate Edge** (`{colors.plate-edge}`): the material of the signature plate. Sand is drawn as grains on a canvas, the plate is the round disc underneath, and the edge is its 1px rim.
+- **Lamp** (`{colors.lamp}`) and **Floor** (`{colors.floor}`): two fixed radial glows behind every page (`body::before`), warm light from above and a deeper ground below. Over them lies the **Grain**, an SVG noise of sand-coloured specks at 24% (`--grain`, `body::after`). Text contrast is tested on both glows.
 - **Day plate** (`{colors.day-canvas}`, `{colors.day-surface}`, `{colors.day-ink}`, `{colors.day-muted}`, `{colors.day-bronze}`, `{colors.day-sand}`, `{colors.day-plate}`): the light theme. It is the same plate by day: pale patina ground, verdigris ink, bronze action and dark sand.
 
 ### Named Rules
@@ -207,11 +210,12 @@ Lessons use their own full-height screen without the navigation: header with pro
 
 ## Elevation & Depth
 
-Depth is mostly tonal: rail below the canvas, surfaces one step above it. Raised controls carry a 1px inset hairline (`inset 0 0 0 1px var(--border)`) instead of a border, so the edges stay crisp in both themes. Real shadows always have an offset and a blur and appear in only three places: the brass primary button, the plate, and floating layers (dialogs and toasts).
+Depth is mostly tonal: rail below the canvas, surfaces one step above it. Raised controls carry a 1px inset hairline (`inset 0 0 0 1px var(--border)`) instead of a border, so the edges stay crisp in both themes. Real shadows always have an offset and a blur and appear in only four places: the brass primary button, the plate, the medallion, and floating layers (dialogs and toasts). All light comes from one lamp above and to the left (−118° on screen), so sheens, bevels and cast shadows agree.
 
 ### Shadow Vocabulary
 - **Brass lift** (`inset 0 1px 0 oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.15 0.03 210 / 0.35), 0 8px 20px -10px oklch(0.55 0.12 75 / 0.7)`): the primary button. A light top edge and a warm cast shadow.
-- **Plate rest** (`inset 0 0 0 1px var(--plate-edge), inset 0 3px 14px oklch(0.1 0.03 210 / 0.28), 0 16px 36px -16px oklch(0.1 0.03 210 / 0.75)`): the round plate lying on the page.
+- **Plate rest** (`.plate-rest`: a tight contact shadow plus a long soft shadow cast down and to the right, away from the lamp; lighter in the day theme): the round plate lying on the page. Its rim, bevel and sheen are painted on the canvas (`plate-paint.ts`).
+- **Medallion** (`.medallion`): the brass play knob. Layered gradients give an engraved ring, lathe lines and a conic sheen from the lamp side (−28°), with an inset top light and bottom shade.
 - **Floating** (`var(--shadow)`: `0 1px 2px …/0.45, 0 12px 32px -8px …/0.55`): dialogs, toasts and the audio gate.
 
 ### Named Rules
@@ -250,19 +254,40 @@ Everything a finger presses is round or softly rounded. Buttons, chips, the segm
 ### Navigation
 - **Sidebar (≥1024px):** rail background with a 1px inset right hairline, the wordmark in bold, a search pill on the canvas, and pill items 48px high. The active item sits on surface with a hairline and a brass icon.
 - **Tab bar (<1024px):** rail at 95% with a backdrop blur and a top hairline. The active icon sits in a 56×28px brass-haze pill with a bold label.
+- **Glide:** the active marker is one element that glides from the old item to the new one (FLIP with the Web Animations API, 420ms, `cubic-bezier(0.16, 1, 0.3, 1)`, `use-glide.ts`). Both bars keep still during a page change.
 - **Tabs:** underline tabs; the active tab has a 2px brass underline. When the row does not fit (320px phones, large text) it scrolls sideways and keeps the selected tab in view.
 
 ### List rows
 - **Style:** open rows divided by hairlines, 64px minimum height. A 44px round icon well in plate colour with a brass icon, title and muted description, and a chevron that nudges 2px right on hover. Hover fills the row with surface.
 
 ### Sound Plate (signature)
-A round plate (bg plate, plate-edge rim, plate rest shadow) with a canvas of 320–1500 sand grains (`SoundPlate`). With `figure` set, a share of the grains walks onto the nodal lines of that Chladni mode over 950ms with an ease-out quart and staggered grain delays. While audio plays (`shiver`) the grains jitter loose. With reduced motion the final state is drawn at once. It appears in three places:
-- **Question:** the play button is the brass medallion at the plate's centre; after the answer the sand settles into the figure of the correct answer.
-- **Start ("Heute"):** today's figure, settled to the share of the daily goal reached.
-- **Lesson end:** the lesson's figure, fully formed on a pass and half-formed otherwise.
+A real object, drawn on a canvas (`SoundPlate`, `plate-sim.ts`, `plate-paint.ts`): turned metal with lathe rings, a faint patina, a sheen in two wedges from the lamp, a bevelled light edge, and 320–1500 sand grains in three tones, each with its own soft shadow, so grains that hop throw their shadow away from the lamp. The base layers are painted once per size and theme; each frame only draws grains and waves, and the loop stops as soon as nothing moves.
+
+- **Waves in time with the music:** every note onset (`PlaybackHandle.notes`, grouped within 40 ms) sends one ring outward from the centre at the moment it is heard (`engine.heardTime`), and the grains it passes hop. The medallion is struck at the same instant (scale 0.93 → 1, 300 ms). **No wave may give the answer away** (`plate-waves.ts`): rhythm, melodic dictation and audio-engineering questions get no waves; chords, scale types, harmony and polyphony show only the first strike; everything else shows every onset.
+- **Settle:** after the answer the sand rushes into the figure of the correct answer over 1150 ms (ease-out over 140 shaking steps, grains lift while they travel). The next question's plate takes over the lying sand (`carry`), so it visibly hops back from the figure into its loose scatter in 620 ms while the first tone already sounds.
+- **Cost:** metal, medallion and grain sprites are painted once per size and theme and reused (`plateBase`, `plateSprites`); grains are stamped as ImageBitmaps.
+- **Medallion:** the brass play knob in the centre (`.medallion`). On the start page a smaller brass boss sits on top of the sand instead.
+- **Reduced motion:** no waves, no hops; the end state is drawn at once.
+
+It appears in three places:
+- **Question:** the play button is the medallion; after the answer the figure forms and draws itself on the correct button too.
+- **Start ("Heute"):** today's figure, settled to the share of the daily goal reached, inside the Plate Dial.
+- **Lesson end:** the lesson's figure inside the Plate Dial, fully formed on a pass and half-formed otherwise.
+
+### Plate Dial
+An engraved scale around a plate (`PlateDial`), like the bezel of an instrument: 60 fine ticks in sand at 30%, every fifth slightly longer, long ticks for sections. What is done lights up in brass, tick by tick, fast at first and easing out over 1000 ms, in step with the settling sand. On the start page the long ticks divide the daily goal; at the lesson end the dial fills to the score, a long tick to the plate's rim marks the pass line (bluish green once reached), and the score beside it counts up with the dial (screen readers get the final value at once). Decorative only; the numbers always stand as text.
+
+### Week plates
+The streak's seven days are seven small plates (28px, plate colour with its edge). A day with a lesson shows that day's own figure in sand, today wears a 2px brass ring.
+
+### Page figure
+Each main area has its own large figure in the header (`PageFigure`, `page-figures.ts`: Lernen a quatrefoil inside nested diamonds, Üben a flower of round cells, Statistik a grid of cells, Einstellungen nested wavy squares), drawn as dotted sand at 30%, cropped by the right edge and faded towards the text. It sprinkles in from the centre when the page opens (1300 ms clip, none under reduced motion).
+
+### Page transitions
+React's `<ViewTransition>` wraps each page (`AppLayout`). Going forward the old page recedes (180 ms: fade, scale 0.985, 2px blur) and the new one rises 16px (440 ms); going back or up a level the old page sinks and the new one surfaces. Opening a course morphs its badge and title from the list row into the course page and back (520 ms). Background and navigation stay still. Redirects, the browser's own back gesture and reduced motion get no transition.
 
 ### Nodal Figure glyph
-A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit.
+A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit. After an answer, the correct button traces the same figure in thin bluish-green lines behind its label (`figure-trace`, 1150 ms, in step with the plate).
 
 ### Answer grid
 Answer buttons and answer slots sit in `answer-grid`: rows are filled evenly (4 answers become 2 × 2, 7 become 4 + 3) and a shorter last row is centred, never a lone straggler at the left. The column limit per width comes from the labels: on phones the longest word decides, from 640px the whole label, so "große Sekunde" stays on one line on the Mac.
@@ -281,7 +306,8 @@ A soft tinted panel (success or danger haze, no border) with an icon, the word "
 - **Do** pair every right/wrong colour with its icon and its word.
 - **Do** use Chladni figures from `src/ui/figures/chladni.ts` as the only ornament, and give a new figure its meaning (answer, unit, day).
 - **Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.
-- **Do** keep every motion to one settle per event (about 900ms, ease-out) and draw the end state at once under reduced motion.
+- **Do** keep every motion to one authored moment per event (the settle takes 1150ms, page changes at most 520ms, all ease-out) and draw the end state at once under reduced motion, delays included.
+- **Do** light every material from the same lamp above left (−118°).
 - **Do** add every new text/ground pair to the contrast test.
 
 ### Don't:
@@ -291,4 +317,5 @@ A soft tinted panel (success or danger haze, no border) with an icon, the word "
 - **Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.
 - **Don't** add a coloured side stripe wider than 1px to cards, rows or notices.
 - **Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.
+- **Don't** let the plate reveal an answer: waves follow the policy in `plate-waves.ts`.
 - **Don't** make it childish, office-grey, restless and colourful, or harder to read.

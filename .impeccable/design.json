@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-21T17:03:33+00:00",
+  "generatedAt": "2026-12-22T14:39:22+00:00",
   "title": "Design System: Ohrwerk",
   "extensions": {
     "colorMeta": {
@@ -393,6 +393,16 @@
           "oklch(0.83 0.02 192)",
           "oklch(0.95 0.02 192)"
         ]
+      },
+      "lamp": {
+        "role": "neutral",
+        "displayName": "Lamp",
+        "canonical": "oklch(0.62 0.07 82 / 0.17)"
+      },
+      "floor": {
+        "role": "neutral",
+        "displayName": "Floor",
+        "canonical": "oklch(0.12 0.03 212 / 0.55)"
       }
     },
     "typographyMeta": {
@@ -556,7 +566,7 @@
   ],
   "narrative": {
     "northStar": "Klangfiguren",
-    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night. A deep verdigris-slate ground carries everything, the text is sand-white, and brass marks the one thing to do next. Each question plays on a round plate; while the sound runs the sand shivers loose, and when the learner answers it settles into the figure of the answer. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons and on the daily plate.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
+    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night, played in a quiet concert hall: a warm lamp glows from above the page, a fine grain of sand lies in the ground, and the verdigris-slate deepens towards the bottom. The text is sand-white, and brass marks the one thing to do next. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
     "keyCharacteristics": [
       "Dark verdigris ground by default (light \"day plate\" theme selectable), never neutral black.",
       "One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
@@ -607,7 +617,8 @@
       "**Do** pair every right/wrong colour with its icon and its word.",
       "**Do** use Chladni figures from `src/ui/figures/chladni.ts` as the only ornament, and give a new figure its meaning (answer, unit, day).",
       "**Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.",
-      "**Do** keep every motion to one settle per event (about 900ms, ease-out) and draw the end state at once under reduced motion.",
+      "**Do** keep every motion to one authored moment per event (the settle takes 1150ms, page changes at most 520ms, all ease-out) and draw the end state at once under reduced motion, delays included.",
+      "**Do** light every material from the same lamp above left (−118°).",
       "**Do** add every new text/ground pair to the contrast test."
     ],
     "donts": [
@@ -617,6 +628,7 @@
       "**Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.",
       "**Don't** add a coloured side stripe wider than 1px to cards, rows or notices.",
       "**Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.",
+      "**Don't** let the plate reveal an answer: waves follow the policy in `plate-waves.ts`.",
       "**Don't** make it childish, office-grey, restless and colourful, or harder to read."
     ]
   }

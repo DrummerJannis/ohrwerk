@@ -507,7 +507,12 @@ export function SettingsPage() {
 
   return (
     <>
-      <PageHeader title={t('settings.title')} intro={t('settings.intro')} search />
+      <PageHeader
+        title={t('settings.title')}
+        intro={t('settings.intro')}
+        search
+        figure="settings"
+      />
       <SectionNav />
       <div className="flex flex-col gap-4">
         {SETTINGS_SECTIONS.map((section) => {

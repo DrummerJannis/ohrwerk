@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, ViewTransition } from 'react';
 import { Outlet, useLocation, useMatches, useNavigate } from 'react-router';
 import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
@@ -52,8 +52,9 @@ export function AppLayout() {
     void import('@/ui/midi/midi-store').then((m) => m.connectMidi());
   }, []);
 
-  // Nach einem Seitenwechsel: nach oben scrollen und die Überschrift fokussieren.
-  useEffect(() => {
+  // Nach einem Seitenwechsel: nach oben scrollen und die Überschrift fokussieren. Noch im
+  // selben Zeichnen, damit der Seitenwechsel die neue Seite schon von oben zeigt.
+  useLayoutEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
       return;
@@ -79,7 +80,7 @@ export function AppLayout() {
       <main
         id={MAIN_ID}
         className={cx(
-          'pt-safe pl-safe pr-safe min-w-0 flex-1',
+          'pt-safe pl-safe pr-safe min-w-0 flex-1 overflow-x-clip',
           focus
             ? 'pb-[calc(env(safe-area-inset-bottom)+2rem)]'
             : 'pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12',
@@ -92,7 +93,14 @@ export function AppLayout() {
             wide ? 'max-w-6xl' : 'max-w-3xl',
           )}
         >
-          <Outlet />
+          {/* Seitenwechsel (D-133): Die alte Seite weicht, die neue steigt auf (Richtung über
+              data-nav, siehe page-transitions.ts). Änderungen innerhalb einer Seite bleiben
+              ohne Übergang. */}
+          <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
+            <div>
+              <Outlet />
+            </div>
+          </ViewTransition>
         </div>
       </main>
       {focus ? null : <TabBar />}

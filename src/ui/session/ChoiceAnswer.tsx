@@ -98,7 +98,7 @@ export function ChoiceAnswer({
             data-correct={debugCorrect === choice.value ? 'true' : undefined}
             onClick={() => onChoose(choice.value)}
             className={cx(
-              'relative flex items-center justify-center gap-2 rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere] transition-[background-color,box-shadow,color] duration-150',
+              'relative isolate flex items-center justify-center gap-2 overflow-hidden rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere] transition-[background-color,box-shadow,color] duration-150',
               wide ? 'min-h-20 text-base' : 'min-h-14 text-sm sm:text-[0.9375rem]',
               isCorrect
                 ? 'bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
@@ -109,6 +109,16 @@ export function ChoiceAnswer({
                     : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong)] active:bg-surface-3',
             )}
           >
+            {isCorrect ? (
+              /* Dieselbe Figur, in die sich gerade der Sand auf der Platte legt, zeichnet sich
+                 auf dem richtigen Knopf: So gehören Klang und Antwort sichtbar zusammen. */
+              <NodalFigure
+                mode={figureMap?.get(choice.value) ?? keyMode(choice.value)}
+                trace
+                traceWidth={1.5}
+                className="pointer-events-none absolute top-1/2 left-1/2 -z-10 size-28 -translate-x-1/2 -translate-y-1/2 [mask-image:radial-gradient(closest-side,rgb(0_0_0/0.3)_30%,black_72%)] text-success/25"
+              />
+            ) : null}
             {isCorrect ? <Check aria-hidden="true" className="size-4 shrink-0" /> : null}
             {isWrong ? <X aria-hidden="true" className="size-4 shrink-0" /> : null}
             {figures && !isCorrect && !isWrong ? (

@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronRight, Compass } from 'lucide-react';
-import { useId } from 'react';
+import { useId, ViewTransition } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import type { CourseState } from '@/learning/courses/progress';
@@ -33,6 +33,8 @@ function CourseItem({ state }: { state: CourseState }) {
         }),
       });
 
+  const id = state.course.id;
+
   // Die ganze Karte ist anklickbar, der Link selbst sitzt aber nur auf dem Titel (die Fläche
   // kommt über ::after). So heißt er für Screenreader genau wie der Kurs; Fortschritt und
   // Beschreibung lesen sie als Beschreibung dazu.
@@ -43,22 +45,28 @@ function CourseItem({ state }: { state: CourseState }) {
         active && 'bg-accent-soft hover:bg-accent-soft',
       )}
     >
-      <CourseBadge
-        courseId={state.course.id}
-        ratio={total > 0 ? state.completedCount / total : 0}
-        done={done}
-      />
+      {/* Öffnet man den Kurs (oder kommt von ihm zurück), fliegen Abzeichen und Titel an ihren
+          Platz auf der Kursseite: gleiche Namen dort (CoursePage). */}
+      <ViewTransition name={`kurs-abzeichen-${id}`} share="morph" default="none">
+        <CourseBadge
+          courseId={id}
+          ratio={total > 0 ? state.completedCount / total : 0}
+          done={done}
+        />
+      </ViewTransition>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-bold tracking-tight hyphenate">
-            <Link
-              to={coursePath(state.course.id)}
-              aria-describedby={metaId}
-              className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
-            >
-              {state.course.title}
-            </Link>
-          </h3>
+          <ViewTransition name={`kurs-titel-${id}`} share="morph" default="none">
+            <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-bold tracking-tight hyphenate">
+              <Link
+                to={coursePath(id)}
+                aria-describedby={metaId}
+                className="after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+              >
+                {state.course.title}
+              </Link>
+            </h3>
+          </ViewTransition>
           {active ? (
             <span
               aria-hidden="true"
@@ -89,7 +97,7 @@ export function LearnPage() {
 
   return (
     <>
-      <PageHeader title={t('learn.title')} intro={t('learn.intro')} search />
+      <PageHeader title={t('learn.title')} intro={t('learn.intro')} search figure="learn" />
       <section
         aria-labelledby="placement-card"
         className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 sm:p-5"

@@ -13,7 +13,7 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useEffect, type CSSProperties } from 'react';
+import { useEffect, ViewTransition, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
@@ -398,6 +398,7 @@ export function CoursePage() {
       <BackLink />
       <PageHeader
         title={course.title}
+        titleTransition={`kurs-titel-${course.id}`}
         intro={course.description}
         actions={
           state?.current != null && jumpTest(course, 0, 1) ? (
@@ -411,12 +412,14 @@ export function CoursePage() {
       {state ? (
         <>
           <div className="mb-10 flex flex-wrap items-center gap-4 border-y border-border py-5">
-            <CourseBadge
-              courseId={course.id}
-              ratio={total > 0 ? state.completedCount / total : 0}
-              done={state.current === null}
-              size="lg"
-            />
+            <ViewTransition name={`kurs-abzeichen-${course.id}`} share="morph" default="none">
+              <CourseBadge
+                courseId={course.id}
+                ratio={total > 0 ? state.completedCount / total : 0}
+                done={state.current === null}
+                size="lg"
+              />
+            </ViewTransition>
             {/* Wird es neben dem Abzeichen zu eng (große Schrift), rutscht der Text darunter. */}
             <div className="min-w-0 flex-1 basis-48">
               <p className="font-semibold tabular-nums">

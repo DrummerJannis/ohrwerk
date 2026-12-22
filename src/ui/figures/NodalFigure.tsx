@@ -5,11 +5,38 @@ export interface NodalFigureProps {
   mode: PlateMode;
   /** Körnig (gepunktete Linie, ab etwa 40 px) oder als feine Linie (kleine Zeichen). */
   grain?: boolean;
+  /**
+   * Die Linien zeichnen sich einmal von selbst (gleichzeitig mit dem Sand auf der Platte).
+   * Strichstärke dann in Figur-Einheiten (`traceWidth`, Breite 100).
+   */
+  trace?: boolean;
+  traceWidth?: number;
   className?: string;
 }
 
 /** Klangfigur als SVG-Zeichen (Knotenlinien), Farbe aus `currentColor`. Rein dekorativ. */
-export function NodalFigure({ mode, grain = false, className }: NodalFigureProps) {
+export function NodalFigure({
+  mode,
+  grain = false,
+  trace = false,
+  traceWidth = 1.6,
+  className,
+}: NodalFigureProps) {
+  if (trace) {
+    return (
+      <svg viewBox="0 0 100 100" aria-hidden="true" className={cx('figure-trace block', className)}>
+        <path
+          d={cachedNodalPath(mode, 30)}
+          pathLength={1}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={traceWidth}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
   return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className={cx('block', className)}>
       <path

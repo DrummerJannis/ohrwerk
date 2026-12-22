@@ -26,6 +26,7 @@ import { buttonClasses, Notice, VisuallyHidden } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { hash32, keyMode, pathMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
+import { PlateDial } from '@/ui/figures/PlateDial';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
@@ -210,19 +211,20 @@ function WeekStrip({ week }: { week: readonly WeekDay[] }) {
   return (
     <div className="w-full max-w-56 min-w-44 flex-1">
       <VisuallyHidden>{t('start.weekSummary', { count })}</VisuallyHidden>
-      <ol aria-hidden="true" className="grid grid-cols-7 gap-1">
+      {/* Die Woche als kleine Platten: An jedem Lerntag liegt die Figur dieses Tages im Sand,
+          heute trägt die Platte einen Messingring. */}
+      <ol aria-hidden="true" className="grid grid-cols-7 gap-1.5">
         {week.map((d) => (
-          <li key={d.day} className="flex min-w-0 flex-col items-center gap-1">
+          <li key={d.day} className="flex min-w-0 flex-col items-center gap-1.5">
             <span
               className={cx(
-                'flex aspect-square w-full max-w-6 items-center justify-center rounded-full',
-                d.active
-                  ? 'bg-accent text-accent-fg'
-                  : 'bg-surface-2 shadow-[inset_0_0_0_1px_var(--border)]',
-                d.isToday && !d.active && 'shadow-[inset_0_0_0_1.5px_var(--accent)]',
+                'flex aspect-square w-full max-w-7 items-center justify-center rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge)]',
+                d.isToday && 'outline-2 outline-offset-2 outline-accent',
               )}
             >
-              {d.active ? <Flame className="size-3 sm:size-3.5" fill="currentColor" /> : null}
+              {d.active ? (
+                <NodalFigure mode={keyMode(`tag-${d.day}`)} className="size-full p-px text-sand" />
+              ) : null}
             </span>
             <span
               className={cx(
@@ -255,22 +257,25 @@ function TodayPlate() {
   return (
     <section
       aria-labelledby="today-title"
-      className="grid grid-cols-[minmax(0,min(10.5rem,42vw))_minmax(0,1fr)] items-center gap-x-5 gap-y-5 pb-5 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-4 sm:pb-6"
+      className="grid grid-cols-[minmax(0,min(11.5rem,44vw))_minmax(0,1fr)] items-center gap-x-5 gap-y-5 pb-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-4 sm:pb-6"
     >
       <h2 id="today-title" className="sr-only">
         {t('start.todayTitle')}
       </h2>
       <div className="relative aspect-square w-full sm:row-span-2">
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge),inset_0_3px_14px_oklch(0.1_0.03_210/0.28),0_16px_36px_-16px_oklch(0.1_0.03_210/0.75)]"
+        <PlateDial
+          value={progress.ratio}
+          marks={Array.from({ length: progress.goal }, (_, k) => k / progress.goal)}
+          className="absolute inset-0 size-full"
         />
-        <SoundPlate
-          figure={figure}
-          settled={progress.reached ? 1 : 0.3 + 0.7 * progress.ratio}
-          seed={seed}
-          className="absolute inset-0 size-full rounded-full"
-        />
+        <div className="absolute inset-[7.5%]">
+          <SoundPlate
+            figure={figure}
+            settled={progress.reached ? 1 : 0.3 + 0.7 * progress.ratio}
+            seed={seed}
+            boss
+          />
+        </div>
       </div>
       <div className="min-w-0 sm:self-end">
         <h3 id="goal-title" className="flex items-center gap-1.5 text-sm font-semibold text-muted">

@@ -4,6 +4,8 @@ import type { AbHandle, AudioEngine, PlaybackHandle, PreparedAB } from '@/audio/
 import { render, type Musical, type RenderOptions } from '@/audio/plan';
 import { getEngine } from '@/state/audio-store';
 import { ensureEngine } from '@/ui/audio/use-audio';
+import type { PlatePulses } from '@/ui/figures/SoundPlate';
+import { onsetTimes } from './plate-waves';
 
 export interface AbOptions {
   /** Freies Hören ab dieser Seite statt des Vorspiels A, B, A, B. */
@@ -31,6 +33,8 @@ export interface Player {
   preparing: boolean;
   /** Hörbare Seite eines laufenden Vergleichs, sonst null. */
   abSide: AbSide | null;
+  /** Toneinsätze des laufenden Abspielens für die Klangplatte (null beim A/B-Vergleich). */
+  pulses: PlatePulses | null;
 }
 
 /** Vorbereitete Vergleiche je Aufgabe (dieselbe Frage → dasselbe Objekt). */
@@ -59,6 +63,7 @@ export function usePlayer(): Player {
   const [playing, setPlaying] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [abSide, setAbSide] = useState<AbSide | null>(null);
+  const [pulses, setPulses] = useState<PlatePulses | null>(null);
 
   const stop = useCallback(() => {
     request.current++;
@@ -67,6 +72,7 @@ export function usePlayer(): Player {
     setPlaying(false);
     setPreparing(false);
     setAbSide(null);
+    setPulses(null);
   }, []);
 
   const track = useCallback((handle: PlaybackHandle | AbHandle) => {
@@ -91,6 +97,10 @@ export function usePlayer(): Player {
       setAbSide(null);
       const handle = engine.play(render(musical, options));
       track(handle);
+      setPulses({
+        onsets: onsetTimes(handle.notes),
+        heard: () => engine.heardTime(performance.now()),
+      });
       return handle;
     },
     [track],
@@ -106,6 +116,7 @@ export function usePlayer(): Player {
       current.current = null;
       setPlaying(false);
       setAbSide(null);
+      setPulses(null);
       setPreparing(true);
       let ready: PreparedAB;
       try {
@@ -158,5 +169,5 @@ export function usePlayer(): Player {
     [],
   );
 
-  return { play, playAB, switchSide, prepare, stop, playing, preparing, abSide };
+  return { play, playAB, switchSide, prepare, stop, playing, preparing, abSide, pulses };
 }

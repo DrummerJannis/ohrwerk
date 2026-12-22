@@ -1142,6 +1142,7 @@ export const de = {
       goalReachedFirst: 'Tagesziel geschafft! Heute beginnt dein Streak.',
       bestStreak: 'Beste Serie',
       bestStreakHint: 'richtig in Folge',
+      percentSpoken: '{value} Prozent',
       retries: '{correct} von {total} beim zweiten Mal richtig',
       unitDone: 'Einheit abgeschlossen. Die nächste ist jetzt frei.',
       jumpDone: 'Geschafft! Alles davor ist jetzt abgeschlossen.',

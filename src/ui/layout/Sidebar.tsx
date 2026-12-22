@@ -1,15 +1,21 @@
 import { Keyboard, Search } from 'lucide-react';
+import { useRef } from 'react';
 import { Link, useLocation } from 'react-router';
 import { t } from '@/content/i18n';
 import { Kbd } from '../components';
 import { cx } from '../cx';
 import { LogoMark } from './LogoMark';
 import { isNavActive, NAV_ITEMS } from './nav-items';
+import { useGlide } from './use-glide';
 
 export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
   const { pathname } = useLocation();
+  const active = NAV_ITEMS.findIndex((item) => isNavActive(item, pathname));
+  const slots = useRef<(HTMLElement | null)[]>([]);
+  const marker = useRef<HTMLSpanElement>(null);
+  useGlide(active, slots, marker);
   return (
-    <aside className="pt-safe pl-safe sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-rail shadow-[inset_-1px_0_0_var(--border)] lg:flex">
+    <aside className="pt-safe pl-safe sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-rail shadow-[inset_-1px_0_0_var(--border)] [view-transition-name:sidebar] lg:flex">
       <div className="flex items-center gap-3 px-6 pt-8 pb-7">
         <LogoMark className="size-9" />
         <span className="text-[1.375rem] font-bold tracking-[-0.02em]">{t('app.name')}</span>
@@ -35,22 +41,30 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
       </div>
       <nav aria-label={t('nav.label')} className="flex-1 px-3">
         <ul className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = isNavActive(item, pathname);
+          {NAV_ITEMS.map((item, i) => {
+            const current = i === active;
             const Icon = item.icon;
             return (
               <li key={item.to}>
                 <Link
+                  ref={(el) => {
+                    slots.current[i] = el;
+                  }}
                   to={item.to}
-                  aria-current={active ? 'page' : undefined}
+                  aria-current={current ? 'page' : undefined}
                   className={cx(
-                    'flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors duration-150',
-                    active
-                      ? 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border)]'
-                      : 'text-muted hover:bg-surface/60 hover:text-fg',
+                    'relative isolate flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors duration-150',
+                    current ? 'text-fg' : 'text-muted hover:bg-surface/60 hover:text-fg',
                   )}
                 >
-                  <Icon aria-hidden="true" className={cx('size-5', active && 'text-accent')} />
+                  {current ? (
+                    <span
+                      ref={marker}
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-full bg-surface shadow-[inset_0_0_0_1px_var(--border)]"
+                    />
+                  ) : null}
+                  <Icon aria-hidden="true" className={cx('size-5', current && 'text-accent')} />
                   {t(item.label)}
                 </Link>
               </li>

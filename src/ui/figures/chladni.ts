@@ -157,37 +157,52 @@ function clampToPlate(x: number, y: number): [number, number] {
   return [x * k, y * k];
 }
 
+/** Schritte, in denen sich der Sand von losem Streuen bis zur fertigen Figur rüttelt. */
+export const SETTLE_ITERATIONS = 140;
+
 /**
- * Lässt den Sand von `from` aus auf die Knotenlinien wandern: Jedes Korn springt zufällig,
- * umso weiter, je stärker die Platte an seiner Stelle schwingt. Wo sie stillsteht, bleibt es
- * liegen. Ergebnis sind die Zielpositionen (gleiche Länge wie `from`).
+ * Ein Rüttelschritt (Nummer `it` von `iterations`): Jedes Korn springt zufällig, umso weiter,
+ * je stärker die Platte an seiner Stelle schwingt. Wo sie stillsteht, bleibt es liegen.
+ * Ändert `points` direkt; mit `indices` rütteln nur diese Körner.
+ */
+export function settleStep(
+  mode: PlateMode,
+  points: Float32Array,
+  rng: Rng,
+  it: number,
+  iterations = SETTLE_ITERATIONS,
+  indices: ArrayLike<number> | null = null,
+): void {
+  // Große Sprünge am Anfang, feines Einrütteln am Ende.
+  const k = 0.16 * (1 - it / iterations) + 0.012;
+  const total = indices ? indices.length : points.length / 2;
+  for (let n = 0; n < total; n++) {
+    const i = indices ? (indices[n] ?? 0) : n;
+    const x = points[i * 2] ?? 0;
+    const y = points[i * 2 + 1] ?? 0;
+    const amp = Math.abs(field(mode, x, y)) / 2;
+    if (amp < 0.004) continue;
+    const step = amp * k;
+    const [nx, ny] = clampToPlate(x + (rng.next() * 2 - 1) * step, y + (rng.next() * 2 - 1) * step);
+    points[i * 2] = nx;
+    points[i * 2 + 1] = ny;
+  }
+}
+
+/**
+ * Lässt den Sand von `from` aus auf die Knotenlinien wandern (alle Rüttelschritte auf einmal).
+ * Ergebnis sind die Zielpositionen (gleiche Länge wie `from`).
  */
 export function settle(
   mode: PlateMode,
   from: Float32Array,
   seed: number,
-  iterations = 140,
+  iterations = SETTLE_ITERATIONS,
+  indices: ArrayLike<number> | null = null,
 ): Float32Array {
   const rng = createRng(seed);
   const out = Float32Array.from(from);
-  const count = out.length / 2;
-  for (let it = 0; it < iterations; it++) {
-    // Große Sprünge am Anfang, feines Einrütteln am Ende.
-    const k = 0.16 * (1 - it / iterations) + 0.012;
-    for (let i = 0; i < count; i++) {
-      const x = out[i * 2] ?? 0;
-      const y = out[i * 2 + 1] ?? 0;
-      const amp = Math.abs(field(mode, x, y)) / 2;
-      if (amp < 0.004) continue;
-      const step = amp * k;
-      const [nx, ny] = clampToPlate(
-        x + (rng.next() * 2 - 1) * step,
-        y + (rng.next() * 2 - 1) * step,
-      );
-      out[i * 2] = nx;
-      out[i * 2 + 1] = ny;
-    }
-  }
+  for (let it = 0; it < iterations; it++) settleStep(mode, out, rng, it, iterations, indices);
   return out;
 }
 

@@ -48,6 +48,7 @@ import { TapAnswer } from './TapAnswer';
 import { Notation } from '@/ui/notation/Notation';
 import { choiceModes, hash32, keyMode } from '@/ui/figures/chladni';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
+import { plateWaves } from './plate-waves';
 import { SingAnswer } from '@/ui/sing/SingAnswer';
 
 /** Gegebene Antwort als Tastenliste (eine Taste oder ein Akkord). */
@@ -134,6 +135,14 @@ export function QuestionView({
   const figureModes = useMemo(() => choiceModes(choices.map((c) => c.value)), [choices]);
   const plateFigure = figureModes.get(figureKey) ?? keyMode(figureKey);
   const plateSeed = useMemo(() => hash32(`${q.item}:${exercise}`), [q.item, exercise]);
+  // Toneinsätze als Wellen auf der Platte, nur soweit sie nichts von der Lösung verraten.
+  const waves = plateWaves(exercise);
+  const platePulses = useMemo(() => {
+    const pulses = player.pulses;
+    if (!pulses || waves === 'none') return null;
+    return waves === 'start' ? { ...pulses, onsets: pulses.onsets.slice(0, 1) } : pulses;
+  }, [player.pulses, waves]);
+  const medallionRef = useRef<HTMLSpanElement>(null);
   const questionScore = useMemo(() => logic.notation?.(q) ?? null, [logic, q]);
   const rhythmQ = mode === 'rhythm' ? (q as RhythmDictationQuestion) : null;
   const melodyQ = mode === 'notation' ? (q as MelodyDictationQuestion) : null;
@@ -553,24 +562,23 @@ export function QuestionView({
                     : t('session.play')
               }
               data-plate=""
-              className="group relative flex size-44 items-center justify-center rounded-full disabled:cursor-not-allowed sm:size-52 short:size-24"
+              className="group relative flex size-48 items-center justify-center rounded-full disabled:cursor-not-allowed sm:size-56 short:size-24"
             >
-              <span
-                aria-hidden="true"
-                className="absolute inset-0 rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge),inset_0_3px_14px_oklch(0.1_0.03_210/0.28),0_14px_34px_-14px_oklch(0.1_0.03_210/0.7)]"
-              />
               <SoundPlate
                 figure={answered ? plateFigure : null}
                 shiver={player.playing}
+                pulses={platePulses}
+                striker={medallionRef}
                 seed={plateSeed}
-                className="absolute inset-0 size-full rounded-full"
+                carry="frage"
               />
               <span
+                ref={medallionRef}
                 aria-hidden="true"
                 className={cx(
-                  'relative flex size-16 items-center justify-center rounded-full transition-[background-color,transform] duration-150 group-active:scale-95 sm:size-[4.5rem] short:size-12',
+                  'relative flex size-16 items-center justify-center rounded-full transition-[filter,transform] duration-150 group-active:scale-95 sm:size-[4.5rem] short:size-12',
                   canReplay
-                    ? 'bg-accent text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.35),0_6px_18px_-6px_oklch(0.1_0.03_210/0.8)] group-hover:bg-accent-hover'
+                    ? 'medallion text-accent-fg group-hover:brightness-110'
                     : 'bg-surface-3 text-muted',
                 )}
               >

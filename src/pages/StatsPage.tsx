@@ -28,7 +28,7 @@ export function StatsPage() {
 
   return (
     <>
-      <PageHeader title={t('stats.title')} intro={t('stats.intro')} />
+      <PageHeader title={t('stats.title')} intro={t('stats.intro')} figure="stats" />
       <Tabs
         label={t('stats.tabs')}
         options={options}
