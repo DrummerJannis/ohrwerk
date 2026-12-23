@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
-import { answerCurrent, unlockAudio, useDebugMode } from './helpers';
+import { answerCurrent, passDayMoment, unlockAudio, useDebugMode } from './helpers';
 
 useDebugMode();
 
@@ -59,7 +59,9 @@ test.describe('Einstufungstest', () => {
     ).toBeVisible();
     await expectNoA11yViolations(page);
 
+    // Erst nach der ganzen Einstufung: der Lerntag-Moment, dann der gewählte Weg.
     await page.getByRole('link', { name: 'Zum Kurs Intervalle' }).click();
+    await passDayMoment(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Intervalle' })).toBeVisible();
     await expect(page.getByText('übersprungen').first()).toBeVisible();
     expect(consoleErrors).toEqual([]);
@@ -89,6 +91,7 @@ test.describe('Einstufungstest', () => {
     await expect(page.getByText(/^ab Einheit 1: .* · 0 von 6 Abschnitten erledigt$/)).toBeVisible();
     await expect(page.getByText('ausgelassen')).toBeVisible();
     await page.getByRole('link', { name: 'Zum Lernen' }).click();
+    await passDayMoment(page);
     await expect(page.getByRole('heading', { level: 1, name: 'Lernen' })).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });

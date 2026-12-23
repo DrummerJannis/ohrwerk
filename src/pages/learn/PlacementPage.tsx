@@ -18,9 +18,11 @@ import { Button, buttonClasses, Card, Notice, ProgressBar } from '@/ui/component
 import { PAGE_TITLE_ID, PageHeader } from '@/ui/layout/PageHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { PageFallback } from '@/ui/layout/PageFallback';
+import { useSettings } from '@/state/settings-store';
 import { availableUnits } from '@/ui/learn/catalog';
+import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { coursePath } from '@/ui/learn/paths';
-import { saveJumpOutcome } from '@/ui/learn/record';
+import { dayMoment, saveJumpOutcome, type DayMoment } from '@/ui/learn/record';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseStates } from '@/ui/learn/use-learning';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
@@ -255,7 +257,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
     <>
       <PageHeader title={t('placement.summaryTitle')} intro={t('placement.summaryIntro')} />
       <Card>
-        <ul className="-my-3 divide-y divide-border">
+        <ul data-summary-actions className="-my-3 divide-y divide-border">
           {outcomes.map(({ plan, status, passed }) => {
             const entry = entryUnit(plan, passed);
             const text =
@@ -299,7 +301,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
           })}
         </ul>
       </Card>
-      <div className="mt-6 flex flex-wrap justify-end gap-3">
+      <div data-summary-actions className="mt-6 flex flex-wrap justify-end gap-3">
         <Link to="/lernen" className={buttonClasses('primary')}>
           {t('placement.toLearn')}
           <ArrowRight aria-hidden="true" className="size-4" />
@@ -358,6 +360,7 @@ export function PlacementPage() {
   const states = useCourseStates();
   const [flow, setFlow] = useState<Flow | null>(null);
   const [summary, setSummary] = useState<CourseOutcome[] | null>(null);
+  const [moment, setMoment] = useState<DayMoment | null>(null);
   useFocusTitle(
     summary
       ? 'summary'
@@ -369,9 +372,16 @@ export function PlacementPage() {
   if (!states) return <PageFallback />;
   const stateOf = (course: CourseDef) => states.find((s) => s.course.id === course.id);
 
+  // Der Lerntag-Moment (D-134) kommt erst nach der ganzen Einstufung, nicht zwischen den
+  // Abschnitten: Er steht bereit, bevor die Übersicht erscheint.
   const showSummary = (outcomes: CourseOutcome[]) => {
-    setFlow(null);
-    setSummary(outcomes);
+    void dayMoment(useSettings.getState().dailyGoal)
+      .catch(() => null)
+      .then((found) => {
+        setMoment(found);
+        setFlow(null);
+        setSummary(outcomes);
+      });
   };
 
   /** Startet den nächsten Kurs aus `queue`, der noch etwas einzustufen hat. */
@@ -407,7 +417,13 @@ export function PlacementPage() {
     showSummary(collected);
   };
 
-  if (summary) return <Summary outcomes={summary} />;
+  if (summary) {
+    return (
+      <DayMomentGate moment={moment}>
+        <Summary outcomes={summary} />
+      </DayMomentGate>
+    );
+  }
   if (!flow) return <Setup states={states} onStart={(queue) => advance(queue, [], 0)} />;
 
   const { plan } = flow;
