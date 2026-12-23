@@ -16,7 +16,12 @@ import {
   type PlannerCard,
 } from '@/learning/daily';
 import { inDailySelection } from '@/learning/daily-filter';
-import { cardGroup, dailySessionSpec, type DailyGroupConfig } from '@/learning/daily-spec';
+import {
+  cardGroup,
+  dailySessionSpec,
+  dailyVoices,
+  type DailyGroupConfig,
+} from '@/learning/daily-spec';
 import { retrievability } from '@/learning/srs/srs';
 import { availableUnits } from './catalog';
 
@@ -89,6 +94,8 @@ export interface DailyTraining {
   courses: DailyCourse[];
   /** Herausgenommene Themen, zu denen es Karten gibt. */
   excludedTopics: DailyTopic[];
+  /** Sichere Karten klingen heute auch in anderen Klangfarben. */
+  variety: boolean;
 }
 
 /** Was das Tagestraining aus der Datenbank braucht (einmal laden, dann beliebig oft planen). */
@@ -193,6 +200,8 @@ export function buildDailyTraining(source: DailySource, input: DailyOptions): Da
   });
 
   const configs = new Map<string, DailyGroupConfig>();
+  /** Gruppen, die heute auch in anderen Klangfarben klingen. */
+  const varied = new Set<string>();
   const configFor = (group: string): DailyGroupConfig | null => {
     const cached = configs.get(group);
     if (cached) return cached;
@@ -200,9 +209,18 @@ export function buildDailyTraining(source: DailySource, input: DailyOptions): Da
     const first = members?.[0];
     if (!members || !first) return null;
     const unit = unitOf(first.courseId, first.item);
+    const fixed = unit?.fixed?.voices;
+    const voices =
+      fixed ??
+      dailyVoices(
+        first.exercise,
+        members.map((c) => c.stability),
+        input.defaultVoice,
+      );
+    if (!fixed && voices.length > 1) varied.add(group);
     const config: DailyGroupConfig = {
       exercise: first.exercise,
-      voices: unit?.fixed?.voices ?? [input.defaultVoice],
+      voices,
       register: unit?.fixed?.register ?? 'normal',
       params: first.params,
       known: members.map((c) => c.item),
@@ -227,6 +245,7 @@ export function buildDailyTraining(source: DailySource, input: DailyOptions): Da
     available: candidates.length,
     courses,
     excludedTopics: topics,
+    variety: spec !== null && varied.size > 0,
   };
 }
 

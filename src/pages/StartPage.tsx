@@ -34,17 +34,24 @@ import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { EarDayBlock } from '@/ui/learn/EarDayBlock';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
 import { WeekPlates } from '@/ui/learn/WeekPlates';
 
-const PRINCIPLES: { key: 'context' | 'contrast' | 'spacing' | 'speed' }[] = [
+const PRINCIPLES: {
+  key: 'context' | 'contrast' | 'spacing' | 'speed' | 'mistakes' | 'sleep' | 'everyday' | 'passive';
+}[] = [
   { key: 'context' },
   { key: 'contrast' },
   { key: 'spacing' },
   { key: 'speed' },
+  { key: 'mistakes' },
+  { key: 'sleep' },
+  { key: 'everyday' },
+  { key: 'passive' },
 ];
 
 function isStandalone(displayModeStandalone: boolean): boolean {
@@ -349,6 +356,7 @@ export function StartPage() {
         <ContinueBlock />
       </div>
       <TrainingBlock />
+      <EarDayBlock />
 
       <nav aria-label={t('start.quickLinks')} className="mt-2 mb-10 border-t border-border pt-6">
         <ul className="flex flex-wrap gap-2">

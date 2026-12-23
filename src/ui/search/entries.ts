@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  BookAudio,
   CalendarCheck,
   ChartColumn,
   Compass,
@@ -80,9 +81,18 @@ export function pageEntries(): SearchEntry[] {
     page({
       title: t('listen.title'),
       text: t('listen.cardText'),
-      keywords: 'passiv zuhören mitraten unterwegs kochen ansage sprachausgabe nebenher berieseln',
+      keywords:
+        'passiv zuhören mitraten unterwegs kochen ansage sprachausgabe nebenher berieseln abendrunde schlafen abends',
       to: '/ueben/nebenbei',
       icon: Headphones,
+    }),
+    page({
+      title: t('lexicon.title'),
+      text: t('lexicon.cardText'),
+      keywords:
+        'lexikon nachschlagen anhören klang klänge intervall akkord tonleiter skala stufe kadenz vergleichen unterschied hörmerkmal',
+      to: '/ueben/klaenge',
+      icon: BookAudio,
     }),
     page({
       title: t('contrast.title'),

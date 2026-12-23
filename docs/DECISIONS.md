@@ -1080,3 +1080,39 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - E2E: Der erste Lerntag-Moment wird in Lektion, Springen-Test, Tagestraining, Prüfungslektion und Einstufungstest geprüft (Fokus auf der Überschrift, a11y-Scan), dazu der Tagesziel-Moment und die Pausentage auf der Startseite.
 - Kontrollbilder am Handy (375, 390, 430 px) und am Mac (1440 px), dunkel und hell: Blatt richtig und falsch, Klaviatur nicht verdeckt, Serien-Moment (Tag 1, Tag 7 mit Pausentag, geretteter Tag), Kurspfad mit Wegweiser.
 - `npm run check` grün, alle E2E-Tests grün.
+
+### D-135 · 23.12.2026 · Lernhilfen: mehr lernen, ohne mehr zu üben
+
+**Anlass:** „Füge noch ganz viele Sachen in die App hinzu, die beim Lernen helfen.“ Es sollte zwei Arten geben: Hilfen, die man sieht und aktiv benutzt, und Hilfen, die auf andere Weise wirken, ohne die App groß zu verändern – „dass man quasi unterbewusst einfach mehr und besser lernt“.
+
+**Grundlage:** Was beim Hörenlernen nachweislich hilft: direktes Vergleichen (Kontrast), sofortige Rückmeldung mit dem richtigen Klang, verteiltes Wiederholen, Schlaf nach dem Üben, wechselnde Klangfarben (Variabilität), Verknüpfung mit dem Alltag und häufiges, beiläufiges Hören. Alles bleibt leise (D-029): keine Pop-ups, keine Punkte, kein Druck.
+
+**Entscheidung – Hilfen zum Benutzen:**
+
+- **Hörtipp in der Frage** (Taste H): zwei bis drei kurze Tipps je Übungsart (`hearing-tips.ts`, alle 64 Übungen), worauf man hören kann. Nur, wenn Rückmeldung sofort kommt, also nicht in Prüfungen.
+- **Hörmerkmale:** ein Satz, woran man einen Klang erkennt (`sound-traits.ts`: Intervalle, Akkorde, Tonleitern, Stufen, Kadenzen). Er steht nach einem Fehler für die richtige und die eigene Antwort, in der Hörphase, beim Nebenbei-Hören und im Klanglexikon.
+- **Lösung nach Fehlern vorspielen:** Nach einer falschen Antwort erklingt die richtige Lösung nach 750 ms einmal von selbst (nur kurze Klänge bis 4,5 s; abschaltbar). „Unterschied hören“ spielt die eigene und die richtige Antwort direkt nacheinander.
+- **Fehler-Rückblick am Lektionsende:** bis zu sechs Fehler mit „Anhören“ und „Vergleichen“. Dazu ein Fortschritts-Spiegel („Beim ersten Versuch am … hattest du 60 %. Heute: 85 %.“), nur bei mindestens 5 Prozentpunkten Zuwachs; im Tagestraining gegen das erste Training mit mindestens acht Fragen, das mindestens eine Woche zurückliegt. Ab 30 Übungsminuten an einem Tag kommt einmal der Hinweis auf eine Pause.
+- **Nebenbei hören** (`/ueben/nebenbei`): Ohrwerk spielt bekannte Klänge, man rät still mit, dann erscheint der Name, auf Wunsch angesagt von der Sprachausgabe des Geräts (nur lokale deutsche Stimmen). 3, 5 oder 10 Minuten, Display bleibt an, pausiert beim App-Wechsel. Aus einer Einheit (Link im Lernheft) oder aus allen eigenen Karten, wackelige Karten öfter.
+- **Klanglexikon** (`/ueben/klaenge`): alle Intervalle (aufwärts, abwärts, zusammen, bis zur Doppeloktave), Akkorde, Tonleitern, Stufen und Kadenzen in Dur und Moll zum Anhören, jedes Mal auf einem zufälligen Grundton. Mit Hörmerkmal und den eigenen bzw. vorinstallierten Eselsbrücken. „Zwei Klänge vergleichen“ spielt beide auf demselben Grundton nacheinander (über `answerPlayback` der Übungslogik).
+- **Feste Übungszeit:** Uhrzeit und Wochentage in den Einstellungen. „In den Kalender eintragen“ erzeugt eine Kalenderdatei (`.ics`, wöchentlich wiederkehrend mit Erinnerung, `calendar.ts`). iPhone und Mac übernehmen sie in den Kalender – Erinnerungen ohne Konto, Server oder Push-Dienst. Die Startseite nennt die Zeit an Übungstagen.
+
+**Entscheidung – Hilfen, die nebenbei wirken:**
+
+- **Heute fürs Ohr** auf der Startseite (abschaltbar): der **Ton des Tages** (wechselt täglich, in zwölf Tagen jeder Ton einmal) zum Vorsummen und Nachhören, das **Alltags-Ohr** mit einer kleinen Höraufgabe für unterwegs (46 Aufgaben, passend zu den begonnenen Kursen; „Gemacht“ und „Andere Aufgabe“, die Aufgabe bleibt den ganzen Tag dieselbe) und ab 18 Uhr die **Abendrunde**: drei Minuten Nebenbei-Hören nur mit den Klängen von heute, weil sich Gehörtes vor dem Schlafen besonders gut festigt.
+- **Klangfarben-Wechsel im Tagestraining:** Sitzt eine Gruppe sicher (60 % der Karten mit Stabilität ab 21 Tagen), klingt sie in der Hälfte der Fragen nach E-Piano oder Orgel statt nach der gewohnten Stimme. Nur bei Übungen, deren Antwort nicht am Instrument hängt (Intervalle, Akkorde, Umkehrungen, Tonleitern, Stufen, Kadenzarten); Einheiten mit fester Klangfarbe und Kontrast-Drills bleiben unverändert. Der Startbildschirm sagt es in einem Satz.
+- **Lernprinzipien** auf der Startseite um vier ergänzt: Fehler schärfen das Ohr, Pausen und Schlaf, das Ohr übt überall, nebenbei hören.
+
+**Nebenbei behoben:**
+
+- **Tastaturfokus unter festen Leisten (WCAG 2.4.11):** Die Sprungleiste der Einstellungen klebt am Mac oben und ist dort zwei Reihen hoch. Wer mit Umschalt+Tab nach oben ging, landete mit dem Fokus ganz unter ihr. Die Seite hält jetzt oben so viel Platz frei, wie die Leiste hoch ist (`scroll-padding-top`, gemessen, folgt dem Umbruch); der Sprung zu einem Bereich rechnet denselben Abstand selbst, damit er nicht doppelt zählt. Ebenso hält am Handy und am iPad die Tab-Leiste unten Platz frei (`scroll-padding-bottom`, nur solange sie zu sehen ist). Ein E2E-Test geht per Tastatur durch die Einstellungen und prüft, dass nichts unter einer Leiste verschwindet; ohne die Korrektur schlägt er fehl.
+- **Online-Prüfung:** Der Ubuntu-Paketspiegel lieferte zeitweise nur 20 kB/s; die Browser-Installation brauchte 18 Minuten für Schriftarten, die Ohrwerk nicht braucht, und die Prüfung riss ihr Zeitlimit. Chromium kommt jetzt ohne Systempakete; die werden nur noch nachinstalliert, wenn der Browser ohne sie nicht startet. Zeitlimit 40 statt 30 Minuten als Reserve.
+
+**Bewusst nicht:** Push-Benachrichtigungen (bräuchten einen Server; der Kalendertermin erinnert stattdessen), Online-Stimmen für die Ansage, Liedausschnitte (nur Titel, Urheberrecht), Punkte oder Belohnungen für die Alltagsaufgaben.
+
+**Prüfung:**
+
+- Unit-Tests: Hörtipps für jede Übung, Hörmerkmale, Fehlerliste, Fortschritts-Spiegel und Pausenhinweis, Nebenbei-Hören (Gewichte, keine direkte Wiederholung, Gruppen), Stimmenwahl und Ansagetexte, Ton des Tages (alle zwölf Töne in zwölf Tagen), Alltagsaufgaben (nur echte Kurse, nie die von gestern zuerst, „Andere Aufgabe“ ohne Doppelte), Kalenderdatei (nächster Termin, Wiederholung, Zeilen über 75 Byte gefaltet), Klangfarben-Wechsel, Klanglexikon (jeder Klang in jeder Ansicht spielbar und vergleichbar).
+- E2E am Handy und am Mac: Tastaturfokus nie unter einer festen Leiste; Hörtipp, Merkmal und Fehler-Rückblick in der ersten Lektion; Nebenbei hören aus einer Einheit, Pause, Leertaste, leer und unbekannte Einheit; Heute fürs Ohr mit Ton des Tages, Alltags-Ohr über Neuladen und neuen Kurs hinweg, Abendrunde nur abends und mit Klängen von heute, Übungszeit nur an Übungstagen; Kalenderdatei herunterladen und Inhalt prüfen; Klanglexikon mit Vergleich, Adresse je Art und Suche; axe auf allen neuen Seiten in hell und dunkel.
+- Kontrollbilder am Handy (390 px) und am Mac (1440 px).
+- `npm run check` grün, alle E2E-Tests grün.

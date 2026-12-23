@@ -66,6 +66,11 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
                 ))}
               </p>
             ) : null}
+            {ready && training.variety ? (
+              <p className="mt-2 text-sm text-pretty text-muted" data-variety="">
+                {t('daily.variety')}
+              </p>
+            ) : null}
           </div>
           <Button
             variant="primary"

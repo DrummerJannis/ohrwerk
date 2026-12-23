@@ -17,7 +17,8 @@ import {
   type ListenGroup,
   type ListenPick,
 } from '@/learning/listen';
-import { LISTEN_MINUTES, useSettings } from '@/state/settings-store';
+import { dayKey } from '@/learning/streak';
+import { LISTEN_MINUTES, useSettings, type ListenMinutes } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import {
   Button,
@@ -36,6 +37,7 @@ import {
   unlockSpeech,
   useGermanVoice,
 } from '@/ui/hooks/useGermanVoice';
+import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
 import { windowTitle } from '@/ui/layout/window-title';
@@ -75,7 +77,14 @@ interface Source {
   back: string;
   /** Kurz, woraus die Klänge kommen. */
   from: string;
+  /** Feste Rundenlänge (Abendrunde); null = wie eingestellt. */
+  minutes: ListenMinutes | null;
+  /** Hinweis, wenn es keine passenden Klänge gibt. */
+  empty: string;
 }
+
+/** Die Abendrunde ist kurz: drei Minuten vor dem Schlafen. */
+const EVENING_MINUTES: ListenMinutes = '3';
 
 const FROM_MAX = 8;
 
@@ -89,6 +98,8 @@ function useSource(): Source | null | undefined {
   const [params] = useSearchParams();
   const courseId = params.get('kurs');
   const slug = params.get('einheit');
+  const today = params.get('heute') === '1';
+  const day = useDayKey();
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const labeler = useLabeler();
   const cards = useLiveQuery(() => (courseId ? [] : db.cards.toArray()), [courseId]);
@@ -107,18 +118,26 @@ function useSource(): Source | null | undefined {
         groups: group ? [group] : [],
         back: unitPath(course.id, unit.slug),
         from: `${names.join(', ')}${items.length > FROM_MAX ? ' …' : ''}`,
+        minutes: null,
+        empty: t('listen.empty'),
       };
     }
     if (!cards) return undefined;
-    const groups = cardListenGroups(cards, defaultVoice);
+    // Abendrunde: nur, was heute neu dazukam oder wiederholt wurde.
+    const chosen = today
+      ? cards.filter((c) => c.lastReviewDay === day || dayKey(new Date(c.introducedAt)) === day)
+      : cards;
+    const groups = cardListenGroups(chosen, defaultVoice);
     const titles = [...new Set(groups.map((g) => exerciseTitle(g.exercise)))];
     return {
-      title: t('listen.mine'),
+      title: today ? t('start.earDay.eveningTitle') : t('listen.mine'),
       groups,
-      back: '/ueben',
+      back: today ? '/' : '/ueben',
       from: titles.join(', '),
+      minutes: today ? EVENING_MINUTES : null,
+      empty: today ? t('listen.emptyToday') : t('listen.empty'),
     };
-  }, [courseId, slug, cards, defaultVoice, labeler]);
+  }, [courseId, slug, today, day, cards, defaultVoice, labeler]);
 }
 
 /**
@@ -132,7 +151,8 @@ function ListenScreen({ source }: { source: Source }) {
   const voice = useGermanVoice();
   const speakOn = useSettings((s) => s.listenSpeak);
   const setSpeakOn = useSettings((s) => s.setListenSpeak);
-  const minutes = useSettings((s) => s.listenMinutes);
+  const chosenMinutes = useSettings((s) => s.listenMinutes);
+  const minutes = source.minutes ?? chosenMinutes;
   const setMinutes = useSettings((s) => s.setListenMinutes);
 
   const [phase, setPhase] = useState<Phase>('idle');
@@ -410,7 +430,7 @@ function ListenScreen({ source }: { source: Source }) {
 
         {settings ? (
           <div className="flex w-full max-w-md flex-col gap-4 text-left">
-            {phase !== 'paused' ? (
+            {phase !== 'paused' && source.minutes === null ? (
               <SegmentedControl
                 label={t('listen.duration')}
                 options={LISTEN_MINUTES.map((value) => ({
@@ -488,7 +508,7 @@ function ListenEmpty({ source }: { source: Source | null }) {
       <ListenHeader subtitle={source?.title ?? null} back={source?.back ?? '/ueben'} />
       <div className="flex flex-col items-start gap-4">
         <Notice tone={source ? 'info' : 'warning'}>
-          {source ? t('listen.empty') : t('listen.notFound')}
+          {source ? source.empty : t('listen.notFound')}
         </Notice>
         <Link to={source ? '/lernen' : '/ueben'} className={buttonClasses('secondary')}>
           {source ? t('listen.emptyAction') : t('practice.title')}

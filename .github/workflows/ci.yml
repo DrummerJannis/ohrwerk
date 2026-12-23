@@ -17,7 +17,7 @@ jobs:
   check:
     name: Prüfen (Typen, Lint, Tests, Audio, Build, E2E)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
 
@@ -45,10 +45,16 @@ jobs:
 
       - name: Playwright-Browser installieren
         run: |
-          # Fremde Paketquellen des Runners (z. B. packages.microsoft.com) fallen manchmal aus
-          # und lassen apt scheitern. Ohrwerk braucht sie nicht.
-          sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          # Die Systembibliotheken für Chromium bringt der Runner mit. Nur wenn der Browser ohne
+          # sie nicht startet, kommen sie aus apt nach: Der Ubuntu-Spiegel lieferte zeitweise nur
+          # 20 kB/s (18 Minuten für Schriftarten, die Ohrwerk nicht braucht).
+          if ! node -e "require('@playwright/test').chromium.launch().then((b) => b.close())"; then
+            # Fremde Paketquellen des Runners (z. B. packages.microsoft.com) fallen manchmal aus
+            # und lassen apt scheitern. Ohrwerk braucht sie nicht.
+            sudo grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ 2>/dev/null | xargs -r sudo rm -f
+            npx playwright install-deps chromium
+          fi
 
       - name: Audio-Tests im Browser
         run: npm run test:audio

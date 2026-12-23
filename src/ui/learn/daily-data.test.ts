@@ -179,3 +179,43 @@ describe('Tagestraining aus der Datenbank', () => {
     expect(nothing.available).toBe(all.available);
   });
 });
+
+describe('Klangfarben im Tagestraining', () => {
+  const card = (item: string, stability: number) => ({
+    item,
+    exercise: 'interval.identify',
+    courseId: 'intervals',
+    params: null,
+    introducedAt: NOW - 90 * DAY,
+    due: NOW - DAY,
+    stability,
+    difficulty: 5,
+    scheduledDays: Math.round(stability),
+    reps: 8,
+    lapses: 0,
+    state: 'review' as const,
+    lastReview: NOW - 30 * DAY,
+    lastReviewDay: '2026-11-14',
+    paused: false,
+  });
+  const items = ['interval:r5:up', 'interval:r8:up', 'interval:r4:up', 'interval:g3:up'];
+  const build = (stability: number) =>
+    buildDailyTraining(
+      { cards: items.map((item) => card(item, stability)), attempts: [] },
+      { minutes: 10, defaultVoice: 'piano', now: NOW, seed: 3 },
+    );
+
+  it('sichere Karten klingen auch nach E-Piano und Orgel', () => {
+    const training = build(40);
+    expect(training.variety).toBe(true);
+    const voices = new Set(training.spec?.parts.flatMap((p) => p.config.voices));
+    expect([...voices].sort()).toEqual(['epiano', 'organ', 'piano']);
+  });
+
+  it('wackelige Karten bleiben beim gewohnten Klang', () => {
+    const training = build(4);
+    expect(training.variety).toBe(false);
+    const voices = new Set(training.spec?.parts.flatMap((p) => p.config.voices));
+    expect([...voices]).toEqual(['piano']);
+  });
+});

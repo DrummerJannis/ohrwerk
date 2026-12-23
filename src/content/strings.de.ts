@@ -43,6 +43,40 @@ export const de = {
         title: 'Sicher heißt auch schnell',
         text: 'Als gemeistert gilt etwas erst, wenn du es richtig und ohne langes Überlegen erkennst.',
       },
+      mistakes: {
+        title: 'Fehler schärfen das Ohr',
+        text: 'Nach einem Fehler erklingt die Lösung gleich noch einmal, und du kannst beide Klänge vergleichen. Genau dieser Vergleich bringt dein Ohr am weitesten.',
+      },
+      sleep: {
+        title: 'Pausen und Schlaf',
+        text: 'Lieber jeden Tag ein bisschen als selten viel. In den Pausen und besonders im Schlaf festigt sich, was du geübt hast – am nächsten Tag sitzt es besser.',
+      },
+      everyday: {
+        title: 'Das Ohr übt überall',
+        text: 'Ton des Tages und Alltags-Ohr verbinden das Gelernte mit Musik und Geräuschen aus deinem Alltag. So lernst du weiter, auch wenn die App zu ist.',
+      },
+      passive: {
+        title: 'Nebenbei hören',
+        text: 'Was du oft hörst, wird dir vertraut – auch ohne Prüfung. Beim Nebenbei-Hören rätst du still mit, zum Beispiel beim Kochen oder unterwegs.',
+      },
+    },
+    earDay: {
+      title: 'Heute fürs Ohr',
+      intro:
+        'Kleine Hörmomente für zwischendurch – sie üben weiter, ohne dass du dich hinsetzen musst.',
+      toneTitle: 'Ton des Tages: {note}',
+      toneText:
+        'Summe ihn erst so, wie du ihn dir vorstellst, dann hör nach. Probier es heute ein paarmal – morgens, mittags, abends.',
+      toneListen: 'Ton anhören',
+      taskTitle: 'Alltags-Ohr',
+      taskDone: 'Gemacht',
+      taskDoneLabel: 'Alltagsaufgabe gemacht',
+      taskOther: 'Andere Aufgabe',
+      eveningTitle: 'Abendrunde',
+      eveningText:
+        'Vor dem Schlafen festigt sich Gehörtes besonders gut: drei Minuten mit den Klängen von heute, ohne Fragen.',
+      eveningStart: 'Abendrunde starten',
+      practiceToday: 'Deine Übungszeit heute: {time} Uhr',
     },
     installTitle: 'Als App installieren',
     installIntro: 'Installiert läuft Ohrwerk wie eine normale App, auch offline.',
@@ -193,6 +227,28 @@ export const de = {
     replaySolution: {
       label: 'Lösung nach Fehlern vorspielen',
       hint: 'Nach einer falschen Antwort erklingt die richtige Lösung einmal von selbst. So verbindet dein Ohr den Klang gleich mit dem richtigen Namen.',
+    },
+    dailyHelpers: {
+      label: 'Heute fürs Ohr',
+      hint: 'Auf der Startseite: Ton des Tages, eine kleine Höraufgabe für den Alltag und abends eine kurze Hörrunde mit den Klängen von heute.',
+    },
+    listenSpeak: {
+      label: 'Nebenbei hören: Namen ansagen',
+      hint: 'Beim Nebenbei-Hören sagt die Sprachausgabe deines Geräts jeden Namen an. Ohrwerk nutzt nur Stimmen, die auf dem Gerät laufen.',
+    },
+    practiceTime: {
+      label: 'Feste Übungszeit',
+      hint: 'Eine feste Zeit macht Üben zur Gewohnheit. Ohrwerk trägt sie als wiederkehrenden Termin mit Erinnerung in deinen Kalender ein – ohne Konto und ohne Server.',
+      time: 'Uhrzeit',
+      days: 'An diesen Tagen',
+      add: 'In den Kalender eintragen',
+      remove: 'Entfernen',
+      set: 'Übungszeit festlegen',
+      calendarTitle: 'Ohrwerk: Zeit fürs Ohr',
+      calendarText:
+        '{minutes} Minuten Gehörbildung mit Ohrwerk – eine Lektion oder das Tagestraining.',
+      calendarAlarm: 'Zeit fürs Ohr: Ohrwerk wartet auf dich.',
+      created: 'Kalenderdatei erstellt. Öffne sie, um den Termin einzutragen.',
     },
     singing: 'Singen',
     singingIntro:
@@ -1774,6 +1830,8 @@ export const de = {
     nothingSelected: 'Heute ist nichts ausgewählt. Schalte mindestens einen Kurs ein.',
     topicsTitle: 'Nicht im Tagestraining',
     topicsHint: 'Diese Themen übst du nur in den Lektionen.',
+    variety:
+      'Was sicher sitzt, klingt heute auch mal nach E-Piano oder Orgel – so erkennst du es bald auf jedem Instrument.',
     topicInclude: 'Wieder aufnehmen',
     topicIncludeLabel: 'Wieder aufnehmen: „{topic}“',
     exclude: '„{topic}“ nicht mehr im Tagestraining',
@@ -1795,6 +1853,49 @@ export const de = {
       'Erst hörst du beide im Wechsel, dann {count} Fragen. Antworten gibt es nur diese beiden.',
     quitText: 'Deine Antworten bis hier sind gespeichert.',
     again: 'Noch einmal',
+  },
+  lexicon: {
+    title: 'Klanglexikon',
+    intro:
+      'Jeder Klang zum Nachhören, mit Hörmerkmal und Eselsbrücken. Er erklingt jedes Mal auf einem anderen Grundton – so wie in den Fragen.',
+    cardText:
+      'Alle Intervalle, Akkorde, Tonleitern, Stufen und Kadenzen zum Anhören und Vergleichen.',
+    category: 'Klänge',
+    categories: {
+      intervals: 'Intervalle',
+      chords: 'Akkorde',
+      scales: 'Tonleitern',
+      degrees: 'Stufen',
+      cadences: 'Kadenzen',
+    },
+    direction: 'Richtung',
+    mode: 'Tonart',
+    modes: { major: 'Dur', minor: 'Moll' },
+    groups: {
+      simple: 'Bis zur Oktave',
+      compound: 'Über die Oktave hinaus',
+      triad: 'Dreiklänge',
+      seventh: 'Vierklänge',
+      extended: 'Erweiterte Akkorde',
+      grundlagen: 'Grundlagen',
+      kirchentonarten: 'Kirchentonarten',
+      pentatonikBlues: 'Pentatonik und Blues',
+      symmetrisch: 'Symmetrische Skalen',
+      jazz: 'Jazz-Skalen',
+      diatonic: 'Leitereigen',
+      chromatic: 'Chromatisch',
+    },
+    play: '{name} anhören',
+    mnemonics: 'Eselsbrücken:',
+    mnemonicsLink: 'Eigene Eselsbrücken anlegen',
+    compareTitle: 'Zwei Klänge vergleichen',
+    compareText:
+      'Beide erklingen auf demselben Grundton direkt nacheinander. So hörst du den Unterschied am deutlichsten.',
+    compareFirst: 'Erst',
+    compareSecond: 'Dann',
+    compare: 'Nacheinander anhören',
+    compareNow: 'Jetzt: {name}',
+    compareSame: 'Wähle zwei verschiedene Klänge.',
   },
   listen: {
     title: 'Nebenbei hören',
@@ -1824,6 +1925,8 @@ export const de = {
     empty:
       'Hier gibt es noch nichts zum Nebenbei-Hören. Lerne zuerst ein paar Intervalle, Akkorde oder Tonleitern in einem Kurs.',
     emptyAction: 'Zu den Kursen',
+    emptyToday:
+      'Heute hast du noch keine Klänge geübt, die sich zum Nebenbei-Hören eignen. Eine Lektion mit Intervallen, Akkorden oder Tonleitern – und schon ist die Abendrunde gefüllt.',
     notFound: 'Diese Einheit gibt es nicht.',
     from: 'Aus: {names}',
   },

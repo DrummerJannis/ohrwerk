@@ -1,4 +1,13 @@
-import { AudioLines, CalendarCheck, Gauge, Headphones, Mic, Music, Trophy } from 'lucide-react';
+import {
+  AudioLines,
+  BookAudio,
+  CalendarCheck,
+  Gauge,
+  Headphones,
+  Mic,
+  Music,
+  Trophy,
+} from 'lucide-react';
 import { t } from '@/content/i18n';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -75,6 +84,12 @@ export function PracticePage() {
 
         <ListSection title={t('practice.hub.tools')} description={t('practice.hub.toolsText')}>
           <LinkList>
+            <LinkRow
+              to="/ueben/klaenge"
+              icon={BookAudio}
+              title={t('lexicon.title')}
+              description={t('lexicon.cardText')}
+            />
             <LinkRow
               to="/ueben/eselsbruecken"
               icon={Music}

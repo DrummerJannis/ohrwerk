@@ -113,6 +113,12 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/klaenge',
+            lazy: async () => ({
+              Component: (await import('./pages/practice/LexiconPage')).LexiconPage,
+            }),
+          },
+          {
             path: 'ueben/hoerschwelle',
             lazy: async () => ({
               Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,

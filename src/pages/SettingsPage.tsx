@@ -36,6 +36,7 @@ import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { DataCard } from './settings/DataCard';
+import { PracticeTimeSetting } from './settings/PracticeTimeSetting';
 import { SETTINGS_SECTIONS, settingsSectionAnchor } from './settings/sections';
 import { VOICE_LABEL } from './sound-check/shared';
 
@@ -326,8 +327,16 @@ function LearningCard() {
   const autoAdvance = useSettings((s) => s.autoAdvance);
   const dailyMinutes = useSettings((s) => s.dailyMinutes);
   const replaySolution = useSettings((s) => s.replaySolution);
-  const { setDailyGoal, setAutoAdvance, setDailyMinutes, setReplaySolution } =
-    useSettings.getState();
+  const dailyHelpers = useSettings((s) => s.dailyHelpers);
+  const listenSpeak = useSettings((s) => s.listenSpeak);
+  const {
+    setDailyGoal,
+    setAutoAdvance,
+    setDailyMinutes,
+    setReplaySolution,
+    setDailyHelpers,
+    setListenSpeak,
+  } = useSettings.getState();
   return (
     <Card title={t('settings.learning')}>
       <div className="flex flex-col gap-6">
@@ -374,6 +383,19 @@ function LearningCard() {
           checked={replaySolution}
           onChange={setReplaySolution}
         />
+        <Switch
+          label={t('settings.dailyHelpers.label')}
+          description={t('settings.dailyHelpers.hint')}
+          checked={dailyHelpers}
+          onChange={setDailyHelpers}
+        />
+        <Switch
+          label={t('settings.listenSpeak.label')}
+          description={t('settings.listenSpeak.hint')}
+          checked={listenSpeak}
+          onChange={setListenSpeak}
+        />
+        <PracticeTimeSetting />
       </div>
     </Card>
   );
@@ -470,18 +492,51 @@ const CARDS: Record<string, () => ReactNode> = {
 
 const NAV_ID = 'einstellungen-bereiche';
 
+/** Abstand zum oberen Rand, damit nichts unter der Sprungleiste landet. */
+function navOffset(): number {
+  // Auf breiten Bildschirmen klebt die Sprungleiste oben; ihre Höhe hängt davon ab, wie oft
+  // sie umbricht. Darum den Abstand messen, statt ihn fest zu schätzen.
+  const nav = document.getElementById(NAV_ID);
+  const sticky = nav !== null && getComputedStyle(nav).position === 'sticky';
+  return (sticky ? nav.offsetHeight : 0) + 16;
+}
+
 /** Springt zu einem Bereich und setzt den Fokus dorthin (für Tastatur und Screenreader). */
 function jumpTo(id: string, smooth: boolean) {
   const el = document.getElementById(settingsSectionAnchor(id));
   if (!el) return;
-  // Auf breiten Bildschirmen klebt die Sprungleiste oben; ihre Höhe hängt davon ab, wie oft
-  // sie umbricht. Darum den Abstand hier messen, statt ihn fest zu schätzen.
-  const nav = document.getElementById(NAV_ID);
-  const sticky = nav && getComputedStyle(nav).position === 'sticky';
-  el.style.scrollMarginTop = `${(sticky ? nav.offsetHeight : 0) + 16}px`;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  el.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' });
+  // Selbst gerechnet statt scrollIntoView: Der Seitenabstand oben (useNavScrollPadding) käme
+  // dort noch einmal dazu.
+  window.scrollTo({
+    top: el.getBoundingClientRect().top + window.scrollY - navOffset(),
+    behavior: smooth && !reduced ? 'smooth' : 'auto',
+  });
   el.focus({ preventScroll: true });
+}
+
+/**
+ * Solange die Sprungleiste oben klebt, hält die Seite darunter Platz frei: Was per Tastatur den
+ * Fokus bekommt, scrollt der Browser dann nie unter die Leiste (WCAG 2.4.11).
+ */
+function useNavScrollPadding() {
+  useEffect(() => {
+    const nav = document.getElementById(NAV_ID);
+    if (!nav) return;
+    const root = document.documentElement;
+    const update = () => {
+      root.style.scrollPaddingTop = `${navOffset()}px`;
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    window.addEventListener('resize', update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', update);
+      root.style.scrollPaddingTop = '';
+    };
+  }, []);
 }
 
 /** Sprungmarken zu allen Bereichen, damit die lange Seite übersichtlich bleibt (D-127). */
@@ -512,6 +567,7 @@ function SectionNav() {
 export function SettingsPage() {
   const [params] = useSearchParams();
   const target = params.get('bereich');
+  useNavScrollPadding();
 
   // Aus der Suche: gleich zum gesuchten Bereich (nach dem Nach-oben-Scrollen des Seitenwechsels).
   useEffect(() => {

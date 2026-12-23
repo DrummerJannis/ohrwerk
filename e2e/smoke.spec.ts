@@ -56,6 +56,9 @@ test.describe('Einstellungen', () => {
 
     await page.getByRole('radio', { name: 'Hell' }).click();
     await expect(html).toHaveAttribute('data-theme', 'light');
+    // Prüfung von oben: Was gerade unter der mitlaufenden Abschnittsleiste durchscrollt, hielte
+    // axe sonst für verdeckt.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expectNoA11yViolations(page);
 
     // Pfeiltasten wechseln die Auswahl im Segment.
@@ -88,6 +91,43 @@ test.describe('Einstellungen', () => {
     await expect(page.getByRole('status', { name: 'Hinweise' })).toContainText(
       'Darstellung zurückgesetzt.',
     );
+  });
+
+  test('Tastaturfokus verschwindet nie unter einer festen Leiste', async ({ page, isMobile }) => {
+    await page.goto('./#/einstellungen');
+    await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
+    /** Wie weit das fokussierte Element unter die feste Leiste ragt (0 = gar nicht). */
+    const overlap = () =>
+      page.evaluate((phone) => {
+        const active = document.activeElement;
+        const main = document.querySelector('main');
+        if (!active || !main?.contains(active)) return 0;
+        const box = active.getBoundingClientRect();
+        if (phone) {
+          const bar = document.querySelector('nav.fixed');
+          return bar ? Math.max(0, box.bottom - bar.getBoundingClientRect().top) : 0;
+        }
+        const nav = document.getElementById('einstellungen-bereiche');
+        if (!nav || nav.contains(active)) return 0;
+        const navBox = nav.getBoundingClientRect();
+        // Nur solange die Sprungleiste oben klebt, kann sie etwas verdecken.
+        return navBox.top <= 0 ? Math.max(0, navBox.bottom - box.top) : 0;
+      }, isMobile);
+
+    if (isMobile) {
+      // Handy: Die Tab-Leiste liegt unten, also vorwärts durch die Seite.
+      for (let step = 0; step < 30; step++) {
+        await page.keyboard.press('Tab');
+        expect(await overlap(), `Tab-Schritt ${step + 1}`).toBe(0);
+      }
+    } else {
+      // Mac: Die Sprungleiste klebt oben, also von unten rückwärts nach oben.
+      await page.getByRole('button', { name: 'Darstellung zurücksetzen' }).focus();
+      for (let step = 0; step < 20; step++) {
+        await page.keyboard.press('Shift+Tab');
+        expect(await overlap(), `Umschalt+Tab-Schritt ${step + 1}`).toBe(0);
+      }
+    }
   });
 });
 

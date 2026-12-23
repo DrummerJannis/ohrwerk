@@ -24,6 +24,40 @@ export interface DailyGroupConfig {
   known: readonly ItemKey[];
 }
 
+/** Übungen, bei denen die Klangfarbe frei wechseln darf: Der Name hängt nicht am Instrument. */
+const VARIETY_EXERCISES: ReadonlySet<ExerciseId> = new Set<ExerciseId>([
+  'interval.identify',
+  'chord.quality',
+  'chord.inversion',
+  'scale.identify',
+  'degree.single',
+  'harmony.cadenceType',
+]);
+/** Weitere Klangfarben für sichere Karten (beide klar im Anschlag, ohne Ladezeit). */
+const VARIETY_VOICES: readonly PitchedVoice[] = ['epiano', 'organ'];
+/** Ab dieser Stabilität (Tage) gilt eine Karte als sicher. */
+export const VARIETY_STABLE_DAYS = 21;
+/** So viele Karten einer Gruppe müssen sicher sitzen. */
+const VARIETY_SHARE = 0.6;
+
+/**
+ * Klangfarben im Tagestraining (D-135): Sitzt eine Gruppe sicher, klingt sie auch mal nach
+ * E-Piano oder Orgel; in der Hälfte der Fragen bleibt die gewohnte Stimme. Wechselnde
+ * Klangfarben lösen das Erkennen vom Instrument – wer eine Quinte nur am Klavier erkennt,
+ * kennt sie noch nicht ganz.
+ */
+export function dailyVoices(
+  exercise: ExerciseId,
+  stabilities: readonly number[],
+  defaultVoice: PitchedVoice,
+): PitchedVoice[] {
+  if (!VARIETY_EXERCISES.has(exercise) || stabilities.length === 0) return [defaultVoice];
+  const stable = stabilities.filter((s) => s >= VARIETY_STABLE_DAYS).length;
+  if (stable < stabilities.length * VARIETY_SHARE) return [defaultVoice];
+  const others = VARIETY_VOICES.filter((v) => v !== defaultVoice);
+  return [...others.map(() => defaultVoice), ...others];
+}
+
 /** Gruppe, aus der ein Block seine Einstellungen nimmt (bei Kontrast: die der ersten Karte). */
 export type DailyGroupLookup = (block: DailyBlock) => DailyGroupConfig | null;
 

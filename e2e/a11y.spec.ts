@@ -14,6 +14,7 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['./#/ueben/pruefung', /Prüfung/],
   ['./#/ueben/eselsbruecken', 'Eselsbrücken'],
   ['./#/ueben/nebenbei?kurs=intervals&einheit=r8-r5-up', 'Nebenbei hören'],
+  ['./#/ueben/klaenge?art=stufen', 'Klanglexikon'],
   ['./#/statistik', 'Statistik'],
   ['./#/einstellungen', 'Einstellungen'],
   ['./#/sound-check', 'Sound-Check'],

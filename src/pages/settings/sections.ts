@@ -13,7 +13,8 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: 'lernen',
     title: 'settings.learning',
-    keywords: 'tagesziel lektionen pro tag tagestraining länge minuten automatisch weiter',
+    keywords:
+      'tagesziel lektionen pro tag tagestraining länge minuten automatisch weiter lösung vorspielen heute fürs ohr ton des tages alltag übungszeit erinnerung kalender wecker gewohnheit ansage sprachausgabe',
   },
   {
     id: 'darstellung',
