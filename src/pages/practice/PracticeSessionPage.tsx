@@ -12,6 +12,7 @@ import { Button, buttonClasses } from '@/ui/components';
 import { EXERCISE_NAMES } from '@/ui/session/exercise-names';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
 
 function buildSpec(defaultVoice: Parameters<typeof practiceSessionSpec>[1]): SessionSpec | null {
   const config = currentPractice();
@@ -25,6 +26,7 @@ export function PracticeSessionPage() {
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const [run, setRun] = useState(() => ({ count: 0, spec: buildSpec(defaultVoice) }));
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [extras, captureExtras] = useSummaryExtras();
 
   if (!run.spec) return <Navigate to="/ueben/intervalle" replace />;
   const exercise = currentPractice().exercise;
@@ -37,6 +39,7 @@ export function PracticeSessionPage() {
         summary={summary}
         passAt={run.spec.passAt}
         graded={false}
+        extras={extras}
         actions={
           <>
             <Link to="/ueben/intervalle" className={buttonClasses('secondary')}>
@@ -70,7 +73,10 @@ export function PracticeSessionPage() {
         meta={{ type: 'practice' }}
         quitText={t('session.quitTextPractice')}
         onQuit={() => void navigate('/ueben/intervalle')}
-        onFinish={(finished) => setSummary(finished.summary)}
+        onFinish={(finished) => {
+          captureExtras(finished, null);
+          setSummary(finished.summary);
+        }}
       />
     </AudioGate>
   );

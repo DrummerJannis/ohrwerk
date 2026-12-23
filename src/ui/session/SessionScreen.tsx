@@ -507,6 +507,7 @@ export function SessionScreen({
           position={state.pos}
           willRetry={willRetry}
           autoAdvance={autoAdvance}
+          tips={mode.feedback === 'immediate'}
           onAnswer={onAnswer}
           onNext={onNext}
         />

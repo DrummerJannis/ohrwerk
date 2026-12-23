@@ -106,6 +106,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/nebenbei',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/practice/ListenPage')).ListenPage,
+            }),
+          },
+          {
             path: 'ueben/hoerschwelle',
             lazy: async () => ({
               Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,

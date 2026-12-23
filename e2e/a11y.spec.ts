@@ -13,6 +13,7 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['./#/suche', 'Suchen'],
   ['./#/ueben/pruefung', /Prüfung/],
   ['./#/ueben/eselsbruecken', 'Eselsbrücken'],
+  ['./#/ueben/nebenbei?kurs=intervals&einheit=r8-r5-up', 'Nebenbei hören'],
   ['./#/statistik', 'Statistik'],
   ['./#/einstellungen', 'Einstellungen'],
   ['./#/sound-check', 'Sound-Check'],

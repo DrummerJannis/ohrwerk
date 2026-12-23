@@ -2,6 +2,7 @@ import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { t } from '@/content/i18n';
+import { collectMistakes } from '@/exercises/runner/mistakes';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
 import { MILESTONE_ID } from '@/learning/courses/lessons';
@@ -23,6 +24,7 @@ import { availableUnits, courseById, jumpTest, unitIndex, unitLessons } from '@/
 import { coursePath, lessonPath, unitPath } from '@/ui/learn/paths';
 import { dayMoment, saveJumpOutcome, saveLessonOutcome, type DayMoment } from '@/ui/learn/record';
 import { DayMomentGate } from '@/ui/learn/DayMoment';
+import { NO_EXTRAS, summaryExtras, type SummaryExtras } from '@/ui/learn/insights';
 import { markJustPassed } from '@/ui/learn/just-passed';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
@@ -38,6 +40,7 @@ interface Outcome {
   unitCompleted: boolean;
   saveFailed: boolean;
   moment: DayMoment | null;
+  extras: SummaryExtras;
 }
 
 function formatSeconds(ms: number): string {
@@ -128,7 +131,15 @@ function LessonRun({
       ? `${t('lesson.jump')}\u00a0· ${unit.title}`
       : `${unit.title}\u00a0· ${plan.lesson.title}`;
 
-  const finish = ({ summary, sessionId }: FinishedSession) => {
+  const finish = (finished: FinishedSession) => {
+    const { summary, sessionId } = finished;
+    // Erst nach dem Speichern: Der Spiegel vergleicht mit früheren Versuchen dieser Lektion.
+    const extras = () =>
+      summaryExtras(finished, {
+        kind: 'lesson',
+        unitId: unitId(course.id, unit.slug),
+        lessonId: plan.kind === 'jump' ? JUMP_ID : plan.lesson.id,
+      }).catch(() => NO_EXTRAS);
     const save =
       plan.kind === 'jump'
         ? saveJumpOutcome({
@@ -145,10 +156,21 @@ function LessonRun({
         if (summary.passed && plan.kind === 'lesson') {
           markJustPassed({ courseId: course.id, unitSlug: unit.slug, lessonId: plan.lesson.id });
         }
-        const moment = await dayMoment(useSettings.getState().dailyGoal).catch(() => null);
-        setOutcome({ summary, unitCompleted, saveFailed: false, moment });
+        const [moment, more] = await Promise.all([
+          dayMoment(useSettings.getState().dailyGoal).catch(() => null),
+          extras(),
+        ]);
+        setOutcome({ summary, unitCompleted, saveFailed: false, moment, extras: more });
       })
-      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true, moment: null }));
+      .catch(() =>
+        setOutcome({
+          summary,
+          unitCompleted: false,
+          saveFailed: true,
+          moment: null,
+          extras: { ...NO_EXTRAS, mistakes: collectMistakes(finished.state) },
+        }),
+      );
   };
 
   if (!outcome) {
@@ -205,6 +227,7 @@ function LessonRun({
         summary={summary}
         passAt={plan.spec.passAt}
         graded
+        extras={outcome.extras}
         newItems={
           plan.kind === 'lesson' && plan.lesson.kind === 'intro'
             ? [...new Set(plan.lesson.hearing)]

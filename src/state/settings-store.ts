@@ -81,6 +81,18 @@ export interface Settings {
   midiSound: boolean;
   /** Kurze Vibration bei richtig, falsch und am Lektionsende (nur Handys). */
   haptics: boolean;
+  /** Nach einer falschen Antwort erklingt die Lösung einmal von selbst (kurze Klänge, D-135). */
+  replaySolution: boolean;
+  /** Nebenbei hören: Namen werden angesagt (Sprachausgabe des Geräts). */
+  listenSpeak: boolean;
+  /** Nebenbei hören: Dauer einer Runde in Minuten. */
+  listenMinutes: ListenMinutes;
+  /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
+  dailyHelpers: boolean;
+  /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
+  practiceTime: string | null;
+  /** Wochentage der Übungszeit (0 = Montag … 6 = Sonntag). */
+  practiceDays: number[];
 }
 
 export interface VoiceRange {
@@ -90,11 +102,15 @@ export interface VoiceRange {
 
 export type SingTolerance = 25 | 50;
 export const SING_TOLERANCES: readonly SingTolerance[] = [25, 50];
+
+/** Rundenlängen beim Nebenbei-Hören (Minuten, als Text für die Segment-Auswahl). */
+export type ListenMinutes = '3' | '5' | '10';
+export const LISTEN_MINUTES: readonly ListenMinutes[] = ['3', '5', '10'];
 /** Grenzen für gespeicherte Stimmumfänge (MIDI): C₁ bis c⁴. */
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 11;
+export const SETTINGS_VERSION = 12;
 /** Standard: Notenwerte und Pausen kommen nicht ins Tagestraining (D-130). */
 export const DEFAULT_DAILY_EXCLUDED_TOPICS: readonly string[] = ['theory.rhythm'];
 
@@ -130,6 +146,12 @@ export const DEFAULT_SETTINGS: Settings = {
   midiDevice: null,
   midiSound: true,
   haptics: true,
+  replaySolution: true,
+  listenSpeak: true,
+  listenMinutes: '5',
+  dailyHelpers: true,
+  practiceTime: null,
+  practiceDays: [0, 1, 2, 3, 4, 5, 6],
 };
 
 interface SettingsActions {
@@ -162,6 +184,13 @@ interface SettingsActions {
   setMidiDevice: (id: string | null) => void;
   setMidiSound: (on: boolean) => void;
   setHaptics: (on: boolean) => void;
+  setReplaySolution: (on: boolean) => void;
+  setListenSpeak: (on: boolean) => void;
+  setListenMinutes: (minutes: ListenMinutes) => void;
+  setDailyHelpers: (on: boolean) => void;
+  /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
+  setPracticeTime: (time: string | null) => void;
+  setPracticeDays: (days: readonly number[]) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -296,7 +325,34 @@ export function sanitizeSettings(raw: unknown): Settings {
         : null,
     midiSound: typeof input.midiSound === 'boolean' ? input.midiSound : DEFAULT_SETTINGS.midiSound,
     haptics: typeof input.haptics === 'boolean' ? input.haptics : DEFAULT_SETTINGS.haptics,
+    replaySolution:
+      typeof input.replaySolution === 'boolean'
+        ? input.replaySolution
+        : DEFAULT_SETTINGS.replaySolution,
+    listenSpeak:
+      typeof input.listenSpeak === 'boolean' ? input.listenSpeak : DEFAULT_SETTINGS.listenSpeak,
+    listenMinutes: oneOf(input.listenMinutes, LISTEN_MINUTES, DEFAULT_SETTINGS.listenMinutes),
+    dailyHelpers:
+      typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
+    practiceTime: sanitizePracticeTime(input.practiceTime),
+    practiceDays: sanitizePracticeDays(input.practiceDays),
   };
+}
+
+/** Uhrzeit 'HH:MM' (00:00–23:59) oder null. */
+export function sanitizePracticeTime(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(raw);
+  return match ? raw : null;
+}
+
+/** Wochentage 0–6, sortiert und ohne Doppelte; leer fällt auf alle Tage zurück. */
+export function sanitizePracticeDays(raw: unknown): number[] {
+  if (!Array.isArray(raw)) return [...DEFAULT_SETTINGS.practiceDays];
+  const days = [
+    ...new Set(raw.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6)),
+  ].sort((a, b) => a - b);
+  return days.length > 0 ? days : [...DEFAULT_SETTINGS.practiceDays];
 }
 
 function persisted(state: Settings): Settings {
@@ -327,6 +383,12 @@ function persisted(state: Settings): Settings {
     midiDevice: state.midiDevice,
     midiSound: state.midiSound,
     haptics: state.haptics,
+    replaySolution: state.replaySolution,
+    listenSpeak: state.listenSpeak,
+    listenMinutes: state.listenMinutes,
+    dailyHelpers: state.dailyHelpers,
+    practiceTime: state.practiceTime,
+    practiceDays: state.practiceDays,
   };
 }
 
@@ -380,6 +442,12 @@ export const useSettings = create<Settings & SettingsActions>()(
       setMidiDevice: (midiDevice) => set({ midiDevice }),
       setMidiSound: (midiSound) => set({ midiSound }),
       setHaptics: (haptics) => set({ haptics }),
+      setReplaySolution: (replaySolution) => set({ replaySolution }),
+      setListenSpeak: (listenSpeak) => set({ listenSpeak }),
+      setListenMinutes: (listenMinutes) => set({ listenMinutes }),
+      setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
+      setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
+      setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

@@ -23,6 +23,7 @@ import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { dayMoment, type DayMoment } from '@/ui/learn/record';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { NO_EXTRAS, summaryExtras, type SummaryExtras } from '@/ui/learn/insights';
 
 interface LoadedSource {
   round: number;
@@ -50,6 +51,7 @@ export function TrainingPage() {
   const [started, setStarted] = useState<DailyTraining | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [moment, setMoment] = useState<DayMoment | null>(null);
+  const [extras, setExtras] = useState<SummaryExtras | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -117,6 +119,7 @@ export function TrainingPage() {
           summary={summary}
           passAt={0}
           graded={false}
+          extras={extras}
           notices={
             <>
               <Notice tone="success">{t('daily.done')}</Notice>
@@ -179,15 +182,18 @@ export function TrainingPage() {
         onFinish={(finished) => {
           // Erst speichern, dann die Zusammenfassung: So steht der Lerntag-Moment schon bereit,
           // wenn die erste Aktion angetippt wird (wie bei den Lektionen).
-          const show = (moment: DayMoment | null) => {
+          const show = (moment: DayMoment | null, more: SummaryExtras) => {
             setMoment(moment);
+            setExtras(more);
             setSummary(finished.summary);
           };
+          const more = () => summaryExtras(finished, { kind: 'daily' }).catch(() => NO_EXTRAS);
           void recordDailyTraining()
-            .then(() => dayMoment(useSettings.getState().dailyGoal))
-            .then(show, () => {
-              show(null);
-            })
+            .then(() => Promise.all([dayMoment(useSettings.getState().dailyGoal), more()]))
+            .then(
+              ([moment, extras]) => show(moment, extras),
+              async () => show(null, await more()),
+            )
             .then(() => refreshGold())
             .catch(() => undefined);
         }}

@@ -52,11 +52,24 @@ test.describe('Lernen', () => {
     await expectNoA11yViolations(page);
     await page.getByRole('button', { name: 'Los geht’s' }).click();
 
-    // Eine falsche Antwort: Rückmeldung, Lösung, Wiederholung später.
+    // Hörtipp: blättert durch Strategien für diese Übungsart, ohne etwas zu verraten.
     await page.locator('[data-solution]').waitFor();
+    const tipButton = page.getByRole('button', { name: 'Hörtipp' });
+    await expect(tipButton).toHaveAttribute('aria-expanded', 'false');
+    await tipButton.click();
+    const tip = page.locator('#hearing-tip');
+    await expect(tip).toBeVisible();
+    const firstTip = await tip.textContent();
+    await page.getByRole('button', { name: 'Noch ein Tipp' }).click();
+    await expect(tip).not.toHaveText(firstTip ?? '');
+
+    // Eine falsche Antwort: Rückmeldung, Lösung, Hörmerkmale, Vergleich, Wiederholung später.
     await page.locator('button[data-value]:not([data-correct])').first().click();
     await expect(page.getByRole('heading', { level: 2, name: 'Leider falsch' })).toBeVisible();
     await expect(page.getByText(/^Richtig war: /)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Unterschied hören' })).toBeVisible();
+    await expect(page.locator('[data-trait="solution"]')).toBeVisible();
+    await expect(page.locator('[data-trait="yours"]')).toContainText('(deine Antwort)');
     await expect(page.getByText('Diese Aufgabe kommt gleich noch einmal.')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Weiter' })).toBeFocused();
     await expectNoA11yViolations(page);
@@ -74,6 +87,12 @@ test.describe('Lernen', () => {
     await answerAllCorrectly(page);
     await expect(summaryHeading(page)).toHaveText('Bestanden');
     await expect(page.getByText('Neu dazugekommen')).toBeVisible();
+    // Fehler-Rückblick: die falsche Antwort mit Lösung zum Anhören und Vergleichen.
+    const mistake = page.locator('[data-mistake]');
+    await expect(mistake).toHaveCount(1);
+    await expect(mistake).toContainText('beim zweiten Mal richtig');
+    await expect(mistake.getByRole('button', { name: /^Anhören/ })).toBeVisible();
+    await mistake.getByRole('button', { name: /^Vergleichen/ }).click();
     await expectNoA11yViolations(page);
 
     // Erste Lektion des Tages: Der Lerntag-Moment kommt vor dem Weg zurück zum Kurs.

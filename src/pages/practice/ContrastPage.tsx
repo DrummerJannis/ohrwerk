@@ -17,6 +17,7 @@ import {
 import { useLabeler } from '@/ui/session/labels';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
 import { ContrastRows } from './ContrastRows';
 
 interface Loaded {
@@ -36,6 +37,7 @@ export function ContrastPage() {
   const [round, setRound] = useState(0);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [extras, captureExtras] = useSummaryExtras();
 
   useEffect(() => {
     let cancelled = false;
@@ -93,6 +95,7 @@ export function ContrastPage() {
         summary={summary}
         passAt={0}
         graded={false}
+        extras={extras}
         actions={
           <>
             <Link to="/ueben" className={buttonClasses('secondary')}>
@@ -126,7 +129,10 @@ export function ContrastPage() {
         meta={{ type: 'contrast' }}
         quitText={t('contrast.quitText')}
         onQuit={() => void navigate('/ueben')}
-        onFinish={(finished) => setSummary(finished.summary)}
+        onFinish={(finished) => {
+          captureExtras(finished, null);
+          setSummary(finished.summary);
+        }}
       />
     </AudioGate>
   );

@@ -1,4 +1,4 @@
-import { Check, CircleCheck, CircleDashed, Sparkles, X } from 'lucide-react';
+import { Check, CircleCheck, CircleDashed, Coffee, Sparkles, TrendingUp, X } from 'lucide-react';
 import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
@@ -10,9 +10,11 @@ import { hash32, keyMode } from '@/ui/figures/chladni';
 import { DIAL_SWEEP_MS, PlateDial } from '@/ui/figures/PlateDial';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { useCountUp } from '@/ui/hooks/useCountUp';
+import type { ProgressMirror, SummaryExtras } from '@/ui/learn/insights';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { StatGrid } from '@/ui/stats/StatGrid';
 import { useLabeler } from './labels';
+import { MistakeReview } from './MistakeReview';
 
 export interface SessionSummaryViewProps {
   title: string;
@@ -23,6 +25,8 @@ export interface SessionSummaryViewProps {
   newItems?: readonly ItemKey[];
   /** Zusätzliche Hinweise, z. B. „Einheit abgeschlossen“. */
   notices?: ReactNode;
+  /** Fehler zum Nachhören, Fortschritts-Spiegel und Pausen-Hinweis (D-135). */
+  extras?: SummaryExtras | null;
   actions: ReactNode;
 }
 
@@ -70,6 +74,53 @@ function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: 
   );
 }
 
+function mirrorDate(at: number): string {
+  const date = new Date(at);
+  return date.toLocaleDateString('de-DE', {
+    day: 'numeric',
+    month: 'long',
+    ...(date.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}),
+  });
+}
+
+/** Leise Zeilen unter den Zahlen: Fortschritt seit dem ersten Versuch und Pausen-Hinweis. */
+function Insights({
+  mirror,
+  breakMinutes,
+}: {
+  mirror: ProgressMirror | null;
+  breakMinutes: number | null;
+}) {
+  if (!mirror && breakMinutes === null) return null;
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      {mirror ? (
+        <li data-mirror="" className="flex items-start gap-2">
+          <TrendingUp aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-success" />
+          <span>
+            {t(
+              mirror.kind === 'lesson'
+                ? 'session.summary.mirrorLesson'
+                : 'session.summary.mirrorDaily',
+              {
+                date: mirrorDate(mirror.firstAt),
+                first: percentDown(mirror.first),
+                now: percentDown(mirror.now),
+              },
+            )}
+          </span>
+        </li>
+      ) : null}
+      {breakMinutes !== null ? (
+        <li data-break-hint="" className="flex items-start gap-2">
+          <Coffee aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted" />
+          <span>{t('session.summary.breakHint', { minutes: breakMinutes })}</span>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
 /** Prozentwert, der im Takt der Skala hochzählt; Screenreader lesen gleich den Endwert. */
 function CountUpPercent({ value }: { value: number }) {
   const shown = useCountUp(value, DIAL_SWEEP_MS);
@@ -91,6 +142,7 @@ export function SessionSummaryView({
   graded,
   newItems = [],
   notices,
+  extras = null,
   actions,
 }: SessionSummaryViewProps) {
   const labeler = useLabeler();
@@ -243,6 +295,8 @@ export function SessionSummaryView({
         />
       </StatGrid>
 
+      {extras ? <Insights mirror={extras.mirror} breakMinutes={extras.breakMinutes} /> : null}
+
       {notices}
 
       {newItems.length > 0 && passed ? (
@@ -263,6 +317,8 @@ export function SessionSummaryView({
           </ul>
         </section>
       ) : null}
+
+      {extras && extras.mistakes.length > 0 ? <MistakeReview mistakes={extras.mistakes} /> : null}
 
       <div data-summary-actions className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
         {actions}

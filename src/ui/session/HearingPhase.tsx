@@ -1,6 +1,7 @@
 import { Play, RotateCcw, Volume2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
+import { soundTrait } from '@/content/sound-traits';
 import { exerciseLogic } from '@/exercises/registry';
 import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { useEngine } from '@/ui/audio/use-audio';
@@ -34,6 +35,10 @@ export function HearingPhase({ exercise, items, onDone }: HearingPhaseProps) {
   const run = useRef(0);
 
   const unique = useMemo(() => [...new Set(items)], [items]);
+  // Hörmerkmale zum gerade klingenden Namen: Klang, Name und Beschreibung prägen sich zusammen ein.
+  const traits = useMemo(() => new Map(unique.map((item) => [item, soundTrait(item)])), [unique]);
+  const hasTraits = [...traits.values()].some((trait) => trait !== null);
+  const currentTrait = current ? (traits.get(current) ?? null) : null;
   const examples = useMemo(
     () => new Map(unique.map((item) => [item, logic.example(item)])),
     [unique, logic],
@@ -107,9 +112,21 @@ export function HearingPhase({ exercise, items, onDone }: HearingPhaseProps) {
         </h2>
         <p className="mx-auto mt-2 max-w-md text-muted">{t('session.hearing.intro')}</p>
       </div>
-      <p className="min-h-7 text-center text-lg font-medium" aria-live="polite">
-        {current ? t('session.hearing.now', { name: labeler.item(current) }) : null}
-      </p>
+      <div
+        className={cx('text-center', hasTraits ? 'min-h-24 sm:min-h-20' : 'min-h-7')}
+        aria-live="polite"
+      >
+        {current ? (
+          <>
+            <p className="text-lg font-medium">
+              {t('session.hearing.now', { name: labeler.item(current) })}
+            </p>
+            {currentTrait ? (
+              <p className="mx-auto mt-1 max-w-md text-sm text-pretty text-muted">{currentTrait}</p>
+            ) : null}
+          </>
+        ) : null}
+      </div>
       <ul className="grid gap-2 sm:grid-cols-2">
         {unique.map((item) => (
           <li key={item}>

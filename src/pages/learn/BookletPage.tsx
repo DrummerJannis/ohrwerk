@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, CircleStop, Gauge, Mic, Play, Volume2 } from 'lucide-react';
+import { ChevronLeft, CircleStop, Gauge, Headphones, Mic, Play, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
@@ -11,7 +11,8 @@ import { buttonClasses, Card, Notice } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitIndex } from '@/ui/learn/catalog';
-import { coursePath, lessonPath, unitAnchor } from '@/ui/learn/paths';
+import { canListen } from '@/learning/listen';
+import { coursePath, lessonPath, listenPath, unitAnchor } from '@/ui/learn/paths';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { useSongPlayer } from '@/ui/learn/use-song-player';
 import { intervalOfItem, useLabeler } from '@/ui/session/labels';
@@ -164,6 +165,19 @@ function Mnemonics({ items }: { items: readonly ItemKey[] }) {
   );
 }
 
+/** Weg zum Nebenbei-Hören mit den Klängen der Einheit (D-135). */
+function ListenLink({ to }: { to: string }) {
+  return (
+    <div className="mt-4 flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-4">
+      <Link to={to} className={buttonClasses('secondary', 'sm')}>
+        <Headphones aria-hidden="true" className="size-4" />
+        {t('listen.unitLink')}
+      </Link>
+      <p className="text-sm text-pretty text-muted">{t('listen.unitLinkText')}</p>
+    </div>
+  );
+}
+
 /** Lernheft einer Einheit: was neu ist, Hörbeispiele, Merkhilfe, Verwechslung, Eselsbrücken. */
 export function BookletPage() {
   const { courseId = '', unitSlug = '' } = useParams();
@@ -219,6 +233,11 @@ export function BookletPage() {
               examples={unit.booklet.examples}
               params={unit.params}
             />
+            {canListen(unit.exercise) ? <ListenLink to={listenPath(course.id, unit.slug)} /> : null}
+          </Card>
+        ) : canListen(unit.exercise) ? (
+          <Card variant="open" title={t('listen.title')}>
+            <ListenLink to={listenPath(course.id, unit.slug)} />
           </Card>
         ) : null}
 

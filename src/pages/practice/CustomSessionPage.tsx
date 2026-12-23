@@ -14,6 +14,7 @@ import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
 
 function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
   const navigate = useNavigate();
@@ -22,6 +23,7 @@ function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
     spec: customSessionSpec(record, newSeed(Math.random)),
   }));
   const [summary, setSummary] = useState<SessionSummary | null>(null);
+  const [extras, captureExtras] = useSummaryExtras();
   const title = t('custom.sessionTitle', { name: record.name });
 
   useEffect(() => {
@@ -35,6 +37,7 @@ function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
         summary={summary}
         passAt={run.spec.passAt}
         graded={false}
+        extras={extras}
         actions={
           <>
             <Link to="/ueben" className={buttonClasses('ghost')}>
@@ -75,7 +78,10 @@ function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
         meta={{ type: 'custom' }}
         quitText={t('session.quitTextPractice')}
         onQuit={() => void navigate('/ueben')}
-        onFinish={(finished) => setSummary(finished.summary)}
+        onFinish={(finished) => {
+          captureExtras(finished, null);
+          setSummary(finished.summary);
+        }}
       />
     </AudioGate>
   );

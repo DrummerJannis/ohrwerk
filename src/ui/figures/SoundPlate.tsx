@@ -192,7 +192,8 @@ export function SoundPlate({
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
       const size = Math.round(canvas.clientWidth * dpr);
-      if (size > 0 && size !== canvas.width) {
+      // Ein neues Streubild auf derselben Leinwand braucht eigene Bildvorlagen, auch ohne Größenwechsel.
+      if (size > 0 && (size !== canvas.width || !st.sprites)) {
         canvas.width = size;
         canvas.height = size;
         rebuild();

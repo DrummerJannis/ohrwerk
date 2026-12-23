@@ -1,4 +1,4 @@
-import { AudioLines, CalendarCheck, Gauge, Mic, Music, Trophy } from 'lucide-react';
+import { AudioLines, CalendarCheck, Gauge, Headphones, Mic, Music, Trophy } from 'lucide-react';
 import { t } from '@/content/i18n';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -27,6 +27,12 @@ export function PracticePage() {
               icon={CalendarCheck}
               title={t('daily.title')}
               description={t('daily.cardIntro')}
+            />
+            <LinkRow
+              to="/ueben/nebenbei"
+              icon={Headphones}
+              title={t('listen.title')}
+              description={t('listen.cardText')}
             />
             <ContrastRows />
           </LinkList>

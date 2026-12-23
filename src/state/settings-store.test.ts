@@ -5,6 +5,8 @@ import {
   clampVolume,
   currentSettings,
   DEFAULT_SETTINGS,
+  sanitizePracticeDays,
+  sanitizePracticeTime,
   sanitizeSettings,
   sanitizeVoiceRange,
   SETTINGS_STORAGE_KEY,
@@ -224,5 +226,35 @@ describe('Einstellungen', () => {
     });
     useSettings.getState().setDailyCourse('singing', true);
     expect(useSettings.getState().dailyExcludedCourses).toEqual(['rhythm']);
+  });
+
+  it('Lernhilfen: Lösung vorspielen, Ansage und „Heute fürs Ohr“ sind an, alte Daten ergänzt', () => {
+    const old = sanitizeSettings({ theme: 'light', haptics: false });
+    expect(old.replaySolution).toBe(true);
+    expect(old.listenSpeak).toBe(true);
+    expect(old.dailyHelpers).toBe(true);
+    expect(old.practiceTime).toBeNull();
+    expect(old.practiceDays).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    useSettings.getState().setReplaySolution(false);
+    useSettings.getState().setDailyHelpers(false);
+    expect(currentSettings().replaySolution).toBe(false);
+    expect(currentSettings().dailyHelpers).toBe(false);
+  });
+
+  it('Übungszeit: nur gültige Uhrzeiten und Wochentage', () => {
+    expect(sanitizePracticeTime('19:30')).toBe('19:30');
+    expect(sanitizePracticeTime('07:05')).toBe('07:05');
+    expect(sanitizePracticeTime('24:00')).toBeNull();
+    expect(sanitizePracticeTime('7:30')).toBeNull();
+    expect(sanitizePracticeTime(1930)).toBeNull();
+    expect(sanitizePracticeDays([4, 0, 4, 9, -1, 2.5, 'x'])).toEqual([0, 4]);
+    expect(sanitizePracticeDays([])).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    expect(sanitizePracticeDays('Montag')).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    useSettings.getState().setPracticeTime('20:15');
+    useSettings.getState().setPracticeDays([6, 1]);
+    expect(currentSettings().practiceTime).toBe('20:15');
+    expect(currentSettings().practiceDays).toEqual([1, 6]);
+    useSettings.getState().setPracticeTime('99:99');
+    expect(currentSettings().practiceTime).toBeNull();
   });
 });

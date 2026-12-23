@@ -1,5 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Flame, Lightbulb, RotateCcw, Timer, Volume2, X } from 'lucide-react';
+import {
+  ArrowLeftRight,
+  Check,
+  Ear,
+  Flame,
+  Lightbulb,
+  RotateCcw,
+  Timer,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'react';
 import { t } from '@/content/i18n';
 import { db } from '@/data/db';
@@ -8,6 +18,14 @@ import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { intervalOfItem } from './labels';
 import { praiseFor, STREAK_MIN, streakPraise } from './streak';
+
+/** Ein Hörmerkmal in der Rückmeldung: Name des Klangs und woran man ihn erkennt. */
+export interface SoundTraitLine {
+  label: string;
+  text: string;
+  /** Merkmal der eigenen (falschen) Antwort statt der Lösung. */
+  yours: boolean;
+}
 
 export interface FeedbackPanelProps {
   correct: boolean;
@@ -24,6 +42,10 @@ export interface FeedbackPanelProps {
   tempo: 'fast' | 'slow' | null;
   onHearYours: (() => void) | null;
   onHearCorrect: () => void;
+  /** Erst die eigene, dann die richtige Antwort (nur wenn beide klingen). */
+  onHearDifference?: (() => void) | null;
+  /** Hörmerkmale nach einem Fehler (Lösung, ggf. eigene Antwort). */
+  traits?: readonly SoundTraitLine[];
   onNext: () => void;
   nextRef?: Ref<HTMLButtonElement>;
   /** Antwortbereich, der über dem Blatt sichtbar bleiben soll. */
@@ -62,6 +84,29 @@ function MnemonicTip({ item }: { item: ItemKey }) {
   );
 }
 
+/** Hörmerkmale: woran man die Lösung erkennt – und worin sich die eigene Antwort unterscheidet. */
+function TraitList({ traits }: { traits: readonly SoundTraitLine[] }) {
+  return (
+    <ul className="flex flex-col gap-2 text-sm">
+      {traits.map((trait) => (
+        <li
+          key={trait.label}
+          data-trait={trait.yours ? 'yours' : 'solution'}
+          className={cx('flex items-start gap-2', trait.yours && 'text-muted')}
+        >
+          <Ear aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <p>
+            <strong className="font-semibold">
+              {trait.yours ? t('session.traitYours', { label: trait.label }) : trait.label}:
+            </strong>{' '}
+            {trait.text}
+          </p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Platz für das Blatt im Seitenfluss und Abstand zum Kopf beim Nachscrollen (px). */
 const REVEAL_GAP = 12;
 const HEADER_ROOM = 96;
@@ -84,6 +129,8 @@ export function FeedbackPanel({
   tempo,
   onHearYours,
   onHearCorrect,
+  onHearDifference = null,
+  traits = [],
   onNext,
   nextRef,
   revealRef,
@@ -217,7 +264,13 @@ export function FeedbackPanel({
                   <Button size="sm" icon={<Volume2 />} onClick={onHearCorrect}>
                     {t('session.hearCorrect')}
                   </Button>
+                  {onHearDifference ? (
+                    <Button size="sm" icon={<ArrowLeftRight />} onClick={onHearDifference}>
+                      {t('session.hearDifference')}
+                    </Button>
+                  ) : null}
                 </div>
+                {traits.length > 0 ? <TraitList traits={traits} /> : null}
                 <MnemonicTip item={item} />
                 {willRetry ? (
                   <p className="flex items-center gap-2 text-sm text-muted">

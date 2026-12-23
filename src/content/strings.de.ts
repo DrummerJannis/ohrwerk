@@ -190,6 +190,10 @@ export const de = {
       label: 'Automatisch weiter',
       hint: 'Nach einer richtigen Antwort geht es kurz darauf von selbst weiter. Nach Fehlern wartet Ohrwerk immer auf dich.',
     },
+    replaySolution: {
+      label: 'Lösung nach Fehlern vorspielen',
+      hint: 'Nach einer falschen Antwort erklingt die richtige Lösung einmal von selbst. So verbindet dein Ohr den Klang gleich mit dem richtigen Namen.',
+    },
     singing: 'Singen',
     singingIntro:
       'Beim Singen hört Ohrwerk über das Mikrofon zu. Die Aufnahme bleibt auf deinem Gerät und wird nicht gespeichert.',
@@ -1098,6 +1102,10 @@ export const de = {
     yourAnswer: 'Deine Antwort: {value}',
     hearYours: 'Deine Antwort',
     hearCorrect: 'Richtige Antwort',
+    hearDifference: 'Unterschied hören',
+    traitYours: '{label} (deine Antwort)',
+    hearingTip: 'Hörtipp',
+    hearingTipMore: 'Noch ein Tipp',
     tip: 'Merkhilfe: {value}',
     retryLater: 'Diese Aufgabe kommt gleich noch einmal.',
     retry: 'Wiederholung',
@@ -1130,6 +1138,16 @@ export const de = {
       go: 'Los geht’s',
     },
     summary: {
+      reviewTitle: 'Nochmal anhören',
+      reviewIntro:
+        'Deine Fehler aus dieser Runde: Hör dir die Lösung an oder vergleiche sie mit deiner Antwort.',
+      reviewListen: 'Anhören',
+      reviewCompare: 'Vergleichen',
+      reviewFixed: 'beim zweiten Mal richtig',
+      mirrorLesson: 'Beim ersten Versuch am {date} hattest du {first} %. Heute: {now} %.',
+      mirrorDaily: 'Dein erstes Tagestraining am {date}: {first} % richtig. Heute: {now} %.',
+      breakHint:
+        'Schon {minutes} Minuten geübt – stark! Eine Pause oder eine Nacht Schlaf festigt das Gelernte. Morgen sitzt es besser als heute.',
       passed: 'Bestanden',
       failed: 'Noch nicht ganz',
       done: 'Geschafft',
@@ -1777,6 +1795,37 @@ export const de = {
       'Erst hörst du beide im Wechsel, dann {count} Fragen. Antworten gibt es nur diese beiden.',
     quitText: 'Deine Antworten bis hier sind gespeichert.',
     again: 'Noch einmal',
+  },
+  listen: {
+    title: 'Nebenbei hören',
+    mine: 'Alles, was du schon kennst',
+    cardText:
+      'Ohrwerk spielt Klänge, die du schon kennst, und sagt dir kurz danach den Namen – zum Mitraten beim Kochen, Aufräumen oder unterwegs.',
+    intro:
+      'Rate still mit: Erst kommt der Klang, dann eine kurze Pause zum Raten, dann der Name. Du musst nichts antippen – dein Ohr lernt beim Zuhören mit.',
+    unitLink: 'Nebenbei hören',
+    unitLinkText: 'Die Klänge dieser Einheit zum Mitraten, ohne Fragen und ohne Wertung.',
+    ready: 'Bereit, wenn du es bist.',
+    guess: 'Was hörst du?',
+    start: 'Los geht’s',
+    pause: 'Pause',
+    resume: 'Weiter',
+    again: 'Noch eine Runde',
+    close: 'Nebenbei hören beenden',
+    count: '{count} Klänge gehört',
+    countOne: '1 Klang gehört',
+    remaining: 'noch {time}',
+    duration: 'Dauer',
+    minutes: '{value} min',
+    speak: 'Namen ansagen',
+    speakHint:
+      'Die Sprachausgabe deines Geräts sagt jeden Namen an – praktisch, wenn du nicht hinschaust. Ohrwerk nutzt nur Stimmen, die auf dem Gerät laufen.',
+    done: 'Geschafft: {count} Klänge in {minutes} Minuten. Schön gemacht!',
+    empty:
+      'Hier gibt es noch nichts zum Nebenbei-Hören. Lerne zuerst ein paar Intervalle, Akkorde oder Tonleitern in einem Kurs.',
+    emptyAction: 'Zu den Kursen',
+    notFound: 'Diese Einheit gibt es nicht.',
+    from: 'Aus: {names}',
   },
   byEarQ: {
     items: {

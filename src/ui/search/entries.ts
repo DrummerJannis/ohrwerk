@@ -7,6 +7,7 @@ import {
   Gauge,
   GitCompareArrows,
   GraduationCap,
+  Headphones,
   House,
   Info,
   ListPlus,
@@ -75,6 +76,13 @@ export function pageEntries(): SearchEntry[] {
       keywords: 'eigene übung mix zusammenstellen speichern neu',
       to: '/ueben',
       icon: ListPlus,
+    }),
+    page({
+      title: t('listen.title'),
+      text: t('listen.cardText'),
+      keywords: 'passiv zuhören mitraten unterwegs kochen ansage sprachausgabe nebenher berieseln',
+      to: '/ueben/nebenbei',
+      icon: Headphones,
     }),
     page({
       title: t('contrast.title'),

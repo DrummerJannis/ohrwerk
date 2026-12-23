@@ -325,7 +325,9 @@ function LearningCard() {
   const dailyGoal = useSettings((s) => s.dailyGoal);
   const autoAdvance = useSettings((s) => s.autoAdvance);
   const dailyMinutes = useSettings((s) => s.dailyMinutes);
-  const { setDailyGoal, setAutoAdvance, setDailyMinutes } = useSettings.getState();
+  const replaySolution = useSettings((s) => s.replaySolution);
+  const { setDailyGoal, setAutoAdvance, setDailyMinutes, setReplaySolution } =
+    useSettings.getState();
   return (
     <Card title={t('settings.learning')}>
       <div className="flex flex-col gap-6">
@@ -365,6 +367,12 @@ function LearningCard() {
           description={t('settings.autoAdvance.hint')}
           checked={autoAdvance}
           onChange={setAutoAdvance}
+        />
+        <Switch
+          label={t('settings.replaySolution.label')}
+          description={t('settings.replaySolution.hint')}
+          checked={replaySolution}
+          onChange={setReplaySolution}
         />
       </div>
     </Card>

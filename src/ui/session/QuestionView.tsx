@@ -1,10 +1,13 @@
-import { AudioLines, Play, Snail, Target, Timer, Waves } from 'lucide-react';
+import { AudioLines, Lightbulb, Play, Snail, Target, Timer, Waves } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AbSide } from '@/audio/effects';
-import { appendMusical, type Musical } from '@/audio/plan';
+import { appendMusical, musicalLength, type Musical } from '@/audio/plan';
+import { hearingTips } from '@/content/hearing-tips';
 import { t } from '@/content/i18n';
+import { soundTrait } from '@/content/sound-traits';
 import type { ChordsQuestion } from '@/exercises/by-ear/chords';
 import type { MelodyQuestion } from '@/exercises/by-ear/melody';
+import { parseIntervalItem } from '@/exercises/intervals/items';
 import { exerciseLogic } from '@/exercises/registry';
 import {
   NO_HELPS,
@@ -26,6 +29,7 @@ import {
 import { isTapAnswer } from '@/exercises/rhythm/tapping';
 import { isSingAnswer } from '@/exercises/sing/shared';
 import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
+import { useSettings } from '@/state/settings-store';
 import { nextSlot } from '@/theory/rhythm';
 import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Kbd } from '@/ui/components';
@@ -34,7 +38,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { ChainAnswer } from './ChainAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
 import { CheckBar } from './CheckBar';
-import { FeedbackPanel } from './FeedbackPanel';
+import { FeedbackPanel, type SoundTraitLine } from './FeedbackPanel';
 import { PrepTimer } from './PrepTimer';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
 import { keyboardViewOf } from './keyboard-view';
@@ -66,8 +70,57 @@ export const AUTO_ADVANCE_MS = 1200;
 const AFTER_ANSWER_DELAY_MS = 300;
 /** Nach einer Auflösung: kurz nachklingen lassen, dann automatisch weiter. */
 const AFTER_RESOLUTION_MS = 500;
+/** Nach einem Fehler: Rückmeldeklang ausklingen lassen, dann die Lösung einmal vorspielen. */
+const SOLUTION_REPLAY_DELAY_MS = 750;
+/** Nur kurze Klänge spielen von selbst (Sekunden); lange Melodien bleiben auf Knopfdruck. */
+const SOLUTION_REPLAY_MAX_S = 4.5;
+/** „Unterschied hören“: Pause zwischen deiner und der richtigen Antwort. */
+const COMPARE_GAP_MS = 600;
 
 type PlayKind = 'first' | 'replay' | 'slower' | 'arpeggio';
+
+const TIP_ID = 'hearing-tip';
+
+/** „Hörtipp“: blättert durch die Tipps der Übungsart (Taste H). */
+function TipButton({ open, more, onClick }: { open: boolean; more: boolean; onClick: () => void }) {
+  return (
+    <Button
+      size="sm"
+      variant="ghost"
+      icon={<Lightbulb />}
+      onClick={onClick}
+      aria-expanded={open}
+      aria-controls={open ? TIP_ID : undefined}
+      aria-keyshortcuts="H"
+    >
+      {open && more ? t('session.hearingTipMore') : t('session.hearingTip')}
+    </Button>
+  );
+}
+
+/**
+ * Der aufgeschlagene Tipp: leise unter den Werkzeugen, ohne die Frage zu verdecken. Eine
+ * unsichtbare Ansage liest jeden neuen Tipp vor (sie steht außerhalb des Flusses).
+ */
+function TipLine({ tip }: { tip: string | undefined }) {
+  return (
+    <>
+      {tip ? (
+        <p
+          key={tip}
+          id={TIP_ID}
+          className="ohrwerk-enter flex max-w-md items-start gap-2 text-left text-sm text-pretty"
+        >
+          <Lightbulb aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+          <span>{tip}</span>
+        </p>
+      ) : null}
+      <span className="sr-only" aria-live="polite">
+        {tip ?? ''}
+      </span>
+    </>
+  );
+}
 
 export interface QuestionViewProps {
   slot: Slot;
@@ -84,6 +137,8 @@ export interface QuestionViewProps {
   position?: number;
   willRetry: boolean;
   autoAdvance: boolean;
+  /** Hörtipps anbieten (in Prüfungen aus). */
+  tips?: boolean;
   onAnswer: (answer: unknown, rtMs: number | null, helps: Helps) => void;
   onNext: () => void;
 }
@@ -100,6 +155,7 @@ export function QuestionView({
   position = 0,
   willRetry,
   autoAdvance,
+  tips: tipsEnabled = true,
   onAnswer,
   onNext,
 }: QuestionViewProps) {
@@ -159,6 +215,18 @@ export function QuestionView({
     [mode, logic, q],
   );
   const [debug] = useState(isDebug);
+  const replaySolution = useSettings((s) => s.replaySolution);
+  // Hörtipps: Strategien für diese Übungsart (verraten nie die Antwort, zählen nicht als Hilfe).
+  const tips = useMemo(
+    () =>
+      tipsEnabled ? hearingTips(exercise, parseIntervalItem(q.item)?.direction === 'harmonic') : [],
+    [tipsEnabled, exercise, q.item],
+  );
+  const [tipIndex, setTipIndex] = useState<number | null>(null);
+  const nextTip = useCallback(() => {
+    if (tips.length === 0) return;
+    setTipIndex((i) => (i === null ? 0 : (i + 1) % tips.length));
+  }, [tips.length]);
 
   const [helps, setHelps] = useState<Helps>(NO_HELPS);
   const [played, setPlayed] = useState(false);
@@ -172,6 +240,9 @@ export function QuestionView({
   /** Die Auflösung nach der Antwort ist verklungen (oder wurde übersprungen). */
   const [afterDone, setAfterDone] = useState(false);
   const rtStart = useRef<number | null>(null);
+  /** Zählt jedes Abspielen: Geplante Klänge (Vergleich, Lösung) spielen nur, wenn nichts dazwischenkam. */
+  const playGeneration = useRef(0);
+  const pendingTimer = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
 
@@ -181,11 +252,35 @@ export function QuestionView({
   const replaysLeft =
     !answered && maxReplays !== null ? Math.max(0, maxReplays - replaysUsed) : null;
 
+  const cancelPending = useCallback(() => {
+    playGeneration.current += 1;
+    if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
+    pendingTimer.current = null;
+  }, []);
+
   const playMusical = useCallback(
-    (musical: Musical, options: { slower?: boolean; arpeggiate?: boolean } = {}) =>
-      player.play(musical, { voice: q.voice, tempo: playback.tempo, ...options }),
-    [player, q.voice, playback.tempo],
+    (musical: Musical, options: { slower?: boolean; arpeggiate?: boolean } = {}) => {
+      cancelPending();
+      return player.play(musical, { voice: q.voice, tempo: playback.tempo, ...options });
+    },
+    [cancelPending, player, q.voice, playback.tempo],
   );
+
+  /** Spielt `musical` nach `delayMs`, außer es wurde inzwischen etwas anderes abgespielt. */
+  const playLater = useCallback(
+    (musical: Musical, delayMs: number) => {
+      const generation = playGeneration.current;
+      if (pendingTimer.current !== null) window.clearTimeout(pendingTimer.current);
+      pendingTimer.current = window.setTimeout(() => {
+        pendingTimer.current = null;
+        if (generation === playGeneration.current) playMusical(musical);
+      }, delayMs);
+    },
+    [playMusical],
+  );
+
+  // Beim Verlassen der Frage: nichts Geplantes mehr abspielen.
+  useEffect(() => cancelPending, [cancelPending]);
 
   /** Reaktionszeit ab dem Ende des ersten vollständigen Abspielens. */
   const startRtOnEnd = useCallback((finished: Promise<'ended' | 'cancelled'>) => {
@@ -207,6 +302,7 @@ export function QuestionView({
       if (!listening && !answered) return;
       if (ab) {
         if (kind === 'slower' || kind === 'arpeggio') return;
+        cancelPending();
         const pending = playAB(ab);
         setPlayed(true);
         if (!answered && kind === 'replay') setHelps((h) => ({ ...h, replays: h.replays + 1 }));
@@ -242,6 +338,7 @@ export function QuestionView({
       ab,
       answered,
       canReplay,
+      cancelPending,
       listening,
       playAB,
       playMusical,
@@ -330,6 +427,20 @@ export function QuestionView({
     // Nur beim Wechsel zu „beantwortet“, nicht bei jedem neuen Abspieler.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result !== null, afterAnswer]);
+
+  // Nach einem Fehler: die Lösung einmal von selbst vorspielen (Einstellung, nur kurze Klänge).
+  // So hört man den richtigen Klang, während der richtige Name dasteht.
+  const wrong = result !== null && !result.evaluation.correct;
+  useEffect(() => {
+    if (!wrong || !replaySolution || !listening || ab || afterAnswer) return;
+    if (mode === 'sing' || mode === 'tap') return;
+    const musical = playback.solution ?? playback.main;
+    const seconds = (musicalLength(musical) * 60) / playback.tempo;
+    if (seconds > SOLUTION_REPLAY_MAX_S) return;
+    playLater(musical, SOLUTION_REPLAY_DELAY_MS);
+    // Nur beim Wechsel zu „falsch beantwortet“.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wrong]);
 
   const waitingForResolution = afterAnswer !== undefined && !afterDone;
   useEffect(() => {
@@ -460,6 +571,10 @@ export function QuestionView({
         playReference();
         return;
       }
+      if (event.code === 'KeyH' && tips.length > 0) {
+        nextTip();
+        return;
+      }
       if (answered) return;
       if (event.key === 'Backspace' && (mode === 'sequence' || mode === 'rhythm')) {
         event.preventDefault();
@@ -492,6 +607,7 @@ export function QuestionView({
     chooseSide,
     choices,
     mode,
+    nextTip,
     onNext,
     playMain,
     playReference,
@@ -499,10 +615,40 @@ export function QuestionView({
     played,
     spec.allowSlower,
     submit,
+    tips.length,
   ]);
 
   const evaluation = result?.evaluation ?? null;
   const answerMusical = result ? logic.answerPlayback(q, result.answer) : null;
+  const correctMusical = playback.solution ?? (ab ? null : playback.main);
+  // Hörmerkmale nach einem Fehler: woran man die Lösung erkennt und worin sich die eigene
+  // Antwort unterscheidet.
+  const traits = useMemo<SoundTraitLine[]>(() => {
+    if (!evaluation || evaluation.correct) return [];
+    const expected = evaluation.confusion?.expected ?? q.item;
+    const lines: SoundTraitLine[] = [];
+    const expectedTrait = soundTrait(expected);
+    if (expectedTrait)
+      lines.push({ label: labeler.item(expected), text: expectedTrait, yours: false });
+    const given = evaluation.confusion?.given;
+    const givenTrait = given && given !== expected ? soundTrait(given) : null;
+    if (given && givenTrait)
+      lines.push({ label: labeler.item(given), text: givenTrait, yours: true });
+    return lines;
+  }, [evaluation, q.item, labeler]);
+  /** Erst die eigene, dann die richtige Antwort – der direkte Vergleich schärft das Ohr. */
+  const hearDifference = useCallback(() => {
+    if (!answerMusical || !correctMusical) return;
+    setInteracted(true);
+    const handle = playMusical(answerMusical);
+    if (!handle) return;
+    const generation = playGeneration.current;
+    void handle.finished.then((reason) => {
+      if (reason === 'ended' && generation === playGeneration.current) {
+        playLater(correctMusical, COMPARE_GAP_MS);
+      }
+    });
+  }, [answerMusical, correctMusical, playLater, playMusical]);
   const tempoNote =
     result && evaluation?.correct && spec.tempo ? (result.fast ? 'fast' : 'slow') : null;
   const tempoGoalMs = spec.tempo ? (spec.rtGoalMs ?? logic.rtThresholdMs(q)) : null;
@@ -670,9 +816,15 @@ export function QuestionView({
                   {t('session.reference')}
                 </Button>
               ) : null}
+              {tips.length > 0 ? (
+                <TipButton open={tipIndex !== null} more={tips.length > 1} onClick={nextTip} />
+              ) : null}
             </div>
           </>
+        ) : tips.length > 0 ? (
+          <TipButton open={tipIndex !== null} more={tips.length > 1} onClick={nextTip} />
         ) : null}
+        {tips.length > 0 ? <TipLine tip={tipIndex !== null ? tips[tipIndex] : undefined} /> : null}
       </div>
 
       {/* Antwortbereich: bleibt nach der Antwort über dem Rückmeldeblatt sichtbar. */}
@@ -871,6 +1023,8 @@ export function QuestionView({
                 playMusical(playback.solution);
               } else playMain('replay');
             }}
+            onHearDifference={answerMusical && correctMusical ? hearDifference : null}
+            traits={traits}
             onNext={onNext}
             nextRef={nextRef}
           />
