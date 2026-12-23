@@ -33,6 +33,7 @@ import { cx } from '@/ui/cx';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { ChainAnswer } from './ChainAnswer';
 import { ChoiceAnswer } from './ChoiceAnswer';
+import { CheckBar } from './CheckBar';
 import { FeedbackPanel } from './FeedbackPanel';
 import { PrepTimer } from './PrepTimer';
 import { answerIndexForCode, isDebug, isShortcutEvent, targetHandlesActivation } from './keys';
@@ -79,6 +80,8 @@ export interface QuestionViewProps {
   result: SlotResult | null;
   /** Richtige Antworten in Folge einschließlich dieser (nur mit Ergebnis). */
   streak?: number;
+  /** Position in der Sitzung (wählt das Lob in der Rückmeldung). */
+  position?: number;
   willRetry: boolean;
   autoAdvance: boolean;
   onAnswer: (answer: unknown, rtMs: number | null, helps: Helps) => void;
@@ -94,6 +97,7 @@ export function QuestionView({
   prepSeconds,
   result,
   streak = 0,
+  position = 0,
   willRetry,
   autoAdvance,
   onAnswer,
@@ -169,6 +173,7 @@ export function QuestionView({
   const [afterDone, setAfterDone] = useState(false);
   const rtStart = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const answerRef = useRef<HTMLDivElement>(null);
 
   const answered = result !== null;
   const replaysUsed = helps.replays + helps.slower + helps.arpeggio;
@@ -670,174 +675,173 @@ export function QuestionView({
         ) : null}
       </div>
 
-      {mode === 'choice' && keyboardView ? (
-        <KeyboardAnswer view={keyboardView} voice={q.voice} />
-      ) : null}
+      {/* Antwortbereich: bleibt nach der Antwort über dem Rückmeldeblatt sichtbar. */}
+      <div ref={answerRef} className="flex flex-col gap-6 short:gap-3">
+        {mode === 'choice' && keyboardView ? (
+          <KeyboardAnswer view={keyboardView} voice={q.voice} />
+        ) : null}
 
-      {mode === 'choice' ? (
-        <ChoiceAnswer
-          label={t('session.answers')}
-          choices={choices}
-          onChoose={submit}
-          wide={choices.length <= 2}
-          figures={figureModes}
-          marks={
-            result
-              ? {
-                  chosen: typeof result.answer === 'string' ? [result.answer] : [],
-                  correct: [String(solution)],
-                }
-              : null
-          }
-          debugCorrect={debug ? String(solution) : null}
-        />
-      ) : null}
+        {mode === 'choice' ? (
+          <ChoiceAnswer
+            label={t('session.answers')}
+            choices={choices}
+            onChoose={submit}
+            wide={choices.length <= 2}
+            figures={figureModes}
+            marks={
+              result
+                ? {
+                    chosen: typeof result.answer === 'string' ? [result.answer] : [],
+                    correct: [String(solution)],
+                  }
+                : null
+            }
+            debugCorrect={debug ? String(solution) : null}
+          />
+        ) : null}
 
-      {mode === 'melody' ? (
-        <ChainAnswer
-          choices={[]}
-          length={melodyLength}
-          values={(result ? answerKeys(result.answer) : selectedKeys).map(String)}
-          onAdd={() => undefined}
-          onUndo={() => setSelectedKeys((keys) => keys.slice(0, -1))}
-          expected={result ? answerKeys(solution).map(String) : null}
-          labelOf={(value) => names.midi(Number(value))}
-          unit="tone"
-          first={keyboardView && keyboardView.root !== null ? names.midi(keyboardView.root) : null}
-        />
-      ) : null}
+        {mode === 'melody' ? (
+          <ChainAnswer
+            choices={[]}
+            length={melodyLength}
+            values={(result ? answerKeys(result.answer) : selectedKeys).map(String)}
+            onAdd={() => undefined}
+            onUndo={() => setSelectedKeys((keys) => keys.slice(0, -1))}
+            expected={result ? answerKeys(solution).map(String) : null}
+            labelOf={(value) => names.midi(Number(value))}
+            unit="tone"
+            first={
+              keyboardView && keyboardView.root !== null ? names.midi(keyboardView.root) : null
+            }
+          />
+        ) : null}
 
-      {(mode === 'keyboard' || mode === 'chord' || mode === 'melody') && keyboardView ? (
-        <KeyboardAnswer
-          view={keyboardView}
-          voice={q.voice}
-          selected={selectedKeys}
-          showSelection={mode !== 'melody'}
-          onSelect={selectKey}
-          {...(mode === 'chord' ? { onChord: selectChord } : {})}
-          result={
-            result
-              ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }
-              : null
-          }
-        />
-      ) : null}
+        {(mode === 'keyboard' || mode === 'chord' || mode === 'melody') && keyboardView ? (
+          <KeyboardAnswer
+            view={keyboardView}
+            voice={q.voice}
+            selected={selectedKeys}
+            showSelection={mode !== 'melody'}
+            onSelect={selectKey}
+            {...(mode === 'chord' ? { onChord: selectChord } : {})}
+            result={
+              result
+                ? { answer: answerKeys(result.answer), correct: result.evaluation.correct }
+                : null
+            }
+          />
+        ) : null}
 
-      {mode === 'hands' ? (
-        <HandsInput
-          q={q as MelodyQuestion}
-          voice={q.voice}
-          result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
-          onChange={setBuilt}
-        />
-      ) : null}
+        {mode === 'hands' ? (
+          <HandsInput
+            q={q as MelodyQuestion}
+            voice={q.voice}
+            result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
+            onChange={setBuilt}
+          />
+        ) : null}
 
-      {mode === 'chords' && keyboardView ? (
-        <ChordsInput
-          q={q as ChordsQuestion}
-          view={keyboardView}
-          voice={q.voice}
-          result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
-          onChange={setBuilt}
-        />
-      ) : null}
+        {mode === 'chords' && keyboardView ? (
+          <ChordsInput
+            q={q as ChordsQuestion}
+            view={keyboardView}
+            voice={q.voice}
+            result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
+            onChange={setBuilt}
+          />
+        ) : null}
 
-      {mode === 'rhythm' && rhythmQ ? (
-        <RhythmBuilder
-          meter={rhythmQ.rhythm.meter}
-          bars={rhythmQ.rhythm.bars.length}
-          palette={rhythmQ.palette}
-          cells={chain}
-          onAdd={addCell}
-          onUndo={() => setChain((c) => c.slice(0, -1))}
-          labelOf={(id) => labeler.choice(exercise, id, q)}
-          review={result ? (logic.review?.(q, result.answer) ?? null) : null}
-          debugNext={
-            debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
-          }
-        />
-      ) : null}
+        {mode === 'rhythm' && rhythmQ ? (
+          <RhythmBuilder
+            meter={rhythmQ.rhythm.meter}
+            bars={rhythmQ.rhythm.bars.length}
+            palette={rhythmQ.palette}
+            cells={chain}
+            onAdd={addCell}
+            onUndo={() => setChain((c) => c.slice(0, -1))}
+            labelOf={(id) => labeler.choice(exercise, id, q)}
+            review={result ? (logic.review?.(q, result.answer) ?? null) : null}
+            debugNext={
+              debug && Array.isArray(solution)
+                ? ((solution as string[])[chain.length] ?? null)
+                : null
+            }
+          />
+        ) : null}
 
-      {mode === 'tap' && tapTask ? (
-        <TapAnswer
-          task={tapTask}
-          voice={q.voice}
-          play={player.play}
-          answered={answered}
-          review={result ? (logic.tapReview?.(q, result.answer) ?? null) : null}
-          solutionScore={result ? (logic.review?.(q, result.answer)?.solution ?? null) : null}
-          given={result && isTapAnswer(result.answer) ? result.answer : null}
-          onSubmit={submit}
-          onStart={markPlayed}
-          debugSolution={debug && isTapAnswer(solution) ? solution : null}
-        />
-      ) : null}
+        {mode === 'tap' && tapTask ? (
+          <TapAnswer
+            task={tapTask}
+            voice={q.voice}
+            play={player.play}
+            answered={answered}
+            review={result ? (logic.tapReview?.(q, result.answer) ?? null) : null}
+            solutionScore={result ? (logic.review?.(q, result.answer)?.solution ?? null) : null}
+            given={result && isTapAnswer(result.answer) ? result.answer : null}
+            onSubmit={submit}
+            onStart={markPlayed}
+            debugSolution={debug && isTapAnswer(solution) ? solution : null}
+          />
+        ) : null}
 
-      {mode === 'sing' && singTask && prepSeconds && !answered ? (
-        <PrepTimer seconds={prepSeconds} />
-      ) : null}
+        {mode === 'sing' && singTask && prepSeconds && !answered ? (
+          <PrepTimer seconds={prepSeconds} />
+        ) : null}
 
-      {mode === 'sing' && singTask ? (
-        <SingAnswer
-          task={singTask}
-          voice={q.voice}
-          play={player.play}
-          stopPlayback={player.stop}
-          answered={answered}
-          given={result && isSingAnswer(result.answer) ? result.answer : null}
-          onSubmit={submit}
-          onStart={markPlayed}
-          debugSolution={debug && isSingAnswer(solution) ? solution : null}
-        />
-      ) : null}
+        {mode === 'sing' && singTask ? (
+          <SingAnswer
+            task={singTask}
+            voice={q.voice}
+            play={player.play}
+            stopPlayback={player.stop}
+            answered={answered}
+            given={result && isSingAnswer(result.answer) ? result.answer : null}
+            onSubmit={submit}
+            onStart={markPlayed}
+            debugSolution={debug && isSingAnswer(solution) ? solution : null}
+          />
+        ) : null}
 
-      {mode === 'notation' && melodyQ ? (
-        <MelodyInput
-          q={melodyQ}
-          voice={q.voice}
-          onChange={setWritten}
-          onListen={(draft) => {
-            const musical = logic.answerPlayback(q, draft);
-            if (musical) playMusical(musical);
-          }}
-          review={result ? dictationReview(melodyQ, result.answer) : null}
-        />
-      ) : null}
+        {mode === 'notation' && melodyQ ? (
+          <MelodyInput
+            q={melodyQ}
+            voice={q.voice}
+            onChange={setWritten}
+            onListen={(draft) => {
+              const musical = logic.answerPlayback(q, draft);
+              if (musical) playMusical(musical);
+            }}
+            review={result ? dictationReview(melodyQ, result.answer) : null}
+          />
+        ) : null}
 
-      {mode === 'sequence' ? (
-        <ChainAnswer
-          choices={choices}
-          length={chainLength}
-          values={result && Array.isArray(result.answer) ? (result.answer as string[]) : chain}
-          onAdd={(value) => setChain((c) => (c.length < chainLength ? [...c, value] : c))}
-          onUndo={() => setChain((c) => c.slice(0, -1))}
-          expected={result && Array.isArray(solution) ? (solution as string[]) : null}
-          labelOf={(value) => labeler.choice(exercise, value, q)}
-          unit={
-            exercise === 'interval.chain' || exercise === 'poly.motion'
-              ? 'step'
-              : exercise === 'harmony.dictation'
-                ? 'chord'
-                : 'tone'
-          }
-          debugNext={
-            debug && Array.isArray(solution) ? ((solution as string[])[chain.length] ?? null) : null
-          }
-        />
-      ) : null}
+        {mode === 'sequence' ? (
+          <ChainAnswer
+            choices={choices}
+            length={chainLength}
+            values={result && Array.isArray(result.answer) ? (result.answer as string[]) : chain}
+            onAdd={(value) => setChain((c) => (c.length < chainLength ? [...c, value] : c))}
+            onUndo={() => setChain((c) => c.slice(0, -1))}
+            expected={result && Array.isArray(solution) ? (solution as string[]) : null}
+            labelOf={(value) => labeler.choice(exercise, value, q)}
+            unit={
+              exercise === 'interval.chain' || exercise === 'poly.motion'
+                ? 'step'
+                : exercise === 'harmony.dictation'
+                  ? 'chord'
+                  : 'tone'
+            }
+            debugNext={
+              debug && Array.isArray(solution)
+                ? ((solution as string[])[chain.length] ?? null)
+                : null
+            }
+          />
+        ) : null}
+      </div>
 
       {!answered && mode !== 'choice' && mode !== 'tap' && mode !== 'sing' ? (
-        <div className="flex justify-center">
-          <Button
-            variant="primary"
-            size="lg"
-            disabled={!readyToCheck}
-            onClick={check}
-            aria-keyshortcuts="Enter"
-          >
-            {t('session.check')}
-          </Button>
-        </div>
+        <CheckBar disabled={!readyToCheck} onCheck={check} />
       ) : null}
 
       <div aria-live="polite">
@@ -849,6 +853,8 @@ export function QuestionView({
             answer={labeler.answer(exercise, q, result.answer)}
             item={q.item}
             streak={streak}
+            position={position}
+            revealRef={answerRef}
             willRetry={willRetry}
             tempo={tempoNote}
             onHearYours={

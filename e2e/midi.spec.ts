@@ -91,9 +91,7 @@ test.describe('MIDI-Keyboard', () => {
       const melody = JSON.parse(raw ?? '[]') as number[];
       for (const note of melody) await playNote(page, note);
       await page.getByRole('button', { name: 'Prüfen' }).click();
-      await expect(
-        page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
 
       // Akkorde greifen (Springen-Test): Alle Töne zusammen anschlagen ersetzt die Auswahl.
       await page.goto('./#/lernen/chords');
@@ -121,9 +119,7 @@ test.describe('MIDI-Keyboard', () => {
         } else {
           await page.locator('[data-correct="true"]').click();
         }
-        await expect(
-          page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-        ).toBeVisible();
+        await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
         await page.getByRole('button', { name: 'Weiter' }).click();
       }
       expect(chords).toBeGreaterThan(0);
@@ -160,9 +156,7 @@ test.describe('MIDI-Keyboard', () => {
         }
       }, taps);
       await expect(page.getByText('Jetzt!')).toBeVisible({ timeout: 10_000 });
-      await expect(
-        page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-      ).toBeVisible({
+      await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible({
         timeout: 30_000,
       });
       expect(consoleErrors).toEqual([]);

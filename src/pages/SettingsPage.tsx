@@ -239,8 +239,9 @@ function NamesCard() {
 function SoundCard() {
   const a4 = useSettings((s) => s.a4);
   const volumes = useSettings((s) => s.volumes);
+  const haptics = useSettings((s) => s.haptics);
   const defaultVoice = useSettings((s) => s.defaultVoice);
-  const { setA4, setVolume, setDefaultVoice, resetSound } = useSettings.getState();
+  const { setA4, setVolume, setDefaultVoice, setHaptics, resetSound } = useSettings.getState();
 
   const testSound = () => {
     const engine = ensureEngine();
@@ -290,6 +291,12 @@ function SoundCard() {
             formatValue={(v) => t('common.percent', { value: Math.round(v * 100) })}
           />
         ))}
+        <Switch
+          label={t('settings.haptics.label')}
+          description={t('settings.haptics.hint')}
+          checked={haptics}
+          onChange={setHaptics}
+        />
         <div className="flex flex-wrap gap-2">
           <Button variant="primary" icon={<Play />} onClick={testSound}>
             {t('settings.testSound')}

@@ -7,7 +7,7 @@ export type DrumVoice =
  * Rückmelde-Klänge ohne Tonhöhe (gefiltertes Rauschen). Absichtlich nicht tonal: Ein fester Ton
  * nach jeder Antwort würde als Bezugston wirken und das Tonhöhengedächtnis stören.
  */
-export type CueVoice = 'cueRight' | 'cueWrong' | 'cueDone';
+export type CueVoice = 'cueRight' | 'cueWrong' | 'cueStreak' | 'cueDone';
 /** Rauschen (z. B. zum „Löschen“ des Tonhöhengedächtnisses zwischen Fragen). */
 export type NoiseVoice = 'noisePink' | 'noiseWhite';
 export type VoiceId = PitchedVoice | DrumVoice | NoiseVoice;
@@ -32,6 +32,7 @@ export const DRUM_VOICES: readonly DrumVoice[] = [
   'woodblock',
   'cueRight',
   'cueWrong',
+  'cueStreak',
   'cueDone',
 ];
 export const NOISE_VOICES: readonly NoiseVoice[] = ['noisePink', 'noiseWhite'];

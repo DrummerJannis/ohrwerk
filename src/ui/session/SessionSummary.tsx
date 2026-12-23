@@ -4,6 +4,7 @@ import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
 import type { ItemKey } from '@/exercises/types';
 import { playCue } from '@/ui/audio/cues';
+import { haptic } from '@/ui/feedback/haptics';
 import { cx } from '@/ui/cx';
 import { hash32, keyMode } from '@/ui/figures/chladni';
 import { DIAL_SWEEP_MS, PlateDial } from '@/ui/figures/PlateDial';
@@ -104,12 +105,13 @@ export function SessionSummaryView({
   const celebrate = (!graded || passed) && summary.answered > 0;
   const perfect = celebrate && summary.correct === summary.answered;
 
-  // Einmal pro Zusammenfassung ein kurzer Abschlussklang (ohne Tonhöhe).
+  // Einmal pro Zusammenfassung ein kurzer Abschlusswirbel (ohne Tonhöhe) und ein Antippen.
   const cuePlayed = useRef(false);
   useEffect(() => {
     if (!celebrate || cuePlayed.current) return;
     cuePlayed.current = true;
     playCue('cueDone');
+    haptic('done');
   }, [celebrate]);
 
   return (
@@ -262,7 +264,9 @@ export function SessionSummaryView({
         </section>
       ) : null}
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{actions}</div>
+      <div data-summary-actions className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {actions}
+      </div>
     </div>
   );
 }

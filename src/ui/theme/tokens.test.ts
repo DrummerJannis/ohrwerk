@@ -58,6 +58,13 @@ const PAIRS: [string, string, number][] = [
   ['danger', 'danger-soft+surface', 4.5],
   ['warning', 'surface', 4.5],
   ['warning', 'warning-soft+surface', 4.5],
+  // Rückmeldeblatt: Lob, Lösung, Hinweise und die Serien-Plakette darauf
+  ['success', 'sheet-right+surface', 4.5],
+  ['fg', 'sheet-right+surface', 4.5],
+  ['danger', 'sheet-wrong+surface', 4.5],
+  ['fg', 'sheet-wrong+surface', 4.5],
+  ['muted', 'sheet-wrong+surface', 4.5],
+  ['fg', 'surface-2+sheet-wrong+surface', 4.5],
   // Nicht-Text: Rahmen von Bedienelementen und Fokusring (WCAG 1.4.11)
   ['border-strong', 'canvas', 3],
   ['border-strong', 'surface', 3],
@@ -68,8 +75,9 @@ describe.each(['dark', 'light'] as const)('Design-Tokens (%s)', (theme) => {
   const t = themes[theme];
   const get = (name: string): Rgba => {
     if (name.includes('+')) {
-      const [top = '', bottom = ''] = name.split('+');
-      return composite(get(top), get(bottom));
+      // „a+b+c“: a über (b über c).
+      const [top = '', ...rest] = name.split('+');
+      return composite(get(top), get(rest.join('+')));
     }
     const c = t[name];
     if (!c) throw new Error(`Token fehlt: ${name}`);

@@ -10,3 +10,14 @@ export function streakPraise(count: number): string | null {
   if (count === 5) return t('session.streakFlow');
   return null;
 }
+
+/**
+ * Wechselndes Lob nach einer richtigen Antwort: aus der Grundliste, ab drei in Folge aus der
+ * kräftigeren. Fest je Position (kein Zufall beim Neuzeichnen), zwei Fragen nacheinander bekommen
+ * nie dasselbe Wort.
+ */
+export function praiseFor(position: number, streak: number): string {
+  const list = t(streak >= STREAK_MIN ? 'session.praiseHot' : 'session.praise').split('|');
+  const index = (((position * 3) % list.length) + list.length) % list.length;
+  return list[index] ?? t('session.correct');
+}

@@ -21,13 +21,9 @@ import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest, unitIndex, unitLessons } from '@/ui/learn/catalog';
 import { coursePath, lessonPath, unitPath } from '@/ui/learn/paths';
-import {
-  goalJustReached,
-  saveJumpOutcome,
-  saveLessonOutcome,
-  type GoalReached,
-} from '@/ui/learn/record';
-import { GoalNotice } from '@/ui/learn/GoalNotice';
+import { dayMoment, saveJumpOutcome, saveLessonOutcome, type DayMoment } from '@/ui/learn/record';
+import { DayMomentGate } from '@/ui/learn/DayMoment';
+import { markJustPassed } from '@/ui/learn/just-passed';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
@@ -41,7 +37,7 @@ interface Outcome {
   summary: SessionSummary;
   unitCompleted: boolean;
   saveFailed: boolean;
-  goal: GoalReached | null;
+  moment: DayMoment | null;
 }
 
 function formatSeconds(ms: number): string {
@@ -146,10 +142,13 @@ function LessonRun({
         : saveLessonOutcome({ course, unit, lesson: plan.lesson, summary, sessionId });
     void save
       .then(async ({ unitCompleted }) => {
-        const goal = await goalJustReached(useSettings.getState().dailyGoal).catch(() => null);
-        setOutcome({ summary, unitCompleted, saveFailed: false, goal });
+        if (summary.passed && plan.kind === 'lesson') {
+          markJustPassed({ courseId: course.id, unitSlug: unit.slug, lessonId: plan.lesson.id });
+        }
+        const moment = await dayMoment(useSettings.getState().dailyGoal).catch(() => null);
+        setOutcome({ summary, unitCompleted, saveFailed: false, moment });
       })
-      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true, goal: null }));
+      .catch(() => setOutcome({ summary, unitCompleted: false, saveFailed: true, moment: null }));
   };
 
   if (!outcome) {
@@ -200,51 +199,52 @@ function LessonRun({
   }
 
   return (
-    <SessionSummaryView
-      title={title}
-      summary={summary}
-      passAt={plan.spec.passAt}
-      graded
-      newItems={
-        plan.kind === 'lesson' && plan.lesson.kind === 'intro'
-          ? [...new Set(plan.lesson.hearing)]
-          : []
-      }
-      notices={
-        <>
-          {outcome.saveFailed ? (
-            <Notice tone="danger">{t('session.summary.saveError')}</Notice>
-          ) : null}
-          {summary.passed && plan.kind === 'jump' ? (
-            <Notice tone="success">{t('session.summary.jumpDone')}</Notice>
-          ) : null}
-          {outcome.unitCompleted && plan.kind === 'lesson' ? (
-            <Notice tone="success">{t('session.summary.unitDone')}</Notice>
-          ) : null}
-          <GoalNotice goal={outcome.goal} />
-        </>
-      }
-      actions={
-        <>
-          <Link to={coursePath(course.id)} className={buttonClasses('ghost')}>
-            {t('session.summary.toCourse')}
-          </Link>
-          <Button
-            variant={summary.passed ? 'secondary' : 'primary'}
-            icon={<RotateCcw />}
-            onClick={onRestart}
-          >
-            {t('session.summary.again')}
-          </Button>
-          {primary ? (
-            <Link to={primary.to} className={buttonClasses('primary')}>
-              {primary.label}
-              <ArrowRight aria-hidden="true" className="size-4" />
+    <DayMomentGate moment={outcome.moment}>
+      <SessionSummaryView
+        title={title}
+        summary={summary}
+        passAt={plan.spec.passAt}
+        graded
+        newItems={
+          plan.kind === 'lesson' && plan.lesson.kind === 'intro'
+            ? [...new Set(plan.lesson.hearing)]
+            : []
+        }
+        notices={
+          <>
+            {outcome.saveFailed ? (
+              <Notice tone="danger">{t('session.summary.saveError')}</Notice>
+            ) : null}
+            {summary.passed && plan.kind === 'jump' ? (
+              <Notice tone="success">{t('session.summary.jumpDone')}</Notice>
+            ) : null}
+            {outcome.unitCompleted && plan.kind === 'lesson' ? (
+              <Notice tone="success">{t('session.summary.unitDone')}</Notice>
+            ) : null}
+          </>
+        }
+        actions={
+          <>
+            <Link to={coursePath(course.id)} className={buttonClasses('ghost')}>
+              {t('session.summary.toCourse')}
             </Link>
-          ) : null}
-        </>
-      }
-    />
+            <Button
+              variant={summary.passed ? 'secondary' : 'primary'}
+              icon={<RotateCcw />}
+              onClick={onRestart}
+            >
+              {t('session.summary.again')}
+            </Button>
+            {primary ? (
+              <Link to={primary.to} className={buttonClasses('primary')}>
+                {primary.label}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            ) : null}
+          </>
+        }
+      />
+    </DayMomentGate>
   );
 }
 

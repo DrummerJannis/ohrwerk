@@ -170,7 +170,7 @@ function loudestAt(buffer: AudioBuffer, step = 0.005): number {
 }
 
 describe('Rückmelde-Klänge', () => {
-  for (const voice of ['cueRight', 'cueWrong', 'cueDone'] as const) {
+  for (const voice of ['cueRight', 'cueWrong', 'cueStreak', 'cueDone'] as const) {
     it(`${voice}: kurz, hörbar, leiser als Musik und ohne Tonhöhe`, async () => {
       const plan: PlaybackPlan = {
         duration: 0.3,

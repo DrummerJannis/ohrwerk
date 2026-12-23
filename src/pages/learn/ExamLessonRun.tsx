@@ -20,7 +20,10 @@ import { ExamResultView } from '@/ui/exam/ExamResultView';
 import { saveExam } from '@/ui/exam/record';
 import { unitLessons } from '@/ui/learn/catalog';
 import { coursePath, lessonPath, unitPath } from '@/ui/learn/paths';
-import { saveLessonOutcome } from '@/ui/learn/record';
+import { DayMomentGate } from '@/ui/learn/DayMoment';
+import { markJustPassed } from '@/ui/learn/just-passed';
+import { dayMoment, saveLessonOutcome, type DayMoment } from '@/ui/learn/record';
+import { useSettings } from '@/state/settings-store';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 
 interface Outcome {
@@ -29,6 +32,7 @@ interface Outcome {
   passed: boolean;
   unitCompleted: boolean;
   saveFailed: boolean;
+  moment: DayMoment | null;
 }
 
 /** Eine Prüfungslektion im Kurs „Prüfungsvorbereitung“: Probelauf oder Prüfung mit Note. */
@@ -79,16 +83,29 @@ export function ExamLessonRun({
       }),
     ]);
     void save
-      .then(([saved]) =>
+      .then(async ([saved]) => {
+        if (passed)
+          markJustPassed({ courseId: course.id, unitSlug: unit.slug, lessonId: lesson.id });
+        const moment = await dayMoment(useSettings.getState().dailyGoal).catch(() => null);
         setOutcome({
           finished,
           score,
           passed,
           unitCompleted: saved.unitCompleted,
           saveFailed: false,
+          moment,
+        });
+      })
+      .catch(() =>
+        setOutcome({
+          finished,
+          score,
+          passed,
+          unitCompleted: false,
+          saveFailed: true,
+          moment: null,
         }),
-      )
-      .catch(() => setOutcome({ finished, score, passed, unitCompleted: false, saveFailed: true }));
+      );
   };
 
   if (!outcome) {
@@ -137,43 +154,45 @@ export function ExamLessonRun({
   const almost = !outcome.passed && outcome.score.share >= EXAM_PASS - 1e-9;
 
   return (
-    <ExamResultView
-      title={title}
-      score={outcome.score}
-      state={outcome.finished.state}
-      timedOut={outcome.finished.timedOut}
-      passAt={lesson.passAt}
-      notices={
-        <>
-          {outcome.saveFailed ? (
-            <Notice tone="danger">{t('session.summary.saveError')}</Notice>
-          ) : null}
-          {almost ? <Notice tone="info">{t('exam.lessonAlmost', { grade })}</Notice> : null}
-          {outcome.unitCompleted ? (
-            <Notice tone="success">{t('session.summary.unitDone')}</Notice>
-          ) : null}
-        </>
-      }
-      actions={
-        <>
-          <Link to={coursePath(course.id)} className={buttonClasses('ghost')}>
-            {t('session.summary.toCourse')}
-          </Link>
-          <Button
-            variant={outcome.passed ? 'secondary' : 'primary'}
-            icon={<RotateCcw />}
-            onClick={onRestart}
-          >
-            {t('session.summary.again')}
-          </Button>
-          {primary ? (
-            <Link to={primary.to} className={buttonClasses('primary')}>
-              {primary.label}
-              <ArrowRight aria-hidden="true" className="size-4" />
+    <DayMomentGate moment={outcome.moment}>
+      <ExamResultView
+        title={title}
+        score={outcome.score}
+        state={outcome.finished.state}
+        timedOut={outcome.finished.timedOut}
+        passAt={lesson.passAt}
+        notices={
+          <>
+            {outcome.saveFailed ? (
+              <Notice tone="danger">{t('session.summary.saveError')}</Notice>
+            ) : null}
+            {almost ? <Notice tone="info">{t('exam.lessonAlmost', { grade })}</Notice> : null}
+            {outcome.unitCompleted ? (
+              <Notice tone="success">{t('session.summary.unitDone')}</Notice>
+            ) : null}
+          </>
+        }
+        actions={
+          <>
+            <Link to={coursePath(course.id)} className={buttonClasses('ghost')}>
+              {t('session.summary.toCourse')}
             </Link>
-          ) : null}
-        </>
-      }
-    />
+            <Button
+              variant={outcome.passed ? 'secondary' : 'primary'}
+              icon={<RotateCcw />}
+              onClick={onRestart}
+            >
+              {t('session.summary.again')}
+            </Button>
+            {primary ? (
+              <Link to={primary.to} className={buttonClasses('primary')}>
+                {primary.label}
+                <ArrowRight aria-hidden="true" className="size-4" />
+              </Link>
+            ) : null}
+          </>
+        }
+      />
+    </DayMomentGate>
   );
 }

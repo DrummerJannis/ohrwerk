@@ -1,4 +1,4 @@
-import { EyeOff, Undo2, X } from 'lucide-react';
+import { EyeOff, Flame, Undo2, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
@@ -25,6 +25,7 @@ import {
 import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { currentSettings, useSettings } from '@/state/settings-store';
 import { playCue } from '@/ui/audio/cues';
+import { haptic } from '@/ui/feedback/haptics';
 import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
@@ -32,6 +33,7 @@ import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { HearingPhase } from './HearingPhase';
 import { QuestionView } from './QuestionView';
+import { STREAK_MIN, streakPraise } from './streak';
 
 export interface FinishedSession {
   state: SessionState;
@@ -256,7 +258,11 @@ export function SessionScreen({
       setSaved((n) => n + 1);
       goNext.current();
     } else {
-      playCue(res.evaluation.correct ? 'cueRight' : 'cueWrong');
+      // Rückmeldung zum Hören und Fühlen; bei 5, 10, 20 … in Folge ein eigener Serien-Klang.
+      const correct = res.evaluation.correct;
+      const milestone = correct && streakPraise(streakAt(next)) !== null;
+      playCue(correct ? (milestone ? 'cueStreak' : 'cueRight') : 'cueWrong');
+      haptic(correct ? (milestone ? 'streak' : 'right') : 'wrong');
     }
     const { type, courseId } = metaRef.current;
     const config = partFor(current, answeredSlot).config;
@@ -378,6 +384,17 @@ export function SessionScreen({
     onQuit();
   }, [closeSession, onQuit]);
 
+  // Richtige Antworten in Folge: mit Rückmeldung einschließlich dieser Frage, sonst bis zur
+  // vorigen. Bei Prüfungen (Rückmeldung erst am Ende) bleibt die Serie verborgen.
+  const combo =
+    mode.feedback === 'end'
+      ? 0
+      : result
+        ? streakAt(state)
+        : state.pos > 0
+          ? streakAt(state, state.pos - 1)
+          : 0;
+
   const willRetry =
     result !== null &&
     !result.evaluation.correct &&
@@ -420,13 +437,28 @@ export function SessionScreen({
             <Elapsed />
           )}
         </div>
-        <ProgressBar
-          className="mt-3 short:mt-1.5"
-          value={stage === 'hearing' ? 0 : done}
-          max={Math.max(1, total)}
-          label={t('session.progressLabel')}
-          valueText={t('session.progressValue', { done, total })}
-        />
+        <div className="mt-3 flex items-center gap-3 short:mt-1.5">
+          <ProgressBar
+            className="flex-1"
+            size="lg"
+            glow={combo >= STREAK_MIN}
+            value={stage === 'hearing' ? 0 : done}
+            max={Math.max(1, total)}
+            label={t('session.progressLabel')}
+            valueText={t('session.progressValue', { done, total })}
+          />
+          {/* Serie: ab drei richtigen in Folge steht die Flamme mit der Zahl am Balken. */}
+          {combo >= STREAK_MIN ? (
+            <span
+              key={combo}
+              className="ohrwerk-pop -my-1 inline-flex items-center gap-0.5 text-sm font-bold text-warning tabular-nums"
+            >
+              <Flame aria-hidden="true" className="size-4" />
+              {combo}
+              <span className="sr-only">{t('session.streak', { count: combo })}</span>
+            </span>
+          ) : null}
+        </div>
       </header>
 
       {mode.feedback === 'end' ? (
@@ -472,6 +504,7 @@ export function SessionScreen({
           {...(part?.prepSeconds ? { prepSeconds: part.prepSeconds } : {})}
           result={result}
           streak={result ? streakAt(state) : 0}
+          position={state.pos}
           willRetry={willRetry}
           autoAdvance={autoAdvance}
           onAnswer={onAnswer}

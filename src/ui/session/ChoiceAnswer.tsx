@@ -98,15 +98,18 @@ export function ChoiceAnswer({
             data-correct={debugCorrect === choice.value ? 'true' : undefined}
             onClick={() => onChoose(choice.value)}
             className={cx(
-              'relative isolate flex items-center justify-center gap-2 overflow-hidden rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere] transition-[background-color,box-shadow,color] duration-150',
+              // Tasten mit Anschlag: Vor der Antwort stehen sie leicht über der Platte und sinken
+              // beim Drücken ein. Danach liegen sie flach; die richtige federt einmal auf, die
+              // falsch gewählte schüttelt kurz den Kopf.
+              'relative isolate flex key-travel items-center justify-center gap-2 overflow-hidden rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere]',
               wide ? 'min-h-20 text-base' : 'min-h-14 text-sm sm:text-[0.9375rem]',
               isCorrect
-                ? 'bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
+                ? 'answer-pop bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
                 : isWrong
-                  ? 'bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
+                  ? 'answer-shake bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
                   : answered
                     ? 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--border)]'
-                    : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong)] active:bg-surface-3',
+                    : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border),var(--key-lift)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-lift)] active:bg-surface-3 active:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-press)]',
             )}
           >
             {isCorrect ? (

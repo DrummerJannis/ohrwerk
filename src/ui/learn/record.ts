@@ -3,7 +3,14 @@ import { recordLessonResult, requestPersistentStorage } from '@/data/repos';
 import type { SessionSummary } from '@/exercises/runner/session';
 import { JUMP_ID, type JumpTestSpec } from '@/learning/courses/jump';
 import { applyJump, applyLessonResult } from '@/learning/courses/progress';
-import { computeStreak, dayKey } from '@/learning/streak';
+import {
+  computeStreak,
+  dayKey,
+  lastWeek,
+  previousDay,
+  streakMilestone,
+  type WeekDay,
+} from '@/learning/streak';
 import {
   unitId,
   type CourseDef,
@@ -109,22 +116,108 @@ function tempoMissed(summary: SessionSummary): boolean {
   return summary.tempoNeeded !== null && summary.fastCorrect < summary.tempoNeeded;
 }
 
-export interface GoalReached {
-  goal: number;
-  /** Streak in Tagen, einschließlich heute. */
-  streakDays: number;
+const SEEN_KEY = 'ohrwerk.dayMoment';
+
+interface Seen {
+  day: string;
+  streak: boolean;
+  goal: boolean;
+}
+
+function readSeen(): Seen | null {
+  try {
+    const raw = localStorage.getItem(SEEN_KEY);
+    if (raw === null) return { day: '', streak: false, goal: false };
+    const value = JSON.parse(raw) as Partial<Seen> | null;
+    return {
+      day: typeof value?.day === 'string' ? value.day : '',
+      streak: value?.streak === true,
+      goal: value?.goal === true,
+    };
+  } catch {
+    return null;
+  }
 }
 
 /**
- * Nach dem Speichern: Hat genau diese Lektion das Tagesziel erreicht? Dann mit Streak, für einen
- * ruhigen Hinweis in der Zusammenfassung. Spätere Lektionen am selben Tag melden nichts mehr.
+ * Lerntag-Moment nach einer Lektion (D-134): Einmal am Tag springt der Serienzähler, und einmal
+ * wird das erreichte Tagesziel gefeiert. Alles andere ergibt sich aus den Lerntagen.
  */
-export async function goalJustReached(goal: number, now = new Date()): Promise<GoalReached | null> {
+export interface DayMoment {
+  day: string;
+  /** Die Serie ist heute gewachsen (erster Lerntag heute, noch nicht gefeiert). */
+  extended: boolean;
+  /** Serie vor dieser Feier (für den Zähler) und jetzt. */
+  from: number;
+  days: number;
+  /** Das Tagesziel ist erreicht und wurde heute noch nicht gefeiert. */
+  goalReached: boolean;
+  goal: number;
+  lessonsToday: number;
+  milestone: number | null;
+  week: WeekDay[];
+  freezes: number;
+  untilFreeze: number | null;
+  /** Diese Lektion hat einen Pausentag eingebracht. */
+  freezeEarned: boolean;
+  /** Gestern hat ein Pausentag die Serie gerettet. */
+  savedYesterday: boolean;
+}
+
+/**
+ * Nach dem Speichern: Gibt es heute etwas zu feiern, das noch nicht gezeigt wurde? Gezeigt wird
+ * erst, wenn die Lernenden die Zusammenfassung verlassen (`markDayMomentSeen`).
+ */
+export async function dayMoment(goal: number, now = new Date()): Promise<DayMoment | null> {
   const safeGoal = Math.max(1, goal);
-  const days = await db.daily.toArray();
   const key = dayKey(now);
-  const today = days.find((d) => d.day === key);
-  if (today?.lessons !== safeGoal) return null;
+  const days = await db.daily.toArray();
+  const lessonsToday = days.find((d) => d.day === key)?.lessons ?? 0;
+  if (lessonsToday === 0) return null;
   const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
-  return { goal: safeGoal, streakDays: computeStreak(active, key).days };
+  const streak = computeStreak(active, key);
+  const seen = readSeen();
+  // Ohne Speicher (privates Fenster): nur bei der ersten Lektion bzw. genau beim Ziel.
+  const extended = seen ? !(seen.day === key && seen.streak) : lessonsToday === 1;
+  const goalReached = seen
+    ? lessonsToday >= safeGoal && !(seen.day === key && seen.goal)
+    : lessonsToday === safeGoal;
+  if (!extended && !goalReached) return null;
+  const before = computeStreak(
+    active.filter((d) => d !== key),
+    key,
+  );
+  return {
+    day: key,
+    extended,
+    from: extended ? before.days : streak.days,
+    days: streak.days,
+    goalReached,
+    goal: safeGoal,
+    lessonsToday,
+    milestone: extended ? streakMilestone(streak.days) : null,
+    week: lastWeek(active, key, streak.protectedDays),
+    freezes: streak.freezes,
+    untilFreeze: streak.untilFreeze,
+    freezeEarned: extended && streak.freezes > before.freezes,
+    savedYesterday: streak.protectedDays.includes(previousDay(key)),
+  };
+}
+
+/** Merkt sich, dass der Moment gezeigt wurde (beides, was er enthielt). */
+export function markDayMomentSeen(moment: DayMoment): void {
+  try {
+    const seen = readSeen();
+    const today = seen?.day === moment.day ? seen : { day: moment.day, streak: false, goal: false };
+    localStorage.setItem(
+      SEEN_KEY,
+      JSON.stringify({
+        day: moment.day,
+        streak: today.streak || moment.extended,
+        goal: today.goal || moment.goalReached,
+      }),
+    );
+  } catch {
+    // Ohne Speicher wird eben nach den Lektionszahlen entschieden.
+  }
 }

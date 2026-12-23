@@ -204,18 +204,21 @@ A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at 
 
 The mobile layout is a single column with 16px side padding and a fixed bottom tab bar (Start, Lernen, Üben, Statistik, Einstellungen) on the rail colour. From 1024px a 256px sidebar replaces the tab bar. Content columns stay narrow (48rem; 72rem only for wide data pages), so lines remain readable on a Mac. The spacing base is 4px. Rows inside a group sit 8–12px apart, sections are separated by 28–40px and a top hairline, and there is more space above a heading than below it.
 
-Lessons use their own full-height screen without the navigation: header with progress, the plate in the centre (11–13rem, 6rem on very low landscape screens), answers below in a one- or two-column grid, and feedback directly underneath.
+Lessons use their own full-height screen without the navigation: header with progress, the plate in the centre (11–13rem, 6rem on very low landscape screens), answers below in a one- or two-column grid. On phones "Prüfen" sits in a fixed bar in the thumb zone and the feedback sheet slides up in the same place; from 640px both sit in the flow right under the answers.
 
 **The Open Page Rule.** A page is built from open sections ruled by hairlines. A box is used only when the content is one thing the hand works with (a settings group, the unit card, the training plan), never as the default wrapper.
 
 ## Elevation & Depth
 
-Depth is mostly tonal: rail below the canvas, surfaces one step above it. Raised controls carry a 1px inset hairline (`inset 0 0 0 1px var(--border)`) instead of a border, so the edges stay crisp in both themes. Real shadows always have an offset and a blur and appear in only four places: the brass primary button, the plate, the medallion, and floating layers (dialogs and toasts). All light comes from one lamp above and to the left (−118° on screen), so sheens, bevels and cast shadows agree.
+Depth is mostly tonal: rail below the canvas, surfaces one step above it. Raised controls carry a 1px inset hairline (`inset 0 0 0 1px var(--border)`) instead of a border, so the edges stay crisp in both themes. Real shadows always have an offset and a blur and appear only on things that are pressed or float: the brass primary button, answer keys, the plate, the medallion, the feedback sheet on phones, the path signpost, and floating layers (dialogs and toasts). All light comes from one lamp above and to the left (−118° on screen), so sheens, bevels and cast shadows agree.
 
 ### Shadow Vocabulary
 - **Brass lift** (`inset 0 1px 0 oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.15 0.03 210 / 0.35), 0 8px 20px -10px oklch(0.55 0.12 75 / 0.7)`): the primary button. A light top edge and a warm cast shadow.
 - **Plate rest** (`.plate-rest`: a tight contact shadow plus a long soft shadow cast down and to the right, away from the lamp; lighter in the day theme): the round plate lying on the page. Its rim, bevel and sheen are painted on the canvas (`plate-paint.ts`).
 - **Medallion** (`.medallion`): the brass play knob. Layered gradients give an engraved ring, lathe lines and a conic sheen from the lamp side (−28°), with an inset top light and bottom shade.
+- **Key lift** (`var(--key-lift)`: `0 1px 1px …/0.4, 0 7px 14px -9px …/0.75`; lighter in the day theme): answer buttons at rest, with their inset hairline. Pressed, it collapses to `var(--key-press)` (`0 0 1px …`), a contact line, while the key travels down (see Buttons).
+- **Sheet** (`inset 0 1px 0 oklch(1 0 0 / 0.07), 0 -12px 32px -14px var(--floor)`): the feedback sheet and the "Prüfen" bar on phones, cast upwards onto the page they slide over. From 640px they lie in the flow without it.
+- **Signpost** (`0 6px 14px -6px var(--floor)`): the brass "Hier geht’s weiter" marker on the course path.
 - **Floating** (`var(--shadow)`: `0 1px 2px …/0.45, 0 12px 32px -8px …/0.55`): dialogs, toasts and the audio gate.
 
 ### Named Rules
@@ -233,7 +236,7 @@ Everything a finger presses is round or softly rounded. Buttons, chips, the segm
 - **Secondary:** surface-2 with an inset hairline, hover surface-3.
 - **Ghost:** text only, hover surface-2; used for "Lernheft", "Darstellung anpassen" and quiet actions.
 - **Danger:** secondary shape with vermilion text, hover vermilion haze.
-- **Focus / Press:** a 2px brass outline offset by 2px; pressing moves the button down by 1px.
+- **Focus / Press:** a 2px brass outline offset by 2px. **Key travel** (`key-travel`): pressing moves the control 2px down and to 97.5% in 60ms while its soft shadow collapses to a contact line; on release it springs back over 280ms with a slight overshoot (`cubic-bezier(0.25, 1.55, 0.45, 1)`). Used on all buttons and answer keys. The feel comes from motion and a soft shadow, never from a hard zero-blur "lip".
 - **Disabled:** secondary, ghost and danger drop to 45% opacity. A disabled primary becomes a quiet surface-2 pill with muted text and a hairline instead of dimmed brass, so "Prüfen" lights up in brass only once the answer is complete.
 
 ### Chips
@@ -278,7 +281,16 @@ It appears in three places:
 An engraved scale around a plate (`PlateDial`), like the bezel of an instrument: 60 fine ticks in sand at 30%, every fifth slightly longer, long ticks for sections. What is done lights up in brass, tick by tick, fast at first and easing out over 1000 ms, in step with the settling sand. On the start page the long ticks divide the daily goal; at the lesson end the dial fills to the score, a long tick to the plate's rim marks the pass line (bluish green once reached), and the score beside it counts up with the dial (screen readers get the final value at once). Decorative only; the numbers always stand as text.
 
 ### Week plates
-The streak's seven days are seven small plates (28px, plate colour with its edge). A day with a lesson shows that day's own figure in sand, today wears a 2px brass ring.
+The streak's seven days are seven small plates (`WeekPlates`; 28px, 44px on the day moment; plate colour with its edge). A day with a lesson shows that day's own figure in sand, today wears a 2px brass ring, and a day held by a rest day ("Pausentag") shows a muted Lucide shield. On the day moment today's figure traces itself in (`figure-trace`) right after the counter rolls.
+
+### Day moment
+Once a day, after the first lesson, a screen of its own sits between the lesson summary and the next step (`DayMomentGate`, `DayMoment.tsx`): the first click on a summary action shows it, and its "Weiter" then performs exactly that action. A plate-coloured medallion with a brass Lucide flame kindles (scale 0.6 → 1.06 → 1, 560ms), the streak number rolls like an odometer from yesterday's count to today's (out 360ms, in 640ms with overshoot), the week plates follow, and a single line names the milestone (3, 7, 14, 30, 50, 100 … 365 days) or the next day. Rest-day news and "Tagesziel erreicht" sit below a hairline as icon lines. Reaching the daily goal later gives a smaller second moment (brass target, "Tagesziel erreicht"). On phones the content is centred and "Weiter" sits low in the thumb zone. One cue (`cueStreak`) and one haptic tick; under reduced motion the final number stands at once. The heading takes focus for screen readers.
+
+### Path signpost
+On the course path the next lesson carries a brass signpost "Hier geht’s weiter" above its waypoint, left-aligned with a small pointer (`path-marker`: drops in 12px with a slight bounce, 560ms, once per visit), and the page scrolls that lesson to the centre. Coming back from a passed lesson, its waypoint springs in first (`path-settle`, scale 0.4 → 1.18 → 1, 600ms), the signpost follows at 700ms; a unit just completed springs its check badge the same way.
+
+### Lesson progress
+The lesson header uses the large progress bar (10px, springy width over 500ms). From three right answers in a row it turns brighter brass with an inset top light, a single light streak runs through it once per step (`progress-shine`, none under reduced motion), and a small straw flame with the count sits beside it (`text-warning`, `ohrwerk-pop` when the count changes). Inside the feedback sheet the same count appears as a badge on an opaque surface pill.
 
 ### Page figure
 Each main area has its own large figure in the header (`PageFigure`, `page-figures.ts`: Lernen a quatrefoil inside nested diamonds, Üben a flower of round cells, Statistik a grid of cells, Einstellungen nested wavy squares), drawn as dotted sand at 30%, cropped by the right edge and faded towards the text. It sprinkles in from the centre when the page opens (1300 ms clip, none under reduced motion).
@@ -296,7 +308,7 @@ Answer buttons and answer slots sit in `answer-grid`: rows are filled evenly (4 
 Pressed and active keys are brass; right and wrong use the feedback colours; a hint is warm straw; the given note (start tone, root) is patina blue (white key `oklch(0.85 0.07 225)`, black key `oklch(0.4 0.08 228)`), taken from the plate's world and clearly apart from brass, green and vermilion.
 
 ### Feedback
-A soft tinted panel (success or danger haze, no border) with an icon, the word "Richtig" or "Falsch", the solution and a large "Weiter" button, full width on phones.
+A sheet with an icon disc (check or X on bluish green or vermilion), a headline, the solution and a large "Weiter" button. On phones it slides up from the bottom edge over the "Prüfen" bar (`feedback-rise`, 420ms with a slight overshoot), rounded on top, capped at 80dvh with its own scroll, and a spacer keeps the page above reachable; if the answer (the keyboard, say) lies under it, the page scrolls it into view once, never past the header. From 640px it sits in the flow under the answers, fully rounded, and fades up (220ms). The tint is `--sheet-right` or `--sheet-wrong` layered over the surface, both in the contrast test. The headline varies ("Richtig!", "Genau!", "Sauber!", "Gut gehört!" …, stronger words from three in a row, never the same word twice running); screen readers always hear "Richtig:" first. The right answer key pops once (`answer-pop`, 420ms), a wrong one shakes (`answer-shake`, 380ms). Sounds stay pitchless (rhythmic drum figures) and come with an optional haptic tick.
 
 ## Do's and Don'ts
 
@@ -309,9 +321,13 @@ A soft tinted panel (success or danger haze, no border) with an icon, the word "
 - **Do** keep every motion to one authored moment per event (the settle takes 1150ms, page changes at most 520ms, all ease-out) and draw the end state at once under reduced motion, delays included.
 - **Do** light every material from the same lamp above left (−118°).
 - **Do** add every new text/ground pair to the contrast test.
+- **Do** keep "Prüfen" and "Weiter" in the same spot, in the thumb zone on phones, so the hand never hunts between questions.
+- **Do** give each day one quiet moment: the streak number rolls on once, the day's figure traces in, and "Weiter" leads to where the learner was going.
 
 ### Don't:
-- **Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand is the reward.
+- **Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand, the varied word in the feedback sheet and the day moment are the reward.
+- **Don't** fake a key with a hard zero-blur offset shadow ("lip"); the travel is motion plus a collapsing soft shadow.
+- **Don't** give feedback sounds a pitch; they are rhythmic, pitchless drum figures so the ear stays clean for the next question.
 - **Don't** put a kicker or eyebrow label above a heading.
 - **Don't** wrap a page in stacks of same-size boxed cards, and never nest a card in a card.
 - **Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.

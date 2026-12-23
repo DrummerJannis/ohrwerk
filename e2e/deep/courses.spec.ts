@@ -267,7 +267,7 @@ async function playLesson(
   const question = page.locator('[data-solution]');
   let asked = 0;
   let wrongAnswers = 0;
-  const right = page.getByRole('heading', { level: 2, name: 'Richtig', exact: true });
+  const right = page.getByRole('heading', { level: 2, name: /^Richtig/ });
   // Nicht richtig: ganz falsch oder nur zum Teil („2 von 3 Schritten richtig“).
   const wrong = page.getByRole('heading', {
     level: 2,

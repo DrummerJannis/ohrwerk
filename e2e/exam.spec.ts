@@ -1,5 +1,5 @@
 import { expect, expectNoA11yViolations, test } from './fixtures';
-import { answerCurrent, submitCurrent, unlockAudio, useDebugMode } from './helpers';
+import { answerCurrent, passDayMoment, submitCurrent, unlockAudio, useDebugMode } from './helpers';
 
 useDebugMode();
 
@@ -123,6 +123,7 @@ test.describe('Prüfungsmodus', () => {
 
     // Mini-Prüfung unter Prüfungsbedingungen: ohne Rückmeldung, mit Zeitlimit.
     await page.getByRole('link', { name: 'Nächste Lektion' }).click();
+    await passDayMoment(page);
     await expect(page.getByText(/^Prüfungsbedingungen: \d+ Minuten/)).toBeVisible();
     await expect(page.getByText(/^\d+:\d{2}$/)).toBeVisible();
     for (let i = 0; i < 12; i++) {
@@ -132,7 +133,9 @@ test.describe('Prüfungsmodus', () => {
     }
     await expect(result).toContainText('Bestanden');
     await expect(page.getByText('Einheit abgeschlossen')).toBeVisible();
+    // Zweite Lektion des Tages: Tagesziel erreicht (Ziel 2).
     await page.getByRole('link', { name: 'Nächste Einheit' }).click();
+    await passDayMoment(page, 'goal');
     await expect(
       page.getByRole('heading', { level: 1, name: /Intervalle und Akkorde/ }),
     ).toBeVisible();

@@ -10,6 +10,7 @@ import {
   Target,
   Trophy,
   type LucideIcon,
+  ShieldCheck,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, type ReactNode } from 'react';
@@ -20,9 +21,9 @@ import { inDailySelection } from '@/learning/daily-filter';
 import { isDue } from '@/learning/srs/srs';
 import type { CourseState } from '@/learning/courses/progress';
 import { whyNoRecommendation } from '@/learning/courses/recommend';
-import { goalProgress, weekdayOf, type WeekDay } from '@/learning/streak';
+import { goalProgress, previousDay } from '@/learning/streak';
 import { useSettings } from '@/state/settings-store';
-import { buttonClasses, Notice, VisuallyHidden } from '@/ui/components';
+import { buttonClasses, Notice } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { hash32, keyMode, pathMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
@@ -37,6 +38,7 @@ import { courseIcon } from '@/ui/learn/course-icons';
 import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
+import { WeekPlates } from '@/ui/learn/WeekPlates';
 
 const PRINCIPLES: { key: 'context' | 'contrast' | 'spacing' | 'speed' }[] = [
   { key: 'context' },
@@ -205,42 +207,6 @@ function TrainingBlock() {
   );
 }
 
-function WeekStrip({ week }: { week: readonly WeekDay[] }) {
-  const names = t('start.weekdays').split(',');
-  const count = week.filter((d) => d.active).length;
-  return (
-    <div className="w-full max-w-56 min-w-44 flex-1">
-      <VisuallyHidden>{t('start.weekSummary', { count })}</VisuallyHidden>
-      {/* Die Woche als kleine Platten: An jedem Lerntag liegt die Figur dieses Tages im Sand,
-          heute trägt die Platte einen Messingring. */}
-      <ol aria-hidden="true" className="grid grid-cols-7 gap-1.5">
-        {week.map((d) => (
-          <li key={d.day} className="flex min-w-0 flex-col items-center gap-1.5">
-            <span
-              className={cx(
-                'flex aspect-square w-full max-w-7 items-center justify-center rounded-full bg-plate shadow-[inset_0_0_0_1px_var(--plate-edge)]',
-                d.isToday && 'outline-2 outline-offset-2 outline-accent',
-              )}
-            >
-              {d.active ? (
-                <NodalFigure mode={keyMode(`tag-${d.day}`)} className="size-full p-px text-sand" />
-              ) : null}
-            </span>
-            <span
-              className={cx(
-                'text-[0.625rem] leading-none',
-                d.isToday ? 'font-bold text-fg' : 'text-muted',
-              )}
-            >
-              {names[weekdayOf(d.day)]}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 /**
  * Heute: die Platte des Tages. Jeder Tag hat seine eigene Klangfigur; mit jeder Lektion legt
  * sich mehr Sand hinein, beim erreichten Tagesziel ist die Figur vollständig.
@@ -254,6 +220,7 @@ function TodayPlate() {
   if (!today) return <div className="min-h-52" aria-hidden="true" />;
   const progress = goalProgress(today.today.lessons, goal);
   const streak = today.streak;
+  const savedYesterday = streak.protectedDays.includes(previousDay(day));
   return (
     <section
       aria-labelledby="today-title"
@@ -310,11 +277,24 @@ function TodayPlate() {
                   : t('start.streakDays', { value: streak.days })}
             </p>
           </div>
-          <WeekStrip week={today.week} />
+          <WeekPlates week={today.week} className="w-full max-w-56 min-w-44 flex-1" />
         </div>
         {streak.days === 0 || !streak.activeToday ? (
           <p className="mt-2 text-sm text-muted">
             {streak.days === 0 ? t('start.streakNone') : t('start.streakKeep')}
+          </p>
+        ) : null}
+        {streak.days > 0 && (savedYesterday || streak.freezes > 0) ? (
+          <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+            {savedYesterday ? <span>{t('start.streakSaved')}</span> : null}
+            {streak.freezes > 0 ? (
+              <span>
+                {streak.freezes === 1
+                  ? t('dayMoment.freezesOne')
+                  : t('dayMoment.freezesMany', { value: streak.freezes })}
+              </span>
+            ) : null}
           </p>
         ) : null}
       </div>

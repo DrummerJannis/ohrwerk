@@ -74,9 +74,7 @@ test.describe('Tastatur', () => {
       const counter = page.getByText(/^Frage \d+ von \d+$/);
       const before = await counter.textContent();
       await page.keyboard.press(key ?? '');
-      await expect(
-        page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-      ).toBeVisible();
+      await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
       // Während der Rückmeldung zählt noch die beantwortete Frage; der Weiter-Knopf heißt nur
       // „Weiter“ (das Tastensymbol ist für Screenreader ausgeblendet).
       await expect(counter).toHaveText(before ?? '');

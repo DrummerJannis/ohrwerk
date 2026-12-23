@@ -50,6 +50,20 @@ export const summaryHeading = (page: Page) =>
   page.getByRole('heading', { level: 2, name: /^(Bestanden|Noch nicht ganz|Geschafft)$/ });
 
 /**
+ * Lerntag-Moment (D-134): Nach der ersten Lektion des Tages (und beim erreichten Tagesziel) kommt
+ * er zwischen Zusammenfassung und nächstem Schritt. Prüft ihn und geht mit „Weiter“ durch.
+ */
+export async function passDayMoment(page: Page, kind: 'streak' | 'goal' = 'streak') {
+  const heading = page.locator('#day-moment-title');
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  if (kind === 'goal') await expect(heading).toHaveText('Tagesziel erreicht');
+  else await expect(heading).toContainText('in Folge');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await expect(heading).toBeHidden();
+}
+
+/**
  * Überspringt die Hörphase, falls die Lektion eine hat. Wiederholt, bis die erste Frage da ist:
  * Unter Last baut sich die Sitzung manchmal erst nach dem ersten Blick auf.
  */
@@ -148,7 +162,7 @@ function isHands(value: unknown): value is { melody: number[]; bass: number[] } 
  */
 export async function answerCurrent(page: Page): Promise<AnswerKind> {
   const kind = await submitCurrent(page);
-  await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
   await page.getByRole('button', { name: 'Weiter' }).click();
   return kind;
 }

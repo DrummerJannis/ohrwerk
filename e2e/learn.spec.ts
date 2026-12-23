@@ -1,5 +1,11 @@
 import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
-import { answerAllCorrectly, summaryHeading, unlockAudio, useDebugMode } from './helpers';
+import {
+  answerAllCorrectly,
+  passDayMoment,
+  summaryHeading,
+  unlockAudio,
+  useDebugMode,
+} from './helpers';
 
 useDebugMode();
 
@@ -62,9 +68,7 @@ test.describe('Lernen', () => {
     const key = await correct.getAttribute('aria-keyshortcuts');
     expect(key).toBeTruthy();
     await page.keyboard.press(key === 'Z' ? 'y' : (key ?? '1').toLowerCase());
-    await expect(
-      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
     await page.getByRole('button', { name: 'Weiter' }).click();
 
     await answerAllCorrectly(page);
@@ -72,9 +76,23 @@ test.describe('Lernen', () => {
     await expect(page.getByText('Neu dazugekommen')).toBeVisible();
     await expectNoA11yViolations(page);
 
+    // Erste Lektion des Tages: Der Lerntag-Moment kommt vor dem Weg zurück zum Kurs.
     await page.getByRole('link', { name: 'Zum Kurs' }).click();
+    await expect(page.getByText('Tag in Folge', { exact: true })).toBeVisible();
+    await expect(page.getByText('Noch 6 Lerntage bis zum nächsten Pausentag.')).toBeVisible();
+    await expectNoA11yViolations(page);
+    await passDayMoment(page);
     await expect(page.getByRole('link', { name: 'Kennenlernen: Wiederholen' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Üben: Starten' }).first()).toBeVisible();
+    // Der Wegweiser steht genau einmal, über der nächsten Lektion.
+    const signpost = page.getByText('Hier geht’s weiter', { exact: true });
+    await expect(signpost).toHaveCount(1);
+    await expect(
+      page
+        .getByRole('listitem')
+        .filter({ has: signpost })
+        .getByRole('link', { name: 'Üben: Starten' }),
+    ).toBeVisible();
 
     // Statistik und Startseite kennen die Lektion.
     await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
@@ -108,6 +126,7 @@ test.describe('Lernen', () => {
     await answerAllCorrectly(page);
     await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
     await page.getByRole('link', { name: 'Zum Kurs' }).click();
+    await passDayMoment(page);
     await expect(page.getByText('Einheit 1 · abgeschlossen · übersprungen')).toBeVisible();
     await expect(page.getByText('Einheit 2 · abgeschlossen · übersprungen')).toBeVisible();
     await expect(page.getByText('Einheit 3 · offen')).toBeVisible();

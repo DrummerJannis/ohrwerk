@@ -211,7 +211,9 @@ export function ExamResultView({
         <Review state={state} />
       </Card>
 
-      <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">{actions}</div>
+      <div data-summary-actions className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        {actions}
+      </div>
     </div>
   );
 }

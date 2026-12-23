@@ -3,6 +3,7 @@ import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
   answerWrong,
+  passDayMoment,
   scheduleSpaceTaps,
   skipHearing,
   solutionTaps,
@@ -242,6 +243,7 @@ test.describe('Neue Kurse', () => {
     await answerAllCorrectly(page);
     await expect(page.getByText('Geschafft! Alles davor ist jetzt abgeschlossen.')).toBeVisible();
     await page.getByRole('link', { name: 'Zum Kurs' }).click();
+    await passDayMoment(page);
     await page
       .getByRole('link', { name: /: Starten$/ })
       .first()
@@ -296,7 +298,7 @@ test.describe('Neue Kurse', () => {
     await page.keyboard.press('Enter');
     await scheduleSpaceTaps(page, taps);
     await expect(page.getByText('Jetzt!')).toBeVisible({ timeout: 10_000 });
-    const result = page.getByRole('heading', { level: 2, name: /^(Richtig|Leider falsch)$/ });
+    const result = page.getByRole('heading', { level: 2, name: /^(Richtig|Leider falsch)/ });
     await expect(result).toBeVisible({ timeout: 30_000 });
     await expect(page.getByText('Abweichung je Einsatz')).toBeVisible();
     await expect(page.getByRole('img', { name: /^Grafik: Abweichung jedes Tipps/ })).toBeVisible();
@@ -339,11 +341,9 @@ test.describe('Neue Kurse', () => {
     expect(taps).toHaveLength(8);
     await page.getByRole('button', { name: 'Tappen starten' }).click();
     await scheduleSpaceTaps(page, taps);
-    await expect(page.getByRole('heading', { level: 2, name: 'Richtig', exact: true })).toBeVisible(
-      {
-        timeout: 20_000,
-      },
-    );
+    await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(
       page.getByText(/^Getappt: \d+ BPM, Ziel: \d+ BPM \([+\u22120-9]+ %\)\.$/),
     ).toBeVisible();
@@ -485,9 +485,7 @@ test.describe('Neue Kurse', () => {
     const wrong = lastPitch < 80 ? lastPitch + 2 : lastPitch - 2;
     await page.locator(`[data-midi="${String(wrong)}"]`).click();
     await check.click();
-    await expect(
-      page.getByRole('heading', { level: 2, name: 'Richtig', exact: true }),
-    ).toBeHidden();
+    await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeHidden();
     await expect(page.getByText('Lösung', { exact: true })).toBeVisible();
     await expect(page.getByText('Deine Eingabe', { exact: true })).toBeVisible();
     await expectNoA11yViolations(page);
@@ -557,8 +555,11 @@ test.describe('Tagestraining', () => {
     await expect(page.getByText(/^Training geschafft/)).toBeVisible();
     await expectNoA11yViolations(page);
 
+    // Lektion und Training: Serie und Tagesziel in einem Moment.
     await page.getByRole('link', { name: 'Zur Startseite' }).click();
-    await expect(page.getByText('1 von 2 Lektionen').or(page.getByText('2 von 2'))).toBeVisible();
+    await expect(page.getByText('Tagesziel erreicht', { exact: true })).toBeVisible();
+    await passDayMoment(page);
+    await expect(page.getByText('2 von 2 Lektionen')).toBeVisible();
     await mainNav(page).getByRole('link', { name: 'Statistik' }).click();
     await expect(page.getByRole('heading', { level: 2, name: 'Lernkarten' })).toBeVisible();
     expect(consoleErrors).toEqual([]);
@@ -643,6 +644,7 @@ test.describe('Tagestraining auswählen', () => {
 
     // Bei der nächsten Runde steht das Thema unter „Nicht im Tagestraining“ und lässt sich zurückholen.
     await page.getByRole('button', { name: 'Noch eine Runde' }).click();
+    await passDayMoment(page);
     const topics = page.getByRole('region', { name: 'Nicht im Tagestraining' });
     await expect(topics.getByText(topic, { exact: true })).toBeVisible();
     await expectNoA11yViolations(page);

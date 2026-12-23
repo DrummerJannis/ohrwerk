@@ -104,7 +104,8 @@ export function useToday(): TodayInfo | undefined {
       lessons: 0,
     };
     const active = days.filter((d) => d.lessons > 0).map((d) => d.day);
-    return { today, streak: computeStreak(active, key), week: lastWeek(active, key) };
+    const streak = computeStreak(active, key);
+    return { today, streak, week: lastWeek(active, key, streak.protectedDays) };
   }, [days, key]);
 }
 

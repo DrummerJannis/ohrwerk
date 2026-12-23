@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { cx } from '@/ui/cx';
 import { cachedNodalPath, type PlateMode } from './chladni';
 
@@ -12,6 +13,7 @@ export interface NodalFigureProps {
   trace?: boolean;
   traceWidth?: number;
   className?: string;
+  style?: CSSProperties;
 }
 
 /** Klangfigur als SVG-Zeichen (Knotenlinien), Farbe aus `currentColor`. Rein dekorativ. */
@@ -21,10 +23,16 @@ export function NodalFigure({
   trace = false,
   traceWidth = 1.6,
   className,
+  style,
 }: NodalFigureProps) {
   if (trace) {
     return (
-      <svg viewBox="0 0 100 100" aria-hidden="true" className={cx('figure-trace block', className)}>
+      <svg
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+        className={cx('figure-trace block', className)}
+        style={style}
+      >
         <path
           d={cachedNodalPath(mode, 30)}
           pathLength={1}
@@ -38,7 +46,7 @@ export function NodalFigure({
     );
   }
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" className={cx('block', className)}>
+    <svg viewBox="0 0 100 100" aria-hidden="true" className={cx('block', className)} style={style}>
       <path
         d={cachedNodalPath(mode, grain ? 34 : 26)}
         fill="none"

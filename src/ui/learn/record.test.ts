@@ -9,7 +9,7 @@ import { newCard } from '@/learning/srs/srs';
 import { availableUnits, jumpTest, unitLessons } from './catalog';
 import { refreshGold } from './gold';
 import { recordDailyTraining } from '@/data/repos';
-import { goalJustReached, saveJumpOutcome, saveLessonOutcome } from './record';
+import { dayMoment, markDayMomentSeen, saveJumpOutcome, saveLessonOutcome } from './record';
 
 const units = availableUnits(intervalsCourse);
 
@@ -185,23 +185,87 @@ describe('Gold', () => {
   });
 });
 
-describe('Tagesziel erreicht', () => {
-  it('meldet sich genau bei der Lektion, die das Ziel erreicht, samt Streak', async () => {
-    const today = new Date(2026, 11, 19, 15);
-    const yesterday = new Date(2026, 11, 18, 15);
-    await recordDailyTraining(yesterday.getTime());
-    expect(await goalJustReached(2, today)).toBeNull();
-    await recordDailyTraining(today.getTime());
-    expect(await goalJustReached(2, today)).toBeNull();
-    await recordDailyTraining(today.getTime());
-    expect(await goalJustReached(2, today)).toEqual({ goal: 2, streakDays: 2 });
-    await recordDailyTraining(today.getTime());
-    expect(await goalJustReached(2, today)).toBeNull();
+describe('Lerntag-Moment', () => {
+  beforeEach(() => {
+    localStorage.clear();
   });
 
-  it('Ziel 1: schon die erste Lektion des Tages', async () => {
+  it('erste Lektion des Tages: Die Serie wächst, einmal am Tag', async () => {
+    const today = new Date(2026, 11, 19, 15);
+    await recordDailyTraining(new Date(2026, 11, 18, 15).getTime());
+    expect(await dayMoment(2, new Date(2026, 11, 19, 8))).toBeNull();
+    await recordDailyTraining(today.getTime());
+    const moment = await dayMoment(2, today);
+    expect(moment).toMatchObject({
+      day: '2026-12-19',
+      extended: true,
+      from: 1,
+      days: 2,
+      goalReached: false,
+      lessonsToday: 1,
+      milestone: null,
+      freezeEarned: false,
+      savedYesterday: false,
+      untilFreeze: 5,
+    });
+    expect(moment?.week.filter((d) => d.active).map((d) => d.day)).toEqual([
+      '2026-12-18',
+      '2026-12-19',
+    ]);
+    // Noch nicht gezeigt (z. B. „Nochmal“ ohne Klick): bleibt offen.
+    expect((await dayMoment(2, today))?.extended).toBe(true);
+    if (moment) markDayMomentSeen(moment);
+    expect(await dayMoment(2, today)).toBeNull();
+  });
+
+  it('Tagesziel: eigener Moment bei der Lektion, die es erreicht', async () => {
+    const today = new Date(2026, 11, 19, 15);
+    await recordDailyTraining(today.getTime());
+    const first = await dayMoment(2, today);
+    if (first) markDayMomentSeen(first);
+    await recordDailyTraining(today.getTime());
+    const goal = await dayMoment(2, today);
+    expect(goal).toMatchObject({ extended: false, goalReached: true, from: 1, days: 1 });
+    if (goal) markDayMomentSeen(goal);
+    await recordDailyTraining(today.getTime());
+    expect(await dayMoment(2, today)).toBeNull();
+  });
+
+  it('Ziel 1: Serie und Tagesziel in einem Moment', async () => {
     const today = new Date(2026, 11, 19, 9);
     await recordDailyTraining(today.getTime());
-    expect(await goalJustReached(1, today)).toEqual({ goal: 1, streakDays: 1 });
+    expect(await dayMoment(1, today)).toMatchObject({
+      extended: true,
+      goalReached: true,
+      from: 0,
+      days: 1,
+    });
+  });
+
+  it('Meilenstein und verdienter Pausentag am siebten Tag', async () => {
+    for (let day = 13; day <= 19; day++) {
+      await recordDailyTraining(new Date(2026, 11, day, 12).getTime());
+    }
+    expect(await dayMoment(2, new Date(2026, 11, 19, 13))).toMatchObject({
+      from: 6,
+      days: 7,
+      milestone: 7,
+      freezeEarned: true,
+      freezes: 1,
+    });
+  });
+
+  it('meldet, dass gestern ein Pausentag die Serie gehalten hat', async () => {
+    for (let day = 10; day <= 16; day++) {
+      await recordDailyTraining(new Date(2026, 11, day, 12).getTime());
+    }
+    // Am 17. nichts, am 18. wieder.
+    await recordDailyTraining(new Date(2026, 11, 18, 12).getTime());
+    expect(await dayMoment(2, new Date(2026, 11, 18, 13))).toMatchObject({
+      from: 7,
+      days: 8,
+      savedYesterday: true,
+      freezes: 0,
+    });
   });
 });

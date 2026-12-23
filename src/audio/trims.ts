@@ -19,8 +19,9 @@ export const VOICE_TRIMS: Record<VoiceId, number> = {
   clickSub: 0.4,
   woodblock: 0.5,
   cueRight: 0.55,
-  cueWrong: 0.9,
-  cueDone: 0.38,
+  cueWrong: 1.15,
+  cueStreak: 0.44,
+  cueDone: 0.2,
   noisePink: 0.25,
   noiseWhite: 0.15,
 };

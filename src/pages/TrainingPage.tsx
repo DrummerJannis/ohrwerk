@@ -19,8 +19,8 @@ import {
 } from '@/ui/learn/daily-data';
 import { DailyStart } from '@/ui/learn/DailyStart';
 import { refreshGold } from '@/ui/learn/gold';
-import { GoalNotice } from '@/ui/learn/GoalNotice';
-import { goalJustReached, type GoalReached } from '@/ui/learn/record';
+import { DayMomentGate } from '@/ui/learn/DayMoment';
+import { dayMoment, type DayMoment } from '@/ui/learn/record';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 
@@ -49,7 +49,7 @@ export function TrainingPage() {
   /** Das gestartete Training (bleibt fest, auch wenn sich die Auswahl unterwegs ändert). */
   const [started, setStarted] = useState<DailyTraining | null>(null);
   const [summary, setSummary] = useState<SessionSummary | null>(null);
-  const [goal, setGoal] = useState<GoalReached | null>(null);
+  const [moment, setMoment] = useState<DayMoment | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -111,37 +111,38 @@ export function TrainingPage() {
 
   if (summary) {
     return (
-      <SessionSummaryView
-        title={t('daily.title')}
-        summary={summary}
-        passAt={0}
-        graded={false}
-        notices={
-          <>
-            <Notice tone="success">{t('daily.done')}</Notice>
-            <GoalNotice goal={goal} />
-          </>
-        }
-        actions={
-          <>
-            <Link to="/" className={buttonClasses('secondary')}>
-              <House aria-hidden="true" className="size-4" />
-              {t('daily.toStart')}
-            </Link>
-            <Button
-              variant="primary"
-              icon={<RotateCcw />}
-              onClick={() => {
-                setSummary(null);
-                setStarted(null);
-                setRound((r) => r + 1);
-              }}
-            >
-              {t('daily.again')}
-            </Button>
-          </>
-        }
-      />
+      <DayMomentGate moment={moment}>
+        <SessionSummaryView
+          title={t('daily.title')}
+          summary={summary}
+          passAt={0}
+          graded={false}
+          notices={
+            <>
+              <Notice tone="success">{t('daily.done')}</Notice>
+            </>
+          }
+          actions={
+            <>
+              <Link to="/" className={buttonClasses('secondary')}>
+                <House aria-hidden="true" className="size-4" />
+                {t('daily.toStart')}
+              </Link>
+              <Button
+                variant="primary"
+                icon={<RotateCcw />}
+                onClick={() => {
+                  setSummary(null);
+                  setStarted(null);
+                  setRound((r) => r + 1);
+                }}
+              >
+                {t('daily.again')}
+              </Button>
+            </>
+          }
+        />
+      </DayMomentGate>
     );
   }
 
@@ -176,14 +177,19 @@ export function TrainingPage() {
         quitText={t('daily.quitText')}
         onQuit={() => void navigate('/')}
         onFinish={(finished) => {
-          setGoal(null);
+          // Erst speichern, dann die Zusammenfassung: So steht der Lerntag-Moment schon bereit,
+          // wenn die erste Aktion angetippt wird (wie bei den Lektionen).
+          const show = (moment: DayMoment | null) => {
+            setMoment(moment);
+            setSummary(finished.summary);
+          };
           void recordDailyTraining()
-            .then(async () => {
-              setGoal(await goalJustReached(useSettings.getState().dailyGoal));
-              await refreshGold();
+            .then(() => dayMoment(useSettings.getState().dailyGoal))
+            .then(show, () => {
+              show(null);
             })
+            .then(() => refreshGold())
             .catch(() => undefined);
-          setSummary(finished.summary);
         }}
       />
     </AudioGate>

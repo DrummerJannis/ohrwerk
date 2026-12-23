@@ -13,7 +13,7 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useEffect, ViewTransition, type CSSProperties } from 'react';
+import { useEffect, useState, ViewTransition, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
@@ -25,6 +25,7 @@ import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { clearJustPassed, readJustPassed, type JustPassed } from '@/ui/learn/just-passed';
 import { LessonDots } from '@/ui/learn/LessonDots';
 import { unitMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
@@ -67,7 +68,18 @@ function statusText(unit: UnitState): string {
  * der ersten bis zur letzten Einheit werden die Figuren reicher. Rein visuell; der Status
  * steht als Text daneben.
  */
-function UnitNode({ unit, total, current }: { unit: UnitState; total: number; current: boolean }) {
+function UnitNode({
+  unit,
+  total,
+  current,
+  settle,
+}: {
+  unit: UnitState;
+  total: number;
+  current: boolean;
+  /** Diese Einheit wurde gerade abgeschlossen: Das Abzeichen springt einmal ein. */
+  settle: boolean;
+}) {
   const locked = unit.status === 'locked';
   return (
     <span
@@ -92,6 +104,7 @@ function UnitNode({ unit, total, current }: { unit: UnitState; total: number; cu
           className={cx(
             'absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full shadow-[0_0_0_2px_var(--canvas)]',
             unit.status === 'gold' ? 'bg-accent text-accent-fg' : 'bg-success text-canvas',
+            settle && 'path-settle',
           )}
         >
           {unit.status === 'gold' ? (
@@ -105,7 +118,22 @@ function UnitNode({ unit, total, current }: { unit: UnitState; total: number; cu
   );
 }
 
-function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState }) {
+function LessonPathList({
+  courseId,
+  unit,
+  nextId,
+  passedId,
+  returning,
+}: {
+  courseId: string;
+  unit: UnitState;
+  /** Die nächste Lektion im Kurs: Hier zeigt die Sprechblase „Hier geht’s weiter“ hin. */
+  nextId: string | undefined;
+  /** Gerade bestanden: Ihr Wegpunkt springt einmal ein. */
+  passedId: string | undefined;
+  /** Zurück aus einer bestandenen Lektion: Die Sprechblase kommt erst nach dem Wegpunkt. */
+  returning: boolean;
+}) {
   return (
     // Container-Abfragen rechnen in rem und wachsen deshalb mit der Textgröße mit: Auf schmalen
     // Handys und bei großer Schrift wird der Zickzack flacher, „Wiederholen“ zum Symbol, und der
@@ -123,21 +151,42 @@ function LessonPathList({ courseId, unit }: { courseId: string; unit: UnitState 
                 : CirclePlay;
         const offset = PATH_OFFSET[i % PATH_OFFSET.length] ?? 0;
         const open = lesson.status === 'open';
+        const next = lesson.id === nextId;
         return (
           <li
             key={lesson.id}
-            className="flex items-center gap-3 ps-[calc(var(--path-offset)*0.5rem)] @min-[30rem]:ps-[calc(var(--path-offset)*1.25rem)]"
-            style={{ '--path-offset': offset } as CSSProperties}
+            data-next-lesson={next ? '' : undefined}
+            className={cx(
+              'flex items-center gap-3 ps-[calc(var(--path-offset)*0.5rem)] @min-[30rem]:ps-[calc(var(--path-offset)*1.25rem)]',
+              next && 'mt-8 scroll-my-24',
+            )}
+            style={
+              {
+                '--path-offset': offset,
+                '--marker-delay': returning ? '700ms' : '220ms',
+              } as CSSProperties
+            }
           >
             <span
               className={cx(
-                'flex size-10 shrink-0 items-center justify-center rounded-full border-2',
+                'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2',
                 lesson.status === 'passed' && 'border-success bg-success-soft text-success',
                 open && 'border-accent bg-accent text-accent-fg',
                 lesson.status === 'locked' && 'border-border bg-surface-2 text-muted',
+                lesson.id === passedId && lesson.status === 'passed' && 'path-settle',
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
+              {next ? (
+                // Wie ein Wegweiser über dem Wegpunkt; links bündig, damit er nie über den Rand ragt.
+                <span className="path-marker absolute bottom-full left-0 mb-2.5 rounded-lg bg-accent px-2.5 py-1 text-xs font-bold whitespace-nowrap text-accent-fg shadow-[0_6px_14px_-6px_var(--floor)]">
+                  {t('learn.nextHere')}
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-full left-[calc(1.25rem-0.3125rem)] size-2.5 -translate-y-1/2 rotate-45 bg-accent"
+                  />
+                </span>
+              ) : null}
             </span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
               <span
@@ -197,11 +246,13 @@ function UnitCard({
   unit,
   number,
   total,
+  justPassed,
 }: {
   state: CourseState;
   unit: UnitState;
   number: number;
   total: number;
+  justPassed: JustPassed | null;
 }) {
   const courseId = state.course.id;
   const current = state.current;
@@ -209,10 +260,15 @@ function UnitCard({
   const test = ahead ? jumpTest(state.course, current, unit.index) : null;
   const highlighted = unit.index === current || unit.isNew;
   const locked = unit.status === 'locked';
+  const nextId =
+    unit.index === current ? unit.lessons.find((l) => l.status === 'open')?.id : undefined;
+  const passedHere = justPassed?.unitSlug === unit.unit.slug ? justPassed.lessonId : undefined;
+  const settle =
+    passedHere !== undefined && (unit.status === 'completed' || unit.status === 'gold');
 
   return (
     <li id={unitAnchor(unit.unit.slug)} className="flex scroll-mt-6 gap-3 sm:gap-4">
-      <UnitNode unit={unit} total={total} current={unit.index === current} />
+      <UnitNode unit={unit} total={total} current={unit.index === current} settle={settle} />
       <details
         open={highlighted}
         className={cx(
@@ -307,14 +363,28 @@ function UnitCard({
               {t('learn.jumpHint', { count: test.questions })}
             </p>
           ) : null}
-          <LessonPathList courseId={courseId} unit={unit} />
+          <LessonPathList
+            courseId={courseId}
+            unit={unit}
+            nextId={nextId}
+            passedId={passedHere}
+            returning={justPassed !== null}
+          />
         </div>
       </details>
     </li>
   );
 }
 
-function SectionBlock({ state, section }: { state: CourseState; section: SectionNumber }) {
+function SectionBlock({
+  state,
+  section,
+  justPassed,
+}: {
+  state: CourseState;
+  section: SectionNumber;
+  justPassed: JustPassed | null;
+}) {
   const units = state.units.filter((u) => u.unit.section === section);
   if (units.length === 0) return null;
   const all = availableUnits(state.course);
@@ -350,6 +420,7 @@ function SectionBlock({ state, section }: { state: CourseState; section: Section
             unit={unit}
             number={unit.index + 1}
             total={state.units.length}
+            justPassed={justPassed}
           />
         ))}
       </ol>
@@ -366,15 +437,24 @@ export function CoursePage() {
   const currentSlug = state?.current != null ? state.units[state.current]?.unit.slug : undefined;
   const target = hash.length > 1 ? hash.slice(1) : currentSlug ? unitAnchor(currentSlug) : null;
   const loaded = state !== undefined;
-
-  // Zur gewünschten bzw. aktuellen Einheit scrollen (nach dem Seitenwechsel-Scroll des Layouts).
+  // Zurück aus einer bestandenen Lektion? Einmal lesen, nach dem ersten Anzeigen vergessen.
+  const [justPassed] = useState(() => readJustPassed(courseId));
   useEffect(() => {
-    if (!loaded || !target || (hash.length <= 1 && state.current === 0)) return;
+    clearJustPassed();
+  }, []);
+
+  // Zur gewünschten bzw. aktuellen Einheit scrollen (nach dem Seitenwechsel-Scroll des Layouts),
+  // mit der nächsten Lektion möglichst in der Mitte. Ganz am Anfang bleibt der Kopf im Bild.
+  useEffect(() => {
+    if (!loaded || !target) return;
+    if (hash.length <= 1 && state.current === 0 && justPassed === null) return;
     const frame = requestAnimationFrame(() => {
       const el = document.getElementById(target);
       if (el instanceof HTMLElement) {
         el.querySelector('details')?.setAttribute('open', '');
-        el.scrollIntoView({ block: 'start', behavior: 'auto' });
+        const next = hash.length <= 1 ? el.querySelector('[data-next-lesson]') : null;
+        if (next) next.scrollIntoView({ block: 'center', behavior: 'auto' });
+        else el.scrollIntoView({ block: 'start', behavior: 'auto' });
       }
     });
     return () => cancelAnimationFrame(frame);
@@ -442,7 +522,7 @@ export function CoursePage() {
             </div>
           </div>
           {SECTION_NUMBERS.map((section) => (
-            <SectionBlock key={section} state={state} section={section} />
+            <SectionBlock key={section} state={state} section={section} justPassed={justPassed} />
           ))}
           {state.units.some((u) => !u.unit.exam) ? (
             <p className="text-sm text-muted">{t('learn.goldHint')}</p>

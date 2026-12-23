@@ -78,7 +78,15 @@ function TodayTiles() {
               ? t('start.streakOne')
               : t('stats.streakValue', { value: today.streak.days })
           }
-          hint={today.streak.days > 0 && !today.streak.activeToday ? t('start.streakKeep') : null}
+          hint={
+            today.streak.days > 0 && !today.streak.activeToday
+              ? t('start.streakKeep')
+              : today.streak.freezes === 1
+                ? t('dayMoment.freezesOne')
+                : today.streak.freezes > 1
+                  ? t('dayMoment.freezesMany', { value: today.streak.freezes })
+                  : null
+          }
         />
       </StatGrid>
     </Section>

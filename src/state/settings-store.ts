@@ -79,6 +79,8 @@ export interface Settings {
   midiDevice: string | null;
   /** Töne vom MIDI-Keyboard über Ohrwerk abspielen (aus bei Keyboards mit eigenen Lautsprechern). */
   midiSound: boolean;
+  /** Kurze Vibration bei richtig, falsch und am Lektionsende (nur Handys). */
+  haptics: boolean;
 }
 
 export interface VoiceRange {
@@ -127,6 +129,7 @@ export const DEFAULT_SETTINGS: Settings = {
   midiEnabled: false,
   midiDevice: null,
   midiSound: true,
+  haptics: true,
 };
 
 interface SettingsActions {
@@ -158,6 +161,7 @@ interface SettingsActions {
   setMidiEnabled: (on: boolean) => void;
   setMidiDevice: (id: string | null) => void;
   setMidiSound: (on: boolean) => void;
+  setHaptics: (on: boolean) => void;
   /** Übernimmt Einstellungen aus einem Backup (ungültige Werte fallen auf Standard zurück). */
   replaceAll: (raw: unknown) => void;
   resetAppearance: () => void;
@@ -291,6 +295,7 @@ export function sanitizeSettings(raw: unknown): Settings {
         ? input.midiDevice
         : null,
     midiSound: typeof input.midiSound === 'boolean' ? input.midiSound : DEFAULT_SETTINGS.midiSound,
+    haptics: typeof input.haptics === 'boolean' ? input.haptics : DEFAULT_SETTINGS.haptics,
   };
 }
 
@@ -321,6 +326,7 @@ function persisted(state: Settings): Settings {
     midiEnabled: state.midiEnabled,
     midiDevice: state.midiDevice,
     midiSound: state.midiSound,
+    haptics: state.haptics,
   };
 }
 
@@ -373,6 +379,7 @@ export const useSettings = create<Settings & SettingsActions>()(
       setMidiEnabled: (midiEnabled) => set({ midiEnabled }),
       setMidiDevice: (midiDevice) => set({ midiDevice }),
       setMidiSound: (midiSound) => set({ midiSound }),
+      setHaptics: (haptics) => set({ haptics }),
       replaceAll: (raw) => set(sanitizeSettings(raw)),
       resetAppearance: () =>
         set({

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures';
+import { expect, expectNoA11yViolations, test } from './fixtures';
 import { useDebugMode } from './helpers';
 
 useDebugMode();
@@ -92,6 +92,32 @@ test.describe('Startseite', () => {
     await expect(page.getByText('0 von 2 Lektionen')).toBeVisible();
     await expect(page.getByText('Tagesziel erreicht. Stark!')).toHaveCount(0);
     await expect(page.getByText('1 Tag', { exact: true })).toBeVisible();
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Pausentag: Nach sieben Lerntagen hält ein verpasster Tag die Serie', async ({
+    page,
+    consoleErrors,
+  }) => {
+    await page.clock.install({ time: new Date('2026-12-18T10:00:00+01:00') });
+    await page.goto('./');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    // 10. bis 16. gelernt, am 17. nicht, heute (18.) noch nichts.
+    const days = ['10', '11', '12', '13', '14', '15', '16'].map((d) => ({
+      day: `2026-12-${d}`,
+      seconds: 300,
+      questions: 10,
+      correct: 9,
+      lessons: 1,
+    }));
+    await putRows(page, 'daily', days);
+    await expect(page.getByText('7 Tage in Folge')).toBeVisible();
+    await expect(page.getByText('Gestern hat ein Pausentag deine Serie gehalten.')).toBeVisible();
+    await expect(page.getByText('Mach heute eine Lektion, damit die Serie hält.')).toBeVisible();
+    await expect(
+      page.getByText('Lerntage in den letzten 7 Tagen: 5. Von Pausentagen gehalten: 1'),
+    ).toBeAttached();
+    await expectNoA11yViolations(page);
     expect(consoleErrors).toEqual([]);
   });
 

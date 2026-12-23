@@ -1,4 +1,4 @@
-import type { DrumVoice } from '../types';
+import type { CueVoice, DrumVoice } from '../types';
 import { VoiceBuilder, type Instrument, type NoteRequest, type VoiceHandle } from './common';
 import { noiseBuffer } from './noise';
 
@@ -14,23 +14,50 @@ interface CueTap {
 }
 
 /**
- * Rückmelde-Klänge aus kurzen Rauschimpulsen mit breiten Filtern (Q ≤ 1,5), damit keine
- * Tonhöhe entsteht. Richtig: zwei helle, aufsteigende Tupfer. Falsch: ein weicher, dumpfer
- * Tupfer. Geschafft: vier Tupfer, die heller werden.
+ * Rückmelde-Klänge als kleine Schlagzeugfiguren aus gefiltertem Rauschen. Breite Filter (Q ≤ 1,4)
+ * halten sie ohne Tonhöhe; den Charakter tragen Rhythmus, Helligkeit und Gewicht:
+ *
+ * - Richtig: Auftakt und heller Schlag mit Körper und Luft („ta-DAH“).
+ * - Falsch: zwei weiche, dumpfe Schläge, der zweite dunkler („dum-dum“). Freundlich, nicht schrill.
+ * - Serie (5, 10, 20 … in Folge): drei Schläge, die heller werden, mit längerem Glanz.
+ * - Geschafft: ein kurzer Wirbel, der schneller und heller wird, bis in einen Beckenschlag.
+ *
+ * Jeder Schlag besteht aus Lagen, die zur selben Zeit einsetzen können: der hellen Spitze
+ * (Bandpass), dem Körper (Tiefpass) und der Luft (Hochpass, längerer Ausklang).
  */
-const CUE_TAPS: Record<'cueRight' | 'cueWrong' | 'cueDone', readonly CueTap[]> = {
+const CUE_TAPS: Record<CueVoice, readonly CueTap[]> = {
   cueRight: [
-    { at: 0, filter: 'bandpass', freq: 2600, q: 1.4, level: 0.8, decay: 0.018 },
-    { at: 0.07, filter: 'bandpass', freq: 4800, q: 1.4, level: 1, decay: 0.028 },
+    { at: 0, filter: 'bandpass', freq: 2300, q: 1.1, level: 0.5, decay: 0.014 },
+    { at: 0.075, filter: 'bandpass', freq: 4300, q: 1.1, level: 1, decay: 0.026 },
+    { at: 0.075, filter: 'lowpass', freq: 520, q: 0.6, level: 0.5, decay: 0.03 },
+    { at: 0.08, filter: 'highpass', freq: 7200, q: 0.5, level: 0.32, decay: 0.06 },
   ],
-  cueWrong: [{ at: 0, filter: 'lowpass', freq: 650, q: 0.7, level: 1, decay: 0.045 }],
+  cueWrong: [
+    { at: 0, filter: 'lowpass', freq: 1300, q: 0.6, level: 0.7, decay: 0.034 },
+    { at: 0.12, filter: 'lowpass', freq: 760, q: 0.6, level: 1, decay: 0.048 },
+  ],
+  cueStreak: [
+    { at: 0, filter: 'bandpass', freq: 2300, q: 1.1, level: 0.45, decay: 0.013 },
+    { at: 0.062, filter: 'bandpass', freq: 3300, q: 1.1, level: 0.6, decay: 0.016 },
+    { at: 0.124, filter: 'bandpass', freq: 5000, q: 1.1, level: 1, decay: 0.028 },
+    { at: 0.124, filter: 'lowpass', freq: 540, q: 0.6, level: 0.5, decay: 0.03 },
+    { at: 0.13, filter: 'highpass', freq: 7600, q: 0.5, level: 0.42, decay: 0.058 },
+  ],
   cueDone: [
-    { at: 0, filter: 'bandpass', freq: 2400, q: 1.2, level: 0.6, decay: 0.02 },
-    { at: 0.065, filter: 'bandpass', freq: 3400, q: 1.2, level: 0.7, decay: 0.024 },
-    { at: 0.13, filter: 'bandpass', freq: 4800, q: 1.2, level: 0.85, decay: 0.03 },
-    { at: 0.21, filter: 'bandpass', freq: 6600, q: 1.2, level: 1, decay: 0.045 },
+    { at: 0, filter: 'bandpass', freq: 1900, q: 1.1, level: 0.42, decay: 0.014 },
+    { at: 0.08, filter: 'bandpass', freq: 2500, q: 1.1, level: 0.5, decay: 0.015 },
+    { at: 0.145, filter: 'bandpass', freq: 3300, q: 1.1, level: 0.6, decay: 0.016 },
+    { at: 0.195, filter: 'bandpass', freq: 4200, q: 1.1, level: 0.72, decay: 0.017 },
+    { at: 0.235, filter: 'bandpass', freq: 5400, q: 1.1, level: 0.85, decay: 0.018 },
+    { at: 0.27, filter: 'lowpass', freq: 600, q: 0.6, level: 0.55, decay: 0.03 },
+    { at: 0.27, filter: 'highpass', freq: 5200, q: 0.5, level: 1, decay: 0.04 },
   ],
 };
+
+/** Wie lange ein Rückmelde-Klang ansteht: bis die längste Lage abgeklungen ist (6 Zeitkonstanten). */
+export function cueHold(voice: CueVoice): number {
+  return Math.max(...CUE_TAPS[voice].map((tap) => tap.at + tap.decay * 6));
+}
 
 /**
  * Synthetische Schlagzeug- und Metronomklänge. Kurze Anstiege sind hier gewollt (Klick-Charakter),
@@ -131,6 +158,7 @@ export function createDrum(ctx: BaseAudioContext, voice: DrumVoice, trim: number
         }
         case 'cueRight':
         case 'cueWrong':
+        case 'cueStreak':
         case 'cueDone': {
           const noise = v.bufferSource(ctx.createBufferSource(), 0);
           noise.buffer = noiseBuffer(ctx, 'white');
@@ -148,8 +176,7 @@ export function createDrum(ctx: BaseAudioContext, voice: DrumVoice, trim: number
             gain.connect(filter);
             filter.connect(v.env);
           }
-          const last = taps[taps.length - 1];
-          const hold = last ? last.at + last.decay * 6 : 0.1;
+          const hold = cueHold(voice);
           return v.start(
             t,
             v.envelope(t, hold, { attack: 0.001, peak, sustain: 1, decay: 1, release: 0.04 }),

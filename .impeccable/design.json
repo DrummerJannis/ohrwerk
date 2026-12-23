@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-22T14:39:22+00:00",
+  "generatedAt": "2026-12-23T09:00:00+00:00",
   "title": "Design System: Ohrwerk",
   "extensions": {
     "colorMeta": {
@@ -447,6 +447,21 @@
         "purpose": "The round sound plate lying on the page."
       },
       {
+        "name": "key-lift",
+        "value": "0 1px 1px oklch(0.1 0.03 210 / 0.4), 0 7px 14px -9px oklch(0.1 0.03 210 / 0.75)",
+        "purpose": "Answer keys at rest (with the inset hairline); collapses to key-press (0 0 1px …) while the key travels down. Day theme uses 0.14/0.32 alphas."
+      },
+      {
+        "name": "sheet",
+        "value": "inset 0 1px 0 oklch(1 0 0 / 0.07), 0 -12px 32px -14px var(--floor)",
+        "purpose": "Feedback sheet and Prüfen bar on phones, cast upwards onto the page they slide over."
+      },
+      {
+        "name": "signpost",
+        "value": "0 6px 14px -6px var(--floor)",
+        "purpose": "The brass ‘Hier geht’s weiter’ marker on the course path."
+      },
+      {
         "name": "floating",
         "value": "0 1px 2px oklch(0.1 0.03 210 / 0.45), 0 12px 32px -8px oklch(0.1 0.03 210 / 0.55)",
         "purpose": "Dialogs, toasts and the audio gate (dark); light theme uses 0.1/0.2 alphas."
@@ -470,8 +485,33 @@
       },
       {
         "name": "state",
-        "value": "150ms",
-        "purpose": "Colour, shadow and 1px press transitions on controls."
+        "value": "150ms colour; key travel 60ms down, 280ms spring back (cubic-bezier(0.25, 1.55, 0.45, 1))",
+        "purpose": "Colour and shadow transitions on controls; key-travel press: 2px down, scale 0.975, shadow collapses."
+      },
+      {
+        "name": "feedback-rise",
+        "value": "420ms cubic-bezier(0.22, 1.25, 0.36, 1) on phones; 220ms fade-up from 640px",
+        "purpose": "The feedback sheet sliding up in the thumb zone (in the flow on larger screens)."
+      },
+      {
+        "name": "answer-react",
+        "value": "pop 420ms (scale 1 → 1.06 → 0.99 → 1); shake 380ms (±6px)",
+        "purpose": "The right answer key pops, a wrong one shakes."
+      },
+      {
+        "name": "day-moment",
+        "value": "kindle 560ms; odometer roll out 360ms + in 640ms (overshoot); figure trace 1150ms after the roll",
+        "purpose": "The once-a-day streak moment after the first lesson."
+      },
+      {
+        "name": "path",
+        "value": "settle 600ms (scale 0.4 → 1.18 → 1); signpost drop 560ms, 220ms delay (700ms when returning)",
+        "purpose": "Course path: the lesson just passed springs in, then the ‘Hier geht’s weiter’ signpost drops in."
+      },
+      {
+        "name": "progress-shine",
+        "value": "900ms streak once per step, 120ms delay",
+        "purpose": "Combo glow on the lesson progress bar from three right answers in a row."
       },
       {
         "name": "reduced",
@@ -505,7 +545,7 @@
       "refersTo": "button-primary",
       "description": "The one next action per view: brass pill with a light top edge and a warm cast shadow.",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Lektion starten</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--accent);color:var(--accent-fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 1px 0 oklch(1 0 0/.35),0 1px 2px oklch(.15 .03 210/.35),0 8px 20px -10px oklch(.55 .12 75/.7);transition:background-color .15s,transform .15s;cursor:pointer}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:active{transform:translateY(1px)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--accent);color:var(--accent-fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 1px 0 oklch(1 0 0/.35),0 1px 2px oklch(.15 .03 210/.35),0 8px 20px -10px oklch(.55 .12 75/.7);transition:background-color .15s,box-shadow .24s,translate .28s cubic-bezier(.25,1.55,.45,1),scale .28s cubic-bezier(.25,1.55,.45,1);cursor:pointer}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:active{translate:0 2px;scale:.975;transition-duration:60ms;box-shadow:inset 0 1px 0 oklch(1 0 0/.22),0 0 1px oklch(.15 .03 210/.5)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
@@ -566,7 +606,7 @@
   ],
   "narrative": {
     "northStar": "Klangfiguren",
-    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night, played in a quiet concert hall: a warm lamp glows from above the page, a fine grain of sand lies in the ground, and the verdigris-slate deepens towards the bottom. The text is sand-white, and brass marks the one thing to do next. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
+    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night, played in a quiet concert hall: a warm lamp glows from above the page, a fine grain of sand lies in the ground, and the verdigris-slate deepens towards the bottom. The text is sand-white, and brass marks the one thing to do next. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet but lively: a steady rhythm of answer, Prüfen and Weiter in one spot, keys that give under the thumb, rhythmic pitchless sounds with an optional haptic tick, a varied word of praise, and once a day a small moment where the streak number rolls on and the day's figure traces into its plate. No confetti, no points, no hearts, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
     "keyCharacteristics": [
       "Dark verdigris ground by default (light \"day plate\" theme selectable), never neutral black.",
       "One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
@@ -619,17 +659,21 @@
       "**Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.",
       "**Do** keep every motion to one authored moment per event (the settle takes 1150ms, page changes at most 520ms, all ease-out) and draw the end state at once under reduced motion, delays included.",
       "**Do** light every material from the same lamp above left (−118°).",
-      "**Do** add every new text/ground pair to the contrast test."
+      "**Do** add every new text/ground pair to the contrast test.",
+      "**Do** keep \"Prüfen\" and \"Weiter\" in the same spot, in the thumb zone on phones, so the hand never hunts between questions.",
+      "**Do** give each day one quiet moment: the streak number rolls on once, the day's figure traces in, and \"Weiter\" leads to where the learner was going."
     ],
     "donts": [
-      "**Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand is the reward.",
+      "**Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand, the varied word in the feedback sheet and the day moment are the reward.",
       "**Don't** put a kicker or eyebrow label above a heading.",
       "**Don't** wrap a page in stacks of same-size boxed cards, and never nest a card in a card.",
       "**Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.",
       "**Don't** add a coloured side stripe wider than 1px to cards, rows or notices.",
       "**Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.",
       "**Don't** let the plate reveal an answer: waves follow the policy in `plate-waves.ts`.",
-      "**Don't** make it childish, office-grey, restless and colourful, or harder to read."
+      "**Don't** make it childish, office-grey, restless and colourful, or harder to read.",
+      "**Don't** fake a key with a hard zero-blur offset shadow (\"lip\"); the travel is motion plus a collapsing soft shadow.",
+      "**Don't** give feedback sounds a pitch; they are rhythmic, pitchless drum figures so the ear stays clean for the next question."
     ]
   }
 }

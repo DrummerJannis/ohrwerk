@@ -416,7 +416,7 @@
 
 .figure-trace path {
   stroke-dasharray: 1 1;
-  animation: figure-trace 1150ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: figure-trace 1150ms cubic-bezier(0.16, 1, 0.3, 1) var(--trace-delay, 0ms) both;
 }
 
 /* Skala um die Tagesplatte: Striche leuchten nacheinander messingfarben auf (PlateDial). */
@@ -462,6 +462,187 @@
 
 .ohrwerk-tap-flash {
   animation: ohrwerk-tap-flash 160ms ease-out forwards;
+}
+
+/* Tastenhub (D-134): Knöpfe, die man drückt, sinken sofort ein und federn beim Loslassen
+   zurück – wie eine Taste mit Anschlag. Der Schatten zieht sich dabei unter den Knopf. Bei
+   reduzierter Bewegung springt nur der Zustand, ohne Federn. */
+@utility key-travel {
+  transition:
+    background-color 150ms ease-out,
+    color 150ms ease-out,
+    box-shadow 240ms cubic-bezier(0.2, 0.9, 0.3, 1.15),
+    translate 280ms cubic-bezier(0.25, 1.55, 0.45, 1),
+    scale 280ms cubic-bezier(0.25, 1.55, 0.45, 1);
+
+  &:active:not(:disabled) {
+    translate: 0 2px;
+    scale: 0.975;
+    transition-duration: 60ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* Antwort: Die richtige Taste federt einmal auf, die falsch gewählte schüttelt kurz den Kopf. */
+@keyframes answer-pop {
+  0% {
+    scale: 1;
+  }
+  35% {
+    scale: 1.06;
+  }
+  70% {
+    scale: 0.99;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes answer-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  18% {
+    translate: -6px 0;
+  }
+  38% {
+    translate: 5px 0;
+  }
+  58% {
+    translate: -3px 0;
+  }
+  78% {
+    translate: 2px 0;
+  }
+}
+
+.answer-pop {
+  animation: answer-pop 420ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+
+.answer-shake {
+  animation: answer-shake 380ms ease-out;
+}
+
+/* Rückmeldeblatt: gleitet nach der Antwort von unten in die Daumenzone und federt kurz nach. */
+@keyframes feedback-rise {
+  from {
+    translate: 0 105%;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+/* Lerntag-Moment (D-134): Das Medaillon glimmt einmal auf, dann rollt der Zähler weiter. */
+@keyframes day-kindle {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.06;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.day-kindle {
+  animation: day-kindle 560ms cubic-bezier(0.22, 1.25, 0.36, 1) 80ms both;
+}
+
+@keyframes day-roll-out {
+  to {
+    translate: 0 -105%;
+    opacity: 0;
+  }
+}
+
+@keyframes day-roll-in {
+  from {
+    translate: 0 105%;
+    opacity: 0;
+  }
+}
+
+.day-roll-out {
+  animation: day-roll-out 360ms cubic-bezier(0.5, 0, 0.75, 0) 380ms both;
+}
+
+.day-roll-in {
+  animation: day-roll-in 640ms cubic-bezier(0.22, 1.25, 0.36, 1) 520ms both;
+}
+
+/* Kurspfad (D-134): Die gerade bestandene Lektion springt einmal ein, dann senkt sich der
+   Wegweiser „Hier geht’s weiter“ über die nächste. */
+@keyframes path-settle {
+  from {
+    scale: 0.4;
+    opacity: 0;
+  }
+  55% {
+    scale: 1.18;
+    opacity: 1;
+  }
+  to {
+    scale: 1;
+  }
+}
+
+.path-settle {
+  animation: path-settle 600ms cubic-bezier(0.22, 1.25, 0.36, 1) 260ms both;
+}
+
+@keyframes path-marker {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+  }
+  60% {
+    opacity: 1;
+    translate: 0 3px;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+
+.path-marker {
+  animation: path-marker 560ms cubic-bezier(0.22, 1.25, 0.36, 1) var(--marker-delay, 220ms) both;
+}
+
+/* Am Desktop liegt das Blatt im Fluss unter der Antwort und blendet nur sanft ein. */
+.feedback-rise {
+  animation: ohrwerk-fade-up 220ms ease-out;
+}
+
+@media (width < 40rem) {
+  .feedback-rise {
+    animation: feedback-rise 420ms cubic-bezier(0.22, 1.25, 0.36, 1);
+  }
+}
+
+/* Serie im Fortschrittsbalken: Ab drei richtigen in Folge glänzt der Messingbalken, und mit jeder
+   weiteren richtigen Antwort läuft einmal ein Lichtstreif hindurch. */
+@keyframes progress-shine {
+  from {
+    translate: -120% 0;
+  }
+  to {
+    translate: 320% 0;
+  }
+}
+
+.progress-shine {
+  animation: progress-shine 900ms cubic-bezier(0.4, 0, 0.2, 1) 120ms both;
+}
+
+:root[data-motion='reduced'] .progress-shine {
+  display: none;
 }
 
 /* Silbentrennung nur für lange Wörter (ab 12 Zeichen, je Teil mindestens 5): Titel in schmalen
