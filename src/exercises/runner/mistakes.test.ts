@@ -71,6 +71,38 @@ describe('collectMistakes', () => {
     expect(mistakes[0]?.fixed).toBe(false);
   });
 
+  it('nimmt unsichere Treffer nach den Fehlern dazu (D-137)', () => {
+    let state = createSession({ ...spec, retryWrong: false }, exerciseLogic);
+    // Die erste Frage falsch; die erste Frage zur anderen Karte nach viel Hin und Her richtig.
+    const wrongItem = currentSlot(state)?.q.item;
+    let unsureAt: number | null = null;
+    for (let guard = 0; state.phase !== 'done' && guard < 50; guard++) {
+      const slot = currentSlot(state);
+      if (!slot) break;
+      const solution = exerciseLogic(slot.exercise).solution(slot.q);
+      const wrong = state.pos === 0;
+      if (unsureAt === null && slot.q.item !== wrongItem) unsureAt = state.pos;
+      const answer = wrong ? (solution === 'r8' ? 'r5' : 'r8') : solution;
+      state = advance(
+        answerCurrent(state, exerciseLogic, answer, 1000, NO_HELPS, {
+          changes: state.pos === unsureAt ? 3 : 0,
+          parts: 1,
+          abandoned: [],
+        }),
+      );
+    }
+    expect(unsureAt).not.toBeNull();
+    const mistakes = collectMistakes(state);
+    expect(mistakes).toHaveLength(2);
+    expect(mistakes[0]).toMatchObject({ unsure: false });
+    expect(mistakes[0]?.q.item).toBe(wrongItem);
+    expect(mistakes[1]).toMatchObject({ unsure: true, fixed: false });
+    expect(mistakes[1]?.q.item).not.toBe(wrongItem);
+    expect(state.results[unsureAt!]?.decision?.certainty).toBe('unsure');
+    expect(state.results[0]?.decision?.certainty).toBe('sure');
+    expect(collectMistakes(state, 6, 0).every((m) => !m.unsure)).toBe(true);
+  });
+
   it('fasst gleiche Karten zusammen und hält die Höchstzahl ein', () => {
     const state = play(new Set([0, 1, 2, 3, 4, 5, 6, 7]), false);
     const mistakes = collectMistakes(state);

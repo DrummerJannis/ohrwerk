@@ -30,7 +30,12 @@ const HEADER = [
   'Sitzung',
   'Sitzungsart',
   'Kurs',
+  'Umentschieden vor Prüfen',
+  'Sicherheit',
 ];
+
+/** Sicherheit vor „Prüfen“ (D-137) als Wort; leer bei Antworten per Antippen. */
+const CERTAINTY_WORDS = { sure: 'sicher', hesitant: 'kurz umentschieden', unsure: 'unsicher' };
 
 /** Ein Feld: in Anführungszeichen, wenn nötig; Formeln werden entschärft. */
 export function csvField(value: string | number | null): string {
@@ -80,6 +85,8 @@ export function attemptsCsv(
         a.sessionId,
         session?.type ?? null,
         session?.courseId ? labels.course(session.courseId) : null,
+        a.changes ?? null,
+        a.certainty ? CERTAINTY_WORDS[a.certainty] : null,
       ]
         .map(csvField)
         .join(';');

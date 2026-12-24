@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
 import { exerciseLogic } from '@/exercises/registry';
+import type { Decision } from '@/learning/certainty';
 import { ratingFor } from '@/learning/srs/srs';
 import {
   advance,
@@ -243,67 +244,79 @@ export function SessionScreen({
   const part = slot ? partFor(state, slot) : null;
   const partLabel = part?.label ?? null;
 
-  const onAnswer = useCallback((answer: unknown, rtMs: number | null, helps: Helps) => {
-    const current = stateRef.current;
-    const answeredSlot = currentSlot(current);
-    // Doppelte Antworten (z. B. Taste und Klick gleichzeitig) nur einmal werten.
-    if (!answeredSlot || current.phase !== 'question') return;
-    const next = answerCurrent(current, exerciseLogic, answer, rtMs, helps);
-    const res = next.results[current.pos];
-    stateRef.current = next;
-    setState(next);
-    setExcluded(null);
-    if (!res) return;
-    if (modeRef.current.feedback === 'end') {
-      setSaved((n) => n + 1);
-      goNext.current();
-    } else {
-      // Rückmeldung zum Hören und Fühlen; bei 5, 10, 20 … in Folge ein eigener Serien-Klang.
-      const correct = res.evaluation.correct;
-      const milestone = correct && streakPraise(streakAt(next)) !== null;
-      playCue(correct ? (milestone ? 'cueStreak' : 'cueRight') : 'cueWrong');
-      haptic(correct ? (milestone ? 'streak' : 'right') : 'wrong');
-    }
-    const { type, courseId } = metaRef.current;
-    const config = partFor(current, answeredSlot).config;
-    const card = {
-      rating: ratingFor({
-        correct: res.evaluation.correct,
-        rtMs,
-        thresholdMs: exerciseLogic(answeredSlot.exercise).rtThresholdMs(answeredSlot.q),
-        helps: totalHelps(helps),
-        replays: helps.replays + helps.slower + helps.arpeggio,
-      }),
-      // Neue Karten entstehen nur in Lektionen, Springen-Tests und der Einstufung
-      // (das Tagestraining fragt sie ab).
-      create: type === 'lesson' || type === 'jump' || type === 'placement',
-      courseId: courseId ?? null,
-      params: config.params ?? null,
-    };
-    void (async () => {
-      const id = await sessionId.current;
-      if (id === null) return;
-      await recordAttempt(
-        {
-          at: Date.now(),
-          sessionId: id,
-          exercise: answeredSlot.exercise,
-          item: answeredSlot.q.item,
-          question: answeredSlot.q,
-          answer,
+  const onAnswer = useCallback(
+    (answer: unknown, rtMs: number | null, helps: Helps, decision: Decision | null) => {
+      const current = stateRef.current;
+      const answeredSlot = currentSlot(current);
+      // Doppelte Antworten (z. B. Taste und Klick gleichzeitig) nur einmal werten.
+      if (!answeredSlot || current.phase !== 'question') return;
+      const next = answerCurrent(current, exerciseLogic, answer, rtMs, helps, decision);
+      const res = next.results[current.pos];
+      stateRef.current = next;
+      setState(next);
+      setExcluded(null);
+      if (!res) return;
+      if (modeRef.current.feedback === 'end') {
+        setSaved((n) => n + 1);
+        goNext.current();
+      } else {
+        // Rückmeldung zum Hören und Fühlen; bei 5, 10, 20 … in Folge ein eigener Serien-Klang.
+        const correct = res.evaluation.correct;
+        const milestone = correct && streakPraise(streakAt(next)) !== null;
+        playCue(correct ? (milestone ? 'cueStreak' : 'cueRight') : 'cueWrong');
+        haptic(correct ? (milestone ? 'streak' : 'right') : 'wrong');
+      }
+      const { type, courseId } = metaRef.current;
+      const config = partFor(current, answeredSlot).config;
+      const card = {
+        rating: ratingFor({
           correct: res.evaluation.correct,
-          score: res.evaluation.score,
           rtMs,
-          helps,
-          confusion: res.evaluation.confusion ?? null,
-          retry: answeredSlot.retryOf !== null,
-        },
-        card,
-      ).catch((error: unknown) => {
-        console.error('Antwort konnte nicht gespeichert werden', error);
-      });
-    })();
-  }, []);
+          thresholdMs: exerciseLogic(answeredSlot.exercise).rtThresholdMs(answeredSlot.q),
+          helps: totalHelps(helps),
+          replays: helps.replays + helps.slower + helps.arpeggio,
+          // Viel Hin und Her vor „Prüfen“: kommt früher wieder (D-137).
+          certainty: res.decision?.certainty,
+        }),
+        // Neue Karten entstehen nur in Lektionen, Springen-Tests und der Einstufung
+        // (das Tagestraining fragt sie ab).
+        create: type === 'lesson' || type === 'jump' || type === 'placement',
+        courseId: courseId ?? null,
+        params: config.params ?? null,
+      };
+      void (async () => {
+        const id = await sessionId.current;
+        if (id === null) return;
+        await recordAttempt(
+          {
+            at: Date.now(),
+            sessionId: id,
+            exercise: answeredSlot.exercise,
+            item: answeredSlot.q.item,
+            question: answeredSlot.q,
+            answer,
+            correct: res.evaluation.correct,
+            score: res.evaluation.score,
+            rtMs,
+            helps,
+            confusion: res.evaluation.confusion ?? null,
+            retry: answeredSlot.retryOf !== null,
+            ...(res.decision
+              ? {
+                  changes: res.decision.changes,
+                  certainty: res.decision.certainty,
+                  wavered: res.decision.wavered,
+                }
+              : {}),
+          },
+          card,
+        ).catch((error: unknown) => {
+          console.error('Antwort konnte nicht gespeichert werden', error);
+        });
+      })();
+    },
+    [],
+  );
 
   const onNext = useCallback(() => {
     const next = advance(stateRef.current);

@@ -1168,6 +1168,12 @@ export const de = {
     next: 'Weiter',
     fast: 'Schnell!',
     slow: 'Richtig, aber noch nicht schnell genug für das Tempo-Ziel.',
+    decision: {
+      hesitantOne: 'Einmal umentschieden.',
+      hesitant: '{count}-mal umentschieden.',
+      unsure: '{count}-mal umentschieden: noch nicht ganz sicher. Das kommt früher wieder dran.',
+      hadRight: 'Zwischendurch hattest du schon die richtige Antwort.',
+    },
     streak: '{count} richtig in Folge',
     streakFlow: 'Du bist im Flow!',
     streakTen: 'Zehn am Stück – stark!',
@@ -1197,6 +1203,11 @@ export const de = {
       reviewTitle: 'Nochmal anhören',
       reviewIntro:
         'Deine Fehler aus dieser Runde: Hör dir die Lösung an oder vergleiche sie mit deiner Antwort.',
+      reviewIntroUnsure:
+        'Richtig, aber erst nach einigem Hin und Her: Hör dir diese noch einmal in Ruhe an.',
+      reviewIntroBoth:
+        'Deine Fehler und unsicheren Treffer aus dieser Runde: Hör dir die Lösung an oder vergleiche sie mit deiner Antwort.',
+      reviewUnsure: 'richtig, aber unsicher',
       reviewListen: 'Anhören',
       reviewCompare: 'Vergleichen',
       reviewFixed: 'beim zweiten Mal richtig',
@@ -1843,11 +1854,12 @@ export const de = {
   },
   contrast: {
     title: 'Kontrast-Training',
-    text: 'Diese Paare hast du in letzter Zeit am häufigsten verwechselt. Ein kurzer Drill nur mit den beiden schärft den Unterschied.',
+    text: 'Diese Paare hast du in letzter Zeit am häufigsten verwechselt oder zwischen ihnen geschwankt. Ein kurzer Drill nur mit den beiden schärft den Unterschied.',
     empty:
       'Noch keine typischen Verwechslungen. Sobald du zwei Dinge öfter verwechselst, erscheinen sie hier.',
     pair: '{a} ↔ {b}',
     count: '{count}× verwechselt',
+    wavers: '{count}× geschwankt',
     start: 'Drill starten',
     invalid: 'Dieses Kontrast-Paar gibt es nicht (mehr).',
     sessionTitle: 'Kontrast: {pair}',
@@ -2531,6 +2543,8 @@ export const de = {
     exerciseSelect: 'Übung',
     exerciseOption: '{title} ({count})',
     exerciseAttempts: 'Versuche',
+    certainty: 'Sicher getroffen',
+    certaintyHint: '{sure} von {correct} Treffern ohne Umentscheiden',
     exerciseEmpty:
       'Noch keine Versuche. Nach deiner ersten Lektion kannst du hier jede Übung einzeln ansehen.',
     rtTitle: 'Reaktionszeit je Woche',

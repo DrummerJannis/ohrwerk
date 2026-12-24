@@ -51,7 +51,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Willkommen beim Kurs, um den sich alles dreht: Songs nach Gehör spielen. Alles beginnt mit einem einzigen Ton. Zuerst klingt der Grundakkord der Tonart, dann zwei Töne. Der erste ist auf der Klaviatur markiert, den zweiten suchst du.',
-        'Der zweite Ton liegt im Fünftonraum über dem Grundton, also auf den Stufen 2 bis 5 (in C-Dur d, e, f oder g). Jede Taste, die du tippst, klingt und landet im Feld darüber. Mit „Zurück“ (oder der Rücktaste) löschst du sie wieder – Ausprobieren ist ausdrücklich erlaubt. Gewertet wird erst, wenn du „Prüfen“ drückst.',
+        'Der zweite Ton liegt im Fünftonraum über dem Grundton, also auf den Stufen 2 bis 5 (in C-Dur d, e, f oder g). Jede Taste, die du tippst, klingt und landet im Feld darüber. Mit „Zurück“ (oder der Rücktaste) löschst du sie wieder – Ausprobieren ist ausdrücklich erlaubt. Gewertet wird erst, wenn du „Prüfen“ drückst. Umentscheiden ist kein Fehler: Ein Treffer nach viel Hin und Her kommt nur etwas früher wieder.',
       ],
       examples: [{ item: penta(2), note: 'in C-Dur, Startton c¹' }],
       tip: 'Sing den Ton leise nach und vergleiche mit dem Startton: Wie weit liegt er darüber – ein kleiner Schritt oder ein Sprung? Dann taste dich heran.',

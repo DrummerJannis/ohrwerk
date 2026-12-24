@@ -3,6 +3,7 @@ import { MNEMONIC_SEEDS } from '@/content/mnemonics';
 import type { PitchedVoice } from '@/audio/types';
 import type { Evaluation, ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
+import type { Certainty, Confusion } from '@/learning/certainty';
 import type { UnitProgressData } from '@/learning/courses/types';
 import type { ExamProfile, PartScore } from '@/learning/exam';
 import { replayAttempts, type SrsCard } from '@/learning/srs/srs';
@@ -26,6 +27,12 @@ export interface AttemptRecord {
   confusion: Evaluation['confusion'] | null;
   /** Wiederholung einer falsch beantworteten Frage in derselben Sitzung. */
   retry: boolean;
+  /** Zurückgenommene oder ausgetauschte Eingaben vor „Prüfen“ (D-137). Fehlt bei Antworten per Antippen. */
+  changes?: number;
+  /** Sicherheit, abgeleitet aus den Umentscheidungen (D-137). */
+  certainty?: Certainty;
+  /** Verworfene falsche Antworten: leichte Verwechslungen für die Kontrast-Drills (D-137). */
+  wavered?: Confusion[];
 }
 
 export type SessionType =
@@ -233,6 +240,7 @@ export function cardsFromAttempts(attempts: readonly AttemptRecord[]): CardRecor
       helps: a.helps.replays + a.helps.slower + a.helps.arpeggio + a.helps.reference,
       replays: a.helps.replays + a.helps.slower + a.helps.arpeggio,
       retry: a.retry,
+      certainty: a.certainty,
     })),
   );
   return [...cards.values()];

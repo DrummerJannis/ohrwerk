@@ -9,6 +9,7 @@ import type {
   ItemKey,
   VoiceSpan,
 } from '../types';
+import { judgeDecision, type Decision, type DecisionResult } from '@/learning/certainty';
 
 /** Gezählte Hilfen pro Frage. */
 export interface Helps {
@@ -92,6 +93,8 @@ export interface SlotResult {
   helps: Helps;
   /** Schnell genug (unter dem Zeitziel bzw. der Schwelle der Übung)? */
   fast: boolean;
+  /** Umentscheidungen vor „Prüfen“ (D-137); null bei Antworten per Antippen. */
+  decision: DecisionResult | null;
 }
 
 export type SessionPhase = 'question' | 'feedback' | 'done';
@@ -220,6 +223,7 @@ export function answerCurrent(
   answer: unknown,
   rtMs: number | null,
   helps: Helps,
+  decision: Decision | null = null,
 ): SessionState {
   const slot = currentSlot(state);
   if (!slot || state.phase !== 'question') return state;
@@ -227,7 +231,10 @@ export function answerCurrent(
   const evaluation = logic.evaluate(slot.q, answer);
   const goal = state.spec.rtGoalMs ?? logic.rtThresholdMs(slot.q);
   const fast = rtMs !== null && rtMs <= goal;
-  const result: SlotResult = { answer, evaluation, rtMs, helps, fast };
+  const judged = decision
+    ? judgeDecision(decision, evaluation, (candidate) => logic.evaluate(slot.q, candidate))
+    : null;
+  const result: SlotResult = { answer, evaluation, rtMs, helps, fast, decision: judged };
 
   const slots = [...state.slots];
   const results = [...state.results];

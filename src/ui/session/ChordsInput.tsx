@@ -18,6 +18,8 @@ export interface ChordsInputProps {
   result: { answer: unknown; correct: boolean } | null;
   /** Alle Akkorde gegriffen (sonst null). */
   onChange: (answer: number[][] | null) => void;
+  /** Gegriffene Töne wurden zurückgenommen (D-137): so viele. */
+  onRevise?: (count: number) => void;
 }
 
 function asChords(value: unknown): number[][] {
@@ -28,7 +30,7 @@ function asChords(value: unknown): number[][] {
  * Akkordfolge greifen: Töne antippen und „Akkord übernehmen“ (oder Enter). Vom MIDI-Keyboard
  * zählt jeder Anschlag als ganzer Akkord.
  */
-export function ChordsInput({ q, view, voice, result, onChange }: ChordsInputProps) {
+export function ChordsInput({ q, view, voice, result, onChange, onRevise }: ChordsInputProps) {
   const names = useNoteNames();
   const shapes = useMemo(() => chordShapes(q), [q]);
   const length = shapes.length;
@@ -81,8 +83,13 @@ export function ChordsInput({ q, view, voice, result, onChange }: ChordsInputPro
         values={shown.map((c) => c.join('.'))}
         onAdd={() => undefined}
         onUndo={() => {
-          if (current.length > 0) setCurrent([]);
-          else setChords((list) => list.slice(0, -1));
+          if (current.length > 0) {
+            onRevise?.(current.length);
+            setCurrent([]);
+          } else {
+            onRevise?.(chords.at(-1)?.length ?? 0);
+            setChords((list) => list.slice(0, -1));
+          }
         }}
         expected={null}
         judge={
@@ -106,6 +113,7 @@ export function ChordsInput({ q, view, voice, result, onChange }: ChordsInputPro
         selected={current}
         onSelect={(midi) => {
           if (full) return;
+          if (current.includes(midi)) onRevise?.(1);
           setCurrent((keys) =>
             keys.includes(midi) ? keys.filter((k) => k !== midi) : [...keys, midi],
           );

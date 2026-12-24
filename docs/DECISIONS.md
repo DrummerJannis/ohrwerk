@@ -1140,3 +1140,30 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - E2E am Handy und am Mac: vom Üben in einen Bereich, anhören und anhalten, Richtung wechseln, Vergleich mit Ansage „Jetzt: …“, gleiche Klänge gesperrt; Sprungleiste setzt den Fokus, „Alle anhören“ läuft weiter und hält an; A/B in der Klangtechnik; alte Adresse, Suche „tonschritte“ und Kursseite. axe auf Übersicht, Stufen und Klangtechnik in hell und dunkel.
 - Kontrollbilder am Handy (390 px) und am Mac (1440 px).
 - `npm run check` grün, alle E2E-Tests grün.
+
+### D-137 · 24.12.2026 · Sicherheit: Umentscheiden vor „Prüfen“
+
+**Anlass:** „Schau doch vielleicht bei Aufgaben, wo man erst einlockt und dann bestätigt, wie oft sich jemand umentscheidet, und ermittle so, wie sicher er sich ist.“
+
+**Entscheidung:**
+
+- **Wo gezählt wird:** nur bei Aufgaben mit Auswählen und „Prüfen“: eine Taste (Intervalle spielen, Ton finden, Tasten, Stimmen), Akkord greifen, Folgen (Intervallketten, Tonfolgen, Stimmbewegungen), Melodie nachspielen, Rhythmus aus Bausteinen, Melodiediktat, zwei Hände und Akkordfolgen. Antworten per Antippen werten sofort, dort gibt es kein Hin und Her; Reaktionszeit und Wiederholungen messen die Sicherheit dort wie bisher.
+- **Was als Umentscheiden zählt:** eine andere Taste statt der gewählten, eine gewählte Akkordtaste wieder abwählen, „Zurück“ oder die Rücktaste, Löschen im Diktat und bei zwei Händen, ein neuer Akkord vom MIDI-Keyboard mit anderen Tönen. Nicht: Oktavlage und Schreibweise ändern (Pfeiltasten, Umdeuten), Anhören, Hilfen.
+- **Wie sicher** (`certainty.ts`): ohne Umentscheiden „sicher“; bis zu einer Korrektur je vier Teile der Antwort „kurz umentschieden“ (mindestens eine: eine bei einer Taste, zwei bei acht Tönen); darüber „unsicher“.
+- **Was daraus folgt:**
+  - Wiederholung: Ein unsicherer Treffer zählt für die Lernkarte als „schwer“ und kommt früher wieder; kurz umentschieden ist nie „leicht“. Punkte, Bestehen und Serie hängen nur an der Antwort.
+  - Rückmeldung: eine leise Zeile unter der Lösung, „Einmal umentschieden.“ oder „3-mal umentschieden: noch nicht ganz sicher. Das kommt früher wieder dran.“ Nach einem Fehler „Zwischendurch hattest du schon die richtige Antwort.“, wenn sie vorher vollständig dastand (eine Taste, eine ganze Melodie, Folge oder ein ganzer Rhythmus). Bei sicheren Antworten keine Zeile.
+  - Schwanken als leichte Verwechslung: Eine verworfene Antwort, die eine andere Karte wäre, zählt halb für die Kontrast-Drills (Üben › Verwechslungen zeigt „2× geschwankt“), aber nicht in der Verwechslungs-Heatmap der Statistik.
+  - Lektionsende: „Nochmal anhören“ nimmt nach den Fehlern bis zu drei unsichere Treffer mit („richtig, aber unsicher“, zum Anhören, ohne Vergleich).
+  - Statistik: „Sicher getroffen“ je Übung im Reiter Details („5 von 7 Treffern ohne Umentscheiden“). Der CSV-Export hat zwei neue Spalten am Ende: „Umentschieden vor Prüfen“ und „Sicherheit“.
+- **Gespeichert** am Versuch (`changes`, `certainty`, `wavered`), alles optional: alte Versuche und Sicherungen bleiben gültig, eine neue Datenbankversion ist nicht nötig.
+- Das Lernheft der ersten Nachspiel-Einheit sagt es offen: Ausprobieren bleibt erlaubt, Umentscheiden ist kein Fehler.
+
+**Bewusst nicht:** Punktabzug oder Nicht-Bestehen wegen Umentscheiden, Zählen bei Antippen-Fragen, eine eigene Einstellung „erst bestätigen“ für Auswahlfragen (würde jede Antwort um einen Tipp verlangsamen) und Lob für sichere Antworten (leise Motivation, D-029).
+
+**Prüfung:**
+
+- Unit-Tests: Stufen und Spielraum, verworfene Antworten (Schwanken, schon richtig gehabt, doppelte), echte Übung „Intervalle spielen“, Bewertung mit Sicherheit, halbes Gewicht ohne Heatmap, Kontrast-Drill ab drei Schwankungen, Anteil sicherer Treffer, Rückblick mit unsicheren Treffern, CSV-Spalten, Zählen in der Frage (Akkordtaste abwählen, verworfene vollständige Tonfolge) und die Zeilen der Rückmeldung.
+- E2E am Handy und am Mac: erste Nachspiel-Lektion mit einmal und zweimal „Zurück“, Zeilen in der Rückmeldung mit axe, unsicherer Treffer im Rückblick mit „Anhören“ und ohne „Vergleichen“, Kachel in der Statistik.
+- Kontrollbilder am Handy (390 px) und am Mac (1440 px).
+- `npm run check` grün, alle E2E-Tests grün.

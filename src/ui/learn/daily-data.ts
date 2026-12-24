@@ -49,16 +49,27 @@ export function recentAttempts(now: number): Promise<AttemptRecord[]> {
     .toArray();
 }
 
-/** Verwechslungen aus den Versuchen (für Tagestraining und Kontrast-Drills). */
+/** Verwechslungen aus den Versuchen (für Tagestraining und Kontrast-Drills), Schwanken inklusive. */
 export function confusionEvents(attempts: readonly AttemptRecord[]): ConfusionEvent[] {
   const events: ConfusionEvent[] = [];
   for (const a of attempts) {
-    if (a.confusion && hasExercise(a.exercise)) {
+    if (!hasExercise(a.exercise)) continue;
+    if (a.confusion) {
       events.push({
         at: a.at,
         exercise: a.exercise,
         expected: a.confusion.expected,
         given: a.confusion.given,
+      });
+    }
+    // Zwischen zwei Antworten geschwankt (D-137): eine leichte Verwechslung.
+    for (const w of a.wavered ?? []) {
+      events.push({
+        at: a.at,
+        exercise: a.exercise,
+        expected: w.expected,
+        given: w.given,
+        light: true,
       });
     }
   }

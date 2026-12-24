@@ -7,6 +7,7 @@ import { db, type AttemptRecord } from '@/data/db';
 import { DIRECTIONS } from '@/exercises/intervals/items';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
 import type { BaseQuestion, ExerciseId } from '@/exercises/types';
+import { certaintyShare } from '@/learning/certainty';
 import { dayKey } from '@/learning/streak';
 import { median, type TimingStats } from '@/theory/timing';
 import { INTERVALS } from '@/theory/intervals';
@@ -105,6 +106,8 @@ function ExerciseCard({ attempts, today }: { attempts: AttemptRecord[]; today: s
     firstTries.flatMap((a) => (a.correct && a.rtMs !== null && a.rtMs > 0 ? [a.rtMs] : [])),
   );
   const grid = useMemo(() => (exercise ? confusionGrid(own, exercise) : null), [own, exercise]);
+  // Sicherheit vor „Prüfen“ (D-137): nur bei Übungen mit Auswählen und Prüfen gemessen.
+  const certainty = certaintyShare(own);
 
   return (
     <Card title={t('stats.exerciseTitle')} description={t('stats.exerciseHint')}>
@@ -125,7 +128,7 @@ function ExerciseCard({ attempts, today }: { attempts: AttemptRecord[]; today: s
             }))}
             className="max-w-md"
           />
-          <StatGrid columns={3}>
+          <StatGrid columns={certainty.correct > 0 ? 4 : 3}>
             <StatTile label={t('stats.exerciseAttempts')} value={String(firstTries.length)} />
             <StatTile
               label={t('stats.accuracy')}
@@ -141,6 +144,16 @@ function ExerciseCard({ attempts, today }: { attempts: AttemptRecord[]; today: s
                   : t('stats.seconds', { value: secondsValue(medianRt) })
               }
             />
+            {certainty.correct > 0 ? (
+              <StatTile
+                label={t('stats.certainty')}
+                value={percent(certainty.sure / certainty.correct)}
+                hint={t('stats.certaintyHint', {
+                  sure: certainty.sure,
+                  correct: certainty.correct,
+                })}
+              />
+            ) : null}
           </StatGrid>
           <section aria-labelledby="stats-rt">
             <h3 id="stats-rt" className="font-semibold">

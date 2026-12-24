@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@/audio/plan';
+import { judgeDecision } from '@/learning/certainty';
 import { createRng } from '@/generators/rng';
 import { intervalDef } from '@/theory/intervals';
 import { accidentalCount, midiOf } from '@/theory/pitch';
@@ -163,6 +164,22 @@ describe('interval.play', () => {
     expect(intervalPlay.evaluate(q, 53)).toEqual({ correct: false, score: 0 });
     const down = intervalPlay.example(playItem('k3', 'down'));
     expect(down).toMatchObject({ start: 72, target: 69 });
+  });
+
+  it('merkt sich, zwischen welchen Intervallen man vor „Prüfen“ geschwankt hat (D-137)', () => {
+    const q = intervalPlay.example(playItem('r5', 'up'));
+    const evaluate = (answer: unknown) => intervalPlay.evaluate(q, answer as number);
+    // Große Terz, dann Quarte, dann die Quinte: zweimal umentschieden, am Ende richtig.
+    const result = judgeDecision(
+      { changes: 2, parts: 1, abandoned: [64, 65] },
+      evaluate(67),
+      evaluate,
+    );
+    expect(result.certainty).toBe('unsure');
+    expect(result.wavered).toEqual([
+      { expected: 'intplay:r5:up', given: 'intplay:g3:up' },
+      { expected: 'intplay:r5:up', given: 'intplay:r4:up' },
+    ]);
   });
 });
 

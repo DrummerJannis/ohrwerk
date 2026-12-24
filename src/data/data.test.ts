@@ -341,6 +341,41 @@ describe('Backup', () => {
     expect(parsed.data.attempts).toEqual([]);
   });
 
+  it('behält Versuche mit unpassenden Angaben zur Sicherheit, ohne diese Angaben (D-137)', () => {
+    const parsed = parseBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        schema: 3,
+        data: {
+          attempts: [
+            {
+              ...attempt(true, 1),
+              day: TODAY,
+              changes: 2,
+              certainty: 'unsure',
+              wavered: [{ expected: 'interval:r5:up', given: 'interval:r4:up' }],
+            },
+            { ...attempt(true, 1), day: TODAY, changes: -1, certainty: 'egal', wavered: 5 },
+            { ...attempt(true, 1), day: TODAY, wavered: [{ expected: 1 }] },
+          ],
+        },
+      }),
+    );
+    expect(parsed.dropped).toBe(0);
+    expect(parsed.data.attempts[0]).toMatchObject({
+      changes: 2,
+      certainty: 'unsure',
+      wavered: [{ expected: 'interval:r5:up', given: 'interval:r4:up' }],
+    });
+    for (const row of parsed.data.attempts.slice(1)) {
+      expect(row).not.toHaveProperty('changes');
+      expect(row).not.toHaveProperty('certainty');
+      expect(row).not.toHaveProperty('wavered');
+      expect(row).toHaveProperty('helps');
+    }
+  });
+
   it('baut Karten aus Backups von Phase 3 nach', () => {
     const parsed = parseBackup(
       JSON.stringify({

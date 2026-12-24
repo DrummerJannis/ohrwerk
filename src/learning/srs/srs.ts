@@ -1,5 +1,6 @@
 import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from 'ts-fsrs';
 import type { ExerciseId, ItemKey, ParamValue } from '@/exercises/types';
+import type { Certainty } from '../certainty';
 
 /**
  * Wiederholungssystem (FSRS) für einzelne Karten. Rein: kein Speicher, keine Uhr.
@@ -22,21 +23,25 @@ export interface RatingInput {
   helps: number;
   /** Davon „Nochmal“, „Langsamer“, „Arpeggiert“. */
   replays: number;
+  /** Sicherheit vor „Prüfen“ (D-137); fehlt bei sofort gewerteten Antworten und alten Daten. */
+  certainty?: Certainty | undefined;
 }
 
 /**
  * - falsch → again
+ * - richtig nach viel Hin und Her (D-137) → hard
  * - richtig, aber langsamer als die Schwelle oder mit 3+ Hilfen → hard
  * - richtig im normalen Tempo → good
- * - richtig, schneller als die halbe Schwelle, ohne Wiederholung → easy
+ * - richtig, schneller als die halbe Schwelle, ohne Wiederholung und ohne Umentscheiden → easy
  */
 export function ratingFor(input: RatingInput): SrsRating {
   if (!input.correct) return 'again';
+  if (input.certainty === 'unsure') return 'hard';
   const slow = input.rtMs !== null && input.thresholdMs !== null && input.rtMs > input.thresholdMs;
   if (slow || input.helps >= HARD_HELPS) return 'hard';
   const quick =
     input.rtMs !== null && input.thresholdMs !== null && input.rtMs < input.thresholdMs / 2;
-  if (quick && input.replays === 0) return 'easy';
+  if (quick && input.replays === 0 && input.certainty !== 'hesitant') return 'easy';
   return 'good';
 }
 
@@ -193,6 +198,7 @@ export interface ReplayAttempt {
   helps: number;
   replays: number;
   retry: boolean;
+  certainty?: Certainty | undefined;
 }
 
 /**

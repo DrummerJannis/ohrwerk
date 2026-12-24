@@ -61,6 +61,8 @@ describe('CSV-Export', () => {
           score: 0.5,
           confusion: { expected: 'interval:k3:up', given: 'interval:g3:up' },
           helps: { ...NO_HELPS, replays: 2 },
+          changes: 3,
+          certainty: 'unsure',
         }),
         attempt({ sessionId: 9, rtMs: null, retry: true }),
       ],
@@ -75,10 +77,10 @@ describe('CSV-Export', () => {
     const lines = csv.slice(1).trimEnd().split('\r\n');
     expect(lines).toHaveLength(3);
     expect(lines[1]).toBe(
-      '2026-12-18 09:05:07;2026-12-18;Intervalle bestimmen;interval.identify;kleine Terz ↑;interval:k3:up;ja;1;;ja;0;0;0;0;;9;;',
+      '2026-12-18 09:05:07;2026-12-18;Intervalle bestimmen;interval.identify;kleine Terz ↑;interval:k3:up;ja;1;;ja;0;0;0;0;;9;;;;',
     );
     expect(lines[2]).toBe(
-      '2026-12-18 09:05:08;2026-12-18;Intervalle bestimmen;interval.identify;kleine Terz ↑;interval:k3:up;nein;0,5;1235;nein;2;0;0;0;große Terz ↑;1;lesson;Intervalle',
+      '2026-12-18 09:05:08;2026-12-18;Intervalle bestimmen;interval.identify;kleine Terz ↑;interval:k3:up;nein;0,5;1235;nein;2;0;0;0;große Terz ↑;1;lesson;Intervalle;3;unsicher',
     );
     expect(csvFileName(new Date(2026, 0, 5))).toBe('ohrwerk-versuche-2026-01-05.csv');
   });

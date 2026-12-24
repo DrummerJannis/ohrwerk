@@ -106,6 +106,27 @@ const REQUIRED_RECORDS: Partial<Record<TableName, readonly string[]>> = {
   attempts: ['helps'],
 };
 
+const CERTAINTIES: ReadonlySet<unknown> = new Set(['sure', 'hesitant', 'unsure']);
+
+const isConfusion = (value: unknown) =>
+  isRecord(value) && typeof value.expected === 'string' && typeof value.given === 'string';
+
+/**
+ * Optionale Felder eines Versuchs (Sicherheit, D-137), die nicht passen, fallen weg; der Versuch
+ * selbst bleibt. So bricht eine fremde oder beschädigte Datei später keine Auswertung.
+ */
+function cleanAttempt(row: Record<string, unknown>): Record<string, unknown> {
+  const { changes, certainty, wavered, ...rest } = row;
+  return {
+    ...rest,
+    ...(typeof changes === 'number' && Number.isInteger(changes) && changes >= 0
+      ? { changes }
+      : {}),
+    ...(CERTAINTIES.has(certainty) ? { certainty } : {}),
+    ...(Array.isArray(wavered) && wavered.every(isConfusion) ? { wavered } : {}),
+  };
+}
+
 function validRow(table: TableName, row: unknown): row is Record<string, unknown> {
   if (!isRecord(row)) return false;
   if (!(REQUIRED_RECORDS[table] ?? []).every((key) => isRecord(row[key]))) return false;
@@ -164,7 +185,8 @@ export function parseBackup(text: string): ParsedBackup {
   let dropped = 0;
   for (const table of TABLES) {
     const rows: unknown = source[table];
-    data[table] = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
+    const valid = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
+    data[table] = table === 'attempts' ? valid.map(cleanAttempt) : valid;
     if (Array.isArray(rows)) dropped += rows.length - data[table].length;
   }
   // Backups aus Phase 3 (Schema 1) haben noch keine Lernkarten: aus den Versuchen nachbauen.

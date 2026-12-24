@@ -7,6 +7,7 @@ import {
   Lightbulb,
   RotateCcw,
   Timer,
+  Undo2,
   Volume2,
   X,
 } from 'lucide-react';
@@ -14,6 +15,7 @@ import { useLayoutEffect, useRef, useState, type Ref, type RefObject } from 'rea
 import { t } from '@/content/i18n';
 import { db } from '@/data/db';
 import type { ItemKey } from '@/exercises/types';
+import type { DecisionResult } from '@/learning/certainty';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { intervalOfItem } from './labels';
@@ -40,6 +42,8 @@ export interface FeedbackPanelProps {
   position?: number;
   willRetry: boolean;
   tempo: 'fast' | 'slow' | null;
+  /** Umentscheidungen vor „Prüfen“ (D-137); null bei Antworten per Antippen. */
+  decision?: DecisionResult | null;
   onHearYours: (() => void) | null;
   onHearCorrect: () => void;
   /** Erst die eigene, dann die richtige Antwort (nur wenn beide klingen). */
@@ -61,6 +65,23 @@ function StreakBadge({ count }: { count: number }) {
       {praise ? <span className="font-semibold">· {praise}</span> : null}
     </p>
   );
+}
+
+/**
+ * Was das Hin und Her vor „Prüfen“ bedeutet (D-137), als leise Zeile: nach einem Treffer, wie oft
+ * man umentschieden hat; nach einem Fehler nur, wenn die richtige Antwort schon einmal dastand.
+ */
+function decisionNote(decision: DecisionResult, correct: boolean): string | null {
+  if (!correct) return decision.hadRight ? t('session.decision.hadRight') : null;
+  if (decision.certainty === 'unsure') {
+    return t('session.decision.unsure', { count: decision.changes });
+  }
+  if (decision.certainty === 'hesitant') {
+    return decision.changes === 1
+      ? t('session.decision.hesitantOne')
+      : t('session.decision.hesitant', { count: decision.changes });
+  }
+  return null;
 }
 
 function MnemonicTip({ item }: { item: ItemKey }) {
@@ -127,6 +148,7 @@ export function FeedbackPanel({
   position = 0,
   willRetry,
   tempo,
+  decision = null,
   onHearYours,
   onHearCorrect,
   onHearDifference = null,
@@ -135,6 +157,7 @@ export function FeedbackPanel({
   nextRef,
   revealRef,
 }: FeedbackPanelProps) {
+  const note = decision ? decisionNote(decision, correct) : null;
   const sheetRef = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(0);
   const revealed = useRef(false);
@@ -248,6 +271,23 @@ export function FeedbackPanel({
                   <p className="mt-2 flex items-center gap-1.5 text-sm">
                     <Timer aria-hidden="true" className="size-4 text-warning" />
                     {t('session.slow')}
+                  </p>
+                ) : null}
+                {note ? (
+                  <p
+                    className="mt-2 flex items-start gap-1.5 text-sm text-pretty"
+                    data-decision={decision?.certainty}
+                  >
+                    <Undo2
+                      aria-hidden="true"
+                      className={cx(
+                        'mt-0.5 size-4 shrink-0',
+                        decision?.certainty === 'unsure' || !correct
+                          ? 'text-warning'
+                          : 'text-muted',
+                      )}
+                    />
+                    {note}
                   </p>
                 ) : null}
               </div>

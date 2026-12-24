@@ -6,7 +6,7 @@ import { hearingTips } from '@/content/hearing-tips';
 import { t } from '@/content/i18n';
 import { soundTrait } from '@/content/sound-traits';
 import type { ChordsQuestion } from '@/exercises/by-ear/chords';
-import type { MelodyQuestion } from '@/exercises/by-ear/melody';
+import { isHandsAnswer, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { exerciseLogic } from '@/exercises/registry';
 import {
@@ -18,6 +18,7 @@ import {
 } from '@/exercises/runner/session';
 import {
   dictationReview,
+  isMelodyAnswer,
   type MelodyAnswer,
   type MelodyDictationQuestion,
 } from '@/exercises/melody/dictation';
@@ -28,6 +29,7 @@ import {
 } from '@/exercises/rhythm/dictation';
 import { isTapAnswer } from '@/exercises/rhythm/tapping';
 import { isSingAnswer } from '@/exercises/sing/shared';
+import type { Decision } from '@/learning/certainty';
 import { answerModeOf, type ExerciseConfig } from '@/exercises/types';
 import { useSettings } from '@/state/settings-store';
 import { nextSlot } from '@/theory/rhythm';
@@ -60,6 +62,16 @@ import { SingAnswer } from '@/ui/sing/SingAnswer';
 function answerKeys(answer: unknown): number[] {
   if (typeof answer === 'number') return [answer];
   return Array.isArray(answer) ? answer.filter((a): a is number => typeof a === 'number') : [];
+}
+
+/** Teile einer zusammengesetzten Antwort: Noten aller Stimmen, Töne beider Hände oder aller Akkorde. */
+function answerParts(value: unknown): number {
+  if (isMelodyAnswer(value)) return value.voices.reduce((n, v) => n + v.length, 0);
+  if (isHandsAnswer(value)) return value.melody.length + value.bass.length;
+  if (Array.isArray(value)) {
+    return value.reduce<number>((n, v) => n + (Array.isArray(v) ? v.length : 1), 0);
+  }
+  return 1;
 }
 
 /** Pause vor dem automatischen Abspielen einer neuen Frage. */
@@ -139,7 +151,8 @@ export interface QuestionViewProps {
   autoAdvance: boolean;
   /** Hörtipps anbieten (in Prüfungen aus). */
   tips?: boolean;
-  onAnswer: (answer: unknown, rtMs: number | null, helps: Helps) => void;
+  /** Antwort mit Reaktionszeit, Hilfen und (bei „Prüfen“) den Umentscheidungen davor (D-137). */
+  onAnswer: (answer: unknown, rtMs: number | null, helps: Helps, decision: Decision | null) => void;
   onNext: () => void;
 }
 
@@ -236,6 +249,16 @@ export function QuestionView({
   const [written, setWritten] = useState<MelodyAnswer | null>(null);
   /** Zwei Hände oder Akkordfolge: vollständige Antwort aus der Eingabe oder null. */
   const [built, setBuilt] = useState<unknown>(null);
+  /**
+   * Umentscheidungen vor „Prüfen“ (D-137): zurückgenommene oder ausgetauschte Eingaben. Bei einer
+   * einzelnen Taste merkt sich die Frage auch die verworfenen Tasten.
+   */
+  const [changes, setChanges] = useState(0);
+  /** Vollständige Antworten, die vor „Prüfen“ wieder verworfen wurden (D-137). */
+  const [abandoned, setAbandoned] = useState<readonly unknown[]>([]);
+  const revise = useCallback((count: number) => {
+    if (count > 0) setChanges((c) => c + count);
+  }, []);
   const [interacted, setInteracted] = useState(false);
   /** Die Auflösung nach der Antwort ist verklungen (oder wurde übersprungen). */
   const [afterDone, setAfterDone] = useState(false);
@@ -391,7 +414,7 @@ export function QuestionView({
   }, [listening]);
 
   const submit = useCallback(
-    (answer: unknown) => {
+    (answer: unknown, decision: Decision | null = null) => {
       if (answered) return;
       const rtMs =
         rtStart.current !== null
@@ -400,7 +423,7 @@ export function QuestionView({
             ? 0
             : null;
       player.stop();
-      onAnswer(answer, rtMs, helps);
+      onAnswer(answer, rtMs, helps, decision);
     },
     [answered, played, player, onAnswer, helps],
   );
@@ -483,32 +506,90 @@ export function QuestionView({
         setSelectedKeys((keys) => (keys.length < melodyLength ? [...keys, midi] : keys));
       } else if (mode === 'chord') {
         if (midi === fixedRoot) return;
+        // Eine gewählte Taste wieder abwählen heißt: umentschieden.
+        if (selectedKeys.includes(midi)) revise(1);
         setSelectedKeys((keys) =>
           keys.includes(midi) ? keys.filter((k) => k !== midi) : [...keys, midi],
         );
       } else {
+        const previous = selectedKeys[0];
+        if (previous !== undefined && previous !== midi) {
+          revise(1);
+          setAbandoned((keys) => [...keys, previous]);
+        }
         setSelectedKeys([midi]);
       }
     },
-    [mode, fixedRoot, melodyLength],
+    [mode, fixedRoot, melodyLength, selectedKeys, revise],
   );
 
   /** Akkord vom MIDI-Keyboard: ersetzt die Auswahl (der vorgegebene Grundton bleibt außen vor). */
   const selectChord = useCallback(
     (notes: number[]) => {
-      setSelectedKeys(notes.filter((n) => n !== fixedRoot));
+      const next = notes.filter((n) => n !== fixedRoot);
+      revise(selectedKeys.filter((k) => !next.includes(k)).length);
+      setSelectedKeys(next);
     },
-    [fixedRoot],
+    [fixedRoot, selectedKeys, revise],
   );
 
+  /** Letzten Ton der Melodie zurücknehmen: zählt als Umentscheidung. */
+  const undoKey = useCallback(() => {
+    if (selectedKeys.length === 0) return;
+    revise(1);
+    // War die Melodie schon vollständig, war sie eine mögliche Antwort.
+    if (selectedKeys.length === melodyLength) setAbandoned((a) => [...a, [...selectedKeys]]);
+    setSelectedKeys((keys) => keys.slice(0, -1));
+  }, [selectedKeys, melodyLength, revise]);
+
+  /** Letzten Schritt bzw. Baustein zurücknehmen: zählt als Umentscheidung. */
+  const undoStep = useCallback(() => {
+    if (chain.length === 0) return;
+    revise(1);
+    const complete =
+      mode === 'sequence'
+        ? chain.length === chainLength
+        : mode === 'rhythm' && rhythmQ !== null && answerRhythm(rhythmQ, chain) !== null;
+    if (complete) setAbandoned((a) => [...a, [...chain]]);
+    setChain((c) => c.slice(0, -1));
+  }, [chain, chainLength, mode, rhythmQ, revise]);
+
   const check = useCallback(() => {
-    if (mode === 'keyboard' && selectedKeys[0] !== undefined) submit(selectedKeys[0]);
-    if (mode === 'chord' && chordKeys.length > 0) submit([...chordKeys].sort((a, b) => a - b));
-    if (mode === 'sequence' && chain.length === chainLength) submit(chain);
-    if (mode === 'melody' && selectedKeys.length === melodyLength) submit([...selectedKeys]);
-    if (mode === 'rhythm' && rhythmQ && answerRhythm(rhythmQ, chain) !== null) submit([...chain]);
-    if (mode === 'notation' && written) submit(written);
-    if ((mode === 'hands' || mode === 'chords') && built !== null) submit(built);
+    // Was vor „Prüfen“ passiert ist; die Teile ordnen die Umentscheidungen ein (D-137).
+    const decide = (parts: number, candidates: readonly unknown[] = []): Decision => ({
+      changes,
+      parts: Math.max(1, parts),
+      abandoned: candidates,
+    });
+    const key = selectedKeys[0];
+    if (mode === 'keyboard' && key !== undefined) {
+      submit(
+        key,
+        decide(
+          1,
+          abandoned.filter((k) => k !== key),
+        ),
+      );
+    }
+    if (mode === 'chord' && chordKeys.length > 0) {
+      submit(
+        [...chordKeys].sort((a, b) => a - b),
+        decide(chordKeys.length),
+      );
+    }
+    if (mode === 'sequence' && chain.length === chainLength) {
+      submit(chain, decide(chain.length, abandoned));
+    }
+    if (mode === 'melody' && selectedKeys.length === melodyLength) {
+      submit([...selectedKeys], decide(selectedKeys.length, abandoned));
+    }
+    if (mode === 'rhythm' && rhythmQ && answerRhythm(rhythmQ, chain) !== null) {
+      submit([...chain], decide(chain.length, abandoned));
+    }
+    if (mode === 'notation' && written) submit(written, decide(answerParts(written)));
+    if ((mode === 'hands' || mode === 'chords') && built !== null) {
+      submit(built, decide(answerParts(built)));
+    }
   }, [
     mode,
     selectedKeys,
@@ -519,6 +600,8 @@ export function QuestionView({
     rhythmQ,
     written,
     built,
+    changes,
+    abandoned,
     submit,
   ]);
 
@@ -578,12 +661,12 @@ export function QuestionView({
       if (answered) return;
       if (event.key === 'Backspace' && (mode === 'sequence' || mode === 'rhythm')) {
         event.preventDefault();
-        setChain((c) => c.slice(0, -1));
+        undoStep();
         return;
       }
       if (event.key === 'Backspace' && mode === 'melody') {
         event.preventDefault();
-        setSelectedKeys((keys) => keys.slice(0, -1));
+        undoKey();
         return;
       }
       const index = answerIndexForCode(event.code);
@@ -616,6 +699,8 @@ export function QuestionView({
     spec.allowSlower,
     submit,
     tips.length,
+    undoKey,
+    undoStep,
   ]);
 
   const evaluation = result?.evaluation ?? null;
@@ -858,7 +943,7 @@ export function QuestionView({
             length={melodyLength}
             values={(result ? answerKeys(result.answer) : selectedKeys).map(String)}
             onAdd={() => undefined}
-            onUndo={() => setSelectedKeys((keys) => keys.slice(0, -1))}
+            onUndo={undoKey}
             expected={result ? answerKeys(solution).map(String) : null}
             labelOf={(value) => names.midi(Number(value))}
             unit="tone"
@@ -890,6 +975,7 @@ export function QuestionView({
             voice={q.voice}
             result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
             onChange={setBuilt}
+            onRevise={revise}
           />
         ) : null}
 
@@ -900,6 +986,7 @@ export function QuestionView({
             voice={q.voice}
             result={result ? { answer: result.answer, correct: result.evaluation.correct } : null}
             onChange={setBuilt}
+            onRevise={revise}
           />
         ) : null}
 
@@ -910,7 +997,7 @@ export function QuestionView({
             palette={rhythmQ.palette}
             cells={chain}
             onAdd={addCell}
-            onUndo={() => setChain((c) => c.slice(0, -1))}
+            onUndo={undoStep}
             labelOf={(id) => labeler.choice(exercise, id, q)}
             review={result ? (logic.review?.(q, result.answer) ?? null) : null}
             debugNext={
@@ -959,6 +1046,7 @@ export function QuestionView({
             q={melodyQ}
             voice={q.voice}
             onChange={setWritten}
+            onRevise={revise}
             onListen={(draft) => {
               const musical = logic.answerPlayback(q, draft);
               if (musical) playMusical(musical);
@@ -973,7 +1061,7 @@ export function QuestionView({
             length={chainLength}
             values={result && Array.isArray(result.answer) ? (result.answer as string[]) : chain}
             onAdd={(value) => setChain((c) => (c.length < chainLength ? [...c, value] : c))}
-            onUndo={() => setChain((c) => c.slice(0, -1))}
+            onUndo={undoStep}
             expected={result && Array.isArray(solution) ? (solution as string[]) : null}
             labelOf={(value) => labeler.choice(exercise, value, q)}
             unit={
@@ -1009,6 +1097,7 @@ export function QuestionView({
             revealRef={answerRef}
             willRetry={willRetry}
             tempo={tempoNote}
+            decision={result.decision}
             onHearYours={
               answerMusical
                 ? () => {

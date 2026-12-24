@@ -45,6 +45,11 @@ export interface MelodyInputProps {
   voice: PitchedVoice;
   /** Vollständige Antwort (alle Stimmen voll) oder `null`. */
   onChange: (answer: MelodyAnswer | null) => void;
+  /**
+   * Eingegebene Noten wurden gelöscht (D-137): so viele. Verschieben mit den Pfeiltasten und
+   * Umdeuten zählen nicht, sie gehören zum Eingeben (Oktavlage, Schreibweise).
+   */
+  onRevise?: (count: number) => void;
   /** Bisherige Eingabe anhören. */
   onListen: (draft: MelodyAnswer) => void;
   /** Nach der Antwort: Lösung und Eingabe je Stimme. */
@@ -88,7 +93,7 @@ function preview(name: NoteName, voice: PitchedVoice): void {
  * Notenbild wächst mit. Bei „nur Rhythmus“ fügen die Notenwerte direkt an, bei „nur Tonhöhe“ ist
  * der Rhythmus vorgegeben und nur die Töne fehlen.
  */
-export function MelodyInput({ q, voice, onChange, onListen, review }: MelodyInputProps) {
+export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: MelodyInputProps) {
   const { mode, voices } = q;
   const total = voiceTicks(q);
   const [active, setActive] = useState(0);
@@ -218,20 +223,23 @@ export function MelodyInput({ q, voice, onChange, onListen, review }: MelodyInpu
 
   const undo = useCallback(() => {
     if (mode === 'pitch') {
+      if (currentPitches.length > 0) onRevise?.(1);
       setCurrentPitches(currentPitches.slice(0, -1));
       return;
     }
+    if (current.length > 0) onRevise?.(1);
     const next = current.slice(0, -1);
     const last = next.at(-1);
     // Kein Haltebogen ins Leere.
     if (last?.tie) next[next.length - 1] = { ...last, tie: false };
     setCurrent(next);
-  }, [mode, currentPitches, setCurrentPitches, current, setCurrent]);
+  }, [mode, currentPitches, setCurrentPitches, current, setCurrent, onRevise]);
 
   const clear = useCallback(() => {
+    onRevise?.(mode === 'pitch' ? currentPitches.length : current.length);
     if (mode === 'pitch') setCurrentPitches([]);
     else setCurrent([]);
-  }, [mode, setCurrentPitches, setCurrent]);
+  }, [mode, currentPitches.length, current.length, setCurrentPitches, setCurrent, onRevise]);
 
   const listen = useCallback(
     () => onListen({ voices: voices.map((_, i) => eventsOf(i)) }),

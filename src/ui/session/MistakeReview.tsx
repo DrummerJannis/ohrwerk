@@ -1,4 +1,4 @@
-import { ArrowLeftRight, CircleCheck, Volume2 } from 'lucide-react';
+import { ArrowLeftRight, CircleCheck, Undo2, Volume2 } from 'lucide-react';
 import { useCallback, useEffect, useRef } from 'react';
 import type { Musical } from '@/audio/plan';
 import { t } from '@/content/i18n';
@@ -23,7 +23,8 @@ function yourMusical(mistake: Mistake): Musical | null {
 /**
  * Fehler-Rückblick am Lektionsende (D-135): Jede falsche Karte einmal, mit Lösung zum Anhören
  * und dem direkten Vergleich mit der eigenen Antwort. Was man gerade falsch hatte, hört man so
- * noch einmal bewusst – kurz bevor es aus dem Arbeitsgedächtnis verschwindet.
+ * noch einmal bewusst – kurz bevor es aus dem Arbeitsgedächtnis verschwindet. Dazu die
+ * unsicheren Treffer (D-137): richtig, aber erst nach viel Hin und Her.
  */
 export function MistakeReview({ mistakes }: { mistakes: readonly Mistake[] }) {
   const labeler = useLabeler();
@@ -70,36 +71,51 @@ export function MistakeReview({ mistakes }: { mistakes: readonly Mistake[] }) {
   };
 
   if (mistakes.length === 0) return null;
+  const unsure = mistakes.filter((m) => m.unsure).length;
+  const intro =
+    unsure === 0
+      ? t('session.summary.reviewIntro')
+      : unsure === mistakes.length
+        ? t('session.summary.reviewIntroUnsure')
+        : t('session.summary.reviewIntroBoth');
   return (
     <section aria-labelledby="summary-review" className="border-t border-border pt-4">
       <h3 id="summary-review" className="text-sm font-medium text-muted">
         {t('session.summary.reviewTitle')}
       </h3>
-      <p className="mt-1 text-sm text-pretty text-muted">{t('session.summary.reviewIntro')}</p>
+      <p className="mt-1 text-sm text-pretty text-muted">{intro}</p>
       <ul className="mt-2 divide-y divide-border">
         {mistakes.map((mistake) => {
           const solution = labeler.solution(mistake.exercise, mistake.q);
           const canListen = correctMusical(mistake) !== null;
-          const canCompare = canListen && yourMusical(mistake) !== null;
+          // Ein unsicherer Treffer war richtig: Es gibt nichts zu vergleichen.
+          const canCompare = !mistake.unsure && canListen && yourMusical(mistake) !== null;
           return (
             <li
               key={`${mistake.exercise}:${mistake.q.item}`}
-              data-mistake=""
+              data-mistake={mistake.unsure ? 'unsure' : ''}
               className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
             >
               <div className="min-w-0 flex-1 basis-56">
                 <p className="font-medium text-pretty">{solution}</p>
-                <p className="mt-0.5 text-sm text-muted">
-                  {t('session.yourAnswer', {
-                    value: labeler.answer(mistake.exercise, mistake.q, mistake.answer),
-                  })}
-                  {mistake.fixed ? (
-                    <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap text-success">
-                      <CircleCheck aria-hidden="true" className="size-3.5" />
-                      {t('session.summary.reviewFixed')}
-                    </span>
-                  ) : null}
-                </p>
+                {mistake.unsure ? (
+                  <p className="mt-0.5 flex items-center gap-1 text-sm text-muted">
+                    <Undo2 aria-hidden="true" className="size-3.5 shrink-0 text-warning" />
+                    {t('session.summary.reviewUnsure')}
+                  </p>
+                ) : (
+                  <p className="mt-0.5 text-sm text-muted">
+                    {t('session.yourAnswer', {
+                      value: labeler.answer(mistake.exercise, mistake.q, mistake.answer),
+                    })}
+                    {mistake.fixed ? (
+                      <span className="ml-2 inline-flex items-center gap-1 whitespace-nowrap text-success">
+                        <CircleCheck aria-hidden="true" className="size-3.5" />
+                        {t('session.summary.reviewFixed')}
+                      </span>
+                    ) : null}
+                  </p>
+                )}
               </div>
               {canListen ? (
                 <div className="flex gap-2">

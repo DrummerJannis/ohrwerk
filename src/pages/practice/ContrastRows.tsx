@@ -11,6 +11,14 @@ function contrastLink(pair: ConfusionPair): string {
   return `/ueben/kontrast?${query.toString()}`;
 }
 
+/** „3× verwechselt“, mit Schwanken (D-137) „3× verwechselt, 2× geschwankt“. */
+function contrastMeta(pair: ConfusionPair): string {
+  const parts: string[] = [];
+  if (pair.count > 0) parts.push(t('contrast.count', { count: pair.count }));
+  if (pair.wavers > 0) parts.push(t('contrast.wavers', { count: pair.wavers }));
+  return parts.join(', ');
+}
+
 /**
  * Die häufigsten Verwechslungen als Zeilen einer Linkliste, jede startet den Kontrast-Drill.
  * Ohne Verwechslungen eine ruhige Zeile, die erklärt, was hier erscheinen wird.
@@ -58,7 +66,7 @@ export function ContrastRows() {
           title={t('contrast.pair', { a: labeler.item(pair.a), b: labeler.item(pair.b) })}
           description={
             <>
-              {t('contrast.title')} · {t('contrast.count', { count: pair.count })}
+              {t('contrast.title')} · {contrastMeta(pair)}
               <VisuallyHidden>{`, ${t('contrast.start')}`}</VisuallyHidden>
             </>
           }

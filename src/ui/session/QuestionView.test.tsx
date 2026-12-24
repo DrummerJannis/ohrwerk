@@ -6,6 +6,7 @@ import { degreeSequence, degreeSequenceItem } from '@/exercises/degrees/sequence
 import { degreeSingle } from '@/exercises/degrees/single';
 import { NO_HELPS, type SessionSpec, type Slot, type SlotResult } from '@/exercises/runner/session';
 import type { ExerciseConfig } from '@/exercises/types';
+import type { Decision } from '@/learning/certainty';
 import type * as AudioHooks from '@/ui/audio/use-audio';
 import { QuestionView } from './QuestionView';
 
@@ -78,6 +79,8 @@ describe('Akkord greifen (chord.play)', () => {
     await user.click(check);
     expect(onAnswer).toHaveBeenCalledTimes(1);
     expect(onAnswer.mock.calls[0]?.[0]).toEqual([64, 67]);
+    // Die wieder abgewählte Taste zählt als eine Umentscheidung (D-137).
+    expect(onAnswer.mock.calls[0]?.[3]).toEqual({ changes: 1, parts: 2, abandoned: [] });
   });
 
   it('zeigt nach falscher Antwort Gewähltes und Fehlendes', () => {
@@ -88,6 +91,7 @@ describe('Akkord greifen (chord.play)', () => {
       rtMs: 1000,
       helps: NO_HELPS,
       fast: false,
+      decision: null,
     });
     expect(key(63)?.getAttribute('aria-label')).toMatch(/falsch$/);
     expect(key(67)?.getAttribute('aria-label')).toMatch(/richtig$/);
@@ -102,6 +106,7 @@ describe('Tonstufen', () => {
     question: Slot['q'],
     result: SlotResult | null,
     onNext = vi.fn(),
+    onAnswer = vi.fn(),
   ) {
     const cfg: ExerciseConfig = { items: [question.item], voices: ['piano'], register: 'normal' };
     return render(
@@ -113,7 +118,7 @@ describe('Tonstufen', () => {
         result={result}
         willRetry={false}
         autoAdvance
-        onAnswer={vi.fn()}
+        onAnswer={onAnswer}
         onNext={onNext}
       />,
     );
@@ -133,6 +138,7 @@ describe('Tonstufen', () => {
           rtMs: 900,
           helps: NO_HELPS,
           fast: true,
+          decision: null,
         },
         onNext,
       );
@@ -166,5 +172,28 @@ describe('Tonstufen', () => {
     expect(screen.getAllByLabelText(/^Ton \d$/)).toHaveLength(3);
     await user.click(screen.getByRole('button', { name: /^3/ }));
     expect(screen.getByRole('button', { name: 'Prüfen' })).toBeDisabled();
+  });
+
+  it('Tonfolgen: eine vollständige, wieder verworfene Folge war eine mögliche Antwort (D-137)', async () => {
+    const user = userEvent.setup();
+    const onAnswer = vi.fn();
+    const question = degreeSequence.example(degreeSequenceItem('major', 3));
+    degreeView('degree.sequence', question, null, vi.fn(), onAnswer);
+    const pick = (name: RegExp) => user.click(screen.getByRole('button', { name }));
+    await pick(/^1/);
+    await pick(/^3/);
+    await pick(/^5/);
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    await pick(/^2/);
+    await user.click(screen.getByRole('button', { name: 'Prüfen' }));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+    const [answer, , , decision] = onAnswer.mock.calls[0] as [string[], unknown, unknown, Decision];
+    expect(decision.changes).toBe(1);
+    expect(decision.parts).toBe(3);
+    expect(decision.abandoned).toHaveLength(1);
+    const before = decision.abandoned[0] as string[];
+    expect(before).toHaveLength(3);
+    expect(before.slice(0, 2)).toEqual(answer.slice(0, 2));
+    expect(before[2]).not.toEqual(answer[2]);
   });
 });

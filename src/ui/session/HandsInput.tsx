@@ -15,12 +15,14 @@ export interface HandsInputProps {
   result: { answer: unknown; correct: boolean } | null;
   /** Vollständige Antwort (beide Hände voll) oder null. */
   onChange: (answer: HandsAnswer | null) => void;
+  /** Ein Ton wurde zurückgenommen (D-137). */
+  onRevise?: (count: number) => void;
 }
 
 const EMPTY: HandsAnswer = { melody: [], bass: [] };
 
 /** Zwei Hände: Melodie auf der oberen, Grundtöne auf der unteren Klaviatur (MIDI: geteilt). */
-export function HandsInput({ q, voice, result, onChange }: HandsInputProps) {
+export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputProps) {
   const names = useNoteNames();
   const views = useMemo(() => handsViews(q), [q]);
   const melodyWant = q.notes.slice(1);
@@ -38,6 +40,7 @@ export function HandsInput({ q, voice, result, onChange }: HandsInputProps) {
     setHands((h) => (h[hand].length < max ? { ...h, [hand]: [...h[hand], midi] } : h));
   };
   const undo = (hand: 'melody' | 'bass') => {
+    if (hands[hand].length > 0) onRevise?.(1);
     setHands((h) => ({ ...h, [hand]: h[hand].slice(0, -1) }));
   };
   const label = (value: string) => names.midi(Number(value));

@@ -230,6 +230,7 @@ describe('Tagestraining', () => {
           b: 'interval:r5:up',
           score: 3,
           count: 3,
+          wavers: 0,
         },
       ],
       secondsPerQuestion: {},
