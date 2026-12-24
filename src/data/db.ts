@@ -178,6 +178,10 @@ export interface SongProgressRecord {
   best: Record<string, number>;
   /** Unterbrochenes Heraushören: Tonart und Abschnitt (ab 0), sonst null. */
   resume: { key: string; section: number } | null;
+  /** Begleiten (D-140): Akkorde zum ersten Mal ganz herausgehört, sonst null oder fehlt. */
+  chordsFoundAt?: number | null;
+  /** Begleiten aus dem Kopf: wenigste Fehler und Hilfen je Tonart (fehlt, solange keins). */
+  chordsBest?: Record<string, number>;
   updatedAt: number;
 }
 

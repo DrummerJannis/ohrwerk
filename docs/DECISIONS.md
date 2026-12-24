@@ -1265,3 +1265,66 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - axe auf Übersicht, Liedseite, Trainer, Abschnittsende und Liedende
 - axe auf allen Seiten, hell und dunkel, an Handy und Mac.
 - Bildschirmfotos bei 390 und 1440 px, dunkel und hell, auch mit 150 % Schrift: nichts abgeschnitten, kein seitliches Scrollen, jede Taste erreichbar (auch in fis-Moll, Es-Dur und c-Moll).
+
+### D-140 · 24.12.2026 · Begleiten: Akkorde zu den Liedern heraushören und aus dem Kopf setzen
+
+**Anlass:** Weiterarbeit an der App („denk dir sinnvolle Sachen und Verbesserungen aus“). Mit dem Liederbuch spielt man die Melodie nach Gehör. Wer ein Lied auf dem Klavier begleiten will, braucht aber auch die Akkorde darunter. Im Kurs gibt es das nur als einzelne Frage (Einheit 17 „Ganze Lieder begleiten“). Ein ganzes Lied Akkord für Akkord herauszuhören und die Begleitung dann aus dem Kopf zu setzen, ging bisher nicht.
+
+**Entscheidung:**
+
+- **Begleiten** bei 19 der 22 Lieder, zusammen 184 Akkordwechsel. Ohne Begleitung bleiben „Bruder Jakob“ (ein Kanon auf einem Akkord), „Greensleeves“ und „Drunken Sailor“ (ohne gesetzte Akkorde).
+- **Zeilen:** Die Akkordwechsel folgen den Abschnitten der Melodie. Je Lied gibt es eine bis acht Zeilen mit mindestens zwei Wechseln.
+  - Gleiche Akkorde hintereinander werden zusammengefasst. V und V⁷ gelten als derselbe Akkord.
+  - Ein Test prüft, dass die Zeilen alle Wechsel lückenlos abdecken. Derselbe Akkord zweimal hintereinander kommt nur nach einer Pause in der Begleitung vor.
+- **Auswahl:** I, IV und V (in Moll i, iv und V) und dazu die Akkorde, die das Lied sonst braucht, nach Stufen geordnet.
+  - Bei „Amazing Grace“ kommt vi dazu, bei „We Wish You a Merry Christmas“ ii, iii und vi. Steht im Lied nur V⁷, heißt der Knopf auch so.
+  - Jeder Knopf zeigt den Akkordnamen und die Stufe, römisch oder als Funktion wie in den Einstellungen.
+- **Akkorde heraushören** (`…/akkorde/heraushoeren`): Zeile für Zeile mit Melodie und Begleitung.
+  - Vor dem ersten Anhören erklingt der Grundakkord.
+  - Ein getippter Akkord klingt kurz an. Ist er falsch, bleibt das Feld offen, und der Hinweis rät, auf den tiefsten Ton zu hören.
+  - Hilfen: „Nur diese Stelle“ spielt den gesuchten Akkord mit seiner Stelle der Melodie. „Akkord zeigen“ markiert ihn (einmal je Akkord, zählt als Hilfe).
+  - Nach jeder Zeile eine Pause: Die Zeile erklingt mit allen Akkorden, „Weiter“ bekommt den Fokus.
+- **Aus dem Kopf begleiten** (`…/akkorde/aus-dem-kopf`): Man hört nur die Melodie und setzt die Akkorde von vorn bis zum Ende, ohne Pausen.
+  - Nach zwei Fehlversuchen an einer Stelle ist der richtige Akkord markiert; das zählt als Hilfe.
+  - **Die Begleitung sitzt** mit höchstens einem Fehler oder einer Hilfe im ganzen Lied.
+- **Eingabe:**
+  - Knöpfe oder die Tasten 1 bis 6 in der Reihenfolge der Auswahl, wie bei den Antworten in den Lektionen. Die Leertaste hört an und hält an, Enter geht nach einer Zeile weiter.
+  - Am Mac (ab 40 rem Breite) liegt darunter eine Klaviatur von der Quinte unter dem Grundton bis zur None darüber. Drei gleichzeitig gehaltene Töne zählen als gegriffener Akkord, auf der Bildschirmklaviatur wie per MIDI. Jede Umkehrung zählt.
+  - Ein Dreiklang braucht genau seine drei Töne. Beim Septakkord reichen Terz und Septime; Grundton und Quinte dürfen fehlen.
+  - Ein gegriffener Akkord außerhalb der Auswahl (etwa a-Moll bei „Mary“) zählt als falsche Antwort. So merkt man, dass der Griff angekommen ist. Zwei Töne, lose Töne und Cluster zählen nicht.
+  - Am Handy hochkant passt diese Klaviatur nur in zwei Reihen. Dort zeigt ein flaches Griffbild die Töne des gefundenen Akkords, getippt wird in der Auswahl.
+  - Unter der Auswahl steht der Griff des zuletzt gefundenen Akkords, etwa „Griff für F: F – A – C“.
+- **Ende:** Die Begleitung steht als Akkordzeilen mit Stufen zum Mitspielen da und lässt sich mit dem ganzen Lied anhören.
+  - Nach dem Heraushören führt „Jetzt aus dem Kopf begleiten“ weiter, nach einer sitzenden Begleitung „In G-Dur begleiten“ in die nächste Tonart.
+  - Die Tonarten sind dieselben wie bei der Melodie: das Original und die sechs nächsten bis drei Vorzeichen.
+- **Liedseite:** neuer Abschnitt „Begleiten“ mit beiden Wegen und dem Stand je Tonart, dazu ein vierter Meilenstein „Begleitung sitzt“.
+  - In der Übersicht hat jedes Lied mit Begleitung einen vierten Punkt. Die Zeile unter dem Titel nennt den Stand von Melodie und Begleitung.
+- **Daten:** zwei neue Felder in `songProgress`: wann die Akkorde herausgehört wurden und das beste Ergebnis je Tonart. Eine neue Datenbankversion braucht es dafür nicht.
+  - Das Backup prüft und bereinigt beide Felder.
+  - Beim Zusammenführen gilt das frühere Herausgehört und je Tonart das bessere Ergebnis.
+- **Tagesziel und Serie:** Eine ganz gesetzte Begleitung zählt wie eine Lektion, mit Lerntag-Moment. Die Übungszeit läuft als `songbook` mit.
+- **Suche:** „Akkorde“, „begleiten“ und „Begleitung“ finden das Liederbuch und jedes Lied.
+- **Aufgeräumt:** Der Kopf der Trainer-Seiten (`TrainerHeader`) und die Übungssitzung (`useSongSession`) sind jetzt gemeinsame Bausteine von Lied- und Akkord-Trainer.
+- **Nebenbei behoben:** Auf der Kursseite „Nach Gehör spielen“ ragte am Handy hochkant der Knopf „Liederbuch“ über den Rand (seit D-139). Die Knopfzeile im Seitenkopf ist jetzt höchstens so breit wie die Seite und bricht um.
+
+**Bewusst nicht:**
+
+- Keine Rhythmusbewertung: Es zählt, welcher Akkord kommt, nicht wann.
+- Keine Lage als Aufgabe: Jede Umkehrung zählt, Lagen übt der Kurs „Akkorde“.
+- Keine neuen Begleitungen für „Greensleeves“ und „Drunken Sailor“: Sie bräuchten Akkorde wie VII und III. Damit würden sich auch die Kurs-Übungen mit diesen Liedern ändern.
+- Keine Karten im Tagestraining, wie beim Liederbuch.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2054 Unit-Tests grün. Neu sind 11 für Zeilen, Auswahl, Griffe, Griff-Erkennung (auch außerhalb der Auswahl), beide Wege und den Stand. Dazu kommt einer für Datenbank, Backup und Zusammenführen, zwei weitere sind erweitert. Dazu 71 Audio-Tests im Browser.
+- E2E `songbook-chords.spec.ts` (10 Tests, Handy und Mac):
+  - der ganze Weg von der Liedseite über Heraushören mit Tastenkürzeln, Hilfe, Zeilenpause und Akkordzeilen bis „Aus dem Kopf“ und weiter in G-Dur, dazu Meilenstein und Übersicht
+  - Aufdecken nach zwei Fehlern und „Noch einmal“
+  - am Mac Akkorde mit mehreren Fingern greifen (Grundstellung, Umkehrung, falscher Griff, Akkord außerhalb der Auswahl; zwei Töne und ein Cluster zählen nicht), am Handy das Griffbild
+  - Lieder ohne Akkorde und unbekannte Adressen
+  - axe auf Trainer, Hilfe, Zeilenende und Ende
+- Alle 210 E2E-Tests grün (Handy und Mac, auch offline). Der Test mit 150 % Schrift prüft jetzt auch Liederbuch, Liedseite und die Kursseite „Nach Gehör spielen“.
+- Tiefenprüfung aller Seiten mit drei neuen Adressen (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): Sie hat den Überstand am Seitenkopf gefunden, nach der Korrektur 16 von 16 grün.
+- Der Kurs „Nach Gehör spielen“ komplett am Handy durchgespielt (Tiefenprüfung, 38 Lektionen, 260 Fragen): jede Lektion richtig bewertet, kein Befund.
+- Bildschirmfotos bei 390 und 1440 px, dunkel und hell, auch mit 150 % Schrift: nichts abgeschnitten, kein seitliches Scrollen.

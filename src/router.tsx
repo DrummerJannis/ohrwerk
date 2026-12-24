@@ -125,6 +125,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/lieder/:id/akkorde/:mode',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/songbook/ChordTrainerPage')).ChordTrainerPage,
+            }),
+          },
+          {
             path: 'ueben/lieder/:id/:mode',
             handle: { focus: true } satisfies RouteHandle,
             lazy: async () => ({

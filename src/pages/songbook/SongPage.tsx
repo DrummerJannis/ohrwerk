@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Ear, Piano, Play, Square } from 'lucide-react';
+import { Check, Ear, KeyboardMusic, Layers, Piano, Play, Square } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
@@ -18,6 +18,7 @@ import {
   suggestedKey,
   wholeSong,
 } from '@/exercises/by-ear/songbook';
+import { chordCleanKeys } from '@/exercises/by-ear/songbook-chords';
 import { useSettings } from '@/state/settings-store';
 import { Button, LinkList, LinkRow, ListSection, Notice, Select, Switch } from '@/ui/components';
 import { cx } from '@/ui/cx';
@@ -25,12 +26,12 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { usePlayer } from '@/ui/session/use-player';
-import { SONGBOOK_PATH, trainerPath } from './paths';
+import { chordTrainerPath, SONGBOOK_PATH, trainerPath } from './paths';
 import { cleanKeyNames, levelTitle, resultText } from './stage';
 
 /**
  * Ein Lied im Liederbuch (D-139): anhören, Tonart wählen, heraushören oder am Stück spielen,
- * dazu der Fortschritt mit den drei Meilensteinen.
+ * die Akkorde dazu finden (D-140), dazu der Fortschritt mit seinen Meilensteinen.
  */
 export function SongPage() {
   const { id } = useParams();
@@ -135,7 +136,14 @@ function SongView({ def }: { def: SongDef }) {
         {record === undefined ? null : (
           <>
             <Steps def={def} slug={slug} record={record} />
-            <Milestones def={def} slug={slug} record={record} onKey={chooseKey} />
+            {accompanied ? <Accompany def={def} slug={slug} record={record} /> : null}
+            <Milestones
+              def={def}
+              slug={slug}
+              record={record}
+              accompanied={accompanied}
+              onKey={chooseKey}
+            />
           </>
         )}
       </div>
@@ -210,20 +218,70 @@ function Steps({
   );
 }
 
+/** Begleiten (D-140): die Akkorde zum Lied heraushören und dann aus dem Kopf setzen. */
+function Accompany({
+  def,
+  slug,
+  record,
+}: {
+  def: SongDef;
+  slug: string;
+  record: SongProgressRecord | null;
+}) {
+  const names = useNoteNames();
+  const key = keyFromSlug(slug, def.mode);
+  const keyName = names.key(key);
+  const best = record?.chordsBest?.[slug];
+  const playText =
+    best === undefined
+      ? t('songbook.song.chordsPlayText')
+      : best <= CLEAN_MAX
+        ? t('songbook.song.chordsPlayClean', { key: keyName })
+        : t('songbook.song.playBest', { key: keyName, result: resultText(best) });
+  return (
+    <ListSection
+      title={t('songbook.song.accompany')}
+      description={t('songbook.song.accompanyText')}
+    >
+      <LinkList>
+        <LinkRow
+          to={chordTrainerPath(def.id, 'find', key)}
+          icon={Layers}
+          title={t('songbook.song.chordsFind')}
+          description={
+            record?.chordsFoundAt != null
+              ? t('songbook.song.findDone')
+              : t('songbook.song.chordsFindText')
+          }
+        />
+        <LinkRow
+          to={chordTrainerPath(def.id, 'play', key)}
+          icon={KeyboardMusic}
+          title={t('songbook.song.chordsPlay')}
+          description={playText}
+        />
+      </LinkList>
+    </ListSection>
+  );
+}
+
 function Milestones({
   def,
   slug,
   record,
+  accompanied,
   onKey,
 }: {
   def: SongDef;
   slug: string;
   record: SongProgressRecord | null;
+  accompanied: boolean;
   onKey: (slug: string) => void;
 }) {
   const names = useNoteNames();
   const progress = record ?? undefined;
   const cleanNames = cleanKeyNames(progress, def.mode, names);
+  const chordNames = chordCleanKeys(progress).map((k) => names.key(keyFromSlug(k, def.mode)));
   const next = suggestedKey(def.mode, progress);
   const showNext =
     cleanNames.length > 0 && keySlug(next) !== slug && !cleanKeys(progress).includes(keySlug(next));
@@ -245,6 +303,18 @@ function Milestones({
       reached: cleanNames.length >= 2,
       detail: cleanNames.length < 2 ? t('songbook.song.why') : null,
     },
+    ...(accompanied
+      ? [
+          {
+            label: t('songbook.song.milestoneChords'),
+            reached: chordNames.length >= 1,
+            detail:
+              chordNames.length > 0
+                ? t('songbook.song.keysDone', { keys: chordNames.join(', ') })
+                : t('songbook.song.whyChords'),
+          },
+        ]
+      : []),
   ];
   return (
     <ListSection title={t('songbook.song.progress')}>

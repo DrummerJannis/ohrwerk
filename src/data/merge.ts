@@ -63,25 +63,38 @@ export function mergeProgress(
   };
 }
 
+/** Bestwerte je Tonart von zwei Geräten: je Tonart das bessere (kleinere) Ergebnis. */
+function mergeBest(
+  local: Readonly<Record<string, number>>,
+  incoming: Readonly<Record<string, number>>,
+): Record<string, number> {
+  const best = { ...local };
+  for (const [key, value] of Object.entries(incoming)) {
+    const known = best[key];
+    best[key] = known === undefined ? value : Math.min(known, value);
+  }
+  return best;
+}
+
 /**
  * Liederbuch von zwei Geräten (D-139): herausgehört ab dem früheren Zeitpunkt, je Tonart das
- * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät.
+ * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät. Für die Begleitung (D-140)
+ * genauso; fehlt sie auf beiden Geräten, fehlt sie auch danach.
  */
 export function mergeSongProgress(
   local: SongProgressRecord,
   incoming: SongProgressRecord,
 ): SongProgressRecord {
-  const best = { ...local.best };
-  for (const [key, value] of Object.entries(incoming.best)) {
-    const known = best[key];
-    best[key] = known === undefined ? value : Math.min(known, value);
-  }
   const newer = (incoming.updatedAt || 0) > local.updatedAt ? incoming : local;
+  const chordsFoundAt = minOf(local.chordsFoundAt ?? null, incoming.chordsFoundAt ?? null);
+  const chordsBest = mergeBest(local.chordsBest ?? {}, incoming.chordsBest ?? {});
   return {
     songId: local.songId,
     foundAt: minOf(local.foundAt, incoming.foundAt),
-    best,
+    best: mergeBest(local.best, incoming.best),
     resume: newer.resume,
+    ...(chordsFoundAt !== null ? { chordsFoundAt } : {}),
+    ...(Object.keys(chordsBest).length > 0 ? { chordsBest } : {}),
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
   };
 }

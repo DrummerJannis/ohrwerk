@@ -284,30 +284,51 @@ function emptySong(songId: string, now: number): SongProgressRecord {
   return { songId, foundAt: null, best: {}, resume: null, updatedAt: now };
 }
 
+/** Bestwert je Tonart: das bessere (kleinere) Ergebnis bleibt. */
+function withBest(
+  best: Readonly<Record<string, number>>,
+  key: string,
+  mistakes: number,
+): Record<string, number> {
+  const previous = best[key];
+  return { ...best, [key]: previous === undefined ? mistakes : Math.min(previous, mistakes) };
+}
+
 /**
  * Liederbuch (D-139): ein Durchgang ist fertig. Heraushören merkt sich, wann das Lied zum ersten
- * Mal ganz gefunden wurde; am Stück zählt je Tonart das beste Ergebnis. Ein ganzes Lied zählt
- * fürs Tagesziel und die Serie wie eine Lektion.
+ * Mal ganz gefunden wurde; am Stück zählt je Tonart das beste Ergebnis. Dasselbe gilt für die
+ * Begleitung (`part: 'chords'`, D-140). Ein ganzes Lied zählt fürs Tagesziel und die Serie wie
+ * eine Lektion.
  */
 export async function recordSongRun(
-  run: { songId: string; mode: 'find' | 'play'; key: string; mistakes: number },
+  run: {
+    songId: string;
+    mode: 'find' | 'play';
+    key: string;
+    mistakes: number;
+    part?: 'melody' | 'chords';
+  },
   now = Date.now(),
 ): Promise<SongProgressRecord> {
   return db.transaction('rw', db.songProgress, db.daily, async () => {
     await bumpDaily(dayKey(new Date(now)), { lessons: 1 });
     const known = (await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now);
-    const previous = known.best[run.key];
-    const next: SongProgressRecord =
-      run.mode === 'find'
-        ? { ...known, foundAt: known.foundAt ?? now, resume: null, updatedAt: now }
-        : {
-            ...known,
-            best: {
-              ...known.best,
-              [run.key]: previous === undefined ? run.mistakes : Math.min(previous, run.mistakes),
-            },
-            updatedAt: now,
-          };
+    let next: SongProgressRecord;
+    if (run.part === 'chords') {
+      next =
+        run.mode === 'find'
+          ? { ...known, chordsFoundAt: known.chordsFoundAt ?? now, updatedAt: now }
+          : {
+              ...known,
+              chordsBest: withBest(known.chordsBest ?? {}, run.key, run.mistakes),
+              updatedAt: now,
+            };
+    } else {
+      next =
+        run.mode === 'find'
+          ? { ...known, foundAt: known.foundAt ?? now, resume: null, updatedAt: now }
+          : { ...known, best: withBest(known.best, run.key, run.mistakes), updatedAt: now };
+    }
     await db.songProgress.put(next);
     return next;
   });

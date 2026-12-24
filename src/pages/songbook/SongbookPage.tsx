@@ -3,12 +3,18 @@ import { Music } from 'lucide-react';
 import { useMemo } from 'react';
 import { t } from '@/content/i18n';
 import { db, type SongProgressRecord } from '@/data/db';
-import { SONGBOOK_LEVELS, songsOfLevel, songStage } from '@/exercises/by-ear/songbook';
+import {
+  hasAccompaniment,
+  SONGBOOK_LEVELS,
+  songsOfLevel,
+  songStage,
+} from '@/exercises/by-ear/songbook';
+import { requireSong } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { songPath } from './paths';
-import { LEVEL_KEYS, levelTitle, stageText } from './stage';
+import { LEVEL_KEYS, levelTitle, milestoneFlags, songSummary } from './stage';
 import { StagePips } from './StagePips';
 
 /**
@@ -36,14 +42,20 @@ export function SongbookPage() {
               {songsOfLevel(level).map((def) => {
                 const record = progress.get(def.id);
                 const stage = songStage(record);
+                const summary = songSummary(stage, record);
+                const accompanied = hasAccompaniment({ song: requireSong(def.id) });
                 return (
                   <LinkRow
                     key={def.id}
                     to={songPath(def.id)}
                     icon={Music}
                     title={def.title}
-                    description={stage === 'new' ? def.origin : stageText(stage, record)}
-                    meta={stage === 'new' ? null : <StagePips stage={stage} />}
+                    description={summary ?? def.origin}
+                    meta={
+                      summary === null ? null : (
+                        <StagePips reached={milestoneFlags(stage, record, accompanied)} />
+                      )
+                    }
                     clamp
                   />
                 );

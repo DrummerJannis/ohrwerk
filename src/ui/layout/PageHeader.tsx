@@ -73,7 +73,10 @@ export function PageHeader({
         )}
         {intro ? <p className="mt-3 max-w-[60ch] text-muted">{intro}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
+      {actions ? (
+        // Höchstens so breit wie die Zeile: Passen die Knöpfe nicht nebeneinander, brechen sie um.
+        <div className="flex max-w-full shrink-0 flex-wrap gap-2">{actions}</div>
+      ) : null}
       {search ? (
         <Link
           to="/suche"

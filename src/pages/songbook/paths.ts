@@ -1,7 +1,8 @@
-import { keySlug, type SongbookMode } from '@/exercises/by-ear/songbook';
+import { keySlug, originalKey, type SongbookMode } from '@/exercises/by-ear/songbook';
+import type { SongDef } from '@/exercises/by-ear/songs';
 import type { KeyRef } from '@/theory/keys';
 
-/** Liederbuch (D-139): Übersicht, Liedseite und die beiden Trainer als Fokus-Seiten. */
+/** Liederbuch (D-139, D-140): Übersicht, Liedseite und die Trainer als Fokus-Seiten. */
 export const SONGBOOK_PATH = '/ueben/lieder';
 
 const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: 'am-stueck' };
@@ -9,6 +10,11 @@ const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: '
 /** Liedseite, auf Wunsch mit gewählter Tonart (Kreuz als „s“: In der Adresse wäre # ein Sprung). */
 export function songPath(id: string, key?: KeyRef | null): string {
   return `${SONGBOOK_PATH}/${id}${key ? `?tonart=${keySlug(key)}` : ''}`;
+}
+
+/** Zurück zur Liedseite, in der Tonart des Trainers (die Originaltonart ohne Angabe). */
+export function songBackPath(def: Pick<SongDef, 'id' | 'mode'>, key: KeyRef): string {
+  return songPath(def.id, keySlug(key) === keySlug(originalKey(def.mode)) ? null : key);
 }
 
 /** Trainer in einer Tonart, beim Heraushören auf Wunsch ab einem Abschnitt (ab 0). */
@@ -21,6 +27,22 @@ export function trainerPath(id: string, mode: SongbookMode, key: KeyRef, section
 export function modeFromSlug(slug: string | undefined): SongbookMode | null {
   const modes = Object.keys(MODE_SLUGS) as SongbookMode[];
   return modes.find((m) => MODE_SLUGS[m] === slug) ?? null;
+}
+
+/** Begleiten (D-140): Akkorde heraushören oder aus dem Kopf setzen. */
+const CHORD_MODE_SLUGS: Record<SongbookMode, string> = {
+  find: 'heraushoeren',
+  play: 'aus-dem-kopf',
+};
+
+export function chordTrainerPath(id: string, mode: SongbookMode, key: KeyRef): string {
+  const params = new URLSearchParams({ tonart: keySlug(key) });
+  return `${SONGBOOK_PATH}/${id}/akkorde/${CHORD_MODE_SLUGS[mode]}?${params.toString()}`;
+}
+
+export function chordModeFromSlug(slug: string | undefined): SongbookMode | null {
+  const modes = Object.keys(CHORD_MODE_SLUGS) as SongbookMode[];
+  return modes.find((m) => CHORD_MODE_SLUGS[m] === slug) ?? null;
 }
 
 /** Abschnitt aus der Adresse (1-basiert) als Index, unbekannt: 0. */

@@ -101,7 +101,7 @@ export function wholeSong(sk: SongInKey): SongSection {
 }
 
 /** Töne zwischen `from` und `to` (in Vierteln), auf den Bereich gekürzt und ab Schlag 0. */
-function clip(notes: readonly MusicalNote[], from: number, to: number): MusicalNote[] {
+export function clipNotes(notes: readonly MusicalNote[], from: number, to: number): MusicalNote[] {
   const out: MusicalNote[] = [];
   for (const n of notes) {
     const start = Math.max(n.beat, from);
@@ -130,12 +130,14 @@ export function songMusical(sk: SongInKey, range: SongSection, withChords: boole
     vel: 0.8,
     tag: 'melody',
   }));
-  const chords = withChords ? clip(accompaniment(sk.song, sk.key, sk.tonic).notes, from, to) : [];
+  const chords = withChords
+    ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, to)
+    : [];
   return { notes: [...chords, ...melody], length: to - from };
 }
 
 /** Hat das Lied eine Begleitung (Akkorde zu mehr als einer Stufe)? */
-export function hasAccompaniment(sk: SongInKey): boolean {
+export function hasAccompaniment(sk: Pick<SongInKey, 'song'>): boolean {
   return new Set(sk.song.chords.map((c) => c.token).filter((t) => t !== null)).size >= 2;
 }
 

@@ -132,16 +132,25 @@ function cleanAttempt(row: Record<string, unknown>): Record<string, unknown> {
   };
 }
 
-/**
- * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
- * fällt weg. Das Lied selbst bleibt.
- */
-function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
-  const best = Object.fromEntries(
-    Object.entries(row.best as Record<string, unknown>).filter(
-      ([, v]) => typeof v === 'number' && Number.isInteger(v) && v >= 0,
+/** Bestwerte je Tonart: nur ganze Fehlerzahlen ab 0. */
+function cleanBest(value: Record<string, unknown>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(value).filter(
+      (entry): entry is [string, number] =>
+        typeof entry[1] === 'number' && Number.isInteger(entry[1]) && entry[1] >= 0,
     ),
   );
+}
+
+/**
+ * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
+ * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140) ist freiwillig: Was nicht passt,
+ * fällt weg.
+ */
+function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
+  const { chordsFoundAt, chordsBest, ...rest } = row;
+  const best = cleanBest(row.best as Record<string, unknown>);
+  const chords = isRecord(chordsBest) ? cleanBest(chordsBest) : {};
   const resume = row.resume;
   const validResume =
     isRecord(resume) &&
@@ -150,10 +159,12 @@ function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown
     Number.isInteger(resume.section) &&
     resume.section >= 0;
   return {
-    ...row,
+    ...rest,
     foundAt: typeof row.foundAt === 'number' ? row.foundAt : null,
     best,
     resume: validResume ? { key: resume.key, section: resume.section } : null,
+    ...(typeof chordsFoundAt === 'number' ? { chordsFoundAt } : {}),
+    ...(Object.keys(chords).length > 0 ? { chordsBest: chords } : {}),
   };
 }
 

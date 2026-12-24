@@ -345,6 +345,25 @@ describe('Liederbuch', () => {
     expect(await db.songProgress.get('mary')).toBeUndefined();
   });
 
+  it('merkt sich die Begleitung getrennt von der Melodie (D-140)', async () => {
+    const chords = { songId: 'mary', part: 'chords' } as const;
+    await recordSongRun({ ...chords, mode: 'find', key: 'C', mistakes: 4 }, NOW);
+    await recordSongRun({ ...chords, mode: 'find', key: 'G', mistakes: 0 }, NOW + 1);
+    await recordSongRun({ ...chords, mode: 'play', key: 'G', mistakes: 2 }, NOW + 2);
+    await recordSongRun({ ...chords, mode: 'play', key: 'G', mistakes: 1 }, NOW + 3);
+    expect(await db.songProgress.get('mary')).toEqual({
+      songId: 'mary',
+      foundAt: null,
+      best: {},
+      resume: null,
+      chordsFoundAt: NOW,
+      chordsBest: { G: 1 },
+      updatedAt: NOW + 3,
+    });
+    // Jeder ganze Durchgang zählt wie eine Lektion.
+    expect((await db.daily.get(dayKey(new Date(NOW))))?.lessons).toBe(4);
+  });
+
   it('führt den Fortschritt zweier Geräte zusammen', () => {
     const local = {
       songId: 'ode',
@@ -371,6 +390,15 @@ describe('Liederbuch', () => {
       foundAt: 300,
       resume: { key: 'F', section: 1 },
     });
+    // Begleitung: früheres Herausgehört, je Tonart das bessere Ergebnis; ohne bleibt ohne.
+    expect(
+      mergeSongProgress(
+        { ...local, chordsFoundAt: 700, chordsBest: { C: 2 } },
+        { ...incoming, chordsBest: { C: 0, G: 3 } },
+      ),
+    ).toMatchObject({ chordsFoundAt: 700, chordsBest: { C: 0, G: 3 } });
+    expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsBest');
+    expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsFoundAt');
   });
 
   it('prüft Liederbuch-Zeilen im Backup', () => {
@@ -390,12 +418,40 @@ describe('Liederbuch', () => {
             },
             { songId: 'mary', best: 'kaputt', updatedAt: NOW },
             { songId: 7, best: {}, updatedAt: NOW },
+            {
+              songId: 'jingle',
+              foundAt: null,
+              best: {},
+              resume: null,
+              chordsFoundAt: 5,
+              chordsBest: { C: 0, G: -3 },
+              updatedAt: NOW,
+            },
+            {
+              songId: 'auld',
+              foundAt: null,
+              best: {},
+              resume: null,
+              chordsFoundAt: 'neulich',
+              chordsBest: 'alles',
+              updatedAt: NOW,
+            },
           ],
         },
       }),
     );
     expect(parsed.data.songProgress).toEqual([
       { songId: 'ode', foundAt: null, best: { C: 2 }, resume: null, updatedAt: NOW },
+      {
+        songId: 'jingle',
+        foundAt: null,
+        best: {},
+        resume: null,
+        chordsFoundAt: 5,
+        chordsBest: { C: 0 },
+        updatedAt: NOW,
+      },
+      { songId: 'auld', foundAt: null, best: {}, resume: null, updatedAt: NOW },
     ]);
     expect(parsed.dropped).toBe(2);
   });

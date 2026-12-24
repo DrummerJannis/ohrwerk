@@ -20,6 +20,9 @@ Adresse: https://drummerjannis.github.io/ohrwerk/
 - [ ] **Liederbuch** (Üben → Liederbuch → „Alle meine Entchen“ → Heraushören): Die Klaviatur
       passt ohne Scrollen auf den Bildschirm, jede Taste klingt sofort. Nach dem ersten Abschnitt
       erklingt er mit Begleitung, „Weiter“ führt zum nächsten. Am Ende „Jetzt am Stück spielen“.
+- [ ] **Begleiten** (Liederbuch → „Mary Had a Little Lamb“ → Akkorde heraushören): „Zeile anhören“
+      spielt Melodie und Akkorde. Ein getippter Akkord klingt kurz an, das Griffbild darunter zeigt
+      seine Töne. Nach der Zeile erklingt sie im Ganzen, am Ende stehen die Akkordzeilen da.
 
 ## 2. Stummschalter und Lautstärke
 

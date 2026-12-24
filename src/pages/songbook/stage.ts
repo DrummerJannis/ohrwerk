@@ -2,9 +2,11 @@ import { SEP, t } from '@/content/i18n';
 import {
   cleanKeys,
   keyFromSlug,
+  stageMilestones,
   type SongProgress,
   type SongStage,
 } from '@/exercises/by-ear/songbook';
+import { chordCleanKeys, chordStage, type ChordProgress } from '@/exercises/by-ear/songbook-chords';
 import type { SongLevel } from '@/exercises/by-ear/songs';
 import type { Mode } from '@/theory/keys';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
@@ -23,6 +25,43 @@ export function levelTitle(level: SongLevel): string {
 export function stageText(stage: SongStage, progress: SongProgress | undefined): string {
   if (stage === 'keys') return t('songbook.stages.keys', { count: cleanKeys(progress).length });
   return t(`songbook.stages.${stage}`);
+}
+
+/** Kurz, wie weit die Begleitung ist: „Akkorde herausgehört“, „Begleitung sitzt“. */
+export function chordStageText(progress: ChordProgress | undefined): string | null {
+  const stage = chordStage(progress);
+  if (stage === 'new') return null;
+  const clean = chordCleanKeys(progress).length;
+  if (clean >= 2) return t('songbook.chordStages.keys', { count: clean });
+  return t(`songbook.chordStages.${stage}`);
+}
+
+/**
+ * Stand eines Liedes in der Übersicht: Melodie und Begleitung, was davon angefangen ist; noch
+ * gar nichts: null.
+ */
+export function songSummary(
+  stage: SongStage,
+  progress: (SongProgress & ChordProgress) | undefined,
+): string | null {
+  const parts = [stage === 'new' ? null : stageText(stage, progress), chordStageText(progress)];
+  const text = parts.filter((p) => p !== null).join(SEP);
+  return text === '' ? null : text;
+}
+
+/**
+ * Erreichte Meilensteine als Punkte: herausgehört, auswendig, mehrere Tonarten und bei Liedern
+ * mit Begleitung zuletzt „Begleitung sitzt“.
+ */
+export function milestoneFlags(
+  stage: SongStage,
+  progress: ChordProgress | undefined,
+  accompanied: boolean,
+): boolean[] {
+  const reached = stageMilestones(stage);
+  const flags = [reached >= 1, reached >= 2, reached >= 3];
+  if (accompanied) flags.push(chordCleanKeys(progress).length > 0);
+  return flags;
 }
 
 /** „3 Fehler · 1 Hilfe“, „ohne Fehler“. */

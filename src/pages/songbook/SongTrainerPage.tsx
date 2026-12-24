@@ -1,10 +1,10 @@
-import { ArrowDown, ArrowUp, Lightbulb, Play, Snail, Square, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Lightbulb, Play, Snail, Square } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import type { HeldNote } from '@/audio/engine';
 import { velocityGain, type MidiNoteEvent } from '@/audio/midi/messages';
 import { SEP, t } from '@/content/i18n';
-import { finishSession, recordSongRun, saveSongResume, startSession } from '@/data/repos';
+import { recordSongRun, saveSongResume } from '@/data/repos';
 import { tonicChord } from '@/exercises/by-ear/melody';
 import { SONGS, type SongDef } from '@/exercises/by-ear/songs';
 import { appendMusical } from '@/audio/plan';
@@ -16,7 +16,6 @@ import {
   keySlug,
   listenRange,
   nextSection,
-  originalKey,
   pressKey,
   revealNext,
   songInKey,
@@ -36,21 +35,29 @@ import type { KeyRef } from '@/theory/keys';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { playCue } from '@/ui/audio/cues';
 import { ensureEngine } from '@/ui/audio/use-audio';
-import { Button, buttonClasses, IconButton, ProgressBar } from '@/ui/components';
+import { Button, buttonClasses, ProgressBar } from '@/ui/components';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { cx } from '@/ui/cx';
 import { haptic } from '@/ui/feedback/haptics';
 import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { dayMoment, type DayMoment } from '@/ui/learn/record';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
-import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { answerGridStyle } from '@/ui/session/answer-grid';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { useHotkey } from '@/ui/hooks/useHotkey';
 import { usePlayer } from '@/ui/session/use-player';
-import { modeFromSlug, sectionFromParam, SONGBOOK_PATH, songPath, trainerPath } from './paths';
+import {
+  modeFromSlug,
+  sectionFromParam,
+  songBackPath,
+  SONGBOOK_PATH,
+  songPath,
+  trainerPath,
+} from './paths';
 import { resultText } from './stage';
+import { TrainerHeader } from './TrainerHeader';
+import { useSongSession } from './use-song-session';
 
 /** So lange bleibt eine falsche Taste markiert. */
 const WRONG_MS = 900;
@@ -63,8 +70,6 @@ type Message =
   | { kind: 'revealed' }
   | { kind: 'hint' }
   | { kind: 'right'; note: string };
-
-const NO_OUTCOME = { questions: 0, correct: 0, accuracy: null, passed: null };
 
 /**
  * Liederbuch-Trainer (D-139) als Fokus-Seite: Heraushören (Abschnitt für Abschnitt, mit
@@ -95,11 +100,6 @@ export function SongTrainerPage() {
   );
 }
 
-function backPath(def: SongDef, tonality: KeyRef): string {
-  const original = originalKey(def.mode);
-  return songPath(def.id, keySlug(tonality) === keySlug(original) ? null : tonality);
-}
-
 function Trainer({
   def,
   mode,
@@ -120,7 +120,7 @@ function Trainer({
   const sections = useMemo(() => songSections(def), [def]);
   const range = useMemo(() => songKeyboardRange(sk), [sk]);
   const accompanied = hasAccompaniment(sk);
-  const back = backPath(def, tonality);
+  const back = songBackPath(def, tonality);
 
   const [state, setState] = useState<TrainerState>(() =>
     startTrainer(mode, sk.notes, sections, fromSection),
@@ -144,22 +144,7 @@ function Trainer({
     setState(next);
   }, []);
 
-  // Übungszeit: eine Sitzung ohne Fragen, beendet beim Schließen oder am Ende des Liedes.
-  const session = useRef<{ id: number | null; done: boolean }>({ id: null, done: false });
-  useEffect(() => {
-    const current = { id: null as number | null, done: false, closed: false };
-    session.current = current;
-    void startSession({ type: 'songbook' }).then((id) => {
-      current.id = id;
-      // Schon fertig oder geschlossen, bevor die Sitzung stand: gleich abschließen.
-      if (current.done) void finishSession(id, { ...NO_OUTCOME, passed: true });
-      else if (current.closed) void finishSession(id, NO_OUTCOME);
-    });
-    return () => {
-      current.closed = true;
-      if (current.id !== null && !current.done) void finishSession(current.id, NO_OUTCOME);
-    };
-  }, []);
+  const sessionDone = useSongSession();
 
   useEffect(() => {
     document.title = windowTitle(`${def.title}${SEP}${t(`songbook.trainer.${mode}`)}`);
@@ -200,13 +185,11 @@ function Trainer({
           setMoment(await dayMoment(useSettings.getState().dailyGoal));
         })
         .catch(() => undefined);
-      const s = session.current;
-      s.done = true;
-      if (s.id !== null) void finishSession(s.id, { ...NO_OUTCOME, passed: true });
+      sessionDone();
       playCue('cueDone');
       haptic('done');
     },
-    [def.id, mode, slug],
+    [def.id, mode, slug, sessionDone],
   );
 
   const onOutcome = useCallback(
@@ -723,43 +706,5 @@ function DoneView({
         {t('songbook.trainer.backToSong')}
       </Link>
     </div>
-  );
-}
-
-/** Kopf der Fokus-Seite: Schließen, Titel, Lied und Tonart, rechts der Stand. */
-function TrainerHeader({
-  title,
-  subtitle,
-  back,
-  children,
-}: {
-  title: string;
-  subtitle: string;
-  back: string;
-  children?: ReactNode;
-}) {
-  const navigate = useNavigate();
-  return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5">
-      <div className="flex items-center gap-3">
-        <IconButton
-          label={t('songbook.trainer.close')}
-          icon={<X />}
-          variant="ghost"
-          onClick={() => void navigate(back)}
-        />
-        <div className="min-w-0 flex-1">
-          <h1
-            id={PAGE_TITLE_ID}
-            tabIndex={-1}
-            className="truncate text-base font-semibold outline-none"
-          >
-            {title}
-          </h1>
-          <p className="truncate text-sm text-muted">{subtitle}</p>
-        </div>
-        {children}
-      </div>
-    </header>
   );
 }
