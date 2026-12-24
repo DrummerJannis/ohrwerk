@@ -23,6 +23,7 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import {
   Button,
   buttonClasses,
+  Figures,
   IconButton,
   Notice,
   SegmentedControl,
@@ -357,8 +358,8 @@ function ListenScreen({ source }: { source: Source }) {
     <div className="flex flex-col gap-6 short:gap-3">
       <ListenHeader subtitle={source.title} back={source.back}>
         {phase !== 'idle' ? (
-          <span className="text-sm text-muted tabular-nums" data-remaining="">
-            {t('listen.remaining', { time: clock(remaining) })}
+          <span className="text-sm text-muted" data-remaining="">
+            <Figures>{t('listen.remaining', { time: clock(remaining) })}</Figures>
           </span>
         ) : null}
       </ListenHeader>

@@ -5,6 +5,7 @@ import {
   blockSizes,
   interleaveBlocks,
   planDaily,
+  plannedMinutes,
   secondsPerQuestion,
   smoothedAccuracy,
   topicShare,
@@ -321,6 +322,13 @@ describe('Tagestraining', () => {
       rng: createRng(1),
     });
     expect(plan.questions).toBe(0);
+  });
+
+  it('Dauer in ganzen Minuten, wie Startseite und Training sie zeigen (D-138)', () => {
+    expect(plannedMinutes({ plannedSeconds: 0 })).toBe(1);
+    expect(plannedMinutes({ plannedSeconds: 84 })).toBe(1);
+    expect(plannedMinutes({ plannedSeconds: 150 })).toBe(3);
+    expect(plannedMinutes({ plannedSeconds: 600 })).toBe(10);
   });
 
   it('lernt die Sekunden pro Frage je Übung', () => {

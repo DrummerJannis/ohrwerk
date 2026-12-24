@@ -70,6 +70,14 @@ export interface DailyPlan {
   dueTotal: number;
 }
 
+/**
+ * Geschätzte Dauer in ganzen Minuten (mindestens eine). Startseite und Tagestraining zeigen
+ * dieselbe Zahl (D-138).
+ */
+export function plannedMinutes(plan: Pick<DailyPlan, 'plannedSeconds'>): number {
+  return Math.max(1, Math.round(plan.plannedSeconds / 60));
+}
+
 /** Geglättete Trefferquote der letzten Versuche ((richtig + 1) / (n + 2)). */
 export function smoothedAccuracy(recent: readonly boolean[] | undefined): number {
   const window = (recent ?? []).slice(0, WEAK_WINDOW);

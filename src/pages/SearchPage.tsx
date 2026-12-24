@@ -5,7 +5,7 @@ import { COURSES } from '@/content/courses';
 import { t, type StringKey } from '@/content/i18n';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
-import { allSearchEntries, pageEntries } from '@/ui/search/entries';
+import { allSearchEntries, pageEntries, SEARCH_OVERVIEW } from '@/ui/search/entries';
 import {
   MIN_QUERY,
   normalize,
@@ -34,23 +34,6 @@ const SUGGESTIONS = [
   'Backup',
   'Kammerton',
   'Metronom',
-];
-
-/** Seiten für „Alles auf einen Blick“, nach Bereichen. */
-const OVERVIEW: { title: StringKey; paths: string[] }[] = [
-  { title: 'search.overviewLearn', paths: ['/lernen', '/lernen/einstufung', '/training'] },
-  {
-    title: 'search.overviewPractice',
-    paths: [
-      '/ueben/intervalle',
-      '/ueben/pruefung',
-      '/ueben/hoerschwelle',
-      '/ueben/stimmumfang',
-      '/ueben/eselsbruecken',
-      '/sound-check',
-    ],
-  },
-  { title: 'search.overviewMore', paths: ['/statistik', '/einstellungen', '/ueber'] },
 ];
 
 function description(entry: SearchEntry): string | undefined {
@@ -96,7 +79,7 @@ function Overview({ onSuggest }: { onSuggest: (query: string) => void }) {
           ))}
         </ul>
       </section>
-      {OVERVIEW.map((group) => (
+      {SEARCH_OVERVIEW.map((group) => (
         <ListSection key={group.title} title={t(group.title)}>
           <Rows
             entries={group.paths.flatMap((path) => pages.filter((p) => p.to === path).slice(0, 1))}

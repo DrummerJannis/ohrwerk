@@ -414,10 +414,12 @@ function keyColor(black: boolean, mark: KeyMark | undefined, pressed: boolean): 
   if (pressed || mark === 'active')
     return black ? 'bg-accent text-accent-fg' : 'bg-accent text-accent-fg';
   switch (mark) {
+    // Beschriftung in der Grundfarbe: Im Dunkelmodus sind Grün und Orange hell, weiße Schrift
+    // käme dort nur auf etwa 2 : 1 (D-138); so sind es in beiden Modi mindestens 5,4 : 1.
     case 'correct':
-      return 'bg-success text-white';
+      return 'bg-success text-canvas';
     case 'wrong':
-      return 'bg-danger text-white';
+      return 'bg-danger text-canvas';
     // Weiße Tasten bleiben hell, damit die dunkle Beschriftung lesbar bleibt (auch im Dunkelmodus).
     case 'hint':
       return black ? 'bg-warning text-black' : 'bg-[oklch(0.88_0.11_85)]';

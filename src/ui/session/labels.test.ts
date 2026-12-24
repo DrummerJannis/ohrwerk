@@ -195,10 +195,10 @@ describe('Harmonik-Beschriftungen', () => {
     expect(meterLabel('6/8')).toBe('6/8');
     expect(meterLabel('9/8:2223')).toBe('9/8 (2+2+2+3)');
     expect(meterCount('3/4')).toBe('1 2 3');
-    expect(meterCount('7/8')).toBe('1 2 · 3 4 · 5 6 7');
+    expect(meterCount('7/8')).toBe('1 2\u00a0· 3 4\u00a0· 5 6 7');
     expect(roman.item('rmeter:5/8')).toBe('Taktart 5/8 (3+2) hören');
     const m = rhythmMeter.example('rmeter:6/8');
-    expect(roman.solution('rhythm.meter', m)).toBe('6/8 · gezählt: 1 2 3 · 4 5 6');
+    expect(roman.solution('rhythm.meter', m)).toBe('6/8\u00a0· gezählt: 1 2 3\u00a0· 4 5 6');
     expect(roman.answer('rhythm.meter', m, '3/4')).toBe('3/4');
     expect(roman.prompt('rhythm.meter', m)).toBe('Welche Taktart hörst du?');
 

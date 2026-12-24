@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState, ViewTransition, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
 import { SECTION_NUMBERS, type SectionNumber } from '@/learning/courses/types';
 import { buttonClasses, Notice, ProgressBar } from '@/ui/components';
@@ -62,7 +62,7 @@ function statusText(unit: UnitState): string {
   const parts = [t(`learn.status.${unit.status}`)];
   if (unit.skipped) parts.push(t('learn.status.skipped'));
   if (unit.isNew) parts.push(t('learn.status.new'));
-  return parts.join(' · ');
+  return parts.join(SEP);
 }
 
 /**
@@ -525,7 +525,7 @@ export function CoursePage() {
               <p className="mt-0.5 text-sm text-muted">
                 {state.current === null
                   ? t('learn.progress', { done: state.completedCount, total })
-                  : `${t('learn.sectionOf', { number: state.section })} · ${sectionName(state.section)}`}
+                  : `${t('learn.sectionOf', { number: state.section })}${SEP}${sectionName(state.section)}`}
               </p>
               <ProgressBar
                 className="mt-3"

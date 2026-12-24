@@ -3,7 +3,7 @@ import { ArrowRight, ChevronDown, GitCompareArrows, ListMusic, Play, Square } fr
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 import type { AbSide } from '@/audio/effects';
-import { optionalText, t } from '@/content/i18n';
+import { optionalText, SEP, t } from '@/content/i18n';
 import { soundTrait } from '@/content/sound-traits';
 import { db } from '@/data/db';
 import { parseIntervalItem } from '@/exercises/intervals/items';
@@ -342,7 +342,7 @@ function LibraryRow({
         {songs.length > 0 ? (
           <p className="mt-1 text-sm text-pretty">
             <span className="text-muted">{t('library.mnemonics')} </span>
-            {songs.join(' · ')}
+            {songs.join(SEP)}
           </p>
         ) : null}
       </div>

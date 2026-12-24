@@ -27,7 +27,7 @@ import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { currentSettings, useSettings } from '@/state/settings-store';
 import { playCue } from '@/ui/audio/cues';
 import { haptic } from '@/ui/feedback/haptics';
-import { Button, Dialog, IconButton, Notice, ProgressBar } from '@/ui/components';
+import { Button, Dialog, Figures, IconButton, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
@@ -105,8 +105,8 @@ function Elapsed() {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <span aria-hidden="true" className="w-12 text-right text-sm text-muted tabular-nums">
-      {clock(Math.floor((now - start) / 1000))}
+    <span aria-hidden="true" className="w-12 text-right text-sm text-muted">
+      <Figures>{clock(Math.floor((now - start) / 1000))}</Figures>
     </span>
   );
 }
@@ -137,11 +137,11 @@ function Countdown({ limitMs, onTimeUp }: { limitMs: number; onTimeUp: () => voi
       <span
         aria-hidden="true"
         className={cx(
-          'rounded-full px-2.5 py-0.5 text-sm font-medium tabular-nums',
+          'rounded-full px-2.5 py-0.5 text-sm font-medium',
           lastMinute ? 'bg-warning-soft text-warning' : 'bg-surface-2 text-fg',
         )}
       >
-        {clock(left)}
+        <Figures>{clock(left)}</Figures>
       </span>
       <span className="sr-only" aria-live="polite">
         {left === 300

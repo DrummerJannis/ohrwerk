@@ -25,6 +25,7 @@ import { Button, buttonClasses, Card, Notice, SegmentedControl, Switch } from '@
 import { ExamOverview } from '@/ui/exam/ExamOverview';
 import { ExamResultView } from '@/ui/exam/ExamResultView';
 import { saveExam } from '@/ui/exam/record';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 
@@ -195,6 +196,7 @@ export function ExamPage() {
 
   return (
     <>
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader title={t('exam.title')} intro={t('exam.intro')} />
       <div className="flex flex-col gap-8">
         <Card title={t('exam.profile')}>

@@ -5,7 +5,7 @@ import type { Musical, RenderOptions } from '@/audio/plan';
 import { segmentNotes, smoothTrack, type PitchFrame, type SungNote } from '@/audio/pitch/analysis';
 import { recordTake, type Take } from '@/audio/pitch/mic';
 import type { PitchedVoice } from '@/audio/types';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { matchSing } from '@/exercises/sing/shared';
 import type { SingAnswer as SingAnswerData, SingTask } from '@/exercises/types';
 import { useSettings } from '@/state/settings-store';
@@ -380,7 +380,7 @@ function SingReview({
               {note.cents === null
                 ? t('sing.noteMissing', { note: name })
                 : t('sing.noteSung', { note: name, cents: signedCents(note.cents) })}
-              {timing ? ` · ${timing}` : null}
+              {timing ? `${SEP}${timing}` : null}
             </li>
           );
         })}

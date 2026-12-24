@@ -1,7 +1,7 @@
 import { ArrowRight, BookAudio, ChevronRight, Compass, type LucideIcon } from 'lucide-react';
 import { useId, useMemo, ViewTransition } from 'react';
 import { Link } from 'react-router';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import type { CourseState } from '@/learning/courses/progress';
 import { libraryTotal } from '@/pages/library/areas';
 import { buttonClasses, ListSection } from '@/ui/components';
@@ -24,7 +24,7 @@ function CourseItem({ state }: { state: CourseState }) {
     state.units.some((u) => u.lessons.some((l) => l.status === 'passed'));
   const active = started && !done;
   const meta = done
-    ? `${t('learn.courseDone')} · ${t('learn.progress', { done: state.completedCount, total })}`
+    ? `${t('learn.courseDone')}${SEP}${t('learn.progress', { done: state.completedCount, total })}`
     : t('learn.courseMeta', {
         done: state.completedCount,
         total,

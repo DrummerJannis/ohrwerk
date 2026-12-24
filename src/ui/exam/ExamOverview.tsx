@@ -1,4 +1,4 @@
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import {
   examTimeLimitMs,
   maxPoints,
@@ -51,7 +51,7 @@ export function ExamOverview({
                     : null,
                 ]
                   .filter((x) => x !== null)
-                  .join(' · ')}
+                  .join(SEP)}
               </span>
             </span>
             <span className="shrink-0 font-medium">{points(part.questions * part.points)}</span>
@@ -68,7 +68,7 @@ export function ExamOverview({
                   : null,
               ]
                 .filter((x) => x !== null)
-                .join(' · ')}
+                .join(SEP)}
             </span>
           </span>
           <span className="shrink-0">{points(maxPoints(parts))}</span>

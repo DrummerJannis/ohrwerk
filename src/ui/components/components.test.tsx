@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { isEditableTarget } from '../hooks/useHotkey';
+import { Figures } from './Figures';
 import { ProgressBar } from './ProgressBar';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
@@ -102,6 +103,22 @@ describe('ProgressBar', () => {
     expect(bar).toHaveAttribute('aria-valuetext', 'fertig');
     rerender(<ProgressBar value={5} max={0} label="Fortschritt" />);
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '100');
+  });
+});
+
+describe('Figures', () => {
+  it('Ziffern gleich breit, Komma, Punkt und Doppelpunkt bleiben schmal (D-138)', () => {
+    const { container } = render(<Figures>{'noch 4:05 · 1,9 s'}</Figures>);
+    const root = container.firstElementChild;
+    expect(root?.className).toBe('tabular-nums');
+    expect(root?.textContent).toBe('noch 4:05 · 1,9 s');
+    const narrow = [...(root?.querySelectorAll('.normal-nums') ?? [])].map((n) => n.textContent);
+    expect(narrow).toEqual([':', ',']);
+  });
+
+  it('Text ohne Satzzeichen bleibt ein einzelner Knoten', () => {
+    const { container } = render(<Figures className="text-sm">{'42 %'}</Figures>);
+    expect(container.innerHTML).toBe('<span class="tabular-nums text-sm">42 %</span>');
   });
 });
 

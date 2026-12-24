@@ -2,7 +2,7 @@ import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { intervalMusical, render } from '@/audio/plan';
 import { VOICE_RANGES } from '@/audio/types';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { intersectRanges, pickStart } from '@/generators/register';
 import {
   INTERVALS,
@@ -43,7 +43,7 @@ export function IntervalsCard({ rng, voice, play }: Omit<SectionProps, 'engine'>
     );
     const arrow = direction === 'harmonic' ? ' + ' : ' → ';
     setLast(
-      `${names.note(spelled.first)}${arrow}${names.note(spelled.second)} · ${describeInterval(spelling).long}`,
+      `${names.note(spelled.first)}${arrow}${names.note(spelled.second)}${SEP}${describeInterval(spelling).long}`,
     );
   };
 

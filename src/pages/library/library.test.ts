@@ -201,14 +201,14 @@ describe('Klangbibliothek: Namen und Hörmerkmale', () => {
       minorSolfege: 'do',
     });
     expect(solfege.name({ exercise: 'degree.single', item: 'degree:major:5' })).toBe(
-      'Stufe 5 · sol',
+      'Stufe 5\u00a0· sol',
     );
   });
 
   it('Lieder mit Herkunft und Takt', () => {
     const [group] = libraryGroups('songs', DEFAULT_OPTIONS);
     const item = group?.items[0] ?? '';
-    expect(naming.detail({ exercise: 'byEar.melody', item })).toMatch(/^Volkslied.* · \d+\/\d+$/);
+    expect(naming.detail({ exercise: 'byEar.melody', item })).toMatch(/^Volkslied.*\s· \d+\/\d+$/);
     expect(naming.detail({ exercise: 'interval.identify', item: 'interval:r5:up' })).toBeNull();
   });
 

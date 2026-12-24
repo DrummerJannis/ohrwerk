@@ -15,10 +15,8 @@ import {
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { t, type StringKey } from '@/content/i18n';
-import { db } from '@/data/db';
-import { inDailySelection } from '@/learning/daily-filter';
-import { isDue } from '@/learning/srs/srs';
+import { SEP, t, type StringKey } from '@/content/i18n';
+import { plannedMinutes } from '@/learning/daily';
 import type { CourseState } from '@/learning/courses/progress';
 import { whyNoRecommendation } from '@/learning/courses/recommend';
 import { goalProgress, previousDay } from '@/learning/streak';
@@ -34,6 +32,7 @@ import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
+import { buildDailyTraining, loadDailySource } from '@/ui/learn/daily-data';
 import { EarDayBlock } from '@/ui/learn/EarDayBlock';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { LessonDots } from '@/ui/learn/LessonDots';
@@ -158,18 +157,32 @@ function ContinueBlock() {
 
 function TrainingBlock() {
   const minutes = useSettings((s) => s.dailyMinutes);
+  const defaultVoice = useSettings((s) => s.defaultVoice);
+  const singing = useSettings((s) => s.singInDaily);
   const excludedCourses = useSettings((s) => s.dailyExcludedCourses);
   const excludedTopics = useSettings((s) => s.dailyExcludedTopics);
   // Am neuen Tag (auch nach einer Nacht im Hintergrund) neu zählen, was fällig ist.
   const day = useDayKey();
+  // Dieselbe Planung wie im Tagestraining: Fragen und Dauer stimmen mit dem Training überein,
+  // auch wenn es noch zu wenige Karten für die eingestellte Länge gibt (D-138).
   const stats = useLiveQuery(async () => {
     const now = Date.now();
-    const cards = await db.cards.toArray();
-    const active = cards.filter(
-      (c) => !c.paused && inDailySelection(c, { excludedCourses, excludedTopics }),
-    );
-    return { total: active.length, due: active.filter((c) => isDue(c, now)).length };
-  }, [day, excludedCourses, excludedTopics]);
+    const training = buildDailyTraining(await loadDailySource(now), {
+      minutes,
+      defaultVoice,
+      singing,
+      now,
+      seed: 1,
+      excludedCourses,
+      excludedTopics,
+    });
+    return {
+      total: training.cards,
+      due: training.plan.dueTotal,
+      questions: training.plan.questions,
+      minutes: plannedMinutes(training.plan),
+    };
+  }, [day, minutes, defaultVoice, singing, excludedCourses, excludedTopics]);
   if (!stats) return <div className="min-h-24" aria-hidden="true" />;
   if (stats.total === 0) return null;
   return (
@@ -198,10 +211,12 @@ function TrainingBlock() {
                   : t('daily.due', { count: stats.due })}
             </span>
             <span className="text-muted">
-              {' · '}
-              {t('daily.cards', { count: stats.total })}
-              {' · '}
-              {t('daily.length', { value: minutes })}
+              {SEP}
+              {stats.questions === 1
+                ? t('daily.questionsOne')
+                : t('daily.questions', { count: stats.questions })}
+              {SEP}
+              {t('daily.length', { value: stats.minutes })}
             </span>
           </p>
         </div>

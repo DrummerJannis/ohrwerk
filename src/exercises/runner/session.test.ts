@@ -82,6 +82,28 @@ describe('planTargets', () => {
     expect(planTargets([], 5, createRng(1))).toEqual([]);
   });
 
+  it('nimmt bei knappen Fragen jeden Teil mindestens einmal (D-138)', () => {
+    // Teil 0 mit vielen Karten, Teil 1 mit einer seltenen Karte: Sie fehlt nie.
+    const many = Array.from({ length: 30 }, (_, i) => ({
+      item: `x${String(i)}`,
+      weight: 1,
+      group: 0,
+    }));
+    const items = [...many, { item: 'selten', weight: 1, group: 1 }];
+    for (let seed = 1; seed <= 40; seed++) {
+      const plan = planTargets(items, 5, createRng(seed));
+      expect(plan).toHaveLength(5);
+      expect(plan).toContain('selten');
+      expect(new Set(plan).size).toBe(5);
+    }
+  });
+
+  it('ändert bei nur einem Teil nichts an der Auswahl', () => {
+    const plain = ['a', 'b', 'c', 'd', 'e'].map((item) => ({ item, weight: 1 }));
+    const grouped = plain.map((i) => ({ ...i, group: 0 }));
+    expect(planTargets(grouped, 3, createRng(9))).toEqual(planTargets(plain, 3, createRng(9)));
+  });
+
   it('vermeidet gleiche Karten direkt hintereinander', () => {
     expect(spreadOut(['a', 'a', 'b', 'b'])).toEqual(['a', 'b', 'a', 'b']);
     expect(spreadOut(['a', 'a', 'a'])).toEqual(['a', 'a', 'a']);

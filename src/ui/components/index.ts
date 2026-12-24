@@ -3,6 +3,7 @@ export { Button, type ButtonProps } from './Button';
 export { buttonClasses, type ButtonSize, type ButtonVariant } from './button-styles';
 export { Card, type CardProps } from './Card';
 export { Dialog, type DialogProps } from './Dialog';
+export { Figures } from './Figures';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Kbd } from './Kbd';
 export { LinkList, LinkRow, ListSection, type LinkRowProps } from './LinkList';

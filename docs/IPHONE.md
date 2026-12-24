@@ -28,6 +28,9 @@ ignoriert den Stummschalter.
 - [ ] Auf älteren iOS-Versionen ohne diese Schnittstelle zeigt der Sound-Check den Hinweis
       „Kein Ton? Prüfe den Stummschalter …“.
 - [ ] Die Lautstärketasten regeln den Ton während einer Lektion.
+- [ ] **Vibration** (ab iOS 18): Eine richtige Antwort gibt ein kurzes Antippen, eine falsche
+      zwei. Unter Einstellungen → Klang → „Vibration“ lässt es sich abschalten, dann bleibt das
+      iPhone still.
 
 ## 3. Zum Home-Bildschirm (installierte App)
 

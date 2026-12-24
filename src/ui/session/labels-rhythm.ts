@@ -1,4 +1,4 @@
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import {
   parseDictationItem,
   rhythmDictation,
@@ -140,9 +140,7 @@ export function meterCount(id: string): string {
   const meter = meterDef(id);
   if (meter.den === 4) return Array.from({ length: meter.num }, (_, i) => String(i + 1)).join(' ');
   let n = 0;
-  return meter.groups
-    .map((g) => Array.from({ length: g }, () => String(++n)).join(' '))
-    .join(' · ');
+  return meter.groups.map((g) => Array.from({ length: g }, () => String(++n)).join(' ')).join(SEP);
 }
 
 function subdivisionName(n: number): string {

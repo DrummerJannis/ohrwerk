@@ -1,7 +1,7 @@
 import { ArrowRight, CircleCheck, Flag, Play, SkipForward } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import type { SessionSpec } from '@/exercises/runner/session';
 import { PASS_MILESTONE } from '@/learning/courses/lessons';
 import {
@@ -15,6 +15,7 @@ import { newSeed, placementSessionSpec } from '@/learning/courses/session-spec';
 import { unitId, type CourseDef, type UnitDef } from '@/learning/courses/types';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Card, Notice, ProgressBar } from '@/ui/components';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PAGE_TITLE_ID, PageHeader } from '@/ui/layout/PageHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { PageFallback } from '@/ui/layout/PageFallback';
@@ -117,18 +118,24 @@ function CourseRow({
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
       <span className="min-w-0 flex-1 basis-48">
         <span className="block font-medium">{state.course.title}</span>
-        <span className="block text-sm text-muted">
-          {plan && entry && state.current !== null
-            ? `${t('placement.statusStart', { number: state.current + 1, title: entry.title })} · ${
-                plan.steps.length === 1
-                  ? t('placement.statusStepsOne', { questions: questionsOf(plan) })
-                  : t('placement.statusSteps', {
-                      count: plan.steps.length,
-                      questions: questionsOf(plan),
-                    })
-              }`
-            : t('placement.statusDone')}
-        </span>
+        {plan && entry && state.current !== null ? (
+          <>
+            {/* Zwei Zeilen statt einer langen: bricht nie mitten in „6 Abschnitte“ um (D-138). */}
+            <span className="block text-sm text-muted">
+              {t('placement.statusStart', { number: state.current + 1, title: entry.title })}
+            </span>
+            <span className="block text-sm text-muted">
+              {plan.steps.length === 1
+                ? t('placement.statusStepsOne', { questions: questionsOf(plan) })
+                : t('placement.statusSteps', {
+                    count: plan.steps.length,
+                    questions: questionsOf(plan),
+                  })}
+            </span>
+          </>
+        ) : (
+          <span className="block text-sm text-muted">{t('placement.statusDone')}</span>
+        )}
       </span>
       {plan ? (
         <Button
@@ -160,6 +167,7 @@ function Setup({
   const open = core.filter((s) => planOf(s) !== null);
   return (
     <>
+      <BackLink to="/lernen" label={t('learn.back')} />
       <PageHeader title={t('placement.title')} intro={t('placement.intro')} />
       <div className="flex flex-col gap-8">
         <Card title={t('placement.all')}>
@@ -284,7 +292,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
                     <span className="block text-sm text-muted">
                       {text}
                       {status === 'tested'
-                        ? ` · ${t('placement.summaryPassed', { count: passed, total: plan.steps.length })}`
+                        ? `${SEP}${t('placement.summaryPassed', { count: passed, total: plan.steps.length })}`
                         : null}
                     </span>
                   </span>

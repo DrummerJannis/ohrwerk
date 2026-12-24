@@ -42,7 +42,7 @@ export const SETTINGS_SECTIONS: readonly SettingsSection[] = [
   {
     id: 'rhythmus',
     title: 'settings.rhythm',
-    keywords: 'latenz verzögerung tippen tippen messen kopfhörer bluetooth timing',
+    keywords: 'latenz verzögerung tippen messen kopfhörer bluetooth timing',
   },
   {
     id: 'singen',

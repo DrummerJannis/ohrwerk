@@ -7,7 +7,7 @@ import {
   type MidiNoteEvent,
 } from '@/audio/midi/messages';
 import type { PitchedVoice } from '@/audio/types';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { isBlackKey } from '@/theory/pitch';
 import { ensureEngine } from '@/ui/audio/use-audio';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
@@ -148,7 +148,7 @@ export function KeyboardAnswer({
       {view.hint || showSelected ? (
         <p className="text-center text-sm text-muted">
           {view.hint}
-          {view.hint && showSelected ? ' · ' : null}
+          {view.hint && showSelected ? SEP : null}
           {showSelected ? (
             <span className="font-medium text-fg">
               {chosen.length === 1

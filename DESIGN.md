@@ -198,7 +198,9 @@ A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at 
 ### Named Rules
 **The Heading Speaks Rule.** No kicker or eyebrow sits above a heading. Context ("Einheit 3 · offen", "Abschnitt 1 von 6") goes below the heading in muted text.
 
-**The Tabular Rule.** Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures so they do not jitter. Prose, meta lines, dates, versions and stat values stay proportional: in Schibsted Grotesk tabular figures also widen the colon, comma and full stop to figure width, which reads as "Abschnitt 1 : …" or "0 . 1 . 0".
+**The Tabular Rule.** Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures so they do not jitter. Prose, meta lines, dates, versions and stat values stay proportional: in Schibsted Grotesk tabular figures also widen the colon, comma and full stop to figure width, which reads as "Abschnitt 1 : …" or "0 . 1 . 0". Where tabular figures are needed and the text holds such punctuation (clocks like "4:05", decimals like "1,9 s", dates in table cells), wrap it in `Figures`: the digits stay tabular, the punctuation narrow.
+
+**The Separator Rule.** Meta lines join facts with `SEP` (a no-break space, "·", a space), so a wrapped line never starts with "·". A number that belongs to a name ("Üben 2", "Mischen 3") and a direction arrow after an interval ("große Terz ↑") are bound to it with a no-break space.
 
 ## Layout
 

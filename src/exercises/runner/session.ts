@@ -112,12 +112,16 @@ export type LogicLookup = (id: ExerciseId) => AnyExercise;
 interface Weighted {
   item: ItemKey;
   weight: number;
+  /** Teil der Sitzung: Reichen die Fragen nicht für alle Karten, kommt jeder Teil dran. */
+  group?: number;
 }
 
 /**
  * Plant, welche Karte an welcher Stelle gefragt wird: Jede Karte kommt mindestens einmal
- * dran (wenn genug Fragen), der Rest nach Gewicht. Gleiche Karten direkt hintereinander
- * werden nach Möglichkeit vermieden.
+ * dran (wenn genug Fragen), der Rest nach Gewicht. Reichen die Fragen nicht für alle Karten,
+ * kommt trotzdem jeder Teil (`group`) mindestens einmal dran: Ein Springen-Test prüft so jede
+ * Übungsart, die er überspringt (D-138). Gleiche Karten direkt hintereinander werden nach
+ * Möglichkeit vermieden.
  */
 export function planTargets(items: readonly Weighted[], count: number, rng: Rng): ItemKey[] {
   const pool = items.filter((i) => i.weight > 0);
@@ -129,14 +133,19 @@ export function planTargets(items: readonly Weighted[], count: number, rng: Rng)
     while (picked.length < count) picked.push(rng.weighted(pool, weights).item);
   } else {
     const rest = [...pool];
-    while (picked.length < count && rest.length > 0) {
+    const take = (from: readonly Weighted[]) => {
       const choice = rng.weighted(
-        rest,
-        rest.map((i) => i.weight),
+        from,
+        from.map((i) => i.weight),
       );
       picked.push(choice.item);
       rest.splice(rest.indexOf(choice), 1);
+    };
+    const groups = [...new Set(pool.map((i) => i.group ?? 0))];
+    if (groups.length > 1 && groups.length <= count) {
+      for (const group of groups) take(rest.filter((i) => (i.group ?? 0) === group));
     }
+    while (picked.length < count && rest.length > 0) take(rest);
   }
   return spreadOut(rng.shuffle(picked));
 }
@@ -176,8 +185,8 @@ export function createSession(spec: SessionSpec, lookup: LogicLookup): SessionSt
   if (spec.sequence) {
     planned = [...spec.sequence];
   } else {
-    const weighted: Weighted[] = spec.parts.flatMap((part) =>
-      part.config.items.map((item) => ({ item, weight: part.weights?.[item] ?? 1 })),
+    const weighted: Weighted[] = spec.parts.flatMap((part, group) =>
+      part.config.items.map((item) => ({ item, weight: part.weights?.[item] ?? 1, group })),
     );
     planned = planTargets(weighted, spec.count, rng).map((item) => ({
       item,

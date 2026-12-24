@@ -48,7 +48,7 @@ test.describe('Prüfungsmodus', () => {
     }
     await expect(result).toContainText('Bestanden');
     await expect(page.getByText('1,0', { exact: true })).toBeVisible();
-    await expect(page.getByText(/^\d+ von \d+ Punkten · 100 %$/)).toBeVisible();
+    await expect(page.getByText(/^\d+ von \d+ Punkten\s· 100 %$/)).toBeVisible();
     await expect(page.getByRole('button', { name: 'Frage 1 anhören' })).toBeVisible();
     await expectNoA11yViolations(page);
 

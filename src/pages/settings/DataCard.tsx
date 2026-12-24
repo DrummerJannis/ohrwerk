@@ -12,12 +12,15 @@ import {
 } from '@/data/backup';
 import { attemptsCsv, csvFileName } from '@/data/csv';
 import { db } from '@/data/db';
+import { readLastBackup, writeLastBackup } from '@/data/last-backup';
 import { mergeBackup } from '@/data/merge';
 import { requestPersistentStorage } from '@/data/repos';
 import { currentSettings, useSettings } from '@/state/settings-store';
 import { Button, Card, Dialog, Notice, SegmentedControl, toast } from '@/ui/components';
+import { useDayKey } from '@/ui/hooks/useDayKey';
 import { courseById } from '@/ui/learn/catalog';
 import { useLabeler } from '@/ui/session/labels';
+import { dateOf, relativeDay } from '@/ui/stats/format';
 
 type ImportMode = 'merge' | 'replace';
 
@@ -43,6 +46,9 @@ export function DataCard() {
   const [pending, setPending] = useState<ParsedBackup | null>(null);
   const [mode, setMode] = useState<ImportMode>('merge');
   const [busy, setBusy] = useState(false);
+  const [lastBackup, setLastBackup] = useState(readLastBackup);
+  // Mittag des heutigen Tages: genügt für den Abstand in Kalendertagen.
+  const today = dateOf(useDayKey()).getTime();
   const fileInput = useRef<HTMLInputElement>(null);
   const replaceAll = useSettings((s) => s.replaceAll);
   const labeler = useLabeler();
@@ -67,6 +73,9 @@ export function DataCard() {
     try {
       const backup = await createBackup(currentSettings(), __APP_VERSION__);
       download(backupFileName(new Date()), JSON.stringify(backup), 'application/json');
+      const at = Date.now();
+      writeLastBackup(at);
+      setLastBackup(at);
       toast({ message: t('settings.exportDone'), tone: 'success' });
       const ok = await requestPersistentStorage();
       setPersisted(ok);
@@ -179,6 +188,12 @@ export function DataCard() {
             onChange={(e) => void onFile(e)}
           />
         </div>
+        {/* Alles liegt nur hier: ohne Mahnung zeigen, wie alt die letzte Sicherung ist (D-138). */}
+        <p className="text-sm text-muted">
+          {lastBackup === null
+            ? t('settings.lastBackupNever')
+            : t('settings.lastBackup', { when: relativeDay(Math.min(lastBackup, today), today) })}
+        </p>
         <p className="text-sm text-muted">{t('settings.csvHint')}</p>
         {persisted === null ? null : (
           <Notice tone={persisted ? 'success' : 'warning'}>

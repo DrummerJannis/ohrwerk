@@ -17,7 +17,7 @@ import {
   SlidersHorizontal,
   Trophy,
 } from 'lucide-react';
-import { t } from '@/content/i18n';
+import { SEP, t, type StringKey } from '@/content/i18n';
 import type { CourseDef } from '@/learning/courses/types';
 import {
   LIBRARY_AREAS,
@@ -50,6 +50,25 @@ const AREA_KEYWORDS: Record<LibraryArea, string> = {
     'tontechnik klangtechnik mix eq equalizer frequenz pegel lautstärke panorama hall reverb kompression kompressor verzerrung',
   songs: 'lied lieder volkslied volkslieder melodie mitsingen nachspielen',
 };
+
+/** Seiten für „Alles auf einen Blick“, nach Bereichen. */
+export const SEARCH_OVERVIEW: { title: StringKey; paths: string[] }[] = [
+  { title: 'search.overviewLearn', paths: ['/lernen', '/lernen/einstufung', '/training'] },
+  {
+    title: 'search.overviewPractice',
+    paths: [
+      '/ueben/intervalle',
+      '/ueben/klaenge',
+      '/ueben/nebenbei',
+      '/ueben/pruefung',
+      '/ueben/hoerschwelle',
+      '/ueben/stimmumfang',
+      '/ueben/eselsbruecken',
+      '/sound-check',
+    ],
+  },
+  { title: 'search.overviewMore', paths: ['/statistik', '/einstellungen', '/ueber'] },
+];
 
 /** Alle Seiten und Werkzeuge außerhalb der Kurse, mit Suchwörtern. */
 export function pageEntries(): SearchEntry[] {
@@ -223,7 +242,7 @@ export function courseEntries(courses: readonly CourseDef[]): SearchEntry[] {
       title: unit.title,
       context: t('search.unitIn', {
         course: course.title,
-        section: `${t('learn.unit', { number: index + 1 })} · ${sectionName(unit.section)}`,
+        section: `${t('learn.unit', { number: index + 1 })}${SEP}${sectionName(unit.section)}`,
       }),
       text: unit.summary,
       to: `${coursePath(course.id)}#${unitAnchor(unit.slug)}`,

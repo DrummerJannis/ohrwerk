@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { t } from '@/content/i18n';
-import { Notice } from '@/ui/components';
+import { Figures, Notice } from '@/ui/components';
 
 function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.ceil(totalSeconds));
@@ -29,8 +29,8 @@ export function PrepTimer({ seconds }: { seconds: number }) {
   }
   return (
     <Notice tone="info" title={t('exam.prepTitle')}>
-      <span aria-hidden="true" className="font-semibold tabular-nums">
-        {formatClock(left)}
+      <span aria-hidden="true" className="font-semibold">
+        <Figures>{formatClock(left)}</Figures>
       </span>{' '}
       {t('exam.prep', { seconds })}
     </Notice>

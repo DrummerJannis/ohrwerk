@@ -326,7 +326,7 @@ async function playLesson(
     issues.push(`${where}: nur richtige Antworten, aber ${score[0]}`);
   }
   // Prüfungsauswertung (Prüfungsvorbereitung): nur richtige Antworten = volle Punkte, Note 1,0.
-  const exam = /([\d,]+) von ([\d,]+) Punkten · (\d+) %/.exec(summary);
+  const exam = /([\d,]+) von ([\d,]+) Punkten\s· (\d+) %/.exec(summary);
   if (wrongAnswers === 0 && exam && (exam[1] !== exam[2] || !text.includes('Note 1,0'))) {
     issues.push(`${where}: nur richtige Antworten, aber ${exam[0]} („${text}“)`);
   }

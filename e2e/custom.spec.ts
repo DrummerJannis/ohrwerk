@@ -47,7 +47,7 @@ test.describe('Eigene Übungen', () => {
     await expect(page.getByRole('button', { name: 'Noch eine Runde' })).toBeVisible();
 
     await page.getByRole('link', { name: 'Zurück zum Üben' }).click();
-    await expect(page.getByText(/^1 Teil · 10 Fragen · zuletzt am /)).toBeVisible();
+    await expect(page.getByText(/^1 Teil\s· 10 Fragen\s· zuletzt am /)).toBeVisible();
 
     // Bearbeiten: Umbenennen bleibt gespeichert.
     await page.getByRole('link', { name: 'Mein Mix bearbeiten' }).click();

@@ -1167,3 +1167,34 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - E2E am Handy und am Mac: erste Nachspiel-Lektion mit einmal und zweimal „Zurück“, Zeilen in der Rückmeldung mit axe, unsicherer Treffer im Rückblick mit „Anhören“ und ohne „Vergleichen“, Kachel in der Statistik.
 - Kontrollbilder am Handy (390 px) und am Mac (1440 px).
 - `npm run check` grün, alle E2E-Tests grün.
+
+### D-138 · 24.12.2026 · Gesamtdurchsicht: Fehler und Verbesserungen
+
+**Anlass:** „Suche jetzt nochmal die ganze App nach Fehlern und Verbesserungsoptionen ab.“
+
+**Vorgehen:** alle automatischen Prüfungen und die Tiefenprüfung (jeder Kurs Lektion für Lektion am Mac und am Handy, jede Seite hell und dunkel, hoch und quer, leer und mit Daten); alle Texte maschinell (2 092, nach dem Aufräumen 2 070: Platzhalter, ungenutzte Schlüssel, Tippfehler, Typografie); Code-Durchsicht der riskanten Stellen; jede Seite am Handy (430 px) und am Mac (1440 px) in hell und dunkel; aus jedem Kurs Anfang, Mitte und Meisterrunde am Handy mit Frage und Rückmeldung; Ladezeit, Offline und Bundle.
+
+**Gefunden und behoben:**
+
+- **Startseite und Tagestraining nannten verschiedene Längen:** Die Startseite zeigte die eingestellte Dauer („etwa 15 min“), das Training die geplante („etwa 3 min“), solange es noch wenige Karten gibt. Beide planen jetzt gleich (`buildDailyTraining`, `plannedMinutes`), die Startseite zeigt „2 fällig · 16 Fragen · etwa 3 min“ statt der Zahl aller Lernkarten.
+- **Suche ohne Suchwort:** Die Übersicht kannte Klangbibliothek und Nebenbei hören nicht. Die Liste liegt jetzt bei den Sucheinträgen (`SEARCH_OVERVIEW`), ein Test hält jedes Werkzeug unter „Üben“ darin.
+- **Säulendiagramme der Statistik:** Werte über den Säulen ragten über Nachbarsäulen und stießen aneinander („86 %85 %“ am Mac). Ein Wert bleibt jetzt in der Breite seiner Säule und bricht dort um („75“ über „min“), über der höchsten Säule ist dafür Platz.
+- **Trefferquote je Intervall:** Die kleinen Balken unter den Werten hatten in der rechtsbündigen Spalte die Breite 0 und waren unsichtbar. Jetzt haben sie eine feste Breite.
+- **Gleich breite Ziffern:** In Schibsted Grotesk werden damit auch Doppelpunkt, Komma und Punkt ziffernbreit („4 : 05“, „1 , 9 s“). Neuer Baustein `Figures`: Ziffern gleich breit, diese Satzzeichen schmal. Genutzt in der Lektionsuhr, im Prüfungs-Countdown, in der Vorbereitungszeit beim Vom-Blatt-Singen, bei „Nebenbei hören“ und in den Wertetabellen der Diagramme. Das Uhrzeit-Feld der Übungszeit kommt ohne aus.
+- **Zeilen, die mit „·“ anfangen** (Tagestraining, Einstufung und überall, wo Angaben aneinandergereiht werden): Der Trenner `SEP` hält den Punkt mit einem geschützten Leerzeichen am vorigen Wort, in allen Texten und zusammengesetzten Zeilen.
+- **Lektionsnamen und Pfeile:** „Üben 2“ oder „Mischen 3“ brechen nicht mehr zwischen Wort und Zahl um, „große Terz ↑“ in Intervallketten nicht mehr vor dem Pfeil. `longestWord` zählt das geschützte Leerzeichen mit, damit die Breite im Kurspfad stimmt.
+- **Einstufungstest:** Die Zeile je Kurs brach mitten in „6 Abschnitte“ um. Jetzt zwei Zeilen: wo es losgeht und wie viele Abschnitte und Fragen.
+- **Zurück-Links:** Einstufungstest und Prüfungsmodus hatten keinen. Der Editor für eigene Übungen hieß „Zurück zum Üben“, alle anderen Seiten „Üben“. Jetzt einheitlich.
+- **Texte:** 22 ungenutzte Texte entfernt, doppeltes Suchwort („tippen tippen“) korrigiert.
+- **Letztes Backup:** Alles liegt nur auf dem Gerät, aber nirgends stand, ob und wann zuletzt gesichert wurde. Unter „Backup speichern“ steht jetzt ruhig „Letztes Backup: vor 12 Tagen.“ oder „Noch kein Backup gespeichert.“, ohne Mahnung und ohne Pop-up. Der Zeitpunkt liegt in `localStorage` (`ohrwerk.lastBackup`), gehört also zum Gerät und kommt nicht mit ins Backup.
+- **Klangbibliothek bei großer Schrift:** Die Zahl der Klänge brach von ihrem Wort weg („Tonleitern 35“ / „Klänge“). Zahl und Wort bleiben jetzt zusammen. Der Test für große Schrift besucht jetzt auch Klangbibliothek und Nebenbei hören.
+- **iPhone-Checkliste:** Die Vibration (ab iOS 18) lässt sich nur am echten Gerät prüfen und steht jetzt in `docs/IPHONE.md`.
+- **Klaviertasten bei „richtig“ und „falsch“:** Im Dunkelmodus sind Grün und Orange hell, die Beschriftung der Taste („c¹“) war aber weiß, mit nur etwa 2 : 1 Kontrast. Sie steht jetzt in der Grundfarbe, wie schon an anderen Stellen der App (dunkel 10 : 1 und 7,8 : 1, hell 5,6 : 1 und 5,4 : 1). Aufgefallen ist es, weil der Barrierefreiheits-Test nur dann rot wurde, wenn zufällig die beschriftete C-Taste die Lösung war.
+- **Springen-Test ließ Übungsarten aus:** Reichten die Fragen nicht für alle Karten, wurde rein nach Gewicht gezogen, und eine Übungsart mit wenigen Karten (etwa das Akkorddiktat beim Springen in der Harmonik) konnte ganz fehlen. Jetzt kommt jeder Teil einer Sitzung mindestens einmal dran (`planTargets` mit `group`). Bei Sitzungen aus nur einem Teil bleibt die Auswahl genau wie bisher (Test).
+- **Tiefenprüfung:** Sie besucht jetzt auch alle Kursseiten, alle Bereiche der Klangbibliothek, Intervall-Training, Prüfungsmodus, Nebenbei hören, die Suche und eine unbekannte Bibliotheksseite. Die Seitenfigur im Kopf darf über den Rand laufen (reine Zierde, vom Layout abgeschnitten, ohne Scrollen). Die Prüfung auf zu breite Inhalte zählt sie deshalb nicht mehr mit.
+
+**Geprüft ohne Befund:** Platzhalter aller Texte; Tageswechsel und Zeitumstellung (`dayKey`, `previousDay`); Zugriffe auf `localStorage`; Aufräumen von Timern und Listenern; Ton nach Unterbrechung (Anruf, Hintergrund); doppelte Antworten; Speicherfehler am Lektionsende; Start-Bundle 157 KB (gzip), Notenbild erst bei Bedarf, Klänge offline vorgeladen.
+
+**Bewusst nicht:** „Streak“ bleibt der Name der Kachel (so steht es in der Vorgabe), im Fließtext bleibt „Serie“. Zahl und Einheit („95 %“, „3 min“) bleiben trennbar, sonst passen die Werte in schmalen Säulen nicht mehr.
+
+**Prüfung:** Typen, Lint, Formatierung und Build grün; 108 Testdateien mit 2 021 Unit-Tests, Audio-Tests 71 von 71; alle End-to-End-Tests am Mac und am Handy (190), die beiden Funde oben danach wiederholt grün (Sicherheits-Test 8 von 8 in Folge). Tiefenprüfung am Mac: alle 15 Kurse Lektion für Lektion, 718 Lektionen mit 7 457 Fragen, kein Befund; alle Seiten hell und dunkel, hoch und quer, leer und mit Daten. Durchgespielt am Handy: aus jedem Kurs Anfang, Mitte und Meisterrunde (45 Lektionen). Bildschirmfotos aller Seiten bei 430 und 1440 px in hell und dunkel und bei 150 % Schrift durchgesehen.

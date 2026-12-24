@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { CircleStop, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { db, type MnemonicRecord } from '@/data/db';
 import { addMnemonic, deleteMnemonic, restoreMnemonicSeeds, updateMnemonic } from '@/data/repos';
 import { STEP_IDS } from '@/exercises/intervals/items';
@@ -145,7 +145,7 @@ function IntervalSection({
                 <span className="block text-sm text-muted">
                   {[m.note, m.preinstalled ? t('mnemonics.preinstalled') : '']
                     .filter(Boolean)
-                    .join(' · ')}
+                    .join(SEP)}
                 </span>
               </span>
               <span className="ms-auto flex shrink-0 items-center gap-2">

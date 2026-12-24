@@ -330,7 +330,7 @@ test.describe('Neue Kurse', () => {
     await skipHearing(page);
     await expect(page.getByText('Welche Taktart hörst du?')).toBeVisible();
     await page.locator('button[data-value]:not([data-correct])').first().click();
-    await expect(page.getByText(/^Richtig war: \d\/4 · gezählt: 1 2/)).toBeVisible();
+    await expect(page.getByText(/^Richtig war: \d\/4\s· gezählt: 1 2/)).toBeVisible();
     await expectNoA11yViolations(page);
 
     // Tempo-Gedächtnis: ohne Einzähler, nach acht Tipps sofort ausgewertet.
@@ -541,11 +541,18 @@ test.describe('Tagestraining', () => {
     await page.goto('./');
     const card = page.getByRole('region', { name: 'Tagestraining' });
     await expect(card).toBeVisible();
-    await expect(card.getByText(/Lernkarten/)).toBeVisible();
+    // Startseite und Training planen gleich: dieselben Fragen, dieselbe Dauer (D-138).
+    const line = card.locator('p', { hasText: /Fragen?\s· etwa \d+ min/ });
+    const [, questions, minutes] =
+      /(\d+) Fragen?\s· etwa (\d+) min/.exec(await line.innerText()) ?? [];
+    expect(questions).toBeDefined();
     await expectNoA11yViolations(page);
     await card.getByRole('link', { name: 'Training starten' }).click();
     // Erst der Überblick: wie viele Fragen, welche Kurse heute dabei sind.
-    await expect(page.getByRole('heading', { level: 2, name: /^\d+ Fragen$/ })).toBeVisible();
+    await expect(
+      page.getByRole('heading', { level: 2, name: `${String(questions)} Fragen` }),
+    ).toBeVisible();
+    await expect(page.getByText(`etwa ${String(minutes)} min`, { exact: true })).toBeVisible();
     await expect(page.getByRole('listitem').filter({ hasText: /^Intervalle$/ })).toBeVisible();
     await expectNoA11yViolations(page);
     await page.getByRole('button', { name: 'Los geht’s' }).click();

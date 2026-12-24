@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { parseChordItem } from '@/exercises/chords/items';
 import { parseInversionItem, type InversionQuestion } from '@/exercises/chords/inversion';
 import {
@@ -98,6 +98,7 @@ export interface Labeler {
   prompt(exercise: ExerciseId, q: BaseQuestion): string;
 }
 
+/** Richtungspfeil; er hängt mit geschütztem Leerzeichen am Intervall („große Terz ↑“, D-138). */
 const ARROW = { up: '↑', down: '↓', harmonic: '‖' } as const;
 
 /** Eine feste Schreibweise je Tonklasse (wie im Kurs „Absolutes Gehör“: Cis, Es, Fis, Gis, B). */
@@ -387,7 +388,7 @@ export function createLabeler(
     if (degree) {
       const syllable = degreeSyllable(degree.id, degree.context, display.minorSolfege);
       return t('session.items.degree', {
-        degree: `${degreeNumber(degree.id)} · ${syllable}`,
+        degree: `${degreeNumber(degree.id)}${SEP}${syllable}`,
         context: contextName(degree.context),
       });
     }
@@ -505,7 +506,9 @@ export function createLabeler(
       }
       case 'interval.chain': {
         const ch = q as ChainQuestion;
-        return ch.steps.map((s) => `${intervalName(s.interval)} ${ARROW[s.direction]}`).join(' · ');
+        return ch.steps
+          .map((s) => `${intervalName(s.interval)}\u00a0${ARROW[s.direction]}`)
+          .join(SEP);
       }
       case 'pitch.compare': {
         const pq = q as PitchCompareQuestion;
@@ -734,8 +737,8 @@ export function createLabeler(
       const ch = q as ChainQuestion;
       return Array.isArray(a)
         ? (a as string[])
-            .map((id, i) => `${intervalName(id)} ${ARROW[ch.steps[i]?.direction ?? 'up']}`)
-            .join(' · ')
+            .map((id, i) => `${intervalName(id)}\u00a0${ARROW[ch.steps[i]?.direction ?? 'up']}`)
+            .join(SEP)
         : '';
     }
     if (Array.isArray(a)) return (a as string[]).map((id) => choice(exercise, id, q)).join(' – ');

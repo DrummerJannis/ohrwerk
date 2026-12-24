@@ -27,6 +27,12 @@ export function optionalText(key: string): string | null {
   return lookup(key) ?? null;
 }
 
+/**
+ * Trenner zwischen Angaben („2 fällig · 16 Fragen“). Das geschützte Leerzeichen hält den Punkt
+ * am vorigen Wort: Eine Zeile fängt nie mit „·“ an (D-138).
+ */
+export const SEP = '\u00a0· ';
+
 /** Liefert den Text zu einem Schlüssel und setzt Platzhalter wie „{version}“ ein. */
 export function t(key: StringKey, params?: TranslateParams): string {
   const text = lookup(key);

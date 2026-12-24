@@ -119,7 +119,7 @@ function Editor({ initial, id }: { initial: CustomDraft; id: number | null }) {
 
   return (
     <>
-      <BackLink to="/ueben" label={t('custom.back')} />
+      <BackLink to="/ueben" label={t('practice.title')} />
       <PageHeader
         title={id === null ? t('custom.titleNew') : t('custom.titleEdit')}
         intro={t('custom.intro')}

@@ -50,9 +50,10 @@ const KIND_TITLE: Record<LessonKind, Parameters<typeof t>[0]> = {
   milestone: 'lesson.kind.milestone',
 };
 
+/** Titel einer Lektion; die Nummer hängt mit geschütztem Leerzeichen am Wort (D-138). */
 export function lessonKindTitle(kind: LessonKind, n?: number): string {
   const base = t(KIND_TITLE[kind]);
-  return n === undefined ? base : `${base} ${String(n)}`;
+  return n === undefined ? base : `${base}\u00a0${String(n)}`;
 }
 
 function unique(items: Iterable<ItemKey>): ItemKey[] {

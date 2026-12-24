@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { COURSES } from '@/content/courses';
 import { SETTINGS_SECTIONS } from '@/pages/settings/sections';
 import { COURSE_GROUPS } from '@/ui/learn/course-groups';
-import { allSearchEntries } from './entries';
+import { allSearchEntries, pageEntries, SEARCH_OVERVIEW } from './entries';
 import { normalize, prepareIndex, search, searchTokens } from './search';
 
 const index = prepareIndex(allSearchEntries(COURSES));
@@ -83,5 +83,26 @@ describe('Kursgruppen', () => {
     const grouped = COURSE_GROUPS.flatMap((g) => g.courses);
     expect(new Set(grouped).size).toBe(grouped.length);
     expect([...grouped].sort()).toEqual(COURSES.map((c) => c.id).sort());
+  });
+});
+
+describe('Übersicht ohne Suchbegriff', () => {
+  const pages = pageEntries();
+  const listed = SEARCH_OVERVIEW.flatMap((group) => group.paths);
+
+  it('jeder Eintrag führt zu einer Seite', () => {
+    for (const path of listed)
+      expect(
+        pages.some((p) => p.to === path),
+        path,
+      ).toBe(true);
+    expect(new Set(listed).size).toBe(listed.length);
+  });
+
+  it('nennt alle Werkzeuge unter „Üben“ (auch neu hinzugekommene, D-138)', () => {
+    const tools = pages
+      .map((p) => p.to)
+      .filter((to) => /^\/ueben\/[a-z-]+$/.test(to) && !to.startsWith('/ueben/klaenge/'));
+    for (const to of new Set(tools)) expect(listed, to).toContain(to);
   });
 });

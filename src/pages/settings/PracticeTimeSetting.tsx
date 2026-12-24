@@ -91,7 +91,7 @@ export function PracticeTimeSetting() {
                 // Leeres Feld beim Tippen: die alte Zeit behalten.
                 if (e.currentTarget.value) setPracticeTime(e.currentTarget.value);
               }}
-              className="min-h-11 rounded-control border border-border-strong bg-surface px-3 py-2 text-fg tabular-nums"
+              className="min-h-11 rounded-control border border-border-strong bg-surface px-3 py-2 text-fg"
             />
           </div>
           <ToggleChips

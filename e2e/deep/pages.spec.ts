@@ -7,17 +7,53 @@ import { seedStats } from '../stats-seed';
  * den Rand. DEEP_SETTINGS (JSON) setzt weitere Einstellungen, z. B. '{"fontScale":1.5}'.
  */
 
+const COURSES = [
+  'intervals',
+  'pitch',
+  'absolute',
+  'theory',
+  'chords',
+  'scales',
+  'degrees',
+  'harmony',
+  'by-ear',
+  'rhythm',
+  'melody',
+  'singing',
+  'pruefung',
+  'polyphony',
+  'engineering',
+];
+const LIBRARY = [
+  'intervalle',
+  'akkorde',
+  'tonleitern',
+  'stufen',
+  'harmonik',
+  'tonhoehe',
+  'rhythmus',
+  'mehrstimmig',
+  'klangtechnik',
+  'lieder',
+];
 const ROUTES = [
   '',
   'lernen',
   'lernen/einstufung',
-  'lernen/intervals',
+  ...COURSES.map((course) => `lernen/${course}`),
   'lernen/intervals/r8-r5-up',
   'ueben',
+  'ueben/intervalle',
+  'ueben/pruefung',
+  'ueben/nebenbei',
+  'ueben/klaenge',
+  ...LIBRARY.map((area) => `ueben/klaenge/${area}`),
+  'ueben/klaenge/gibt-es-nicht',
   'ueben/hoerschwelle',
   'ueben/stimmumfang',
   'ueben/eselsbruecken',
   'ueben/eigene/neu',
+  'suche',
   'statistik',
   'einstellungen',
   'sound-check',
@@ -74,10 +110,12 @@ for (const landscape of [false, true]) {
               const doc = document.documentElement;
               const wide = [...document.querySelectorAll('main *')].filter((el) => {
                 const r = el.getBoundingClientRect();
+                // Die Seitenfigur im Kopf darf absichtlich über den Rand laufen: Sie ist reine
+                // Zierde und wird vom Layout abgeschnitten (`overflow-x-clip`), ohne Scrollen.
                 return (
                   r.right > doc.clientWidth + 1 &&
                   getComputedStyle(el).position !== 'fixed' &&
-                  !el.closest('.overflow-x-auto, .overflow-auto')
+                  !el.closest('.overflow-x-auto, .overflow-auto, .page-figure')
                 );
               });
               return { page: doc.scrollWidth - doc.clientWidth, elements: wide.length };

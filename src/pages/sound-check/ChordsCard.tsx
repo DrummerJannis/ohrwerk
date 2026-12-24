@@ -1,7 +1,7 @@
 import { Play } from 'lucide-react';
 import { useState } from 'react';
 import { chordMusical, render } from '@/audio/plan';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import {
   CHORD_TYPES,
   chordNotes,
@@ -53,7 +53,7 @@ export function ChordsCard({ rng, voice, play }: Omit<SectionProps, 'engine'>) {
       }),
     );
     setLast(
-      `${names.chord(root, type, effectiveInversion > 0 ? bass : undefined)} · ${notes.map(names.note).join(' ')}`,
+      `${names.chord(root, type, effectiveInversion > 0 ? bass : undefined)}${SEP}${notes.map(names.note).join(' ')}`,
     );
   };
 

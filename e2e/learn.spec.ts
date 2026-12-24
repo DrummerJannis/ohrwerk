@@ -245,10 +245,13 @@ test.describe('Daten', () => {
     await expect(page.getByText('Backup-Lied')).toBeVisible();
 
     await page.goto('./#/einstellungen');
+    await expect(page.getByText('Noch kein Backup gespeichert.')).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: 'Backup speichern' }).click();
     const download = await downloadPromise;
     expect(download.suggestedFilename()).toMatch(/^ohrwerk-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    // Die Zeile unter den Knöpfen zeigt, wie alt die letzte Sicherung ist (D-138).
+    await expect(page.getByText('Letztes Backup: heute.')).toBeVisible();
     const path = await download.path();
 
     // Daten löschen, dann aus dem Backup zurückholen: erst zusammenführen, dann ersetzen.

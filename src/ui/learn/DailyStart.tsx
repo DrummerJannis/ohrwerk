@@ -1,7 +1,8 @@
 import { Play, SlidersHorizontal } from 'lucide-react';
 import { createElement, useId, useState } from 'react';
 import { exerciseTitle } from '@/content/exercise-titles';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
+import { plannedMinutes } from '@/learning/daily';
 import { Button, Notice, Switch } from '@/ui/components';
 import { courseById } from './catalog';
 import { courseIcon } from './course-icons';
@@ -33,7 +34,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
   const listId = useId();
   const included = courses.filter((c) => c.included);
   const left = courses.filter((c) => !c.included);
-  const minutes = Math.max(1, Math.round(plan.plannedSeconds / 60));
+  const minutes = plannedMinutes(plan);
   const parts = [
     plan.counts.due > 0 ? t('daily.partDue', { count: plan.counts.due }) : null,
     plan.counts.weak > 0 ? t('daily.partWeak', { count: plan.counts.weak }) : null,
@@ -60,7 +61,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
               <p className="mt-1 text-sm text-muted">
                 {[t('daily.length', { value: minutes }), ...parts].map((part, i) => (
                   <span key={part}>
-                    {i > 0 ? ' · ' : null}
+                    {i > 0 ? SEP : null}
                     <span className="whitespace-nowrap">{part}</span>
                   </span>
                 ))}

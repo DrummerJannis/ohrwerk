@@ -202,12 +202,13 @@ function CellValue({ cell }: { cell: Cell | undefined }) {
       <span>
         {percent(ratio)} <span className="text-muted">({cell.asked})</span>
       </span>
-      <span aria-hidden="true" className="block">
+      {/* Feste Breite: In der rechtsbündigen Spalte hätte der Balken sonst die Breite 0 (D-138). */}
+      <span aria-hidden="true" className="block w-16">
         <ProgressBar
           value={ratio * 100}
           label={percent(ratio)}
           tone={ratio >= 0.8 ? 'success' : 'accent'}
-          className="h-1 w-16"
+          className="h-1"
         />
       </span>
     </span>

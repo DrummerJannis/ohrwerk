@@ -36,7 +36,9 @@ test.describe('Suche', () => {
     const field = page.getByRole('searchbox', { name: 'Suchbegriff' });
     await expect(field).toHaveValue('grosse kleine terz');
     await expect(page.getByRole('heading', { level: 2, name: 'Einheiten' })).toBeVisible();
-    await page.getByRole('link', { name: /^Große und kleine Terz Intervalle · Einheit 2/ }).click();
+    await page
+      .getByRole('link', { name: /^Große und kleine Terz Intervalle\s· Einheit 2/ })
+      .click();
     await expect(page.getByRole('heading', { level: 1, name: 'Intervalle' })).toBeVisible();
     await expect(page).toHaveURL(/#\/lernen\/intervals#/);
 

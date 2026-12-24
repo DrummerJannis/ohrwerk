@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react';
 import { t } from '@/content/i18n';
+import { Figures } from '@/ui/components/Figures';
 import { cx } from '@/ui/cx';
 
 export interface BarDatum {
@@ -31,10 +32,16 @@ export interface BarChartProps {
 }
 
 const PLOT_HEIGHT = 112;
+/** Platz über der höchsten Säule für ihren Wert (in schmalen Säulen zwei Zeilen). */
+const LABEL_ROOM = 36;
+/** Platz unter der Grundlinie für die Achsenbeschriftung. */
+const AXIS_ROOM = 24;
 
 /**
  * Säulendiagramm mit einer Reihe in der Akzentfarbe. Beschriftet sind nur der beste und der
- * aktuelle Wert; alle Werte zeigt der Tooltip und die aufklappbare Tabelle.
+ * aktuelle Wert; alle Werte zeigt der Tooltip und die aufklappbare Tabelle. Ein Wert bleibt in
+ * der Breite seiner Säule und bricht dort notfalls um („36“ über „min“), damit er nie über die
+ * Nachbarsäule oder einen anderen Wert ragt (D-138).
  */
 export function BarChart({
   data,
@@ -59,7 +66,7 @@ export function BarChart({
       <div
         aria-hidden="true"
         className="relative"
-        style={{ height: `${String(PLOT_HEIGHT + 48)}px` }}
+        style={{ height: `${String(PLOT_HEIGHT + LABEL_ROOM + AXIS_ROOM)}px` }}
       >
         <div className="absolute inset-x-0 bottom-6 border-t border-border" />
         <ol
@@ -80,14 +87,7 @@ export function BarChart({
                 className="group relative flex flex-col items-center justify-end pb-6"
               >
                 {showValue ? (
-                  <span
-                    className={cx(
-                      'mb-1 text-xs font-medium whitespace-nowrap text-fg tabular-nums',
-                      // Am Rand bündig, damit der Wert nicht über die Karte hinausragt.
-                      data.length > 3 && i === data.length - 1 && 'self-end',
-                      data.length > 3 && i === 0 && 'self-start',
-                    )}
-                  >
+                  <span className="mb-1 max-w-full text-center text-xs leading-tight font-medium text-fg">
                     {d.display}
                   </span>
                 ) : null}
@@ -124,7 +124,7 @@ export function BarChart({
           />
           {t('stats.tableToggle')}
         </summary>
-        <table className="mt-2 w-full tabular-nums">
+        <table className="mt-2 w-full">
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr className="border-b border-border text-muted">
@@ -143,7 +143,7 @@ export function BarChart({
                   {d.label}
                 </th>
                 <td className="py-1.5 text-right">
-                  {d.value === null ? t('stats.noData') : d.display}
+                  {d.value === null ? t('stats.noData') : <Figures>{d.display}</Figures>}
                 </td>
               </tr>
             ))}

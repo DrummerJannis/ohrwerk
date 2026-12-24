@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { Award, CircleCheck, CircleDashed, Flag, TrendingDown, TrendingUp } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { formatGrade } from '@/learning/exam';
 import { dayKey } from '@/learning/streak';
@@ -197,7 +197,7 @@ function WeekCard() {
           lessons: sum.lessons,
         })}
         {sum.accuracy !== null
-          ? ` · ${t('stats.accuracyValue', { value: percent(sum.accuracy) })}`
+          ? `${SEP}${t('stats.accuracyValue', { value: percent(sum.accuracy) })}`
           : ''}
       </p>
     </Card>

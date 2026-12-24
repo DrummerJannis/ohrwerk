@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { degreeNumber, degreeSyllable, parseDegreeItem } from '@/exercises/degrees/items';
 import { parseLevelItem } from '@/exercises/eng/level';
@@ -57,7 +57,7 @@ export function createLibraryNaming(
         if (!degree) return labeler.item(item);
         const number = t('library.names.degree', { name: degreeNumber(degree.id) });
         return display.degrees === 'solfege'
-          ? `${number} · ${degreeSyllable(degree.id, degree.context, display.minorSolfege)}`
+          ? `${number}${SEP}${degreeSyllable(degree.id, degree.context, display.minorSolfege)}`
           : number;
       }
       case 'harmony.chordDegree':

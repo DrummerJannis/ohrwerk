@@ -2,7 +2,7 @@ import { Music, Music2, Piano } from 'lucide-react';
 import { useState } from 'react';
 import { chordMusical, render, sequenceMusical, toneMusical } from '@/audio/plan';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { Button, Card, Select } from '@/ui/components';
 import { VOICE_LABEL, type PlayFn } from './shared';
 
@@ -34,7 +34,7 @@ export function VoicesCard({
           icon={<Music />}
           onClick={() => {
             play(render(toneMusical(base, 2), { voice, tempo: 90 }));
-            setLast(`${voiceName} · ${t('soundCheck.voices.tone')}`);
+            setLast(`${voiceName}${SEP}${t('soundCheck.voices.tone')}`);
           }}
         >
           {t('soundCheck.voices.tone')}
@@ -51,7 +51,7 @@ export function VoicesCard({
                 { voice, tempo: 100 },
               ),
             );
-            setLast(`${voiceName} · ${t('soundCheck.voices.scale')}`);
+            setLast(`${voiceName}${SEP}${t('soundCheck.voices.scale')}`);
           }}
         >
           {t('soundCheck.voices.scale')}
@@ -69,7 +69,7 @@ export function VoicesCard({
                 { voice, tempo: 90 },
               ),
             );
-            setLast(`${voiceName} · ${t('soundCheck.voices.chord')}`);
+            setLast(`${voiceName}${SEP}${t('soundCheck.voices.chord')}`);
           }}
         >
           {t('soundCheck.voices.chord')}

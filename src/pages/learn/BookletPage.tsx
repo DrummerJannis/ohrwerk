@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronLeft, CircleStop, Gauge, Headphones, Mic, Play, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { t } from '@/content/i18n';
+import { SEP, t } from '@/content/i18n';
 import { db } from '@/data/db';
 import { exerciseLogic } from '@/exercises/registry';
 import type { ExerciseConfig, ItemKey } from '@/exercises/types';
@@ -213,7 +213,7 @@ export function BookletPage() {
       </Link>
       <PageHeader
         title={unit.title}
-        intro={`${t('learn.unit', { number: index + 1 })} · ${t('learn.booklet')}`}
+        intro={`${t('learn.unit', { number: index + 1 })}${SEP}${t('learn.booklet')}`}
       />
       <div className="flex flex-col gap-7">
         <div className="flex max-w-[65ch] flex-col gap-3 text-[1.0625rem] leading-relaxed">

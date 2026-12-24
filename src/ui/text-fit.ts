@@ -1,6 +1,9 @@
-/** Länge des längsten Worts (in Zeichen). */
+/**
+ * Länge des längsten Worts (in Zeichen). Ein geschütztes Leerzeichen trennt keine Wörter:
+ * „Üben\u00a02“ bricht nie um und zählt als ein Wort.
+ */
 export function longestWord(text: string): number {
-  return Math.max(0, ...text.split(/\s+/).map((word) => word.length));
+  return Math.max(0, ...text.split(/[^\S\u00a0]+/).map((word) => word.length));
 }
 
 /**
