@@ -11,8 +11,8 @@ import {
   restoreBackup,
 } from './backup';
 import { Dexie } from 'dexie';
-import { mergeBackup, mergeProgress, pickCard } from './merge';
-import { db, DB_NAME, TABLES } from './db';
+import { mergeBackup, mergeProgress, mergeSongProgress, pickCard } from './merge';
+import { db, DB_NAME, DB_VERSION, TABLES } from './db';
 import {
   addMeasurement,
   addMnemonic,
@@ -27,7 +27,9 @@ import {
   MAX_SESSION_MS,
   recordAttempt,
   recordLessonResult,
+  recordSongRun,
   restoreMnemonicSeeds,
+  saveSongResume,
   startSession,
   updateMnemonic,
 } from './repos';
@@ -259,7 +261,7 @@ describe('Lernkarten', () => {
     old.close();
 
     await db.open();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(DB_VERSION);
     expect(await db.attempts.count()).toBe(3);
     const cards = await db.cards.toArray();
     expect(cards.map((c) => c.item).sort()).toEqual(['interval:r4:up', 'interval:r5:up']);
@@ -286,11 +288,116 @@ describe('Lernkarten', () => {
     old.close();
 
     await db.open();
-    expect(db.verno).toBe(3);
+    expect(db.verno).toBe(DB_VERSION);
     expect(await db.attempts.count()).toBe(1);
     expect(await db.measurements.count()).toBe(1);
     expect(await db.exams.count()).toBe(0);
     expect(await db.customExercises.count()).toBe(0);
+  });
+
+  it('Migration von Version 3: Daten bleiben, das Liederbuch kommt dazu (D-139)', async () => {
+    db.close();
+    await db.delete();
+    const old = new Dexie(DB_NAME);
+    old.version(3).stores({
+      attempts: '++id, at, day, sessionId, exercise, item',
+      sessions: '++id, startedAt, type',
+      daily: 'day',
+      lessonResults: '++id, at, day, courseId, unitId',
+      unitProgress: 'unitId, courseId',
+      mnemonics: '++id, [interval+direction]',
+      cards: 'item, exercise, due, introducedAt',
+      measurements: '++id, kind, at',
+      exams: '++id, at, examId',
+      customExercises: '++id, updatedAt',
+    });
+    await old.open();
+    await old.table('attempts').add({ ...attempt(true, 1), day: TODAY });
+    await old.table('customExercises').add({ name: 'Alt', questions: 10, createdAt: NOW });
+    old.close();
+
+    await db.open();
+    expect(db.verno).toBe(4);
+    expect(await db.attempts.count()).toBe(1);
+    expect(await db.customExercises.count()).toBe(1);
+    expect(await db.songProgress.count()).toBe(0);
+  });
+});
+
+describe('Liederbuch', () => {
+  it('merkt sich Herausgehört, Bestwerte je Tonart und das Weitermachen', async () => {
+    await saveSongResume('entchen', { key: 'C', section: 2 }, NOW);
+    expect((await db.songProgress.get('entchen'))?.resume).toEqual({ key: 'C', section: 2 });
+    await recordSongRun({ songId: 'entchen', mode: 'find', key: 'C', mistakes: 7 }, NOW + 1);
+    await recordSongRun({ songId: 'entchen', mode: 'find', key: 'G', mistakes: 2 }, NOW + 2);
+    await recordSongRun({ songId: 'entchen', mode: 'play', key: 'C', mistakes: 3 }, NOW + 3);
+    await recordSongRun({ songId: 'entchen', mode: 'play', key: 'C', mistakes: 1 }, NOW + 4);
+    await recordSongRun({ songId: 'entchen', mode: 'play', key: 'C', mistakes: 4 }, NOW + 5);
+    expect(await db.songProgress.get('entchen')).toEqual({
+      songId: 'entchen',
+      foundAt: NOW + 1,
+      best: { C: 1 },
+      resume: null,
+      updatedAt: NOW + 5,
+    });
+    // Vergessen ohne Eintrag legt nichts an.
+    await saveSongResume('mary', null, NOW);
+    expect(await db.songProgress.get('mary')).toBeUndefined();
+  });
+
+  it('führt den Fortschritt zweier Geräte zusammen', () => {
+    const local = {
+      songId: 'ode',
+      foundAt: 500,
+      best: { C: 3, G: 0 },
+      resume: null,
+      updatedAt: 900,
+    };
+    const incoming = {
+      songId: 'ode',
+      foundAt: 300,
+      best: { C: 1, F: 2 },
+      resume: { key: 'F', section: 1 },
+      updatedAt: 1000,
+    };
+    expect(mergeSongProgress(local, incoming)).toEqual({
+      songId: 'ode',
+      foundAt: 300,
+      best: { C: 1, G: 0, F: 2 },
+      resume: { key: 'F', section: 1 },
+      updatedAt: 1000,
+    });
+    expect(mergeSongProgress(incoming, { ...local, foundAt: null })).toMatchObject({
+      foundAt: 300,
+      resume: { key: 'F', section: 1 },
+    });
+  });
+
+  it('prüft Liederbuch-Zeilen im Backup', () => {
+    const parsed = parseBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        schema: 4,
+        data: {
+          songProgress: [
+            {
+              songId: 'ode',
+              foundAt: 'gestern',
+              best: { C: 2, G: -1, F: 'viel', D: 1.5 },
+              resume: { key: 'C', section: -2 },
+              updatedAt: NOW,
+            },
+            { songId: 'mary', best: 'kaputt', updatedAt: NOW },
+            { songId: 7, best: {}, updatedAt: NOW },
+          ],
+        },
+      }),
+    );
+    expect(parsed.data.songProgress).toEqual([
+      { songId: 'ode', foundAt: null, best: { C: 2 }, resume: null, updatedAt: NOW },
+    ]);
+    expect(parsed.dropped).toBe(2);
   });
 });
 
@@ -300,7 +407,12 @@ describe('Backup', () => {
     await recordAttempt(attempt(true, id));
     await addMnemonic({ interval: 'g6', direction: 'up', title: 'Eigenes', note: '' }, NOW);
     const backup = await createBackup({ theme: 'light' }, '1.2.3');
-    expect(backup).toMatchObject({ format: BACKUP_FORMAT, version: 1, schema: 3, app: '1.2.3' });
+    expect(backup).toMatchObject({
+      format: BACKUP_FORMAT,
+      version: 1,
+      schema: DB_VERSION,
+      app: '1.2.3',
+    });
     expect(backup.data.attempts).toHaveLength(1);
 
     // Daten ändern, dann zurückspielen.

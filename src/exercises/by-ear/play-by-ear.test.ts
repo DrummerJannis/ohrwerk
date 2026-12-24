@@ -33,6 +33,7 @@ const config = (items: string[], keys = 2): ExerciseConfig => ({
 });
 
 const C_MAJOR = { tonic: 'C', mode: 'major' } as const;
+const A_MINOR = { tonic: 'A', mode: 'minor' } as const;
 
 describe('Liedsammlung', () => {
   it('alle Lieder sind sauber notiert: Takte voll, Akkorde so lang wie die Melodie', () => {
@@ -57,17 +58,55 @@ describe('Liedsammlung', () => {
   it('die Begleitung passt zur Melodie: betonte Töne gehören meist zum Akkord', () => {
     for (const def of accompaniedSongs()) {
       const song = requireSong(def.id);
+      const key = def.mode === 'major' ? C_MAJOR : A_MINOR;
       let fits = 0;
       let total = 0;
-      for (const note of song.notes) {
-        if (Math.abs(note.beat % 1) > 1e-9 || note.beat % song.bar !== 0) continue;
+      song.notes.forEach((note, i) => {
+        if (Math.abs(note.beat % 1) > 1e-9 || note.beat % song.bar !== 0) return;
         const chord = song.chords.find((c) => c.beat <= note.beat && note.beat < c.beat + c.beats);
-        if (!chord?.token) continue;
+        if (!chord?.token) return;
         total += 1;
-        if (chordShape(C_MAJOR, chord.token).tones.includes(chroma(note.pitch))) fits += 1;
-      }
+        const tones = chordShape(key, chord.token).tones;
+        // Vorhalt: Der betonte Ton löst sich schrittweise in einen Akkordton auf.
+        const next = song.notes[i + 1];
+        const resolves =
+          next !== undefined &&
+          Math.abs(next.pitch - note.pitch) <= 2 &&
+          tones.includes(chroma(next.pitch));
+        if (tones.includes(chroma(note.pitch)) || resolves) fits += 1;
+      });
       expect(fits / total, def.id).toBeGreaterThanOrEqual(0.75);
     }
+  });
+
+  it('Liederbuch: Abschnitte decken das Lied, die erste Phrase endet an einer Grenze', () => {
+    for (const def of SONGS) {
+      const song = parseSong(def);
+      const total = def.sections.reduce((a, b) => a + b, 0);
+      expect(total, def.id).toBe(song.notes.length);
+      for (const size of def.sections) {
+        expect(size, def.id).toBeGreaterThanOrEqual(3);
+        expect(size, def.id).toBeLessThanOrEqual(12);
+      }
+      const bounds = def.sections.map((_, i) =>
+        def.sections.slice(0, i + 1).reduce((a, b) => a + b, 0),
+      );
+      expect(bounds, def.id).toContain(def.phrase);
+    }
+  });
+
+  it('Liederbuch: leichte Lieder bleiben in der Tonleiter, jede Stufe hat Lieder', () => {
+    const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
+    for (const def of SONGS.filter((s) => s.level === 1)) {
+      expect(def.mode, def.id).toBe('major');
+      for (const note of parseSong(def).notes) {
+        expect(MAJOR_SCALE, def.id).toContain(chroma(note.pitch - 60));
+      }
+    }
+    for (const level of [1, 2, 3] as const) {
+      expect(SONGS.filter((s) => s.level === level).length).toBeGreaterThanOrEqual(3);
+    }
+    expect(new Set(SONGS.map((s) => s.id)).size).toBe(SONGS.length);
   });
 
   it('fasst Akkordwechsel zusammen und kennt Lieder mit Begleitung', () => {

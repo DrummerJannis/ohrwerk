@@ -16,6 +16,7 @@ import {
   type MnemonicRecord,
   type SessionRecord,
   type SessionType,
+  type SongProgressRecord,
 } from './db';
 
 /** Längste Sitzungsdauer, die als Übungszeit zählt (vergessene offene Tabs). */
@@ -274,6 +275,54 @@ export async function restoreMnemonicSeeds(now = Date.now()): Promise<number> {
     );
     if (missing.length > 0) await db.mnemonics.bulkAdd(missing);
     return missing.length;
+  });
+}
+
+// ── Liederbuch ───────────────────────────────────────────────────────────────
+
+function emptySong(songId: string, now: number): SongProgressRecord {
+  return { songId, foundAt: null, best: {}, resume: null, updatedAt: now };
+}
+
+/**
+ * Liederbuch (D-139): ein Durchgang ist fertig. Heraushören merkt sich, wann das Lied zum ersten
+ * Mal ganz gefunden wurde; am Stück zählt je Tonart das beste Ergebnis. Ein ganzes Lied zählt
+ * fürs Tagesziel und die Serie wie eine Lektion.
+ */
+export async function recordSongRun(
+  run: { songId: string; mode: 'find' | 'play'; key: string; mistakes: number },
+  now = Date.now(),
+): Promise<SongProgressRecord> {
+  return db.transaction('rw', db.songProgress, db.daily, async () => {
+    await bumpDaily(dayKey(new Date(now)), { lessons: 1 });
+    const known = (await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now);
+    const previous = known.best[run.key];
+    const next: SongProgressRecord =
+      run.mode === 'find'
+        ? { ...known, foundAt: known.foundAt ?? now, resume: null, updatedAt: now }
+        : {
+            ...known,
+            best: {
+              ...known.best,
+              [run.key]: previous === undefined ? run.mistakes : Math.min(previous, run.mistakes),
+            },
+            updatedAt: now,
+          };
+    await db.songProgress.put(next);
+    return next;
+  });
+}
+
+/** Unterbrochenes Heraushören merken (Tonart und Abschnitt) oder mit `null` vergessen. */
+export async function saveSongResume(
+  songId: string,
+  resume: { key: string; section: number } | null,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.songProgress, async () => {
+    const known = await db.songProgress.get(songId);
+    if (!known && resume === null) return;
+    await db.songProgress.put({ ...(known ?? emptySong(songId, now)), resume, updatedAt: now });
   });
 }
 

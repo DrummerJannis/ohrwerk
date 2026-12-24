@@ -1198,3 +1198,70 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 **Bewusst nicht:** „Streak“ bleibt der Name der Kachel (so steht es in der Vorgabe), im Fließtext bleibt „Serie“. Zahl und Einheit („95 %“, „3 min“) bleiben trennbar, sonst passen die Werte in schmalen Säulen nicht mehr.
 
 **Prüfung:** Typen, Lint, Formatierung und Build grün; 108 Testdateien mit 2 021 Unit-Tests, Audio-Tests 71 von 71; alle End-to-End-Tests am Mac und am Handy (190), die beiden Funde oben danach wiederholt grün (Sicherheits-Test 8 von 8 in Folge). Tiefenprüfung am Mac: alle 15 Kurse Lektion für Lektion, 718 Lektionen mit 7 457 Fragen, kein Befund; alle Seiten hell und dunkel, hoch und quer, leer und mit Daten. Durchgespielt am Handy: aus jedem Kurs Anfang, Mitte und Meisterrunde (45 Lektionen). Bildschirmfotos aller Seiten bei 430 und 1440 px in hell und dunkel und bei 150 % Schrift durchgesehen.
+
+### D-139 · 24.12.2026 · Liederbuch: ganze Lieder nach Gehör spielen
+
+**Anlass:** „Arbeite jetzt auch einfach an der App weiter, denk dir sinnvolle Sachen und Verbesserungen aus und lass dir Zeit.“ Das Ziel ist Klavier nach Gehör. Im Kurs „Nach Gehör spielen“ kommen Lieder aber nur als einzelne Fragen vor, meist mit der ersten Phrase. Ein Lied von vorn bis hinten herauszuhören, es dann auswendig zu spielen und in eine andere Tonart zu bringen, ging bisher nirgends. Genau so lernt man nach Gehör spielen.
+
+**Entscheidung:**
+
+- **Liederbuch** unter Üben (`/ueben/lieder`) mit 22 gemeinfreien Liedern in drei Stufen:
+  - *Leicht* (10 Lieder) bleibt in der Dur-Tonleiter (Test).
+  - *Mittel* (9) hat Sprünge und Auftakte.
+  - *Anspruchsvoll* (3) hat große Sprünge, Halbtöne und lange Bögen.
+  - Acht Lieder sind neu: „Schlaf, Kindlein, schlaf“, „Kuckuck, Kuckuck“, „Fuchs, du hast die Gans gestohlen“, „Amazing Grace“, „Auld Lang Syne“, „We Wish You a Merry Christmas“, „Zum Geburtstag viel Glück“ und der Anfang von „Für Elise“.
+  - Jedes Lied ist in Abschnitte von 3 bis 12 Tönen geteilt, die den Phrasen folgen. Ein Test prüft, dass sie das Lied lückenlos abdecken und die erste Phrase an einer Grenze endet.
+- **Liedseite** (`/ueben/lieder/<lied>`): Das Lied lässt sich anhören, mit oder ohne Begleitung (Grundton und Akkord je Takt), und die Tonart lässt sich wählen. Dazu die zwei Wege und der Fortschritt.
+- **Heraushören** (`…/heraushoeren`): Ton für Ton, Abschnitt für Abschnitt, auf der Bildschirmklaviatur oder per MIDI.
+  - Der erste Ton ist vorgegeben. Ab dem zweiten Abschnitt steht der letzte Ton davor als Anker vorn, und „Abschnitt anhören“ beginnt mit ihm. Vor dem ersten Anhören erklingt der Grundakkord.
+  - Es zählt die genaue Tonhöhe samt Oktave. Eine falsche Taste zeigt sofort, ob der Ton höher oder tiefer liegt. Der Anker darf ohne Fehler noch einmal klingen („c¹ kennst du schon“).
+  - Hilfen: „Nächster Ton“ markiert die gesuchte Taste (einmal je Ton), „Langsamer“ spielt mit zwei Dritteln des Tempos. Der Anhören-Knopf wird beim Abspielen zu „Anhalten“, „Langsamer“ beginnt immer neu.
+  - Tastenkürzel wie in den Lektionen: Leertaste hört an und hält an, L spielt langsamer, Enter geht nach einem Abschnitt weiter. Auf einer Klaviertaste mit Fokus spielt die Leertaste die Taste selbst.
+  - Nach jedem Abschnitt eine Pause: Er erklingt im Zusammenhang mit Begleitung, „Weiter“ geht zum nächsten. „Weiter“ bekommt den Fokus, damit Enter auch nach einem Mausklick auf eine Taste weiterführt.
+  - Der Stand wird gespeichert: Die Liedseite bietet „Weiter bei Abschnitt 2 von 5“ und „Von vorn beginnen“.
+- **Am Stück** (`…/am-stueck`): aus dem Kopf bis zum Ende, ohne Pausen und ohne Notennamen.
+  - Die Richtung erscheint erst ab dem zweiten Fehlversuch an einer Stelle. Nach dem vierten zeigt Ohrwerk die Taste; das zählt als Hilfe. Anhören mitten im Lied zählt einmal je Abschnitt als Hilfe.
+  - **Auswendig** heißt höchstens ein Fehler oder eine Hilfe im ganzen Lied.
+  - „Noch einmal“ beginnt einen neuen Durchgang, auch wenn die Adresse gleich bleibt.
+- **Tonarten:**
+  - Neben dem Original (Dur in C, Moll in a) gibt es die sechs nächsten Tonarten bis drei Vorzeichen, Kreuz vor B: G, F, D, B, A, Es bzw. e, d, h, g, fis, c. Die Lage bleibt nah am Original.
+  - Die Klaviatur zeigt je Lied und Tonart alle Töne und den Grundton mit etwas Rand, mindestens gut eine Oktave, an weißen Tasten begrenzt.
+  - Am breitesten ist Greensleeves in c-Moll (a bis h²); auch dort ist am Handy jede Taste erreichbar (E2E).
+- **Meilensteine** je Lied: herausgehört, auswendig, in mehreren Tonarten (auswendig in zwei).
+  - Danach schlägt die Seite die nächste Tonart vor, die noch nicht sitzt. Das Ende von „Am Stück“ führt direkt hinein („In G-Dur spielen“).
+  - Begründung auf der Seite: In einer neuen Tonart liegen die Töne auf anderen Tasten. Wer das Lied trotzdem spielt, hört in Stufen.
+  - In der Übersicht zeigen drei Punkte bei jedem Lied den Stand.
+- **Daten:** neue Tabelle `songProgress` (Datenbank Version 4; bestehende Daten bleiben, Test). Sie speichert, wann ein Lied herausgehört wurde, das beste Ergebnis je Tonart und wo es weitergeht.
+  - Das Backup prüft und bereinigt die Einträge.
+  - Beim Zusammenführen gilt das frühere Herausgehört, je Tonart das bessere Ergebnis und beim Weitermachen der neuere Stand.
+- **Tagesziel und Serie:**
+  - Ein ganz gespieltes Lied zählt wie eine Lektion, auch beim Zusammenführen. Danach kommt wie bei den Lektionen der Lerntag-Moment (Serie, Tagesziel). In den Einstellungen steht es beim Tagesziel.
+  - Die Übungszeit läuft als eigene Sitzungsart `songbook` mit. Karten, Kursfortschritt und Trefferquoten bleiben unberührt.
+- **Zu finden:**
+  - Üben › Frei üben (erste Zeile)
+  - Kopf der Kursseite „Nach Gehör spielen“
+  - Suche (Liederbuch und jedes Lied einzeln)
+  - Klangbibliothek › Lieder („Lieder selbst spielen im Liederbuch“). Die Klangbibliothek hat die neuen Lieder ebenfalls und zählt jetzt 400 Klänge.
+- **Nebenbei behoben:**
+  - Das Hörbeispiel „Kuckuck, Kuckuck“ für die kleine Terz abwärts hatte den Rhythmus vertauscht (kurz-lang statt lang-kurz).
+  - Der Test, ob die Begleitung zur Melodie passt, prüfte Moll-Lieder mit C-Dur-Akkorden. Jetzt prüft er sie in a-Moll. Ein betonter Vorhalt, der sich schrittweise in einen Akkordton auflöst, zählt als passend.
+
+**Bewusst nicht:**
+
+- Kein Notenbild: Es geht ums Hören. Notennamen stehen nur bei Tönen, die schon gefunden oder vorgegeben sind.
+- Keine Rhythmusbewertung: Es zählt die Tonhöhe, Rhythmus übt der Rhythmus-Kurs.
+- Keine Karten im Tagestraining: Das Liederbuch ist freies Üben.
+- Keine Liedtexte und keine Lieder unter Urheberrecht.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2042 Unit-Tests grün. Neu dabei: 14 für das Liederbuch, 4 für Datenbank, Backup und Zusammenführen, 2 für die Liederdaten und 1 für die Suche. Dazu 71 Audio-Tests im Browser.
+- E2E `songbook.spec.ts` (10 Tests, Handy und Mac):
+  - der ganze Weg vom Üben über Heraushören mit Weitermachen, Tastenkürzeln, Serien-Moment und Tagesziel bis „Am Stück“ in G-Dur
+  - Fehler zählen
+  - die breiteste Klaviatur (Greensleeves in c-Moll) am Handy
+  - unbekannte Adressen
+  - axe auf Übersicht, Liedseite, Trainer, Abschnittsende und Liedende
+- axe auf allen Seiten, hell und dunkel, an Handy und Mac.
+- Bildschirmfotos bei 390 und 1440 px, dunkel und hell, auch mit 150 % Schrift: nichts abgeschnitten, kein seitliches Scrollen, jede Taste erreichbar (auch in fis-Moll, Es-Dur und c-Moll).

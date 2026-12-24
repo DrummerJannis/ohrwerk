@@ -16,6 +16,7 @@ import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { courseById } from '@/ui/learn/catalog';
 import { coursePath } from '@/ui/learn/paths';
+import { SONGBOOK_PATH } from '../songbook/paths';
 import {
   areaFromSlug,
   LIBRARY_DIRECTIONS,
@@ -176,6 +177,9 @@ function AreaView({ area }: { area: LibraryArea }) {
         <div className="flex flex-col items-start gap-1">
           {area === 'intervals' ? (
             <TextLink to="/ueben/eselsbruecken">{t('library.mnemonicsLink')}</TextLink>
+          ) : null}
+          {area === 'songs' ? (
+            <TextLink to={SONGBOOK_PATH}>{t('library.songbookLink')}</TextLink>
           ) : null}
           {course ? (
             <TextLink to={coursePath(course.id)}>

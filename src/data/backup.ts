@@ -88,6 +88,10 @@ const REQUIRED: Record<TableName, readonly (readonly [string, 'string' | 'number
       ['questions', 'number'],
       ['createdAt', 'number'],
     ],
+    songProgress: [
+      ['songId', 'string'],
+      ['updatedAt', 'number'],
+    ],
   };
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -104,6 +108,7 @@ const REQUIRED_LISTS: Partial<Record<TableName, readonly string[]>> = {
 /** Objekte, die eine Zeile zusätzlich braucht. */
 const REQUIRED_RECORDS: Partial<Record<TableName, readonly string[]>> = {
   attempts: ['helps'],
+  songProgress: ['best'],
 };
 
 const CERTAINTIES: ReadonlySet<unknown> = new Set(['sure', 'hesitant', 'unsure']);
@@ -124,6 +129,31 @@ function cleanAttempt(row: Record<string, unknown>): Record<string, unknown> {
       : {}),
     ...(CERTAINTIES.has(certainty) ? { certainty } : {}),
     ...(Array.isArray(wavered) && wavered.every(isConfusion) ? { wavered } : {}),
+  };
+}
+
+/**
+ * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
+ * fällt weg. Das Lied selbst bleibt.
+ */
+function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
+  const best = Object.fromEntries(
+    Object.entries(row.best as Record<string, unknown>).filter(
+      ([, v]) => typeof v === 'number' && Number.isInteger(v) && v >= 0,
+    ),
+  );
+  const resume = row.resume;
+  const validResume =
+    isRecord(resume) &&
+    typeof resume.key === 'string' &&
+    typeof resume.section === 'number' &&
+    Number.isInteger(resume.section) &&
+    resume.section >= 0;
+  return {
+    ...row,
+    foundAt: typeof row.foundAt === 'number' ? row.foundAt : null,
+    best,
+    resume: validResume ? { key: resume.key, section: resume.section } : null,
   };
 }
 
@@ -186,7 +216,12 @@ export function parseBackup(text: string): ParsedBackup {
   for (const table of TABLES) {
     const rows: unknown = source[table];
     const valid = Array.isArray(rows) ? rows.filter((r) => validRow(table, r)) : [];
-    data[table] = table === 'attempts' ? valid.map(cleanAttempt) : valid;
+    data[table] =
+      table === 'attempts'
+        ? valid.map(cleanAttempt)
+        : table === 'songProgress'
+          ? valid.map(cleanSongProgress)
+          : valid;
     if (Array.isArray(rows)) dropped += rows.length - data[table].length;
   }
   // Backups aus Phase 3 (Schema 1) haben noch keine Lernkarten: aus den Versuchen nachbauen.

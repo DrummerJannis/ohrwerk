@@ -4,6 +4,7 @@ import {
   CalendarCheck,
   Gauge,
   Headphones,
+  ListMusic,
   Mic,
   Music,
   Trophy,
@@ -13,6 +14,8 @@ import { t } from '@/content/i18n';
 import { AreaLinks } from '@/pages/library/AreaLinks';
 import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
+import { SONGBOOK_PATH } from '@/pages/songbook/paths';
+import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { courseIcon } from '@/ui/learn/course-icons';
@@ -52,7 +55,12 @@ export function PracticePage() {
             <LinkRow
               to="/ueben/klaenge"
               icon={BookAudio}
-              title={<TitleWithCount title={t('library.title')} count={sounds} />}
+              title={
+                <TitleWithCount
+                  title={t('library.title')}
+                  label={t('library.count', { count: sounds })}
+                />
+              }
               description={t('library.cardText')}
             />
             <LinkRow
@@ -67,6 +75,17 @@ export function PracticePage() {
 
         <ListSection title={t('practice.hub.free')} description={t('practice.hub.freeText')}>
           <LinkList>
+            <LinkRow
+              to={SONGBOOK_PATH}
+              icon={ListMusic}
+              title={
+                <TitleWithCount
+                  title={t('songbook.title')}
+                  label={t('songbook.count', { count: SONGS.length })}
+                />
+              }
+              description={t('songbook.cardText')}
+            />
             <LinkRow
               to="/ueben/intervalle"
               icon={courseIcon('intervals')}

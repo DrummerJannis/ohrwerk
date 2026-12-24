@@ -36,7 +36,15 @@ export interface AttemptRecord {
 }
 
 export type SessionType =
-  'lesson' | 'jump' | 'practice' | 'daily' | 'contrast' | 'exam' | 'custom' | 'placement';
+  | 'lesson'
+  | 'jump'
+  | 'practice'
+  | 'daily'
+  | 'contrast'
+  | 'exam'
+  | 'custom'
+  | 'placement'
+  | 'songbook';
 
 export interface SessionRecord {
   id?: number;
@@ -161,6 +169,18 @@ export interface CustomExerciseRecord {
   register: Register;
 }
 
+/** Liederbuch (ab Version 4, D-139): Fortschritt je Lied. */
+export interface SongProgressRecord {
+  songId: string;
+  /** Zum ersten Mal ganz herausgehört (Ton für Ton), sonst null. */
+  foundAt: number | null;
+  /** „Am Stück“: wenigste Fehler je Tonart (Schlüssel wie „C“, „Fs“, „Bb“). */
+  best: Record<string, number>;
+  /** Unterbrochenes Heraushören: Tonart und Abschnitt (ab 0), sonst null. */
+  resume: { key: string; section: number } | null;
+  updatedAt: number;
+}
+
 export type OhrwerkDb = Dexie & {
   attempts: EntityTable<AttemptRecord, 'id'>;
   sessions: EntityTable<SessionRecord, 'id'>;
@@ -172,10 +192,11 @@ export type OhrwerkDb = Dexie & {
   measurements: EntityTable<MeasurementRecord, 'id'>;
   exams: EntityTable<ExamRecord, 'id'>;
   customExercises: EntityTable<CustomExerciseRecord, 'id'>;
+  songProgress: EntityTable<SongProgressRecord, 'songId'>;
 };
 
 export const DB_NAME = 'ohrwerk';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 /** Tabellen in Backup-Reihenfolge. */
 export const TABLES = [
@@ -189,6 +210,7 @@ export const TABLES = [
   'measurements',
   'exams',
   'customExercises',
+  'songProgress',
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
@@ -227,6 +249,12 @@ const SCHEMA_V3 = {
   customExercises: '++id, updatedAt',
 };
 
+/** Version 4 (D-139): Fortschritt im Liederbuch. */
+const SCHEMA_V4 = {
+  ...SCHEMA_V3,
+  songProgress: 'songId, updatedAt',
+};
+
 /** Karten aus den Versuchen von Phase 3 nachbauen, damit der Fortschritt nicht verloren geht. */
 export function cardsFromAttempts(attempts: readonly AttemptRecord[]): CardRecord[] {
   const cards = replayAttempts(
@@ -258,6 +286,8 @@ function createDb(): OhrwerkDb {
     });
   // Version 3 fügt nur leere Tabellen hinzu, vorhandene Daten bleiben unverändert.
   db.version(3).stores(SCHEMA_V3);
+  // Version 4 fügt ebenfalls nur eine leere Tabelle hinzu.
+  db.version(4).stores(SCHEMA_V4);
   db.on('populate', (tx) => {
     void tx.table<MnemonicRecord, number>('mnemonics').bulkAdd(seedMnemonics(Date.now()));
   });

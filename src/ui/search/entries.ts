@@ -11,6 +11,7 @@ import {
   Headphones,
   House,
   Info,
+  ListMusic,
   ListPlus,
   Mic,
   Music,
@@ -26,6 +27,8 @@ import {
   type LibraryArea,
 } from '@/pages/library/areas';
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
+import { SONGBOOK_PATH, songPath } from '@/pages/songbook/paths';
+import { SONGS } from '@/exercises/by-ear/songs';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { coursePath, unitAnchor } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
@@ -57,6 +60,7 @@ export const SEARCH_OVERVIEW: { title: StringKey; paths: string[] }[] = [
   {
     title: 'search.overviewPractice',
     paths: [
+      '/ueben/lieder',
       '/ueben/intervalle',
       '/ueben/klaenge',
       '/ueben/nebenbei',
@@ -131,6 +135,25 @@ export function pageEntries(): SearchEntry[] {
       to: '/ueben/nebenbei',
       icon: Headphones,
     }),
+    page({
+      title: t('songbook.title'),
+      text: t('songbook.cardText'),
+      keywords:
+        'lied lieder liederbuch volkslied volkslieder melodie melodien nachspielen heraushören raushören auswendig klavier spielen tonart transponieren',
+      to: SONGBOOK_PATH,
+      icon: ListMusic,
+    }),
+    // Jedes Lied einzeln: „Entchen“ führt direkt zum Lied.
+    ...SONGS.map((def) =>
+      page({
+        title: def.title,
+        context: t('songbook.title'),
+        text: def.origin,
+        keywords: 'lied liederbuch nachspielen heraushören',
+        to: songPath(def.id),
+        icon: Music,
+      }),
+    ),
     page({
       title: t('library.title'),
       text: t('library.cardText'),

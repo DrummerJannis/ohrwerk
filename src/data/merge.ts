@@ -11,6 +11,7 @@ import {
   type MeasurementRecord,
   type MnemonicRecord,
   type SessionRecord,
+  type SongProgressRecord,
   type TableName,
   type UnitProgressRecord,
 } from './db';
@@ -62,6 +63,29 @@ export function mergeProgress(
   };
 }
 
+/**
+ * Liederbuch von zwei Geräten (D-139): herausgehört ab dem früheren Zeitpunkt, je Tonart das
+ * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät.
+ */
+export function mergeSongProgress(
+  local: SongProgressRecord,
+  incoming: SongProgressRecord,
+): SongProgressRecord {
+  const best = { ...local.best };
+  for (const [key, value] of Object.entries(incoming.best)) {
+    const known = best[key];
+    best[key] = known === undefined ? value : Math.min(known, value);
+  }
+  const newer = (incoming.updatedAt || 0) > local.updatedAt ? incoming : local;
+  return {
+    songId: local.songId,
+    foundAt: minOf(local.foundAt, incoming.foundAt),
+    best,
+    resume: newer.resume,
+    updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
+  };
+}
+
 /** Von zwei Ständen einer Lernkarte gilt der zuletzt wiederholte (FSRS-Zustand am Stück). */
 export function pickCard(local: CardRecord, incoming: CardRecord): CardRecord {
   const newer = (incoming.lastReview ?? -1) > (local.lastReview ?? -1) ? incoming : local;
@@ -92,6 +116,7 @@ export async function mergeBackup(file: BackupFile): Promise<MergeReport> {
     measurements: MeasurementRecord[];
     exams: ExamRecord[];
     customExercises: CustomExerciseRecord[];
+    songProgress: SongProgressRecord[];
   };
 
   await db.transaction(
@@ -129,8 +154,9 @@ export async function mergeBackup(file: BackupFile): Promise<MergeReport> {
         if (s.endedAt != null) {
           const day = dayKey(new Date(s.endedAt));
           grow(day, { seconds: Math.round((s.durationMs || 0) / 1000) });
-          // Ein beendetes Tagestraining zählt wie eine Lektion.
+          // Ein beendetes Tagestraining und ein ganzes Lied im Liederbuch zählen wie eine Lektion.
           if (s.type === 'daily' && s.questions > 0) grow(day, { lessons: 1 });
+          if (s.type === 'songbook' && s.passed === true) grow(day, { lessons: 1 });
         }
       }
       const mapSession = (id: number) => sessionIds.get(id) ?? 0;
@@ -192,6 +218,20 @@ export async function mergeBackup(file: BackupFile): Promise<MergeReport> {
         } else if (c.updatedAt > known.updatedAt && known.id !== undefined) {
           await db.customExercises.put({ ...c, id: known.id });
           report.updated.customExercises += 1;
+        }
+      }
+
+      for (const p of data.songProgress) {
+        const known = await db.songProgress.get(p.songId);
+        if (!known) {
+          await db.songProgress.put(p);
+          report.added.songProgress += 1;
+          continue;
+        }
+        const merged = mergeSongProgress(known, p);
+        if (JSON.stringify(merged) !== JSON.stringify(known)) {
+          await db.songProgress.put(merged);
+          report.updated.songProgress += 1;
         }
       }
 

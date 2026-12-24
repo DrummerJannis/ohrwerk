@@ -9,6 +9,7 @@ import {
   Compass,
   Diamond,
   FastForward,
+  ListMusic,
   Lock,
   RotateCcw,
   Sparkles,
@@ -35,6 +36,7 @@ import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { JUMP_ID } from '@/learning/courses/jump';
 import { areaForCourse, libraryAreaPath } from '@/pages/library/areas';
+import { SONGBOOK_PATH } from '@/pages/songbook/paths';
 
 /** „Tonstufen › Dreiklangstöne“ für eine Voraussetzung aus einem anderen Kurs. */
 function requirementName(courseId: string, slug: string): string {
@@ -478,6 +480,8 @@ export function CoursePage() {
   const placement = state?.current != null && jumpTest(course, 0, 1);
   // Alles Hörbare dieses Kurses in der Klangbibliothek (D-136).
   const libraryAreaOf = areaForCourse(course.id);
+  // Lieder nach Gehör spielen: das Liederbuch gehört zum Kurs „Nach Gehör spielen“ (D-139).
+  const songbook = course.id === 'by-ear';
   return (
     <>
       <BackLink />
@@ -486,7 +490,7 @@ export function CoursePage() {
         titleTransition={`kurs-titel-${course.id}`}
         intro={course.description}
         actions={
-          placement || libraryAreaOf ? (
+          placement || libraryAreaOf || songbook ? (
             <>
               {placement ? (
                 <Link to="/lernen/einstufung" className={buttonClasses('ghost', 'sm')}>
@@ -498,6 +502,12 @@ export function CoursePage() {
                 <Link to={libraryAreaPath(libraryAreaOf)} className={buttonClasses('ghost', 'sm')}>
                   <BookAudio aria-hidden="true" className="size-4" />
                   {t('library.courseAction')}
+                </Link>
+              ) : null}
+              {songbook ? (
+                <Link to={SONGBOOK_PATH} className={buttonClasses('ghost', 'sm')}>
+                  <ListMusic aria-hidden="true" className="size-4" />
+                  {t('songbook.title')}
                 </Link>
               ) : null}
             </>

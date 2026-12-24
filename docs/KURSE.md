@@ -404,6 +404,8 @@ Dein Hauptziel: Songs nach Gehör auf dem Klavier spielen. Gespielt wird auf der
 | 19 | 6 | Transponieren in jede Tonart | Gehörte Melodien in jeder Tonart nachspielen. | `byEar.melody` | – | M |
 | 20 | 6 | Meisterrunde | Neue Stücke und Lieder mit beiden Händen in vielen Tonarten, bestanden ab 95 %. | `byEar.melody` | – | M |
 
+**Dazu das Liederbuch** (Üben › Liederbuch, D-139): Hier spielst du 22 gemeinfreie Lieder ganz nach, nicht nur einen Ausschnitt. Es gibt drei Stufen: *Leicht* bleibt in der Dur-Tonleiter mit kleinen Schritten, *Mittel* bringt Sprünge und Auftakte, *Anspruchsvoll* große Sprünge, Halbtöne und lange Bögen. Für jedes Lied gibt es zwei Wege. Beim *Heraushören* gehst du Abschnitt für Abschnitt vor: Falsche Tasten zeigen die Richtung, „Nächster Ton“ markiert die gesuchte Taste. *Am Stück* spielst du das Lied aus dem Kopf bis zum Ende; auswendig sitzt es mit höchstens einem Fehler oder einer Hilfe. Danach folgen weitere Tonarten bis drei Vorzeichen. Das Liederbuch zählt fürs Tagesziel, aber nicht für die Kurse.
+
 ### 3.10 Rhythmus
 
 Als Schlagzeuger kannst du hier mit dem Springen-Test ganze Abschnitte überspringen.

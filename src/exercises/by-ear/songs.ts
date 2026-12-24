@@ -12,6 +12,9 @@ import { midiOf } from '@/theory/pitch';
 
 export type SongMeter = '3/4' | '4/4' | '6/8';
 
+/** Schwierigkeit im Liederbuch: 1 leicht, 2 mittel, 3 anspruchsvoll. */
+export type SongLevel = 1 | 2 | 3;
+
 export interface SongDef {
   id: string;
   title: string;
@@ -25,6 +28,12 @@ export interface SongDef {
   chords?: string;
   /** Töne der ersten Phrase („Anfang“). */
   phrase: number;
+  /**
+   * Liederbuch: Töne je Abschnitt zum Heraushören (kurze Sinneinheiten, meist eine Textzeile
+   * oder eine halbe). Zusammen alle Töne; die erste Phrase endet an einer Abschnittsgrenze.
+   */
+  sections: readonly number[];
+  level: SongLevel;
 }
 
 export interface SongNote {
@@ -67,6 +76,8 @@ export const SONGS: readonly SongDef[] = [
       'F4:1 F4:1 F4:1 F4:1 E4:2 E4:2 D4:1 D4:1 D4:1 D4:1 C4:4',
     chords: 'I:8 IV:4 I:4 IV:4 I:4 IV:4 I:4 V:4 I:4',
     phrase: 11,
+    sections: [6, 5, 5, 6, 5],
+    level: 1,
   },
   {
     id: 'haenschen',
@@ -82,6 +93,8 @@ export const SONGS: readonly SongDef[] = [
       'G4:1 E4:1 E4:2 F4:1 D4:1 D4:2 C4:1 E4:1 G4:1 G4:1 C4:4',
     chords: 'I:4 V:4 I:12 V:4 I:8 V:8 I:12 V:4 I:8',
     phrase: 13,
+    sections: [6, 7, 6, 5, 7, 7, 6, 5],
+    level: 1,
   },
   {
     id: 'jakob',
@@ -96,6 +109,8 @@ export const SONGS: readonly SongDef[] = [
       'C4:1 G3:1 C4:2 C4:1 G3:1 C4:2',
     chords: 'I:32',
     phrase: 8,
+    sections: [8, 6, 6, 6, 6],
+    level: 1,
   },
   {
     id: 'morgen',
@@ -112,6 +127,8 @@ export const SONGS: readonly SongDef[] = [
       'I:4 IV:2 I:2 IV:2 I:2 V:2 I:2 I:2 IV:2 I:2 V:2 I:2 IV:2 I:2 V:2 ' +
       'I:4 IV:2 I:2 IV:2 I:2 V:2 I:2',
     phrase: 14,
+    sections: [7, 7, 7, 7, 7, 7],
+    level: 1,
   },
   {
     id: 'mary',
@@ -125,6 +142,8 @@ export const SONGS: readonly SongDef[] = [
       'E4:1 D4:1 C4:1 D4:1 E4:1 E4:1 E4:1 E4:1 D4:1 D4:1 E4:1 D4:1 C4:4',
     chords: 'I:8 V:4 I:12 V:4 I:4',
     phrase: 13,
+    sections: [7, 6, 8, 5],
+    level: 1,
   },
   {
     id: 'london',
@@ -138,6 +157,8 @@ export const SONGS: readonly SongDef[] = [
       'G4:1.5 A4:0.5 G4:1 F4:1 E4:1 F4:1 G4:2 D4:2 G4:2 E4:1 C4:3',
     chords: 'I:8 V:4 I:12 V:4 I:4',
     phrase: 13,
+    sections: [7, 6, 7, 4],
+    level: 1,
   },
   {
     id: 'macdonald',
@@ -151,6 +172,8 @@ export const SONGS: readonly SongDef[] = [
       'C4:1 C4:1 C4:1 G3:1 A3:1 A3:1 G3:2 E4:1 E4:1 D4:1 D4:1 C4:4',
     chords: 'I:4 IV:2 I:4 V:2 I:8 IV:2 I:4 V:2 I:4',
     phrase: 12,
+    sections: [7, 5, 8, 5],
+    level: 2,
   },
   {
     id: 'yankee',
@@ -164,6 +187,8 @@ export const SONGS: readonly SongDef[] = [
       'C4:1 C4:1 D4:1 E4:1 F4:1 E4:1 D4:1 C4:1 B3:1 G3:1 A3:1 B3:1 C4:2 C4:2',
     chords: 'I:6 V:2 I:6 V:2 I:4 IV:4 V:4 I:4',
     phrase: 14,
+    sections: [8, 6, 8, 6],
+    level: 2,
   },
   {
     id: 'ode',
@@ -182,6 +207,8 @@ export const SONGS: readonly SongDef[] = [
       'I:4 V:4 I:6 V:2 I:4 V:4 I:4 V:2 I:2 V:2 I:2 V:2 I:2 V:2 I:2 I:2 V:2 ' +
       'I:4 V:4 I:4 V:2 I:2',
     phrase: 15,
+    sections: [8, 7, 8, 7, 9, 8, 8, 7],
+    level: 1,
   },
   {
     id: 'jingle',
@@ -197,6 +224,8 @@ export const SONGS: readonly SongDef[] = [
       'F4:1 F4:1 F4:1.5 F4:0.5 F4:1 E4:1 E4:1 E4:0.5 E4:0.5 G4:1 G4:1 F4:1 D4:1 C4:4',
     chords: 'I:16 IV:4 I:4 V:8 I:16 IV:4 I:4 V:4 I:4',
     phrase: 11,
+    sections: [6, 5, 7, 8, 6, 5, 7, 7],
+    level: 1,
   },
   {
     id: 'stille-nacht',
@@ -212,6 +241,8 @@ export const SONGS: readonly SongDef[] = [
       'D5:2 D5:1 F5:1.5 D5:0.5 B4:1 C5:3 E5:3 C5:1.5 G4:0.5 E4:1 G4:1.5 F4:0.5 D4:1 C4:6',
     chords: 'I:12 V:6 I:6 IV:6 I:6 IV:6 I:6 V:3 V7:3 I:9 V:3 I:6',
     phrase: 8,
+    sections: [8, 6, 9, 9, 7, 7],
+    level: 3,
   },
   {
     id: 'row',
@@ -226,6 +257,8 @@ export const SONGS: readonly SongDef[] = [
       'G4:1 F4:0.5 E4:1 D4:0.5 C4:3',
     chords: 'I:18 V:3 I:3',
     phrase: 10,
+    sections: [5, 5, 12, 5],
+    level: 2,
   },
   {
     id: 'greensleeves',
@@ -239,6 +272,8 @@ export const SONGS: readonly SongDef[] = [
       'A4:1.5 G#4:0.5 A4:1 B4:2 G#4:1 E4:2 A4:1 C5:2 D5:1 E5:1.5 F5:0.5 E5:1 D5:2 B4:1 ' +
       'G4:1.5 A4:0.5 B4:1 C5:1.5 B4:0.5 A4:1 G#4:1.5 F#4:0.5 G#4:1 A4:3',
     phrase: 13,
+    sections: [8, 5, 6, 8, 10],
+    level: 3,
   },
   {
     id: 'sailor',
@@ -252,6 +287,137 @@ export const SONGS: readonly SongDef[] = [
       'D4:2 D4:1 D4:1 D4:2 D4:1 D4:1 D4:1 G3:1 B3:1 D4:1 ' +
       'E4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:1 F#4:1 G4:1 A4:1 G4:1 E4:1 D4:1 B3:1 A3:2 A3:2',
     phrase: 10,
+    sections: [10, 10, 10, 6],
+    level: 2,
+  },
+  {
+    id: 'schlaf',
+    title: 'Schlaf, Kindlein, schlaf',
+    origin: 'Volkslied (gedruckt 1781)',
+    mode: 'major',
+    meter: '4/4',
+    tempo: 104,
+    melody:
+      'E4:2 D4:1 D4:1 C4:2 R:1 G3:1 E4:1 E4:1 D4:1 D4:1 C4:2 R:1 C4:1 ' +
+      'F4:1 F4:1 D4:1 D4:1 G4:1 G4:1 E4:1 E4:1 F4:1 F4:1 D4:1 D4:1 G4:1 G4:1 E4:2 ' +
+      'F4:2 D4:1 D4:1 C4:2 R:2',
+    chords: 'I:2 V:2 I:4 I:2 V:2 I:4 V7:4 I:4 V7:4 I:4 V7:4 I:4',
+    phrase: 10,
+    sections: [10, 8, 8, 4],
+    level: 1,
+  },
+  {
+    id: 'kuckuck',
+    title: 'Kuckuck, Kuckuck, ruft’s aus dem Wald',
+    origin: 'Volkslied aus Österreich (Text Hoffmann von Fallersleben, 1835)',
+    mode: 'major',
+    meter: '3/4',
+    tempo: 132,
+    melody:
+      'G4:2 E4:1 G4:2 E4:1 D4:1 C4:1 D4:1 C4:3 ' +
+      'D4:1 D4:1 E4:1 F4:2 D4:1 E4:1 E4:1 F4:1 G4:2 E4:1 ' +
+      'G4:2 E4:1 G4:2 E4:1 F4:1 E4:1 D4:1 C4:3',
+    chords: 'I:6 V:3 I:3 V7:6 I:12 V7:3 I:3',
+    phrase: 8,
+    sections: [8, 10, 8],
+    level: 1,
+  },
+  {
+    id: 'fuchs',
+    title: 'Fuchs, du hast die Gans gestohlen',
+    origin: 'Volkslied (Text Ernst Anschütz, 1824)',
+    mode: 'major',
+    meter: '4/4',
+    tempo: 96,
+    melody:
+      'C4:0.5 D4:0.5 E4:0.5 F4:0.5 G4:0.5 G4:0.5 G4:0.5 G4:0.5 ' +
+      'A4:0.5 F4:0.5 C5:0.5 A4:0.5 G4:1 R:1 A4:0.5 F4:0.5 C5:0.5 A4:0.5 G4:1 R:1 ' +
+      'G4:0.5 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:1 R:1 ' +
+      'G4:0.5 F4:0.5 F4:0.5 F4:0.5 F4:0.5 E4:0.5 E4:0.5 E4:0.5 E4:0.5 D4:0.5 E4:0.5 D4:0.5 C4:2',
+    chords: 'I:4 IV:2 I:2 IV:2 I:2 V7:2 I:2 I:1 V7:1 I:2 V7:2 I:2 I:1 V7:1 I:2',
+    phrase: 8,
+    sections: [8, 10, 8, 5, 8, 5],
+    level: 2,
+  },
+  {
+    id: 'amazing',
+    title: 'Amazing Grace',
+    origin: 'Kirchenlied aus Amerika (Melodie „New Britain“, 1829)',
+    mode: 'major',
+    meter: '3/4',
+    tempo: 88,
+    melody:
+      'R:2 G3:1 C4:2 E4:0.5 C4:0.5 E4:2 D4:1 C4:2 A3:1 G3:2 G3:1 ' +
+      'C4:2 E4:0.5 C4:0.5 E4:2 D4:0.5 E4:0.5 G4:5 E4:1 ' +
+      'G4:2 E4:0.5 C4:0.5 E4:2 D4:1 C4:2 A3:1 G3:2 G3:1 ' +
+      'C4:2 E4:0.5 C4:0.5 E4:2 D4:1 C4:3',
+    chords: 'N:3 I:6 IV:3 I:6 vi:3 V:6 I:6 IV:3 I:3 vi:3 I:2 V:1 I:3',
+    phrase: 9,
+    sections: [9, 8, 9, 7],
+    level: 2,
+  },
+  {
+    id: 'auld',
+    title: 'Auld Lang Syne',
+    origin: 'Volkslied aus Schottland (Text Robert Burns, 1788)',
+    mode: 'major',
+    meter: '4/4',
+    tempo: 88,
+    melody:
+      'R:3 G3:1 C4:1.5 C4:0.5 C4:1 E4:1 D4:1.5 C4:0.5 D4:1 E4:1 C4:1.5 C4:0.5 E4:1 G4:1 ' +
+      'A4:3 A4:1 G4:1.5 E4:0.5 E4:1 C4:1 D4:1.5 C4:0.5 D4:1 E4:1 C4:1.5 A3:0.5 A3:1 G3:1 C4:4',
+    chords: 'N:4 I:4 V:4 I:4 IV:4 I:4 V:4 IV:3 V:1 I:4',
+    phrase: 14,
+    sections: [8, 6, 8, 6],
+    level: 2,
+  },
+  {
+    id: 'merry',
+    title: 'We Wish You a Merry Christmas',
+    origin: 'Weihnachtslied aus England',
+    mode: 'major',
+    meter: '3/4',
+    tempo: 112,
+    melody:
+      'R:2 G3:1 C4:1 C4:0.5 D4:0.5 C4:0.5 B3:0.5 A3:1 A3:1 A3:1 ' +
+      'D4:1 D4:0.5 E4:0.5 D4:0.5 C4:0.5 B3:1 G3:1 G3:1 ' +
+      'E4:1 E4:0.5 F4:0.5 E4:0.5 D4:0.5 C4:1 A3:1 G3:0.5 G3:0.5 A3:1 D4:1 B3:1 C4:3',
+    chords: 'N:3 I:3 IV:3 ii:3 V:3 iii:3 vi:3 IV:1 V:2 I:3',
+    phrase: 8,
+    sections: [8, 8, 8, 6],
+    level: 2,
+  },
+  {
+    id: 'geburtstag',
+    title: 'Zum Geburtstag viel Glück',
+    origin: 'Mildred J. Hill und Patty S. Hill, 1893',
+    mode: 'major',
+    meter: '3/4',
+    tempo: 100,
+    melody:
+      'R:2 G3:0.75 G3:0.25 A3:1 G3:1 C4:1 B3:2 G3:0.75 G3:0.25 A3:1 G3:1 D4:1 ' +
+      'C4:2 G3:0.75 G3:0.25 G4:1 E4:1 C4:1 B3:1 A3:1 F4:0.75 F4:0.25 E4:1 C4:1 D4:1 C4:3',
+    chords: 'N:3 I:3 V7:6 I:6 IV:3 I:2 V7:1 I:3',
+    phrase: 12,
+    sections: [6, 6, 7, 6],
+    level: 2,
+  },
+  {
+    id: 'elise',
+    title: 'Für Elise (Anfang)',
+    origin: 'Ludwig van Beethoven, 1810',
+    mode: 'minor',
+    meter: '3/4',
+    tempo: 96,
+    melody:
+      'R:2 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 ' +
+      'A4:1 R:0.5 C4:0.5 E4:0.5 A4:0.5 B4:1 R:0.5 E4:0.5 G#4:0.5 B4:0.5 ' +
+      'C5:1 R:0.5 E4:0.5 E5:0.5 D#5:0.5 E5:0.5 D#5:0.5 E5:0.5 B4:0.5 D5:0.5 C5:0.5 ' +
+      'A4:1 R:0.5 C4:0.5 E4:0.5 A4:0.5 B4:1 R:0.5 E4:0.5 C5:0.5 B4:0.5 A4:3',
+    chords: 'N:6 i:3 V:3 i:3 N:3 i:3 V:3 i:3',
+    phrase: 9,
+    sections: [9, 8, 10, 8],
+    level: 3,
   },
 ];
 

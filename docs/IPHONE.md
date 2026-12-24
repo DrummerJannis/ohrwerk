@@ -17,6 +17,9 @@ Adresse: https://drummerjannis.github.io/ohrwerk/
 - [ ] Eine Lektion „Intervalle → Oktave und Quinte“ durchspielen: Hörphase, Fragen, Ergebnis.
 - [ ] Eine Lektion „Nach Gehör spielen → Einen Ton nachspielen“: alle Klaviertasten sind
       sichtbar und erreichbar, mehrere Finger gleichzeitig spielen einen Akkord.
+- [ ] **Liederbuch** (Üben → Liederbuch → „Alle meine Entchen“ → Heraushören): Die Klaviatur
+      passt ohne Scrollen auf den Bildschirm, jede Taste klingt sofort. Nach dem ersten Abschnitt
+      erklingt er mit Begleitung, „Weiter“ führt zum nächsten. Am Ende „Jetzt am Stück spielen“.
 
 ## 2. Stummschalter und Lautstärke
 

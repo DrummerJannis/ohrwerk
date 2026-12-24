@@ -42,6 +42,13 @@ describe('Suche', () => {
     expect(hits[0]?.entry).toMatchObject({ kind: 'course', to: '/lernen/chords' });
   });
 
+  it('das Liederbuch und jedes Lied sind zu finden (D-139)', () => {
+    expect(top('Liederbuch')?.to).toBe('/ueben/lieder');
+    expect(top('heraushören')?.to).toBe('/ueben/lieder');
+    expect(top('Entchen')?.to).toBe('/ueben/lieder/entchen');
+    expect(top('Für Elise')?.to).toBe('/ueben/lieder/elise');
+  });
+
   it('die Klangbibliothek und ihre Bereiche sind zu finden', () => {
     expect(search(index, 'Klangbibliothek')[0]?.entry.to).toBe('/ueben/klaenge');
     expect(search(index, 'lexikon').map((h) => h.entry.to)).toContain('/ueben/klaenge');

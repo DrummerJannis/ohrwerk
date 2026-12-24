@@ -51,7 +51,7 @@ export function LibraryPage() {
                     title={
                       <TitleWithCount
                         title={t(`library.areas.${area}`)}
-                        count={counts.get(area) ?? 0}
+                        label={t('library.count', { count: counts.get(area) ?? 0 })}
                       />
                     }
                     description={t(`library.areaTexts.${area}`)}
