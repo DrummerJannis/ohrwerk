@@ -3,14 +3,16 @@ import { parseDegreeItem, type DegreeContext, type DegreeId } from '@/exercises/
 import { parseCadenceTypeItem, type CadenceType } from '@/exercises/harmony/items';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { parseScaleItem } from '@/exercises/scales/identify';
+import { parseModeItem } from '@/exercises/scales/mode-over-drone';
 import type { ItemKey } from '@/exercises/types';
 import type { ChordTypeId } from '@/theory/chords';
 import { intervalBySemitones, intervalDef, type IntervalId } from '@/theory/intervals';
 import type { ScaleId } from '@/theory/scales';
+import { extraTrait } from './sound-traits-extra';
 
 /**
- * Hörmerkmale (D-135): ein Satz, woran man einen Klang erkennt. Sie stehen in der Rückmeldung
- * nach einem Fehler, im Klanglexikon und beim Nebenbei-Hören. Beschrieben wird der Eindruck
+ * Hörmerkmale (D-135, D-136): ein Satz, woran man einen Klang erkennt. Sie stehen in der
+ * Rückmeldung nach einem Fehler, in der Hörphase, in der Klangbibliothek und beim Nebenbei-Hören. Beschrieben wird der Eindruck
  * und, wo es hilft, der Bau – nie mit Liedbeispielen (die stehen bei den Eselsbrücken).
  */
 
@@ -174,7 +176,7 @@ function lowerFirst(text: string): string {
   return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
-/** Hörmerkmal einer Karte, wenn es eins gibt (Intervalle, Akkorde, Tonleitern, Stufen, Schlüsse). */
+/** Hörmerkmal einer Karte, wenn es eins gibt (alle hörbaren Bereiche, siehe auch `extraTrait`). */
 export function soundTrait(item: ItemKey): string | null {
   const interval = parseIntervalItem(item);
   if (interval) return intervalTrait(interval.interval);
@@ -186,5 +188,7 @@ export function soundTrait(item: ItemKey): string | null {
   if (degree) return degreeTrait(degree.id, degree.context);
   const cadence = parseCadenceTypeItem(item);
   if (cadence) return cadenceTrait(cadence.type);
-  return null;
+  const mode = parseModeItem(item);
+  if (mode) return scaleTrait(mode);
+  return extraTrait(item);
 }

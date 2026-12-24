@@ -22,6 +22,11 @@ function lookup(key: string): string | undefined {
 
 const numberFormat = new Intl.NumberFormat('de-DE');
 
+/** Text zu einem zusammengesetzten Schlüssel, wenn es ihn gibt (für freiwillige Zusätze). */
+export function optionalText(key: string): string | null {
+  return lookup(key) ?? null;
+}
+
 /** Liefert den Text zu einem Schlüssel und setzt Platzhalter wie „{version}“ ein. */
 export function t(key: StringKey, params?: TranslateParams): string {
   const text = lookup(key);

@@ -115,7 +115,13 @@ export const router = createHashRouter([
           {
             path: 'ueben/klaenge',
             lazy: async () => ({
-              Component: (await import('./pages/practice/LexiconPage')).LexiconPage,
+              Component: (await import('./pages/library/LibraryPage')).LibraryPage,
+            }),
+          },
+          {
+            path: 'ueben/klaenge/:bereich',
+            lazy: async () => ({
+              Component: (await import('./pages/library/LibraryAreaPage')).LibraryAreaPage,
             }),
           },
           {

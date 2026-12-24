@@ -19,11 +19,37 @@ import {
 } from 'lucide-react';
 import { t } from '@/content/i18n';
 import type { CourseDef } from '@/learning/courses/types';
+import {
+  LIBRARY_AREAS,
+  libraryArea,
+  libraryAreaPath,
+  type LibraryArea,
+} from '@/pages/library/areas';
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { coursePath, unitAnchor } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import type { SearchEntry } from './search';
+
+/** Suchwörter je Bereich der Klangbibliothek. */
+const AREA_KEYWORDS: Record<LibraryArea, string> = {
+  intervals:
+    'intervall intervalle tonschritt tonschritte abstand sekunde terz quarte quinte sexte septime oktave tritonus',
+  chords:
+    'akkord akkorde dur moll vermindert übermäßig septakkord dreiklang vierklang umkehrung sextakkord quartsextakkord lage',
+  scales:
+    'tonleiter tonleitern skala skalen modus modi kirchentonarten dorisch phrygisch lydisch mixolydisch äolisch lokrisch pentatonik blues jazz',
+  degrees: 'stufe stufen tonstufe tonstufen solmisation do re mi grundton',
+  harmony:
+    'harmonik akkordstufe funktion tonika dominante subdominante kadenz kadenzen schluss ganzschluss halbschluss trugschluss akkordfolge progression zwischendominante neapolitaner modulation',
+  pitch: 'tonhöhe absolutes gehör töne verstimmung intonation cent melodieverlauf kontur',
+  rhythm: 'rhythmus taktart taktarten takt metrum tempo bpm unterteilung triole swing polyrhythmus',
+  polyphony:
+    'mehrstimmig stimmen stimmführung sopran alt tenor bass parallel gegenbewegung seitenbewegung mittelstimme',
+  engineering:
+    'tontechnik klangtechnik mix eq equalizer frequenz pegel lautstärke panorama hall reverb kompression kompressor verzerrung',
+  songs: 'lied lieder volkslied volkslieder melodie mitsingen nachspielen',
+};
 
 /** Alle Seiten und Werkzeuge außerhalb der Kurse, mit Suchwörtern. */
 export function pageEntries(): SearchEntry[] {
@@ -87,13 +113,22 @@ export function pageEntries(): SearchEntry[] {
       icon: Headphones,
     }),
     page({
-      title: t('lexicon.title'),
-      text: t('lexicon.cardText'),
+      title: t('library.title'),
+      text: t('library.cardText'),
       keywords:
-        'lexikon nachschlagen anhören klang klänge intervall akkord tonleiter skala stufe kadenz vergleichen unterschied hörmerkmal',
+        'klanglexikon lexikon bibliothek nachschlagen anhören nachhören hören klang klänge beispiele vergleichen unterschied hörmerkmal ohne fragen',
       to: '/ueben/klaenge',
       icon: BookAudio,
     }),
+    ...LIBRARY_AREAS.map((area) =>
+      page({
+        title: t('library.searchTitle', { area: t(`library.areas.${area}`) }),
+        text: t(`library.areaTexts.${area}`),
+        keywords: `klangbibliothek anhören nachhören ${AREA_KEYWORDS[area]}`,
+        to: libraryAreaPath(area),
+        icon: courseIcon(libraryArea(area).course),
+      }),
+    ),
     page({
       title: t('contrast.title'),
       text: t('contrast.text'),

@@ -1,8 +1,9 @@
-import { ArrowRight, ChevronRight, Compass } from 'lucide-react';
-import { useId, ViewTransition } from 'react';
+import { ArrowRight, BookAudio, ChevronRight, Compass, type LucideIcon } from 'lucide-react';
+import { useId, useMemo, ViewTransition } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import type { CourseState } from '@/learning/courses/progress';
+import { libraryTotal } from '@/pages/library/areas';
 import { buttonClasses, ListSection } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -91,34 +92,73 @@ function CourseItem({ state }: { state: CourseState }) {
   );
 }
 
+/** Einstieg neben den Kursen: Einstufung und Klangbibliothek (D-136). */
+function StartPoint({
+  id,
+  icon: Icon,
+  title,
+  text,
+  to,
+  link,
+}: {
+  id: string;
+  icon: LucideIcon;
+  title: string;
+  text: string;
+  to: string;
+  link: string;
+}) {
+  return (
+    <section
+      aria-labelledby={id}
+      className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5"
+    >
+      <span
+        aria-hidden="true"
+        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+      >
+        <Icon className="size-6" />
+      </span>
+      <div className="min-w-0 flex-1 basis-52">
+        <h2 id={id} className="font-bold">
+          {title}
+        </h2>
+        <p className="mt-0.5 text-sm text-muted">{text}</p>
+      </div>
+      <Link to={to} className={buttonClasses('secondary', 'sm')}>
+        {link}
+        <ArrowRight aria-hidden="true" className="size-4" />
+      </Link>
+    </section>
+  );
+}
+
 /** Kursübersicht: die Kurse in vier Gruppen, jede Karte mit Fortschritt und Abschnitt. */
 export function LearnPage() {
   const states = useCourseStates();
+  const sounds = useMemo(() => libraryTotal(), []);
 
   return (
     <>
       <PageHeader title={t('learn.title')} intro={t('learn.intro')} search figure="learn" />
-      <section
-        aria-labelledby="placement-card"
-        className="mb-10 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-card bg-surface p-4 sm:p-5"
-      >
-        <span
-          aria-hidden="true"
-          className="flex size-12 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
-        >
-          <Compass className="size-6" />
-        </span>
-        <div className="min-w-0 flex-1 basis-60">
-          <h2 id="placement-card" className="font-bold">
-            {t('placement.cardTitle')}
-          </h2>
-          <p className="mt-0.5 text-sm text-muted">{t('placement.cardText')}</p>
-        </div>
-        <Link to="/lernen/einstufung" className={buttonClasses('secondary', 'sm')}>
-          {t('placement.cardLink')}
-          <ArrowRight aria-hidden="true" className="size-4" />
-        </Link>
-      </section>
+      <div className="mb-10 grid divide-y divide-border rounded-card bg-surface md:grid-cols-2 md:divide-x md:divide-y-0">
+        <StartPoint
+          id="placement-card"
+          icon={Compass}
+          title={t('placement.cardTitle')}
+          text={t('placement.cardText')}
+          to="/lernen/einstufung"
+          link={t('placement.cardLink')}
+        />
+        <StartPoint
+          id="library-card"
+          icon={BookAudio}
+          title={t('library.title')}
+          text={t('library.learnText', { count: sounds })}
+          to="/ueben/klaenge"
+          link={t('library.learnLink')}
+        />
+      </div>
       {states ? (
         <div className="flex flex-col gap-10">
           {COURSE_GROUPS.map((group) => {

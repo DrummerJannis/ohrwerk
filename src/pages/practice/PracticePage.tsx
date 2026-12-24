@@ -8,7 +8,11 @@ import {
   Music,
   Trophy,
 } from 'lucide-react';
+import { useMemo } from 'react';
 import { t } from '@/content/i18n';
+import { AreaLinks } from '@/pages/library/AreaLinks';
+import { TitleWithCount } from '@/pages/library/TitleWithCount';
+import { libraryTotal } from '@/pages/library/areas';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { courseIcon } from '@/ui/learn/course-icons';
@@ -17,9 +21,11 @@ import { CustomExerciseRows } from './CustomExerciseRows';
 
 /**
  * Üben: alle Werkzeuge außerhalb der Kurse auf einen Blick, nach Zweck gruppiert (D-127).
- * Die Einstellungen fürs freie Intervall-Üben liegen auf einer eigenen Seite.
+ * „Anhören“ führt zur Klangbibliothek und ihren Bereichen (D-136). Die Einstellungen fürs freie
+ * Intervall-Üben liegen auf einer eigenen Seite.
  */
 export function PracticePage() {
+  const sounds = useMemo(() => libraryTotal(), []);
   return (
     <>
       <PageHeader
@@ -37,14 +43,26 @@ export function PracticePage() {
               title={t('daily.title')}
               description={t('daily.cardIntro')}
             />
+            <ContrastRows />
+          </LinkList>
+        </ListSection>
+
+        <ListSection title={t('practice.hub.listen')} description={t('practice.hub.listenText')}>
+          <LinkList>
+            <LinkRow
+              to="/ueben/klaenge"
+              icon={BookAudio}
+              title={<TitleWithCount title={t('library.title')} count={sounds} />}
+              description={t('library.cardText')}
+            />
             <LinkRow
               to="/ueben/nebenbei"
               icon={Headphones}
               title={t('listen.title')}
               description={t('listen.cardText')}
             />
-            <ContrastRows />
           </LinkList>
+          <AreaLinks />
         </ListSection>
 
         <ListSection title={t('practice.hub.free')} description={t('practice.hub.freeText')}>
@@ -84,12 +102,6 @@ export function PracticePage() {
 
         <ListSection title={t('practice.hub.tools')} description={t('practice.hub.toolsText')}>
           <LinkList>
-            <LinkRow
-              to="/ueben/klaenge"
-              icon={BookAudio}
-              title={t('lexicon.title')}
-              description={t('lexicon.cardText')}
-            />
             <LinkRow
               to="/ueben/eselsbruecken"
               icon={Music}

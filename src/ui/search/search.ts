@@ -67,6 +67,16 @@ export function prepareIndex(entries: readonly SearchEntry[]): Prepared[] {
   });
 }
 
+/** Wer genau den Titel eintippt, meint diesen Eintrag: „Akkorde“ ist der Kurs, nicht „Klangbibliothek: Akkorde“. */
+const EXACT_TITLE_BONUS = 1;
+
+function titleWords(text: string): string {
+  return text
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .join(' ');
+}
+
 function tokenScore(item: Prepared, token: string): number {
   if (item.words.some((word) => word.startsWith(token))) return 6;
   if (item.title.includes(token)) return 4;
@@ -77,11 +87,13 @@ function tokenScore(item: Prepared, token: string): number {
 
 /**
  * Alle Einträge, in denen jedes Suchwort vorkommt, die besten zuerst: Treffer im Titel zählen
- * mehr als in Stichwörtern, diese mehr als in der Beschreibung.
+ * mehr als in Stichwörtern, diese mehr als in der Beschreibung; ein genau getroffener Titel
+ * steht vor allen anderen.
  */
 export function search(index: readonly Prepared[], query: string): SearchHit[] {
   const tokens = searchTokens(query);
   if (tokens.join('').length < MIN_QUERY) return [];
+  const exact = titleWords(normalize(query));
   const hits: (SearchHit & { order: number })[] = [];
   for (const item of index) {
     let score = 0;
@@ -97,7 +109,10 @@ export function search(index: readonly Prepared[], query: string): SearchHit[] {
     if (all)
       hits.push({
         entry: item.entry,
-        score: score + KIND_BONUS[item.entry.kind],
+        score:
+          score +
+          KIND_BONUS[item.entry.kind] +
+          (item.words.join(' ') === exact ? EXACT_TITLE_BONUS : 0),
         order: item.index,
       });
   }

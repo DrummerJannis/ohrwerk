@@ -73,7 +73,7 @@ export function PageHeader({
         )}
         {intro ? <p className="mt-3 max-w-[60ch] text-muted">{intro}</p> : null}
       </div>
-      {actions ? <div className="flex shrink-0 gap-2">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 flex-wrap gap-2">{actions}</div> : null}
       {search ? (
         <Link
           to="/suche"

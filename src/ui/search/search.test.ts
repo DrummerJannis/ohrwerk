@@ -42,6 +42,15 @@ describe('Suche', () => {
     expect(hits[0]?.entry).toMatchObject({ kind: 'course', to: '/lernen/chords' });
   });
 
+  it('die Klangbibliothek und ihre Bereiche sind zu finden', () => {
+    expect(search(index, 'Klangbibliothek')[0]?.entry.to).toBe('/ueben/klaenge');
+    expect(search(index, 'lexikon').map((h) => h.entry.to)).toContain('/ueben/klaenge');
+    expect(search(index, 'Tonschritte').map((h) => h.entry.to)).toContain(
+      '/ueben/klaenge/intervalle',
+    );
+    expect(search(index, 'Klangbibliothek Akkorde')[0]?.entry.to).toBe('/ueben/klaenge/akkorde');
+  });
+
   it('Einheiten führen an ihre Stelle im Lernpfad', () => {
     const hits = search(index, 'Septakkord').filter((h) => h.entry.kind === 'unit');
     expect(hits.length).toBeGreaterThan(0);

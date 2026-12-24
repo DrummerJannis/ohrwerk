@@ -1,4 +1,5 @@
 import {
+  BookAudio,
   BookOpen,
   Check,
   ChevronDown,
@@ -33,6 +34,7 @@ import { lessonPath, unitAnchor, unitPath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
 import { JUMP_ID } from '@/learning/courses/jump';
+import { areaForCourse, libraryAreaPath } from '@/pages/library/areas';
 
 /** „Tonstufen › Dreiklangstöne“ für eine Voraussetzung aus einem anderen Kurs. */
 function requirementName(courseId: string, slug: string): string {
@@ -473,6 +475,9 @@ export function CoursePage() {
   }
 
   const total = state?.units.length ?? 0;
+  const placement = state?.current != null && jumpTest(course, 0, 1);
+  // Alles Hörbare dieses Kurses in der Klangbibliothek (D-136).
+  const libraryAreaOf = areaForCourse(course.id);
   return (
     <>
       <BackLink />
@@ -481,11 +486,21 @@ export function CoursePage() {
         titleTransition={`kurs-titel-${course.id}`}
         intro={course.description}
         actions={
-          state?.current != null && jumpTest(course, 0, 1) ? (
-            <Link to="/lernen/einstufung" className={buttonClasses('ghost', 'sm')}>
-              <Compass aria-hidden="true" className="size-4" />
-              {t('learn.placementLink')}
-            </Link>
+          placement || libraryAreaOf ? (
+            <>
+              {placement ? (
+                <Link to="/lernen/einstufung" className={buttonClasses('ghost', 'sm')}>
+                  <Compass aria-hidden="true" className="size-4" />
+                  {t('learn.placementLink')}
+                </Link>
+              ) : null}
+              {libraryAreaOf ? (
+                <Link to={libraryAreaPath(libraryAreaOf)} className={buttonClasses('ghost', 'sm')}>
+                  <BookAudio aria-hidden="true" className="size-4" />
+                  {t('library.courseAction')}
+                </Link>
+              ) : null}
+            </>
           ) : null
         }
       />
