@@ -41,9 +41,7 @@ import {
   type PaletteChord,
 } from '@/exercises/by-ear/songbook-chords';
 import { requireSong, SONGS, type SongDef } from '@/exercises/by-ear/songs';
-import { tokenChord, tokenLabel } from '@/generators/progression';
 import { useSettings } from '@/state/settings-store';
-import { chordPitchClasses } from '@/theory/chords';
 import type { KeyRef } from '@/theory/keys';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { playCue } from '@/ui/audio/cues';
@@ -58,6 +56,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { dayMoment, type DayMoment } from '@/ui/learn/record';
 import { windowTitle } from '@/ui/layout/window-title';
+import { onMidiNote } from '@/ui/midi/midi-store';
 import { answerGridStyle } from '@/ui/session/answer-grid';
 import {
   answerIndexForCode,
@@ -73,7 +72,9 @@ import {
   SONGBOOK_PATH,
   songBackPath,
   songPath,
+  timedPath,
 } from './paths';
+import { useChordLabels, type ChordLabels } from './chord-labels';
 import { GripDiagram } from './GripDiagram';
 import { resultText } from './stage';
 import { TrainerHeader } from './TrainerHeader';
@@ -118,26 +119,6 @@ export function ChordTrainerPage() {
         tonality={tonality}
       />
     </AudioGate>
-  );
-}
-
-/** Akkordsymbol und Stufe einer Stufe in der Tonart, nach den Einstellungen benannt. */
-function useChordLabels(tonality: KeyRef) {
-  const names = useNoteNames();
-  const harmony = useSettings((s) => s.harmonyNames);
-  return useMemo(
-    () => ({
-      symbol: (token: string) => {
-        const chord = tokenChord(tonality, token);
-        return names.chord(chord.root, chord.type);
-      },
-      degree: (token: string) => tokenLabel(tonality, token, harmony),
-      tones: (token: string) => {
-        const chord = tokenChord(tonality, token);
-        return chordPitchClasses(chord.root, chord.type).map(names.pitchClass);
-      },
-    }),
-    [tonality, names, harmony],
   );
 }
 
@@ -349,6 +330,15 @@ function ChordTrainer({
       notes.clear();
     };
   }, []);
+  // Am Handy hochkant steht statt der Klaviatur das Griffbild. Ein MIDI-Keyboard (etwa am iPad)
+  // greift trotzdem: Ohne Klaviatur hört die Seite selbst zu.
+  useEffect(() => {
+    if (wide) return;
+    return onMidiNote((event) => {
+      if (event.type === 'on') noteOn(event.note, event);
+      else noteOff(event.note);
+    });
+  }, [wide, noteOn, noteOff]);
 
   const showHint = () => {
     const next = revealChord(stateRef.current);
@@ -569,8 +559,6 @@ function ChordTrainer({
     </div>
   );
 }
-
-type ChordLabels = ReturnType<typeof useChordLabels>;
 
 /** Die Akkorde der Zeile: gefunden mit Namen und Stufe, offen gestrichelt, der gesuchte betont. */
 function RowSlots({
@@ -880,6 +868,16 @@ function DoneView({
             {t('songbook.trainer.again')}
           </Button>
         )}
+        {mode === 'play' ? (
+          <Link
+            to={timedPath(def.id, tonality)}
+            className={buttonClasses('secondary', 'lg')}
+            data-chord-to-timed=""
+            data-summary-actions=""
+          >
+            {t('songbook.chords.toTimed')}
+          </Link>
+        ) : null}
         <Button icon={playing ? <Square /> : <Play />} onClick={onListen}>
           {playing ? t('songbook.song.stop') : t('songbook.trainer.listenSong')}
         </Button>

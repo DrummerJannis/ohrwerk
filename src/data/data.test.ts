@@ -364,6 +364,24 @@ describe('Liederbuch', () => {
     expect((await db.daily.get(dayKey(new Date(NOW))))?.lessons).toBe(4);
   });
 
+  it('merkt sich das Begleiten im Takt je Tonart (D-141)', async () => {
+    const timed = { songId: 'mary', part: 'timed', mode: 'play' } as const;
+    await recordSongRun({ ...timed, key: 'C', mistakes: 3 }, NOW);
+    await recordSongRun({ ...timed, key: 'C', mistakes: 5 }, NOW + 1);
+    await recordSongRun({ ...timed, key: 'G', mistakes: 0 }, NOW + 2);
+    // Langsamer gespielt: zählt fürs Tagesziel, aber nicht als Bestwert.
+    await recordSongRun({ ...timed, key: 'D', mistakes: 0, slower: true }, NOW + 3);
+    expect(await db.songProgress.get('mary')).toEqual({
+      songId: 'mary',
+      foundAt: null,
+      best: {},
+      resume: null,
+      chordsTimedBest: { C: 3, G: 0 },
+      updatedAt: NOW + 3,
+    });
+    expect((await db.daily.get(dayKey(new Date(NOW))))?.lessons).toBe(4);
+  });
+
   it('führt den Fortschritt zweier Geräte zusammen', () => {
     const local = {
       songId: 'ode',
@@ -397,6 +415,13 @@ describe('Liederbuch', () => {
         { ...incoming, chordsBest: { C: 0, G: 3 } },
       ),
     ).toMatchObject({ chordsFoundAt: 700, chordsBest: { C: 0, G: 3 } });
+    expect(
+      mergeSongProgress(
+        { ...local, chordsTimedBest: { C: 4, D: 1 } },
+        { ...incoming, chordsTimedBest: { C: 2 } },
+      ),
+    ).toMatchObject({ chordsTimedBest: { C: 2, D: 1 } });
+    expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsTimedBest');
     expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsBest');
     expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsFoundAt');
   });
@@ -425,6 +450,7 @@ describe('Liederbuch', () => {
               resume: null,
               chordsFoundAt: 5,
               chordsBest: { C: 0, G: -3 },
+              chordsTimedBest: { C: 2, G: 0.5 },
               updatedAt: NOW,
             },
             {
@@ -434,6 +460,7 @@ describe('Liederbuch', () => {
               resume: null,
               chordsFoundAt: 'neulich',
               chordsBest: 'alles',
+              chordsTimedBest: [3],
               updatedAt: NOW,
             },
           ],
@@ -449,6 +476,7 @@ describe('Liederbuch', () => {
         resume: null,
         chordsFoundAt: 5,
         chordsBest: { C: 0 },
+        chordsTimedBest: { C: 2 },
         updatedAt: NOW,
       },
       { songId: 'auld', foundAt: null, best: {}, resume: null, updatedAt: NOW },

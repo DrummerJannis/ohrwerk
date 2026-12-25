@@ -144,13 +144,14 @@ function cleanBest(value: Record<string, unknown>): Record<string, number> {
 
 /**
  * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
- * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140) ist freiwillig: Was nicht passt,
- * fällt weg.
+ * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141) ist freiwillig: Was nicht
+ * passt, fällt weg.
  */
 function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
-  const { chordsFoundAt, chordsBest, ...rest } = row;
+  const { chordsFoundAt, chordsBest, chordsTimedBest, ...rest } = row;
   const best = cleanBest(row.best as Record<string, unknown>);
   const chords = isRecord(chordsBest) ? cleanBest(chordsBest) : {};
+  const timed = isRecord(chordsTimedBest) ? cleanBest(chordsTimedBest) : {};
   const resume = row.resume;
   const validResume =
     isRecord(resume) &&
@@ -165,6 +166,7 @@ function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown
     resume: validResume ? { key: resume.key, section: resume.section } : null,
     ...(typeof chordsFoundAt === 'number' ? { chordsFoundAt } : {}),
     ...(Object.keys(chords).length > 0 ? { chordsBest: chords } : {}),
+    ...(Object.keys(timed).length > 0 ? { chordsTimedBest: timed } : {}),
   };
 }
 

@@ -78,8 +78,8 @@ function mergeBest(
 
 /**
  * Liederbuch von zwei Geräten (D-139): herausgehört ab dem früheren Zeitpunkt, je Tonart das
- * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät. Für die Begleitung (D-140)
- * genauso; fehlt sie auf beiden Geräten, fehlt sie auch danach.
+ * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät. Für die Begleitung (D-140) und
+ * das Begleiten im Takt (D-141) genauso; fehlt sie auf beiden Geräten, fehlt sie auch danach.
  */
 export function mergeSongProgress(
   local: SongProgressRecord,
@@ -88,6 +88,7 @@ export function mergeSongProgress(
   const newer = (incoming.updatedAt || 0) > local.updatedAt ? incoming : local;
   const chordsFoundAt = minOf(local.chordsFoundAt ?? null, incoming.chordsFoundAt ?? null);
   const chordsBest = mergeBest(local.chordsBest ?? {}, incoming.chordsBest ?? {});
+  const chordsTimedBest = mergeBest(local.chordsTimedBest ?? {}, incoming.chordsTimedBest ?? {});
   return {
     songId: local.songId,
     foundAt: minOf(local.foundAt, incoming.foundAt),
@@ -95,6 +96,7 @@ export function mergeSongProgress(
     resume: newer.resume,
     ...(chordsFoundAt !== null ? { chordsFoundAt } : {}),
     ...(Object.keys(chordsBest).length > 0 ? { chordsBest } : {}),
+    ...(Object.keys(chordsTimedBest).length > 0 ? { chordsTimedBest } : {}),
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
   };
 }

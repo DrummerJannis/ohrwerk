@@ -139,9 +139,12 @@ test.describe('Liederbuch: Begleiten', () => {
     await page.getByRole('button', { name: 'Zurück zum Lied' }).click();
     await expect(page).toHaveURL(/lieder\/mary\?tonart=G$/);
     const milestones = page.locator('[data-song-milestones]');
-    await expect(milestones.locator('li').last()).toContainText('Begleitung sitzt');
-    await expect(milestones.locator('li').last()).toContainText('erreicht');
-    await expect(milestones.locator('li').last()).toContainText('In C-Dur');
+    const accompanied = milestones.locator('li', { hasText: 'Begleitung sitzt' });
+    await expect(accompanied).toContainText('erreicht');
+    await expect(accompanied).toContainText('In C-Dur');
+    // Der letzte Schritt kommt noch: im Takt begleiten (D-141).
+    await expect(milestones.locator('li').last()).toContainText('Im Takt begleitet');
+    await expect(milestones.locator('li').last()).not.toContainText('erreicht');
     await page.getByLabel('Tonart').selectOption('C');
     await expect(page.getByRole('link', { name: /^Aus dem Kopf begleiten/ })).toContainText(
       'Begleitung sitzt in C-Dur',
@@ -180,6 +183,40 @@ test.describe('Liederbuch: Begleiten', () => {
     await expect(page.locator('[data-chord-done]')).toHaveCount(0);
     await expect(page.locator('[data-chord-count]')).toHaveText('0/9');
     expect(consoleErrors).toEqual([]);
+  });
+
+  test.describe('mit Test-Keyboard', () => {
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => {
+        localStorage.setItem('ohrwerk.fakeMidi', '1');
+      });
+    });
+
+    test('MIDI-Keyboard greift Akkorde, auch am Handy ohne Klaviatur', async ({
+      page,
+      consoleErrors,
+    }) => {
+      await page.goto('./#/einstellungen');
+      const card = page.locator('[data-midi-status]');
+      await card.getByRole('button', { name: 'MIDI-Keyboard verbinden' }).click();
+      await expect(card).toHaveAttribute('data-midi-status', 'ready');
+      await page.goto('./#/ueben/lieder/mary/akkorde/aus-dem-kopf');
+      await unlockAudio(page);
+      const count = page.locator('[data-chord-count]');
+      await expect(count).toHaveText('0/5');
+      const play = async (notes: readonly number[]) => {
+        await page.evaluate((midis) => {
+          for (const midi of midis) window.__ohrwerkFakeMidi?.play(midi, 90);
+          for (const midi of midis) window.__ohrwerkFakeMidi?.release(midi);
+        }, notes);
+      };
+      // C-Dur, dann G-Dur als Umkehrung: beides zählt, ohne Klaviatur auf dem Bildschirm.
+      await play([60, 64, 67]);
+      await expect(count).toHaveText('1/5');
+      await play([59, 62, 67]);
+      await expect(count).toHaveText('2/5');
+      expect(consoleErrors).toEqual([]);
+    });
   });
 
   test('am Mac: Akkorde auf der Klaviatur greifen, am Handy das Griffbild', async ({

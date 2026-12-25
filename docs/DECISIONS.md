@@ -1328,3 +1328,77 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Tiefenprüfung aller Seiten mit drei neuen Adressen (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): Sie hat den Überstand am Seitenkopf gefunden, nach der Korrektur 16 von 16 grün.
 - Der Kurs „Nach Gehör spielen“ komplett am Handy durchgespielt (Tiefenprüfung, 38 Lektionen, 260 Fragen): jede Lektion richtig bewertet, kein Befund.
 - Bildschirmfotos bei 390 und 1440 px, dunkel und hell, auch mit 150 % Schrift: nichts abgeschnitten, kein seitliches Scrollen.
+
+### D-141 · 25.12.2026 · Im Takt begleiten: die Akkorde zur laufenden Melodie setzen
+
+**Anlass:** Weiterarbeit an der App („denk dir sinnvolle Sachen und Verbesserungen aus“). Mit D-140 weiß man, welcher Akkord wohin gehört, aber nicht, ob man ihn rechtzeitig greift. Beim echten Begleiten läuft die Musik weiter: Der Wechsel muss auf den Schlag kommen. Dafür hatte das Liederbuch noch keinen Weg.
+
+**Entscheidung:**
+
+- **Im Takt begleiten** (`…/akkorde/im-takt`) bei denselben 19 Liedern wie D-140, als dritter Weg im Abschnitt „Begleiten“.
+  - Ohrwerk zählt ein und spielt die Melodie. Man setzt jeden Akkord genau dann, wenn er wechselt, und lässt ihn klingen bis zum nächsten.
+  - Am Ende steht, welche Wechsel im Takt saßen.
+- **Einzähler:** ein Takt, bei 6/8 zwei Takte, dazu der Auftakt. Er klickt bis zum ersten Ton der Melodie, die Eins betont.
+  - Im Lied klicken leise Schläge mit („Klick im Lied“, an und abschaltbar; `klick=aus` in der Adresse).
+  - **Langsamer** spielt mit drei Vierteln des Tempos (`tempo=langsam`). Das zählt fürs Tagesziel, aber nicht als Bestwert.
+- **Eingabe mit der Zeit des Anschlags:**
+  - Knöpfe zählen beim Herunterdrücken, nicht erst beim Loslassen. Die Tasten 1 bis 6 zählen mit der Zeit des Tastendrucks.
+  - Am MIDI-Keyboard zählt ein gegriffener Akkord ab seinem ersten Ton. Töne innerhalb von 120 ms gelten als ein Griff, jede Umkehrung zählt. Wer gebunden umgreift, setzt den neuen Akkord mit seinem letzten Ton.
+  - Die gemessene Tipp-Latenz je Eingabeart (Einstellungen › Rhythmus) wird abgezogen. Ist noch keine gemessen, weist die Seite darauf hin.
+  - Ein getippter Akkord klingt eine Oktave tiefer weiter, bis der nächste kommt (die linke Hand). Am MIDI-Keyboard klingen die eigenen Töne.
+  - Vor dem Start lassen sich die Akkorde ausprobieren, das zählt nichts.
+- **Bewertung je Wechsel:**
+  - **Im Takt** heißt höchstens 120 ms neben dem Schlag, sonst **zu früh** oder **zu spät**.
+  - Das Fenster eines Wechsels beginnt die halbe Lücke zum vorigen Wechsel vor ihm, höchstens einen halben Takt. Kommt darin kein passender Akkord, ist er **verpasst**.
+  - Ein anderer Akkord im Fenster zählt als **falsch**. Derselbe Akkord noch einmal und der vorige Akkord bis zum Wechsel stören nicht. V und V⁷ gelten als derselbe Akkord.
+  - Wackler sind zu früh, zu spät, verpasst und falsch zusammen. **Die Begleitung sitzt im Takt** mit höchstens einem Wackler.
+  - Dazu die Neigung: Liegen die Wechsel im Mittel mehr als 25 ms vor oder nach dem Schlag, steht da „Du eilst“ oder „Du schleppst“, mit dem Wert in ms.
+- **Während des Spielens:**
+  - Oben stehen der Einzähler als große Zahl, danach „Takt 3 von 8“ und die Zählzeiten als Punkte.
+  - Darunter die Akkorde wie in einem Leadsheet: je Zeile gleich viele Takte, jedes Feld so breit, wie der Akkord klingt. Am Handy sind es bei 4/4 zwei Takte je Zeile, sonst vier.
+  - Zu sehen sind nur die aktuelle und die nächste Zeile. Eine Laufleiste zeigt, wo die Musik gerade ist; bei reduzierter Bewegung springt sie schlagweise.
+  - Ein gespielter Wechsel zeigt sofort sein Ergebnis, ein verpasster, sobald sein Fenster vorbei ist. Ein Akkord, der aus der Zeile davor weiterklingt, steht leise am Zeilenanfang.
+  - Am Handy liegen die Akkordknöpfe unten im Daumenbereich. Dafür gibt es die neue Hilfsklasse `focus-fill` für Fokus-Seiten.
+  - Ein Bildschirmleser sagt nur die Abschnitte an („Einzähler“, „Die Melodie läuft.“), nicht jeden Takt: Das spräche sonst über die Musik.
+  - Escape bricht ab, Enter oder Leertaste startet. Wechselt man in eine andere App, bricht der Durchgang ab, weil die Zeiten sonst nicht mehr stimmen.
+- **Ende:**
+  - Angezeigt werden „2 von 5 Wechseln im Takt“, die Wackler nach Art und die Neigung.
+  - Danach folgt ein Urteil in vier Stufen: sitzt, fast, braucht noch Runden („Hör auf die Eins“), zu wenig gespielt.
+  - Darunter liegt die ganze Zeitleiste mit Zeichen je Wechsel (Haken, Pfeil nach links oder rechts mit ms, Strich, Kreuz für falsche Akkorde) und einer Legende. Form und Wort tragen die Bedeutung, nicht nur die Farbe.
+  - Nächster Schritt: Sitzt es, geht es in die nächste Tonart. Sitzt es langsamer, folgt „Im Tempo des Liedes“, sonst „Noch einmal“ oder „Langsamer“.
+- **Zählt** nur, wenn mindestens die Hälfte der Wechsel gespielt wurde. Dann zählt der Durchgang wie eine Lektion, mit Lerntag-Moment, und die Übungszeit läuft als `songbook` mit. Jeder nächste Schritt geht über den Lerntag-Moment.
+- **Liedseite:**
+  - Der Abschnitt „Begleiten“ hat einen dritten Eintrag mit dem besten Ergebnis je Tonart.
+  - Dazu kommt ein fünfter Meilenstein „Im Takt begleitet“, und die Übersicht zeigt fünf Punkte.
+  - Der Stand heißt dann „Begleitung im Takt“. Nach „Aus dem Kopf begleiten“ führt „Jetzt im Takt begleiten“ weiter.
+- **Daten:** neues Feld `chordsTimedBest` in `songProgress` (wenigste Wackler je Tonart), ohne neue Datenbankversion. Das Backup prüft und bereinigt es, beim Zusammenführen gilt je Tonart das bessere Ergebnis.
+- **Suche:** „im Takt“, „mitspielen“ und „Timing“ finden das Liederbuch und jedes Lied.
+- **Nebenbei behoben (D-140):** Am Handy hochkant hat die Akkord-Seite statt der Klaviatur ein Griffbild. Damit fehlte auch der Empfänger für das MIDI-Keyboard, und gegriffene Akkorde kamen nicht an. Die Seite hört jetzt selbst zu.
+
+**Bewusst nicht:**
+
+- Kein Anschlagsmuster: Bewertet wird der Wechsel, nicht ein Rhythmus innerhalb des Taktes.
+- Keine Bewertung, wie lange ein Akkord klingt: Das Loslassen zählt nicht.
+- Kein Mikrofon: Akkorde vom eigenen Klavier zu erkennen, wäre zu unsicher für eine Bewertung auf 120 ms.
+- Keine Karten im Tagestraining, wie beim übrigen Liederbuch.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2080 Unit-Tests grün. Neu sind 22 für Pulse, Einzähler, Begleitspur, Fenster, Bewertung, Neigung, Griff-Erkennung mit Anschlagszeit, Zeitleiste und den Vorschlag der nächsten Tonart. Dazu kommen 3 für Stand und Wackler-Text und einer für Datenbank, Backup und Zusammenführen, zwei weitere sind erweitert. Dazu 71 Audio-Tests im Browser.
+- E2E `songbook-timed.spec.ts` (7 Tests, Handy und Mac):
+  - MIDI-Keyboard mit genauen Anschlagszeiten: pünktlich, 60 ms spät (noch im Takt), 300 ms zu früh. Geprüft werden Auswertung, Neigung, Urteil und die nächste Tonart über den Lerntag-Moment, dazu Stand und fünfter Meilenstein auf der Liedseite.
+  - dunkel mit normaler Schrift, hell mit 150 %: kein seitliches Scrollen, axe vor dem Start, beim Spielen und am Ende. Dazu ein falscher Akkord, ein zu später und ein verpasster Wechsel.
+  - Tippen: von der Liedseite über Ausprobieren, „Langsamer“, Enter und Escape (Fokus zurück auf „Los geht’s“) und einen ganzen Durchgang bis zurück zum Lied
+  - zu wenig gespielt: zählt nicht, „Langsamer“ führt auf die passende Adresse
+  - Lieder ohne Begleitung und unbekannte Lieder
+  - axe auf einem Lied in F-Dur, bereit und beim Spielen
+- `songbook-chords.spec.ts` hat einen Test mehr: MIDI-Akkorde am Handy ohne Klaviatur (die behobene Lücke).
+- Alle 226 E2E-Tests (Handy und Mac, auch offline): im ersten Lauf 225 grün. Ein älterer MIDI-Test in einer Akkord-Lektion wackelte unter Last: Der erste Griff kam an, bevor die Klaviatur zuhörte. Er schickt den Griff jetzt erneut, bis er ankommt, und ist danach stabil grün.
+- Tiefenprüfung aller Seiten mit drei neuen Adressen (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos bei 390 und 1440 px, dunkel und hell, auch mit 150 % Schrift. Danach geändert:
+  - Felder, in denen ein Akkord weiterklingt, zeigen ihn jetzt leise.
+  - „Fast im Takt“ stand auch bei vielen Wacklern; jetzt gibt es vier Urteile.
+  - Die Akkordknöpfe liegen am Handy unten.
+  - Die nächste Zeile ist nicht mehr durchscheinend (Kontrast).
+  - Der Rahmen „jetzt“ erscheint nur in der laufenden Zeile.

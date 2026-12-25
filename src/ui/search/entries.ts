@@ -139,7 +139,7 @@ export function pageEntries(): SearchEntry[] {
       title: t('songbook.title'),
       text: t('songbook.cardText'),
       keywords:
-        'lied lieder liederbuch volkslied volkslieder melodie melodien nachspielen heraushören raushören auswendig klavier spielen tonart transponieren akkorde begleiten begleitung',
+        'lied lieder liederbuch volkslied volkslieder melodie melodien nachspielen heraushören raushören auswendig klavier spielen tonart transponieren akkorde begleiten begleitung im takt mitspielen timing',
       to: SONGBOOK_PATH,
       icon: ListMusic,
     }),
@@ -149,7 +149,7 @@ export function pageEntries(): SearchEntry[] {
         title: def.title,
         context: t('songbook.title'),
         text: def.origin,
-        keywords: 'lied liederbuch nachspielen heraushören akkorde begleiten',
+        keywords: 'lied liederbuch nachspielen heraushören akkorde begleiten im takt mitspielen',
         to: songPath(def.id),
         icon: Music,
       }),

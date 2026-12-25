@@ -182,6 +182,8 @@ export interface SongProgressRecord {
   chordsFoundAt?: number | null;
   /** Begleiten aus dem Kopf: wenigste Fehler und Hilfen je Tonart (fehlt, solange keins). */
   chordsBest?: Record<string, number>;
+  /** Im Takt begleiten (D-141): wenigste Wackler je Tonart (fehlt, solange keins). */
+  chordsTimedBest?: Record<string, number>;
   updatedAt: number;
 }
 

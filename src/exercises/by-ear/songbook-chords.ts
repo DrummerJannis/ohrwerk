@@ -373,6 +373,8 @@ export function chordTrainerProgress(state: ChordTrainerState): { done: number; 
 export interface ChordProgress {
   chordsFoundAt?: number | null;
   chordsBest?: Readonly<Record<string, number>>;
+  /** Im Takt begleiten (D-141): wenigste Wackler je Tonart. */
+  chordsTimedBest?: Readonly<Record<string, number>>;
 }
 
 /** Begleitung: neu, herausgehört, aus dem Kopf (höchstens ein Fehler oder eine Hilfe). */

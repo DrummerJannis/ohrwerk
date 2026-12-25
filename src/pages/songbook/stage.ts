@@ -7,6 +7,7 @@ import {
   type SongStage,
 } from '@/exercises/by-ear/songbook';
 import { chordCleanKeys, chordStage, type ChordProgress } from '@/exercises/by-ear/songbook-chords';
+import { timedCleanKeys } from '@/exercises/by-ear/songbook-timed';
 import type { SongLevel } from '@/exercises/by-ear/songs';
 import type { Mode } from '@/theory/keys';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
@@ -27,8 +28,9 @@ export function stageText(stage: SongStage, progress: SongProgress | undefined):
   return t(`songbook.stages.${stage}`);
 }
 
-/** Kurz, wie weit die Begleitung ist: „Akkorde herausgehört“, „Begleitung sitzt“. */
+/** Kurz, wie weit die Begleitung ist: „Akkorde herausgehört“, „Begleitung sitzt“, „… im Takt“. */
 export function chordStageText(progress: ChordProgress | undefined): string | null {
+  if (timedCleanKeys(progress?.chordsTimedBest).length > 0) return t('songbook.chordStages.timed');
   const stage = chordStage(progress);
   if (stage === 'new') return null;
   const clean = chordCleanKeys(progress).length;
@@ -51,7 +53,7 @@ export function songSummary(
 
 /**
  * Erreichte Meilensteine als Punkte: herausgehört, auswendig, mehrere Tonarten und bei Liedern
- * mit Begleitung zuletzt „Begleitung sitzt“.
+ * mit Begleitung „Begleitung sitzt“ und zuletzt „Im Takt begleitet“.
  */
 export function milestoneFlags(
   stage: SongStage,
@@ -60,7 +62,10 @@ export function milestoneFlags(
 ): boolean[] {
   const reached = stageMilestones(stage);
   const flags = [reached >= 1, reached >= 2, reached >= 3];
-  if (accompanied) flags.push(chordCleanKeys(progress).length > 0);
+  if (accompanied) {
+    flags.push(chordCleanKeys(progress).length > 0);
+    flags.push(timedCleanKeys(progress?.chordsTimedBest).length > 0);
+  }
   return flags;
 }
 
@@ -75,6 +80,13 @@ export function resultText(mistakes: number, hints = 0): string {
   if (hints === 0) return m;
   const h = hints === 1 ? t('songbook.hintsOne') : t('songbook.hints', { count: hints });
   return t('songbook.trainer.result', { mistakes: m, hints: h, sep: SEP });
+}
+
+/** „2 Wackler“, „ohne Wackler“ (Begleiten im Takt, D-141). */
+export function slipsText(slips: number): string {
+  if (slips === 0) return t('songbook.slipsNone');
+  if (slips === 1) return t('songbook.slipsOne');
+  return t('songbook.slips', { count: slips });
 }
 
 /** Tonarten, in denen ein Lied auswendig sitzt, mit Namen („C-Dur, G-Dur“). */

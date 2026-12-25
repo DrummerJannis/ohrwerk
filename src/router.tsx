@@ -125,6 +125,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/lieder/:id/akkorde/im-takt',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/songbook/TimedChordPage')).TimedChordPage,
+            }),
+          },
+          {
             path: 'ueben/lieder/:id/akkorde/:mode',
             handle: { focus: true } satisfies RouteHandle,
             lazy: async () => ({

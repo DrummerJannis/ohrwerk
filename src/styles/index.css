@@ -645,6 +645,12 @@
   display: none;
 }
 
+/* Fokus-Seiten am Handy so hoch wie der Bildschirm (ohne die Ränder von main): Was mit mt-auto
+   unten steht, liegt im Daumenbereich. */
+@utility focus-fill {
+  min-height: calc(100dvh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
 /* Silbentrennung nur für lange Wörter (ab 12 Zeichen, je Teil mindestens 5): Titel in schmalen
    Zeilen trennen „Dominant-septakkord“ sauber, kurze Wörter wie „Singen“ bleiben ganz. */
 @utility hyphenate {

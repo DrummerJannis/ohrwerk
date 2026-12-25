@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Ear, KeyboardMusic, Layers, Piano, Play, Square } from 'lucide-react';
+import { Check, Ear, KeyboardMusic, Layers, Metronome, Piano, Play, Square } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
@@ -19,6 +19,7 @@ import {
   wholeSong,
 } from '@/exercises/by-ear/songbook';
 import { chordCleanKeys } from '@/exercises/by-ear/songbook-chords';
+import { timedClean, timedCleanKeys } from '@/exercises/by-ear/songbook-timed';
 import { useSettings } from '@/state/settings-store';
 import { Button, LinkList, LinkRow, ListSection, Notice, Select, Switch } from '@/ui/components';
 import { cx } from '@/ui/cx';
@@ -26,8 +27,8 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { usePlayer } from '@/ui/session/use-player';
-import { chordTrainerPath, SONGBOOK_PATH, trainerPath } from './paths';
-import { cleanKeyNames, levelTitle, resultText } from './stage';
+import { chordTrainerPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
+import { cleanKeyNames, levelTitle, resultText, slipsText } from './stage';
 
 /**
  * Ein Lied im Liederbuch (D-139): anhören, Tonart wählen, heraushören oder am Stück spielen,
@@ -218,7 +219,10 @@ function Steps({
   );
 }
 
-/** Begleiten (D-140): die Akkorde zum Lied heraushören und dann aus dem Kopf setzen. */
+/**
+ * Begleiten (D-140, D-141): die Akkorde zum Lied heraushören, aus dem Kopf setzen und zuletzt im
+ * Takt zur laufenden Melodie spielen.
+ */
 function Accompany({
   def,
   slug,
@@ -238,6 +242,13 @@ function Accompany({
       : best <= CLEAN_MAX
         ? t('songbook.song.chordsPlayClean', { key: keyName })
         : t('songbook.song.playBest', { key: keyName, result: resultText(best) });
+  const timedBest = record?.chordsTimedBest?.[slug];
+  const timedText =
+    timedBest === undefined
+      ? t('songbook.song.chordsTimedText')
+      : timedClean(timedBest)
+        ? t('songbook.song.chordsTimedClean', { key: keyName })
+        : t('songbook.song.chordsTimedBest', { key: keyName, result: slipsText(timedBest) });
   return (
     <ListSection
       title={t('songbook.song.accompany')}
@@ -259,6 +270,12 @@ function Accompany({
           icon={KeyboardMusic}
           title={t('songbook.song.chordsPlay')}
           description={playText}
+        />
+        <LinkRow
+          to={timedPath(def.id, key)}
+          icon={Metronome}
+          title={t('songbook.song.chordsTimed')}
+          description={timedText}
         />
       </LinkList>
     </ListSection>
@@ -282,6 +299,9 @@ function Milestones({
   const progress = record ?? undefined;
   const cleanNames = cleanKeyNames(progress, def.mode, names);
   const chordNames = chordCleanKeys(progress).map((k) => names.key(keyFromSlug(k, def.mode)));
+  const timedNames = timedCleanKeys(record?.chordsTimedBest).map((k) =>
+    names.key(keyFromSlug(k, def.mode)),
+  );
   const next = suggestedKey(def.mode, progress);
   const showNext =
     cleanNames.length > 0 && keySlug(next) !== slug && !cleanKeys(progress).includes(keySlug(next));
@@ -312,6 +332,14 @@ function Milestones({
               chordNames.length > 0
                 ? t('songbook.song.keysDone', { keys: chordNames.join(', ') })
                 : t('songbook.song.whyChords'),
+          },
+          {
+            label: t('songbook.song.milestoneTimed'),
+            reached: timedNames.length >= 1,
+            detail:
+              timedNames.length > 0
+                ? t('songbook.song.keysDone', { keys: timedNames.join(', ') })
+                : t('songbook.song.whyTimed'),
           },
         ]
       : []),

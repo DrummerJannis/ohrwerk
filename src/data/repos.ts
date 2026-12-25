@@ -297,8 +297,9 @@ function withBest(
 /**
  * Liederbuch (D-139): ein Durchgang ist fertig. Heraushören merkt sich, wann das Lied zum ersten
  * Mal ganz gefunden wurde; am Stück zählt je Tonart das beste Ergebnis. Dasselbe gilt für die
- * Begleitung (`part: 'chords'`, D-140). Ein ganzes Lied zählt fürs Tagesziel und die Serie wie
- * eine Lektion.
+ * Begleitung (`part: 'chords'`, D-140) und fürs Begleiten im Takt (`part: 'timed'`, D-141; dort
+ * zählen die Wackler, langsamer gespielt nur fürs Tagesziel). Ein ganzes Lied zählt fürs
+ * Tagesziel und die Serie wie eine Lektion.
  */
 export async function recordSongRun(
   run: {
@@ -306,7 +307,9 @@ export async function recordSongRun(
     mode: 'find' | 'play';
     key: string;
     mistakes: number;
-    part?: 'melody' | 'chords';
+    part?: 'melody' | 'chords' | 'timed';
+    /** Im Takt, aber langsamer als das Lied: kein Bestwert. */
+    slower?: boolean;
   },
   now = Date.now(),
 ): Promise<SongProgressRecord> {
@@ -314,7 +317,15 @@ export async function recordSongRun(
     await bumpDaily(dayKey(new Date(now)), { lessons: 1 });
     const known = (await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now);
     let next: SongProgressRecord;
-    if (run.part === 'chords') {
+    if (run.part === 'timed') {
+      next = run.slower
+        ? { ...known, updatedAt: now }
+        : {
+            ...known,
+            chordsTimedBest: withBest(known.chordsTimedBest ?? {}, run.key, run.mistakes),
+            updatedAt: now,
+          };
+    } else if (run.part === 'chords') {
       next =
         run.mode === 'find'
           ? { ...known, chordsFoundAt: known.chordsFoundAt ?? now, updatedAt: now }

@@ -23,6 +23,10 @@ Adresse: https://drummerjannis.github.io/ohrwerk/
 - [ ] **Begleiten** (Liederbuch → „Mary Had a Little Lamb“ → Akkorde heraushören): „Zeile anhören“
       spielt Melodie und Akkorde. Ein getippter Akkord klingt kurz an, das Griffbild darunter zeigt
       seine Töne. Nach der Zeile erklingt sie im Ganzen, am Ende stehen die Akkordzeilen da.
+- [ ] **Im Takt begleiten** (Liederbuch → „Mary Had a Little Lamb“ → Im Takt begleiten): Der
+      Einzähler ist zu hören und groß zu sehen, die Akkordknöpfe liegen unten im Daumenbereich.
+      Ein Tipp auf den Wechsel zählt „im Takt“ (vorher einmal die Tipp-Latenz messen). Wechselt
+      man während des Spielens in eine andere App, bricht der Durchgang ab.
 
 ## 2. Stummschalter und Lautstärke
 

@@ -40,6 +40,20 @@ export function chordTrainerPath(id: string, mode: SongbookMode, key: KeyRef): s
   return `${SONGBOOK_PATH}/${id}/akkorde/${CHORD_MODE_SLUGS[mode]}?${params.toString()}`;
 }
 
+/** Im Takt begleiten (D-141): Tempo und Klick stehen in der Adresse, „Noch einmal“ behält sie. */
+export const TIMED_SLUG = 'im-takt';
+
+export function timedPath(
+  id: string,
+  key: KeyRef,
+  options: { slower?: boolean; click?: boolean } = {},
+): string {
+  const params = new URLSearchParams({ tonart: keySlug(key) });
+  if (options.slower) params.set('tempo', 'langsam');
+  if (options.click === false) params.set('klick', 'aus');
+  return `${SONGBOOK_PATH}/${id}/akkorde/${TIMED_SLUG}?${params.toString()}`;
+}
+
 export function chordModeFromSlug(slug: string | undefined): SongbookMode | null {
   const modes = Object.keys(CHORD_MODE_SLUGS) as SongbookMode[];
   return modes.find((m) => CHORD_MODE_SLUGS[m] === slug) ?? null;

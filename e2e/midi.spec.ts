@@ -108,9 +108,13 @@ test.describe('MIDI-Keyboard', () => {
         const solution = JSON.parse((await question.getAttribute('data-solution')) ?? 'null') as
           number[] | string;
         if (Array.isArray(solution)) {
-          // Erst ein falscher Griff, dann der richtige: Der zweite ersetzt den ersten.
-          await page.evaluate(() => window.__ohrwerkFakeMidi?.chord([50, 53]));
-          await expect(page.getByText(/^Gewählt: /)).toBeVisible();
+          // Erst ein falscher Griff, dann der richtige: Der zweite ersetzt den ersten. Unter Last
+          // hört die Klaviatur direkt nach dem Erscheinen der Frage evtl. noch nicht zu: dann
+          // denselben Griff noch einmal (er ersetzt sich selbst, zählt also nicht als Umentscheidung).
+          await expect(async () => {
+            await page.evaluate(() => window.__ohrwerkFakeMidi?.chord([50, 53]));
+            await expect(page.getByText(/^Gewählt: /)).toBeVisible({ timeout: 1500 });
+          }).toPass({ timeout: 10_000 });
           await page.waitForTimeout(450);
           await page.evaluate((notes) => window.__ohrwerkFakeMidi?.chord(notes), solution);
           await page.waitForTimeout(200);
