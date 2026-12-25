@@ -1,6 +1,8 @@
 import { dayKey } from '@/learning/streak';
 import type { UnitProgressData } from '@/learning/courses/types';
 import { newCard, reviewCard, type SrsRating } from '@/learning/srs/srs';
+import { reviewSongRun, songReviewOf } from '@/exercises/by-ear/song-review';
+import { CLEAN_MAX } from '@/exercises/by-ear/song-progress';
 import type { ParamValue } from '@/exercises/types';
 import {
   db,
@@ -331,6 +333,16 @@ function withBest(
  * zählen die Wackler, langsamer gespielt nur fürs Tagesziel). Ein ganzes Lied zählt fürs
  * Tagesziel und die Serie wie eine Lektion.
  */
+/**
+ * Alte Stände ohne Auffrisch-Plan (vor D-143): Der Plan leitet sich aus `updatedAt` ab. Er wird
+ * festgehalten, bevor ein anderer Eintrag `updatedAt` verschiebt; sonst rückte das Auffrischen mit.
+ */
+function keepReview(known: SongProgressRecord): SongProgressRecord {
+  if (known.review) return known;
+  const derived = songReviewOf(known);
+  return derived ? { ...known, review: derived } : known;
+}
+
 export async function recordSongRun(
   run: {
     songId: string;
@@ -345,7 +357,7 @@ export async function recordSongRun(
 ): Promise<SongProgressRecord> {
   return db.transaction('rw', db.songProgress, db.daily, async () => {
     await bumpDaily(dayKey(new Date(now)), { lessons: 1 });
-    const known = (await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now);
+    const known = keepReview((await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now));
     let next: SongProgressRecord;
     if (run.part === 'timed') {
       next = run.slower
@@ -364,11 +376,22 @@ export async function recordSongRun(
               chordsBest: withBest(known.chordsBest ?? {}, run.key, run.mistakes),
               updatedAt: now,
             };
+    } else if (run.mode === 'find') {
+      next = { ...known, foundAt: known.foundAt ?? now, resume: null, updatedAt: now };
     } else {
-      next =
-        run.mode === 'find'
-          ? { ...known, foundAt: known.foundAt ?? now, resume: null, updatedAt: now }
-          : { ...known, best: withBest(known.best, run.key, run.mistakes), updatedAt: now };
+      // Am Stück ist auch eine Wiederholung fürs Auffrischen (D-143).
+      const before = known.best[run.key];
+      const review = reviewSongRun(
+        songReviewOf(known),
+        { mistakes: run.mistakes, cleanBefore: before !== undefined && before <= CLEAN_MAX },
+        now,
+      );
+      next = {
+        ...known,
+        best: withBest(known.best, run.key, run.mistakes),
+        ...(review ? { review } : {}),
+        updatedAt: now,
+      };
     }
     await db.songProgress.put(next);
     return next;
@@ -384,7 +407,11 @@ export async function saveSongResume(
   await db.transaction('rw', db.songProgress, async () => {
     const known = await db.songProgress.get(songId);
     if (!known && resume === null) return;
-    await db.songProgress.put({ ...(known ?? emptySong(songId, now)), resume, updatedAt: now });
+    await db.songProgress.put({
+      ...keepReview(known ?? emptySong(songId, now)),
+      resume,
+      updatedAt: now,
+    });
   });
 }
 

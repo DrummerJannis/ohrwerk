@@ -6,6 +6,7 @@ import { velocityGain, type MidiNoteEvent } from '@/audio/midi/messages';
 import { SEP, t } from '@/content/i18n';
 import { recordSongRun, saveSongResume } from '@/data/repos';
 import { tonicChord } from '@/exercises/by-ear/melody';
+import { isSongDue, type SongReview } from '@/exercises/by-ear/song-review';
 import { SONGS, type SongDef } from '@/exercises/by-ear/songs';
 import { appendMusical } from '@/audio/plan';
 import {
@@ -47,6 +48,7 @@ import { answerGridStyle } from '@/ui/session/answer-grid';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { useHotkey } from '@/ui/hooks/useHotkey';
 import { usePlayer } from '@/ui/session/use-player';
+import { relativeDay } from '@/ui/stats/format';
 import {
   modeFromSlug,
   sectionFromParam,
@@ -61,6 +63,17 @@ import { useSongSession } from './use-song-session';
 
 /** So lange bleibt eine falsche Taste markiert. */
 const WRONG_MS = 900;
+
+/** Ergebnis eines ganzen Durchgangs, wie es gespeichert wurde. */
+interface RunResult {
+  mistakes: number;
+  hints: number;
+  /** Tonarten, in denen das Lied jetzt auswendig sitzt. */
+  clean: string[];
+  /** Auffrischen (D-143): Gedächtnisstand nach dem Durchgang. */
+  review: SongReview | null;
+  at: number;
+}
 
 /** Was unter dem Lied steht: Start, Fehlversuch mit Richtung, gezeigte Taste. */
 type Message =
@@ -128,9 +141,7 @@ function Trainer({
   const stateRef = useRef(state);
   const [message, setMessage] = useState<Message>({ kind: 'start' });
   const [wrongKey, setWrongKey] = useState<number | null>(null);
-  const [result, setResult] = useState<{ mistakes: number; hints: number; clean: string[] } | null>(
-    null,
-  );
+  const [result, setResult] = useState<RunResult | null>(null);
   /** Lerntag-Moment (D-134): Ein ganzes Lied zählt wie eine Lektion. */
   const [moment, setMoment] = useState<DayMoment | null>(null);
   /** Abschnitte, in denen „Anhören“ am Stück schon als Hilfe zählte. */
@@ -179,9 +190,16 @@ function Trainer({
   const finish = useCallback(
     (final: TrainerState) => {
       const score = mode === 'play' ? final.mistakes + final.hints : final.mistakes;
-      void recordSongRun({ songId: def.id, mode, key: slug, mistakes: score })
+      const at = Date.now();
+      void recordSongRun({ songId: def.id, mode, key: slug, mistakes: score }, at)
         .then(async (record) => {
-          setResult({ mistakes: final.mistakes, hints: final.hints, clean: cleanKeys(record) });
+          setResult({
+            mistakes: final.mistakes,
+            hints: final.hints,
+            clean: cleanKeys(record),
+            review: record.review ?? null,
+            at,
+          });
           setMoment(await dayMoment(useSettings.getState().dailyGoal));
         })
         .catch(() => undefined);
@@ -625,7 +643,7 @@ function DoneView({
   def: SongDef;
   mode: SongbookMode;
   tonality: KeyRef;
-  result: { mistakes: number; hints: number; clean: string[] } | null;
+  result: RunResult | null;
   onListen: () => void;
   playing: boolean;
   back: string;
@@ -647,6 +665,11 @@ function DoneView({
       })
     : null;
   const offerKey = clean && next !== null && keySlug(next) !== slug;
+  // Auffrischen (D-143): Wann das Lied wieder dran ist, sobald es auswendig sitzt.
+  const refreshAt =
+    mode === 'play' && result?.review && !isSongDue(result.review, result.at)
+      ? result.review.due
+      : null;
   return (
     <div className="flex flex-col items-center gap-4 text-center" role="status" data-song-done="">
       <p className="text-2xl font-semibold tracking-tight text-balance">
@@ -662,6 +685,11 @@ function DoneView({
       {mode === 'play' && result ? (
         <p className={cx('font-medium', clean ? 'text-success' : 'text-fg')}>
           {clean ? t('songbook.trainer.doneClean') : t('songbook.trainer.doneAlmost')}
+        </p>
+      ) : null}
+      {refreshAt !== null && result ? (
+        <p className="max-w-[48ch] text-sm text-pretty text-muted" data-song-refresh-next="">
+          {t('songbook.trainer.refreshNext', { when: relativeDay(refreshAt, result.at) })}
         </p>
       ) : null}
       <div className="flex flex-wrap justify-center gap-3">

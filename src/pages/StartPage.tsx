@@ -5,6 +5,7 @@ import {
   CalendarCheck,
   ChevronDown,
   Flame,
+  History,
   Music,
   Play,
   Target,
@@ -20,6 +21,8 @@ import { plannedMinutes } from '@/learning/daily';
 import type { CourseState } from '@/learning/courses/progress';
 import { whyNoRecommendation } from '@/learning/courses/recommend';
 import { goalProgress, previousDay } from '@/learning/streak';
+import { SONGBOOK_PATH, trainerPath } from '@/pages/songbook/paths';
+import { useSongRefresh } from '@/pages/songbook/song-refresh';
 import { useSettings } from '@/state/settings-store';
 import { buttonClasses, Notice } from '@/ui/components';
 import { cx } from '@/ui/cx';
@@ -39,6 +42,7 @@ import { LessonDots } from '@/ui/learn/LessonDots';
 import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
 import { WeekPlates } from '@/ui/learn/WeekPlates';
+import { relativeDay } from '@/ui/stats/format';
 
 const PRINCIPLES: {
   key: 'context' | 'contrast' | 'spacing' | 'speed' | 'mistakes' | 'sleep' | 'everyday' | 'passive';
@@ -155,6 +159,13 @@ function ContinueBlock() {
   );
 }
 
+/**
+ * Platte und Text eines Startblocks nebeneinander. Bleibt daneben zu wenig Platz für ein langes
+ * Wort (kleines Handy, große Schrift; in rem gemessen), steht die Platte darüber, statt dass
+ * „Tagestraining“ oder „auffrischen“ mitten im Wort umbrechen.
+ */
+const BLOCK_ROW = 'flex min-w-0 items-start gap-4 @max-[14rem]:flex-col @max-[14rem]:gap-3';
+
 function TrainingBlock() {
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
@@ -188,9 +199,9 @@ function TrainingBlock() {
   return (
     <section
       aria-labelledby="training-title"
-      className="flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
+      className="@container flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
     >
-      <div className="flex min-w-0 items-start gap-4">
+      <div className={BLOCK_ROW}>
         <span
           aria-hidden="true"
           className="flex size-16 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
@@ -233,6 +244,62 @@ function TrainingBlock() {
  * Heute: die Platte des Tages. Jeder Tag hat seine eigene Klangfigur; mit jeder Lektion legt
  * sich mehr Sand hinein, beim erreichten Tagesziel ist die Figur vollständig.
  */
+/**
+ * Lieder auffrischen (D-143): Ist ein auswendiges Lied dran, steht es hier, gleich mit dem Weg ans
+ * Klavier. Sonst bleibt die Startseite still.
+ */
+function SongRefreshBlock() {
+  const refresh = useSongRefresh();
+  const first = refresh?.due[0];
+  if (!refresh || !first) return null;
+  const more = refresh.due.length - 1;
+  return (
+    <section
+      aria-labelledby="song-refresh-title"
+      className="@container flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
+      data-song-refresh=""
+    >
+      <div className={BLOCK_ROW}>
+        <span
+          aria-hidden="true"
+          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+        >
+          <History className="size-6" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="song-refresh-title" className="text-xl leading-snug font-bold tracking-tight">
+            {t('songbook.refresh.startTitle')}
+          </h2>
+          <p id="song-refresh-due" className="mt-0.5 text-sm text-pretty text-muted">
+            {t('songbook.refresh.startDue', {
+              title: first.def.title,
+              when: relativeDay(first.lastPlayed, refresh.today),
+            })}
+          </p>
+          {more > 0 ? (
+            <Link
+              to={SONGBOOK_PATH}
+              className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {more === 1
+                ? t('songbook.refresh.startMoreOne')
+                : t('songbook.refresh.startMore', { count: more })}
+            </Link>
+          ) : null}
+        </div>
+      </div>
+      <Link
+        to={trainerPath(first.def.id, 'play', first.key)}
+        aria-describedby="song-refresh-due"
+        className={cx(buttonClasses('secondary', 'lg'), 'shrink-0')}
+      >
+        <Play aria-hidden="true" className="size-5 text-accent" />
+        {t('songbook.refresh.play')}
+      </Link>
+    </section>
+  );
+}
+
 function TodayPlate() {
   const today = useToday();
   const goal = useSettings((s) => s.dailyGoal);
@@ -371,6 +438,7 @@ export function StartPage() {
         <ContinueBlock />
       </div>
       <TrainingBlock />
+      <SongRefreshBlock />
       <EarDayBlock />
 
       <nav aria-label={t('start.quickLinks')} className="mt-2 mb-10 border-t border-border pt-6">

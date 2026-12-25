@@ -75,15 +75,11 @@ const STATE_VALUES: Record<CardState, State> = {
   relearning: State.Relearning,
 };
 
-/** Eine Lernkarte, wie sie gespeichert wird (nur JSON-Werte). */
-export interface SrsCard {
-  item: ItemKey;
-  exercise: ExerciseId;
-  /** Kurs, in dem die Karte eingeführt wurde (null = unbekannt). */
-  courseId: string | null;
-  /** Zusatzangaben der Übung aus der Lektion, in der die Karte zuletzt dran war. */
-  params: Readonly<Record<string, ParamValue>> | null;
-  introducedAt: number;
+/**
+ * Gedächtnisstand nach FSRS, wie er gespeichert wird (nur JSON-Werte). Lernkarten tragen ihn,
+ * ebenso auswendig gespielte Lieder (D-143).
+ */
+export interface SrsMemory {
   due: number;
   stability: number;
   difficulty: number;
@@ -94,6 +90,17 @@ export interface SrsCard {
   lastReview: number | null;
   /** Tag der letzten gezählten Wiederholung ('JJJJ-MM-TT'). */
   lastReviewDay: string | null;
+}
+
+/** Eine Lernkarte, wie sie gespeichert wird (nur JSON-Werte). */
+export interface SrsCard extends SrsMemory {
+  item: ItemKey;
+  exercise: ExerciseId;
+  /** Kurs, in dem die Karte eingeführt wurde (null = unbekannt). */
+  courseId: string | null;
+  /** Zusatzangaben der Übung aus der Lektion, in der die Karte zuletzt dran war. */
+  params: Readonly<Record<string, ParamValue>> | null;
+  introducedAt: number;
   paused: boolean;
 }
 
@@ -104,11 +111,10 @@ export interface NewCardInput {
   params: Readonly<Record<string, ParamValue>> | null;
 }
 
-export function newCard(input: NewCardInput, now: number): SrsCard {
+/** Noch nie wiederholt: der Ausgangsstand für FSRS. */
+export function newMemory(now: number): SrsMemory {
   const empty = createEmptyCard(new Date(now));
   return {
-    ...input,
-    introducedAt: now,
     due: empty.due.getTime(),
     stability: empty.stability,
     difficulty: empty.difficulty,
@@ -118,15 +124,18 @@ export function newCard(input: NewCardInput, now: number): SrsCard {
     state: STATE_NAMES[empty.state],
     lastReview: null,
     lastReviewDay: null,
-    paused: false,
   };
+}
+
+export function newCard(input: NewCardInput, now: number): SrsCard {
+  return { ...input, introducedAt: now, ...newMemory(now), paused: false };
 }
 
 /**
  * FSRS bricht bei ungültigem Gedächtniszustand ab (z. B. Schwierigkeit 0 aus einer alten oder
  * von Hand bearbeiteten Sicherung). Werte außerhalb des Bereichs werden deshalb begrenzt.
  */
-function safeMemory(card: SrsCard): { stability: number; difficulty: number } {
+function safeMemory(card: SrsMemory): { stability: number; difficulty: number } {
   if (card.state === 'new') return { stability: card.stability, difficulty: card.difficulty };
   const stability =
     Number.isFinite(card.stability) && card.stability > 0.01 ? card.stability : 0.01;
@@ -136,7 +145,7 @@ function safeMemory(card: SrsCard): { stability: number; difficulty: number } {
   return { stability, difficulty };
 }
 
-function toFsrs(card: SrsCard, now: number): Card {
+function toFsrs(card: SrsMemory, now: number): Card {
   const fsrsCard: Card = {
     due: new Date(card.due),
     ...safeMemory(card),
@@ -157,14 +166,19 @@ function toFsrs(card: SrsCard, now: number): Card {
 export const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Wertet eine Antwort für die Karte. War die Karte heute schon dran, bleibt sie unverändert
- * (nur die erste Abfrage pro Tag misst echtes Behalten).
+ * Wertet eine Wiederholung. War der Stand heute schon dran, bleibt er unverändert (nur die erste
+ * Abfrage pro Tag misst echtes Behalten). Gilt für Karten und Lieder gleich.
  */
-export function reviewCard(card: SrsCard, rating: SrsRating, now: number, day: string): SrsCard {
-  if (card.lastReviewDay === day) return card;
-  const { card: next } = scheduler.next(toFsrs(card, now), new Date(now), GRADES[rating]);
+export function reviewMemory<T extends SrsMemory>(
+  memory: T,
+  rating: SrsRating,
+  now: number,
+  day: string,
+): T {
+  if (memory.lastReviewDay === day) return memory;
+  const { card: next } = scheduler.next(toFsrs(memory, now), new Date(now), GRADES[rating]);
   return {
-    ...card,
+    ...memory,
     due: next.due.getTime(),
     stability: next.stability,
     difficulty: next.difficulty,
@@ -177,8 +191,13 @@ export function reviewCard(card: SrsCard, rating: SrsRating, now: number, day: s
   };
 }
 
-/** Wahrscheinlichkeit (0–1), dass die Karte jetzt noch sitzt. Neue Karten: 0. */
-export function retrievability(card: SrsCard, now: number): number {
+/** Wertet eine Antwort für die Karte (siehe {@link reviewMemory}). */
+export function reviewCard(card: SrsCard, rating: SrsRating, now: number, day: string): SrsCard {
+  return reviewMemory(card, rating, now, day);
+}
+
+/** Wahrscheinlichkeit (0–1), dass der Stand jetzt noch sitzt. Nie wiederholt: 0. */
+export function retrievability(card: SrsMemory, now: number): number {
   if (card.state === 'new' || card.lastReview === null) return 0;
   return scheduler.get_retrievability(toFsrs(card, now), new Date(now), false);
 }

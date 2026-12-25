@@ -34,6 +34,7 @@ export async function seedStats(page: Page): Promise<void> {
       'exams',
       'measurements',
       'unitProgress',
+      'songProgress',
     ];
     const tx = db.transaction(stores, 'readwrite');
     const put = (store: string, value: unknown) => tx.objectStore(store).put(value);
@@ -174,6 +175,40 @@ export async function seedStats(page: Page): Promise<void> {
         details: {},
       });
     }
+
+    // Liederbuch (D-139, D-143): eins ist zum Auffrischen dran, eins sitzt noch, eins ist angefangen.
+    put('songProgress', {
+      songId: 'entchen',
+      foundAt: now - 30 * DAY,
+      best: { C: 0, G: 1 },
+      resume: null,
+      updatedAt: now - 12 * DAY,
+    });
+    put('songProgress', {
+      songId: 'jakob',
+      foundAt: now - 20 * DAY,
+      best: { C: 0 },
+      resume: null,
+      review: {
+        due: now + 9 * DAY,
+        stability: 14,
+        difficulty: 5,
+        scheduledDays: 14,
+        reps: 2,
+        lapses: 0,
+        state: 'review',
+        lastReview: now - 5 * DAY,
+        lastReviewDay: key(now - 5 * DAY),
+      },
+      updatedAt: now - 5 * DAY,
+    });
+    put('songProgress', {
+      songId: 'mary',
+      foundAt: null,
+      best: { C: 4 },
+      resume: { key: 'C', section: 1 },
+      updatedAt: now - 2 * DAY,
+    });
 
     await new Promise<void>((resolve, reject) => {
       tx.oncomplete = () => resolve();

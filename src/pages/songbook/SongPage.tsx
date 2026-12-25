@@ -18,15 +18,18 @@ import {
   suggestedKey,
   wholeSong,
 } from '@/exercises/by-ear/songbook';
+import { isSongDue, songReviewOf } from '@/exercises/by-ear/song-review';
 import { chordCleanKeys } from '@/exercises/by-ear/songbook-chords';
 import { timedClean, timedCleanKeys } from '@/exercises/by-ear/songbook-timed';
 import { useSettings } from '@/state/settings-store';
 import { Button, LinkList, LinkRow, ListSection, Notice, Select, Switch } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { usePlayer } from '@/ui/session/use-player';
+import { dateOf, relativeDay } from '@/ui/stats/format';
 import { chordTrainerPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
 import { cleanKeyNames, levelTitle, resultText, slipsText } from './stage';
 
@@ -162,6 +165,7 @@ function Steps({
   record: SongProgressRecord | null;
 }) {
   const names = useNoteNames();
+  const day = useDayKey();
   const key = keyFromSlug(slug, def.mode);
   const keyName = names.key(key);
   const total = songSections(def).length;
@@ -186,12 +190,22 @@ function Steps({
         : t('songbook.song.findText');
 
   const best = record?.best[slug];
+  // Auffrischen (D-143): Sitzt das Lied in dieser Tonart, steht dabei, wann es wieder dran ist.
+  const today = dateOf(day).getTime();
+  const review = best !== undefined && best <= CLEAN_MAX ? songReviewOf(record ?? undefined) : null;
   const playText =
     best === undefined
       ? t('songbook.song.playText')
-      : best <= CLEAN_MAX
-        ? t('songbook.song.playClean', { key: keyName })
-        : t('songbook.song.playBest', { key: keyName, result: resultText(best) });
+      : best > CLEAN_MAX
+        ? t('songbook.song.playBest', { key: keyName, result: resultText(best) })
+        : review && isSongDue(review, today)
+          ? t('songbook.song.playRefresh')
+          : [
+              t('songbook.song.playClean', { key: keyName }),
+              ...(review
+                ? [t('songbook.song.refreshIn', { when: relativeDay(review.due, today) })]
+                : []),
+            ].join(SEP);
 
   return (
     <ListSection title={t('songbook.song.steps')}>

@@ -15,6 +15,9 @@ import {
 } from '@/exercises/by-ear/songs';
 import { keySignature, keysUpTo, type KeyRef, type Mode } from '@/theory/keys';
 import { isBlackKey } from '@/theory/pitch';
+import { cleanKeys, type SongProgress } from './song-progress';
+
+export { CLEAN_MAX, cleanKeys, type SongProgress } from './song-progress';
 
 /** Heraushören (Ton für Ton mit Hilfen) oder am Stück aus dem Gedächtnis. */
 export type SongbookMode = 'find' | 'play';
@@ -23,9 +26,6 @@ export const SONGBOOK_LEVELS: readonly SongLevel[] = [1, 2, 3];
 
 /** Höchstens so viele Vorzeichen: Bis A-Dur und Es-Dur bleibt es ohne Notenbild gut spielbar. */
 export const SONGBOOK_MAX_ACCIDENTALS = 3;
-
-/** „Am Stück“ zählt als auswendig mit höchstens so vielen Fehlern und Hilfen (ein Vertipper). */
-export const CLEAN_MAX = 1;
 
 /** Am Stück: Ab so vielen falschen Tasten am selben Ton zeigt die App die Richtung … */
 export const PLAY_DIRECTION_AFTER = 2;
@@ -298,26 +298,11 @@ export function trainerProgress(state: TrainerState): { done: number; total: num
 
 // ── Fortschritt ─────────────────────────────────────────────────────────────
 
-/** Was vom Fortschritt eines Liedes zählt (so liegt er auch in der Datenbank). */
-export interface SongProgress {
-  foundAt: number | null;
-  best: Readonly<Record<string, number>>;
-  resume: { key: string; section: number } | null;
-}
-
 /**
  * Stufen eines Liedes: neu, angefangen, herausgehört (einmal Ton für Ton bis zum Ende),
  * auswendig (am Stück mit höchstens einem Vertipper), in mehreren Tonarten auswendig.
  */
 export type SongStage = 'new' | 'started' | 'found' | 'memorized' | 'keys';
-
-/** Tonarten, in denen ein Lied auswendig sitzt. */
-export function cleanKeys(progress: SongProgress | undefined): string[] {
-  if (!progress) return [];
-  return Object.entries(progress.best)
-    .filter(([, mistakes]) => mistakes <= CLEAN_MAX)
-    .map(([key]) => key);
-}
 
 export function songStage(progress: SongProgress | undefined): SongStage {
   if (!progress) return 'new';
@@ -351,4 +336,12 @@ export function suggestedKey(mode: Mode, progress: SongProgress | undefined): Ke
   const clean = new Set(cleanKeys(progress));
   if (clean.size === 0) return originalKey(mode);
   return songbookKeys(mode).find((k) => !clean.has(keySlug(k))) ?? originalKey(mode);
+}
+
+/** Lieder auffrischen (D-143): in der Originaltonart, falls sie sitzt, sonst in der ersten. */
+export function refreshKey(mode: Mode, progress: SongProgress | undefined): KeyRef {
+  const clean = new Set(cleanKeys(progress));
+  const original = originalKey(mode);
+  if (clean.size === 0 || clean.has(keySlug(original))) return original;
+  return songbookKeys(mode).find((k) => clean.has(keySlug(k))) ?? original;
 }

@@ -7,7 +7,7 @@ import type { Helps } from '@/exercises/runner/session';
 import type { Certainty, Confusion } from '@/learning/certainty';
 import type { UnitProgressData } from '@/learning/courses/types';
 import type { ExamProfile, PartScore } from '@/learning/exam';
-import { replayAttempts, type SrsCard } from '@/learning/srs/srs';
+import { replayAttempts, type SrsCard, type SrsMemory } from '@/learning/srs/srs';
 import type { IntervalId } from '@/theory/intervals';
 
 /** Jeder einzelne Versuch (auch Wiederholungen innerhalb einer Lektion). */
@@ -187,6 +187,11 @@ export interface SongProgressRecord {
   chordsBest?: Record<string, number>;
   /** Im Takt begleiten (D-141): wenigste Wackler je Tonart (fehlt, solange keins). */
   chordsTimedBest?: Record<string, number>;
+  /**
+   * Auffrischen (D-143): Gedächtnisstand nach FSRS, seit das Lied am Stück sitzt. Fehlt bei
+   * Liedern, die noch nicht sitzen oder seit D-143 noch nicht am Stück gespielt wurden.
+   */
+  review?: SrsMemory;
   updatedAt: number;
 }
 

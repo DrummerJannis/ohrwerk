@@ -89,6 +89,11 @@ export function mergeSongProgress(
   const chordsFoundAt = minOf(local.chordsFoundAt ?? null, incoming.chordsFoundAt ?? null);
   const chordsBest = mergeBest(local.chordsBest ?? {}, incoming.chordsBest ?? {});
   const chordsTimedBest = mergeBest(local.chordsTimedBest ?? {}, incoming.chordsTimedBest ?? {});
+  // Auffrischen (D-143): Es gilt der zuletzt wiederholte Stand, wie bei den Lernkarten.
+  const review =
+    (incoming.review?.lastReview ?? -1) > (local.review?.lastReview ?? -1)
+      ? incoming.review
+      : (local.review ?? incoming.review);
   return {
     songId: local.songId,
     foundAt: minOf(local.foundAt, incoming.foundAt),
@@ -97,6 +102,7 @@ export function mergeSongProgress(
     ...(chordsFoundAt !== null ? { chordsFoundAt } : {}),
     ...(Object.keys(chordsBest).length > 0 ? { chordsBest } : {}),
     ...(Object.keys(chordsTimedBest).length > 0 ? { chordsTimedBest } : {}),
+    ...(review ? { review } : {}),
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
   };
 }

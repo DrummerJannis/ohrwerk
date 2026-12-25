@@ -39,6 +39,29 @@ async function playToEnd(page: Page) {
   throw new Error('Lied nicht zu Ende gespielt');
 }
 
+/** Legt Liederbuch-Stände direkt in IndexedDB ab und lädt neu (liveQuery sieht das sonst nicht). */
+async function putSongs(page: Page, rows: readonly object[]) {
+  await page.evaluate(
+    (rows) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('ohrwerk');
+        request.onerror = () => {
+          reject(new Error('Datenbank nicht geöffnet'));
+        };
+        request.onsuccess = () => {
+          const tx = request.result.transaction('songProgress', 'readwrite');
+          for (const row of rows) tx.objectStore('songProgress').put(row);
+          tx.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+        };
+      }),
+    [...rows],
+  );
+  await page.reload();
+}
+
 test.describe('Liederbuch', () => {
   test('vom Üben zum Lied: heraushören, weitermachen, am Stück, neue Tonart', async ({
     page,
@@ -121,6 +144,10 @@ test.describe('Liederbuch', () => {
     await playToEnd(page);
     await expect(done).toContainText('am Stück gespielt');
     await expect(done).toContainText('Auswendig, mit höchstens einem Vertipper.');
+    // Ab jetzt wird aufgefrischt (D-143): Das Lied kommt nach ein paar Tagen wieder.
+    await expect(page.locator('[data-song-refresh-next]')).toHaveText(
+      /^Zum Auffrischen kommt das Lied in [2-5] Tagen wieder\.$/,
+    );
     await page.getByRole('link', { name: 'In G-Dur spielen' }).click();
     // Zweites Lied: Tagesziel (2) erreicht.
     await passDayMoment(page, 'goal');
@@ -145,6 +172,104 @@ test.describe('Liederbuch', () => {
     await expect(page.getByRole('link', { name: /^Alle meine Entchen/ })).toContainText(
       'Auswendig',
     );
+    // Nichts ist fällig: nur eine ruhige Zeile, wann das Lied wieder dran ist.
+    await expect(page.locator('[data-song-refresh]')).toHaveCount(0);
+    await expect(page.locator('[data-song-refresh-next]')).toHaveText(
+      /^„Alle meine Entchen“ sitzt gerade\. Zum Auffrischen kommt es in [2-5] Tagen wieder\.$/,
+    );
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('auffrischen: fällige Lieder am Start, im Liederbuch und auf der Liedseite', async ({
+    page,
+    consoleErrors,
+  }) => {
+    await page.goto('./#/');
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.locator('[data-song-refresh]')).toHaveCount(0);
+    const day = 86_400_000;
+    const now = Date.now();
+    await putSongs(page, [
+      // Auswendig aus der Zeit vor dem Auffrischen: gilt als zuletzt vor zehn Tagen gespielt.
+      {
+        songId: 'entchen',
+        foundAt: now - 20 * day,
+        best: { C: 0 },
+        resume: null,
+        updatedAt: now - 10 * day,
+      },
+      // Sitzt nur in G-Dur, seit zwei Tagen fällig.
+      {
+        songId: 'haenschen',
+        foundAt: now - 30 * day,
+        best: { C: 4, G: 1 },
+        resume: null,
+        review: {
+          due: now - 2 * day,
+          stability: 3.2,
+          difficulty: 5.3,
+          scheduledDays: 3,
+          reps: 1,
+          lapses: 0,
+          state: 'review',
+          lastReview: now - 5 * day,
+          lastReviewDay: '2000-01-01',
+        },
+        updatedAt: now - 5 * day,
+      },
+    ]);
+
+    // Startseite: das am längsten fällige Lied, gleich mit dem Weg ans Klavier.
+    const block = page.locator('section[data-song-refresh]');
+    await expect(block.getByRole('heading', { name: 'Lieder auffrischen' })).toBeVisible();
+    await expect(block).toContainText(
+      '„Alle meine Entchen“ ist dran. Zuletzt vor 10 Tagen am Stück gespielt.',
+    );
+    await expect(block.getByRole('link', { name: 'Am Stück spielen' })).toHaveAttribute(
+      'href',
+      /lieder\/entchen\/am-stueck\?tonart=C$/,
+    );
+    await expectNoA11yViolations(page);
+    await block.getByRole('link', { name: 'Ein weiteres im Liederbuch' }).click();
+
+    // Liederbuch: beide oben, mit der sicheren Tonart.
+    await expect(page.getByRole('heading', { level: 1, name: 'Liederbuch' })).toBeVisible();
+    const rows = page.locator('[data-song-refresh] a');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('Alle meine Entchen');
+    await expect(rows.nth(0)).toContainText('Zuletzt vor 10 Tagen am Stück gespielt');
+    await expect(rows.nth(1)).toContainText('Hänschen klein');
+    await expect(rows.nth(1)).toContainText('Zuletzt vor 5 Tagen am Stück gespielt · in G-Dur');
+    await expect(rows.nth(1)).toHaveAttribute('href', /haenschen\/am-stueck\?tonart=G$/);
+    await expectNoA11yViolations(page);
+
+    // Liedseite: Am Stück spielen sagt, dass es dran ist.
+    await page.goto('./#/ueben/lieder/entchen');
+    await expect(page.getByRole('link', { name: /^Am Stück spielen/ })).toContainText(
+      'Zum Auffrischen dran',
+    );
+
+    // Einmal sicher am Stück: Das nächste Mal kommt es deutlich später.
+    await page.goto('./#/ueben/lieder/entchen/am-stueck?tonart=C');
+    await unlockAudio(page);
+    await playToEnd(page);
+    const next = page.locator('[data-song-refresh-next]');
+    await expect(next).toHaveText(/^Zum Auffrischen kommt das Lied in (\d+) Tagen wieder\.$/);
+    const gap = Number(/in (\d+) Tagen/.exec((await next.textContent()) ?? '')?.[1]);
+    expect(gap).toBeGreaterThan(5);
+    await page.getByRole('link', { name: 'Zum Lied' }).click();
+    await passDayMoment(page);
+    await expect(page.getByRole('link', { name: /^Am Stück spielen/ })).toContainText(
+      `Auswendig in C-Dur · Auffrischen in ${String(gap)} Tagen`,
+    );
+
+    // Übrig bleibt Hänschen klein, am Start ohne „weitere“.
+    await page.goto('./#/ueben/lieder');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Hänschen klein');
+    await page.goto('./#/');
+    await expect(block).toContainText('„Hänschen klein“ ist dran.');
+    await expect(block.getByRole('link', { name: /weitere/ })).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
 

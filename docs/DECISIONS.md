@@ -1464,3 +1464,67 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Kannte der Browser die Länge noch nicht (manche iPhones melden sie erst beim Abspielen), stand in der Liste „0:00“. Jetzt steht dort nur die Größe, bis die Länge bekannt ist.
   - Notizen, die man kurz vor dem Wechsel in eine andere App getippt hatte, speicherten sich erst nach der Rückkehr. Am iPhone kann die Seite im Hintergrund vorher beendet werden, deshalb speichert jetzt schon der Wechsel. Im Browser nachgeprüft: Nach dem Wechsel stehen die Notizen nach 0,15 s in der Datenbank, ohne Wechsel erst nach der üblichen Pause.
   - Ein Platzhalter im ersten E2E-Test hätte Konsolenfehler verschluckt. Jetzt prüfen alle Tests ausdrücklich, dass keine auftreten.
+
+### D-143 · 25.12.2026 · Lieder auffrischen: Auswendiges kommt in wachsenden Abständen wieder
+
+**Anlass:** Weiterarbeit an der App. Die Lernkarten kommen im Tagestraining wieder, bevor man sie vergisst (FSRS, D-010). Die Lieder im Liederbuch kamen bisher nicht wieder: Ein Lied, das heute auswendig sitzt, ist nach ein paar Wochen ohne Spielen wieder weg. Eine ruhige Erinnerung, welches Lied gerade dran ist, hält das Repertoire am Leben, auch wenn man abends nur kurz am iPhone übt.
+
+**Entscheidung:**
+
+- **Jedes Lied, das auswendig sitzt** (am Stück mit höchstens einem Vertipper, D-139), bekommt denselben Gedächtnisstand wie eine Lernkarte. Es gelten dieselben FSRS-Einstellungen wie im Tagestraining: 90 % Behalten als Ziel, kein Zufallsversatz.
+  - Der Stand liegt in `songProgress.review`. Die Datenbank bleibt auf Version 5, weil das Feld nicht durchsucht wird.
+  - Er ist im Backup. Ein unvollständiger Stand fällt beim Laden weg, der Rest der Zeile bleibt.
+  - Beim Zusammenführen zweier Geräte gilt, wie bei den Karten, der zuletzt wiederholte Stand.
+- **Was zählt:** nur „Am Stück“ mit der Melodie.
+  - Ohne Fehler zählt als „gut“, ein Vertipper als „schwer“, mehr als „nicht gewusst“. Hilfen zählen wie Fehler.
+  - Wie bei den Karten zählt nur der erste Durchgang des Tages. Wer danach weiterspielt, verschlechtert nichts.
+  - Ein wackliger Durchgang in einer Tonart, die noch nie saß, ist Transponieren und kein Vergessen. Der Plan bleibt dann, wie er ist.
+  - Heraushören (mit Hilfen) und Begleiten zählen nicht.
+- **Abstände:**
+  - Das erste Mal kommt das Lied nach 3 Tagen wieder, mit einem Vertipper nach 2.
+  - Bei sicheren Durchgängen wachsen die Abstände (3, 14, 57 Tage). Es sind höchstens 60 Tage, denn ohne Deckel kämen nach dem dritten Mal ein halbes Jahr und mehr, und das ist für die Finger zu lang.
+  - Wackelt ein Lied in einer Tonart, die schon saß, kommt es am nächsten oder übernächsten Tag wieder.
+- **Ältere Stände:** Lieder, die schon vor D-143 auswendig saßen, gelten als zuletzt sicher gespielt, als ihr Stand zuletzt gespeichert wurde. Dieser abgeleitete Plan wird in der Datenbank festgehalten, bevor Begleiten oder Weitermachen beim Heraushören das Speicherdatum verschiebt. Sonst rückte das Auffrischen mit.
+- **Anzeige:**
+  - **Liederbuch:** oben „Zum Auffrischen“.
+    - Höchstens drei Lieder stehen dort, das am längsten fällige zuerst. Bei jedem steht „Zuletzt vor 12 Tagen am Stück gespielt“, dazu die Tonart, wenn es nicht das Original ist.
+    - Die Zeile führt direkt zu „Am Stück“, in der Originaltonart, falls sie sitzt, sonst in der ersten, die sitzt.
+    - Bei mehr als drei Liedern steht darunter „Danach sind noch 2 weitere dran.“
+    - Ist nichts fällig, nennt eine ruhige Zeile das nächste Lied und wann es dran ist.
+  - **Startseite:** nach dem Tagestraining der Block „Lieder auffrischen“, nur wenn etwas fällig ist. Er nennt das am längsten fällige Lied und hat den Knopf „Am Stück spielen“, dazu den Link „2 weitere im Liederbuch“.
+  - **Liedseite:** In einer Tonart, die sitzt, sagt „Am Stück spielen“ entweder „Zum Auffrischen dran“ oder „Auswendig in C-Dur · Auffrischen in 12 Tagen“.
+  - **Ende eines Durchgangs:** „Zum Auffrischen kommt das Lied in 14 Tagen wieder.“
+  - Die Suche findet das Liederbuch auch unter „auffrischen“, „wiederholen“ und „vergessen“.
+- **Ohne Springen:** Daten, die erst nach einem Seitenwechsel ankommen, zeichnet React erst nach dem Übergang (View Transitions, D-133).
+  - Im Liederbuch erschien der Abschnitt deshalb eine halbe Sekunde nach der Liste und schob sie um seine Höhe nach unten (gemessen: 575 ms).
+  - Jetzt hält ein Speicher den Fortschritt aller Lieder ständig aktuell. Die Dexie-Abfrage startet beim ersten Gebrauch und läuft weiter, auch während des Spielens. Liste und Abschnitt stehen im ersten Bild (gemessen: gleichzeitig).
+- **Nebenbei behoben:** Bei großer Schrift auf einem kleinen Handy (320 px, 150 %) brachen „Tagestraining“ und „Lieder auffrischen“ in den Startblöcken mitten im Wort um. Neben der Platte blieben 152 px, „Tagestraining“ braucht 191. Reicht der Platz in rem gemessen nicht, steht die Platte jetzt über dem Text (Container-Abfrage). Bei 390 px und 150 % bleibt sie daneben, denn dort passt es.
+- **Aufgeräumt:**
+  - Was die Datenbank vom Liederbuch braucht (`CLEAN_MAX`, `cleanKeys`, `SongProgress`), liegt jetzt in `song-progress.ts`. So rechnet sie den Plan, ohne Lieder und Klänge zu laden.
+  - Der FSRS-Kern kennt jetzt einen Gedächtnisstand ohne Kartenangaben (`SrsMemory`, `newMemory`, `reviewMemory`). Die Karten nutzen denselben Weg, ihr Verhalten ist unverändert.
+
+**Bewusst nicht:**
+
+- Kein Pop-up, keine Mitteilung und keine Zahl an der Navigation. Der Block erscheint nur, wenn etwas dran ist, und verschwindet nach dem Spielen.
+- Keine Lieder im Tagestraining: Sie brauchen die Klaviatur und ein paar Minuten, das Tagestraining besteht aus kurzen Häppchen.
+- Begleiten frischt die Melodie nicht auf. Es übt etwas anderes.
+- Keine Einstellung: Wer keine Lieder auswendig kann, sieht nichts davon.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2122 Unit-Tests grün. Neu sind 16:
+  - 11 für die Auffrisch-Logik: Bewertung, Start erst mit dem ersten sicheren Durchgang, nur einmal am Tag, wachsende und gedeckelte Abstände, langsamer mit Vertipper, Wackler in sicherer und in neuer Tonart, alte Stände, fällig nach Kalendertag, Reihenfolge, Tonart zum Auffrischen.
+  - 3 für die Übersicht: Reihenfolge und Tonart, nächstes Lied, nichts ohne auswendige Lieder.
+  - 2 für die Datenbank: Plan nach dem Spielen am Stück, Plan alter Stände festhalten.
+  - Backup- und Zusammenführungstests prüfen jetzt auch den Gedächtnisstand.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `songbook.spec.ts`:
+  - Neuer Test (Handy und Mac): Zwei fällige Lieder, eins davon ein alter Stand und eins sitzt nur in G-Dur, stehen am Start und oben im Liederbuch, mit axe.
+  - Die Liedseite sagt „dran“. Nach einem sicheren Durchgang kommt das Lied mehr als fünf Tage später wieder, und die Liedseite nennt denselben Abstand.
+  - Danach bleibt nur das andere Lied übrig.
+  - Der bestehende Test prüft zusätzlich die Zeile am Ende des ersten auswendigen Durchgangs und die ruhige Zeile im Liederbuch.
+- Die gemeinsamen Testdaten (Statistik, Tiefenprüfung, große Schrift) enthalten jetzt auch Lieder: eins fällig, eins sitzt, eins angefangen.
+- Alle 240 End-to-End-Tests am Mac und am Handy grün.
+- Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos bei 320, 430 und 1440 px, dunkel und hell, auch mit 150 % Schrift. Gemessen und behoben: das Springen der Liste und das Umbrechen mitten im Wort (siehe oben).

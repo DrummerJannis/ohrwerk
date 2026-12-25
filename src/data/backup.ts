@@ -147,8 +147,22 @@ function cleanBest(value: Record<string, unknown>): Record<string, number> {
  * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141) ist freiwillig: Was nicht
  * passt, fällt weg.
  */
+const MEMORY_STATES: ReadonlySet<unknown> = new Set(['new', 'learning', 'review', 'relearning']);
+
+/** Gedächtnisstand eines Liedes (Auffrischen, D-143): nur mit allen Werten, sonst fällt er weg. */
+function isSongReview(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  const numbers = ['due', 'stability', 'difficulty', 'scheduledDays', 'reps', 'lapses'];
+  return (
+    numbers.every((key) => typeof value[key] === 'number' && Number.isFinite(value[key])) &&
+    MEMORY_STATES.has(value.state) &&
+    (value.lastReview === null || typeof value.lastReview === 'number') &&
+    (value.lastReviewDay === null || typeof value.lastReviewDay === 'string')
+  );
+}
+
 function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
-  const { chordsFoundAt, chordsBest, chordsTimedBest, ...rest } = row;
+  const { chordsFoundAt, chordsBest, chordsTimedBest, review, ...rest } = row;
   const best = cleanBest(row.best as Record<string, unknown>);
   const chords = isRecord(chordsBest) ? cleanBest(chordsBest) : {};
   const timed = isRecord(chordsTimedBest) ? cleanBest(chordsTimedBest) : {};
@@ -167,6 +181,7 @@ function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown
     ...(typeof chordsFoundAt === 'number' ? { chordsFoundAt } : {}),
     ...(Object.keys(chords).length > 0 ? { chordsBest: chords } : {}),
     ...(Object.keys(timed).length > 0 ? { chordsTimedBest: timed } : {}),
+    ...(isSongReview(review) ? { review } : {}),
   };
 }
 
