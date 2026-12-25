@@ -1402,3 +1402,65 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Die Akkordknöpfe liegen am Handy unten.
   - Die nächste Zeile ist nicht mehr durchscheinend (Kontrast).
   - Der Rahmen „jetzt“ erscheint nur in der laufenden Zeile.
+
+### D-142 · 25.12.2026 · Heraushören: eigene Aufnahmen langsamer, in Schleife und mit Zeit zum Nachspielen
+
+**Anlass:** Weiterarbeit an der App („denk dir sinnvolle Sachen und Verbesserungen aus“). Wer Klavier nach Gehör lernt, will am Ende echte Stücke heraushören, nicht nur die Lieder aus dem Liederbuch. Dafür braucht man ein Werkzeug, das eine Stelle immer wieder spielt, langsamer und ohne dass sie tiefer klingt, und das Zeit zum Nachspielen lässt. Bisher brauchte man dafür eine andere App, und die Notizen lagen woanders.
+
+**Entscheidung:**
+
+- **Heraushören** (`/ueben/heraushoeren`) unter Üben › Frei üben, direkt nach dem Liederbuch. Die Suche findet es unter „heraushören“, „transkribieren“, „mp3“, „Schleife“, „langsamer“ und ähnlichen Wörtern.
+- **Aufnahme hinzufügen:** eine Audio- oder Videodatei bis 100 MB (MP3, M4A, AAC, WAV, AIFF, CAF, FLAC, OGG, Opus, WebM, MP4, M4V, MOV).
+  - Ohrwerk prüft Größe und Art und fragt dann den Browser, ob er die Datei abspielen kann. Leere, zu große, falsche und kaputte Dateien werden in einem Satz erklärt.
+  - Die Datei bleibt auf dem Gerät. Stand und Datei liegen in zwei neuen Tabellen (`recordings`, `recordingFiles`, Datenbank Version 5), damit das Merken der Stelle nicht jedes Mal die ganze Datei neu schreibt. Beim Hinzufügen bittet Ohrwerk den Browser um dauerhaften Speicher.
+  - **Nicht im Backup:** Die Sicherungsdatei bliebe sonst nicht klein genug zum Hin- und Herschicken, und die Originaldatei hat man ohnehin. Das steht in der Liste, bei „Daten“ in den Einstellungen und im Dialog „Backup laden“. Beim Ersetzen durch ein Backup bleiben die Aufnahmen erhalten.
+  - Die Liste zeigt die zuletzt geöffnete Aufnahme zuerst, mit Länge, Größe und Zahl der Abschnitte, darunter den belegten Speicher.
+- **Spieler** (`/ueben/heraushoeren/:id`, Konzentrationsmodus ohne Navigation):
+  - **Wellenbild als Schieberegler:** Tippen oder Ziehen springt. Mit der Tastatur springen die Pfeile 5 s, Bild auf und ab 30 s, Pos1 und Ende an Anfang und Schluss.
+  - Das Wellenbild wird einmal berechnet (1000 Spitzen) und mit der Aufnahme gespeichert. Das gilt für Stücke bis 10 Minuten, denn der Browser dekodiert intern in voller Abtastrate, und das soll auch ein kleineres iPhone schaffen. Längere Stücke bekommen einen schlichten Balken. Gespielter Teil und Abspielkopf laufen über eine CSS-Variable mit, ohne dass die Seite neu zeichnet.
+  - **Tempo** 50 bis 100 % in 5-%-Schritten, dazu Knöpfe für 50, 75 und 100 %. Die Tonhöhe bleibt (`preservesPitch`).
+  - **Schleife:** „Anfang setzen“ und „Ende setzen“, während die Musik läuft (Tasten A und B). „Ende“ ohne Anfang nimmt die 5 Sekunden davor. Beide Punkte lassen sich in Zehntelsekunden verschieben, und die Schleife ist mindestens 0,25 s lang. Mit dem Ende läuft sie sofort; „Schleife wiederholen“ (Taste L) schaltet sie aus und wieder an.
+  - **Pause vor der Wiederholung:** keine, kurz (2 s) oder „Zum Nachspielen“. Dann ist es so lange still, wie die Stelle im gewählten Tempo dauert (1,5 bis 30 s). Unten steht „Jetzt du“ mit den Sekunden, die noch bleiben; „Weiter“ überspringt die Pause.
+  - **Abschnitte:** Die Schleife lässt sich als Abschnitt merken („Abschnitt 1“, „Abschnitt 2“ …), umbenennen und löschen, mit „Rückgängig“ gleich danach. Antippen übt den Abschnitt in Schleife; der laufende ist markiert.
+  - **Töne suchen:** eine Klaviatur über zwei Oktaven, verschiebbar, auch mit MIDI-Keyboard. Die zuletzt gespielten Töne stehen darunter („Gespielt: c¹ e¹ g¹“) und gehen mit einem Tipp in die Notizen.
+  - **Notizen** je Aufnahme (zum Beispiel Tonart, Akkorde, erste Töne). Sie speichern sich nach einer kurzen Pause beim Tippen, beim Verlassen des Feldes, beim Wechsel in eine andere App und beim Schließen.
+  - **Bedienleiste unten**, auch dann in Reichweite, wenn man weiter unten auf der Klaviatur spielt: 5 s zurück, Abspielen, 5 s vor, die Zeit und die Schleife. Ist die Leiste in `rem` gemessen zu schmal (kleines Handy, große Schrift), steht die Zeit in einer eigenen Zeile darüber.
+  - **Ohrwerk merkt sich alles:** Stelle, Tempo, Schleife, Pause, Abschnitte und Notizen. Beim nächsten Öffnen geht es an derselben Stelle weiter.
+  - Am Mac: Leertaste, Pfeile, A, B und L, nicht in Textfeldern. Die Aufnahme ist bei der Mediensteuerung des Geräts angemeldet (Media Session: Abspielen, Pause, Springen). Solange die Musik läuft, bleibt der Bildschirm an.
+  - Umbenennen und Löschen unter „Mehr zu dieser Aufnahme“. Löschen fragt vorher nach.
+- **Ehrliche Übungszeit:** Es zählt nur, solange die Seite sichtbar ist und die Musik oder die Pause zum Nachspielen läuft, und 20 Sekunden nach jedem Ton auf der Klaviatur. Liegen lassen zählt nicht. Die Zeit landet als Sitzung `transcribe` ohne Fragen im Tagesziel, ab einer Sekunde und höchstens eine Stunde je Sitzung.
+- **Nebenbei behoben:** Die schwarzen Tasten der Bildschirmklaviatur lagen auf derselben Ebene wie feste Seitenköpfe und schoben sich beim Scrollen darüber. Die Klaviatur hat jetzt eine eigene Ebene (`isolate`).
+
+**Bewusst nicht:**
+
+- Kein Transponieren und kein Equalizer: Das ginge nur über Web Audio. Dann spielt Safari am iPhone nicht mehr zuverlässig über den Sperrbildschirm, und lange Dateien müssten ganz in den Speicher. Langsamer ohne andere Tonhöhe kann das Audio-Element selbst, und das reicht zum Heraushören.
+- Keine automatische Ton- oder Akkorderkennung: Das Heraushören ist die Übung.
+- Keine Cloud und kein Teilen: Die Aufnahme verlässt das Gerät nicht.
+- Nicht im Backup und keine Karten im Tagestraining.
+- Kein Videobild: Von Videos zählt nur der Ton.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2106 Unit-Tests grün. Neu sind 17 für Schleife (Anfang, Ende, Feinjustieren, Grenzen), Abspielen, Pause, Tempo, Zeiten, Abschnittsnamen, Dateiprüfung und Wellenbild. Dazu kommen 4 für die Datenbank (Migration von Version 4, Stand und Datei getrennt, nicht im Backup und erhalten beim Ersetzen, Übungszeit gedeckelt) und 4 für die ehrliche Übungszeit (nur bei laufender Musik, 20 Sekunden nach einem Ton, nichts bei unsichtbarer Seite, nichts unter einer Sekunde). Ein Suchtest ist neu, einer angepasst. Dazu 71 Audio-Tests im Browser.
+- E2E `transcribe.spec.ts` (6 Tests, Handy und Mac, Aufnahme als WAV im Test erzeugt):
+  - über Üben hinein, Aufnahme laden, abspielen, Schleife setzen, „Jetzt du“ und „Weiter“, Abschnitt merken, Tempo, Klaviatur in die Notizen; nach dem Neuladen ist alles noch da; Liste mit Länge und Abschnitt; axe und keine Konsolenfehler
+  - am Mac Leertaste, A, B, L und Pfeil; am Handy „Ende“ ohne Anfang. Dazu Umbenennen, Abschnitt umbenennen, löschen und zurückholen, Abschnitt antippen, Aufnahme löschen mit Rückfrage
+  - Textdatei, kaputte MP3 und unbekannte Aufnahme werden erklärt
+  - Übungszeit: drei Sekunden Musik zählen, die stille Zeit danach nicht
+  - axe hell und dunkel während „Jetzt du“
+- Die Liste ist in der axe-Prüfung aller Seiten (hell und dunkel), Liste und unbekannte Aufnahme sind in der Tiefenprüfung.
+- Alle 238 End-to-End-Tests am Mac und am Handy grün, nach den letzten Änderungen `transcribe.spec.ts` und die axe-Prüfung aller Seiten noch einmal.
+- Tiefenprüfung aller Seiten mit den zwei neuen Adressen (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos bei 320, 390, 430 und 1440 px, dunkel und hell, mit 100, 120 und 150 % Schrift. Danach geändert:
+  - Bei 150 % zerfiel die Zeit in der Bedienleiste in eine senkrechte Zeichenspalte, und „Jetzt du“ wurde zu „J.“. Jetzt rückt die Zeit in eine eigene Zeile.
+  - Die Feinregler für Anfang und Ende stießen bei großer Schrift aneinander. Sie stehen jetzt untereinander, sobald nebeneinander kein Platz ist.
+  - Schwarze Tasten über dem festen Kopf (siehe oben).
+  - Am Handy steht „läuft gerade“ beim Abschnitt nur noch für Bildschirmleser, damit die Zeitangabe nicht umbricht.
+  - Kopf und Bedienleiste verdecken keine Elemente mehr, zu denen man mit Tab springt (Scroll-Abstand oben und unten).
+- Durchsicht des Codes, danach geändert:
+  - Lief die Musik im Hintergrund weiter und hielt man sie über den Sperrbildschirm an und spielte weiter, zählte Zeit bei unsichtbarer Seite mit. Jetzt zählt sie erst wieder ab dem Moment, in dem die Seite sichtbar ist.
+  - Das Wellenbild entsteht nur noch für Stücke bis 10 statt 20 Minuten (Speicher am iPhone, siehe oben).
+  - Kannte der Browser die Länge noch nicht (manche iPhones melden sie erst beim Abspielen), stand in der Liste „0:00“. Jetzt steht dort nur die Größe, bis die Länge bekannt ist.
+  - Notizen, die man kurz vor dem Wechsel in eine andere App getippt hatte, speicherten sich erst nach der Rückkehr. Am iPhone kann die Seite im Hintergrund vorher beendet werden, deshalb speichert jetzt schon der Wechsel. Im Browser nachgeprüft: Nach dem Wechsel stehen die Notizen nach 0,15 s in der Datenbank, ohne Wechsel erst nach der üblichen Pause.
+  - Ein Platzhalter im ersten E2E-Test hätte Konsolenfehler verschluckt. Jetzt prüfen alle Tests ausdrücklich, dass keine auftreten.

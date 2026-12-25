@@ -169,6 +169,36 @@ export async function finishSession(
   });
 }
 
+/**
+ * Übungszeit ohne Fragen (Heraushören, D-142): eine abgeschlossene Sitzung mit der aktiven Zeit.
+ * Die Seite misst selbst, wann wirklich geübt wurde (Musik lief oder auf der Klaviatur gespielt).
+ */
+export async function recordPracticeTime(
+  type: SessionType,
+  startedAt: number,
+  activeMs: number,
+  now = Date.now(),
+): Promise<void> {
+  const durationMs = Math.round(Math.min(MAX_SESSION_MS, Math.max(0, activeMs)));
+  if (durationMs < 1000) return;
+  await db.transaction('rw', db.sessions, db.daily, async () => {
+    await db.sessions.add({
+      type,
+      courseId: null,
+      unitId: null,
+      lessonId: null,
+      startedAt,
+      endedAt: now,
+      durationMs,
+      questions: 0,
+      correct: 0,
+      accuracy: null,
+      passed: null,
+    });
+    await bumpDaily(dayKey(new Date(now)), { seconds: Math.round(durationMs / 1000) });
+  });
+}
+
 export type LessonResultInput = Omit<LessonResultRecord, 'id' | 'day'>;
 
 /**

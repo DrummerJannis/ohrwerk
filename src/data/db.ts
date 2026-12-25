@@ -1,5 +1,6 @@
 import { Dexie, type EntityTable } from 'dexie';
 import { MNEMONIC_SEEDS } from '@/content/mnemonics';
+import type { LoopGap, RecordingLoop, RecordingSection } from '@/audio/recording/loop';
 import type { PitchedVoice } from '@/audio/types';
 import type { Evaluation, ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
@@ -44,7 +45,9 @@ export type SessionType =
   | 'exam'
   | 'custom'
   | 'placement'
-  | 'songbook';
+  | 'songbook'
+  /** Heraushören (D-142): nur Übungszeit, ohne Fragen. */
+  | 'transcribe';
 
 export interface SessionRecord {
   id?: number;
@@ -187,6 +190,40 @@ export interface SongProgressRecord {
   updatedAt: number;
 }
 
+/** Heraushören (D-142): eine eigene Aufnahme. Die Datei selbst liegt in `recordingFiles`. */
+export interface RecordingRecord {
+  id?: number;
+  name: string;
+  /** MIME-Typ und Größe der Datei. */
+  type: string;
+  size: number;
+  /** Länge in Sekunden. */
+  duration: number;
+  createdAt: number;
+  /** Zuletzt geöffnet: Die Liste zeigt die jüngsten zuerst. */
+  openedAt: number;
+  /**
+   * Spitzenwerte (0–1) für die Wellenform. null: Der Browser kann sie nicht berechnen, oder das
+   * Stück ist dafür zu lang. Fehlt, solange es noch nicht versucht wurde.
+   */
+  peaks?: number[] | null;
+  /** Gespeicherte Abschnitte, z. B. „Refrain“. */
+  sections: RecordingSection[];
+  /** Zuletzt gehörte Stelle, Tempo und Schleife: Beim nächsten Öffnen geht es dort weiter. */
+  position: number;
+  rate: number;
+  loop: RecordingLoop | null;
+  looping: boolean;
+  gap: LoopGap;
+  notes: string;
+}
+
+/** Die Datei zu einer Aufnahme: eigene Tabelle, damit Änderungen am Stand sie nicht neu schreiben. */
+export interface RecordingFileRecord {
+  id: number;
+  blob: Blob;
+}
+
 export type OhrwerkDb = Dexie & {
   attempts: EntityTable<AttemptRecord, 'id'>;
   sessions: EntityTable<SessionRecord, 'id'>;
@@ -199,12 +236,20 @@ export type OhrwerkDb = Dexie & {
   exams: EntityTable<ExamRecord, 'id'>;
   customExercises: EntityTable<CustomExerciseRecord, 'id'>;
   songProgress: EntityTable<SongProgressRecord, 'songId'>;
+  recordings: EntityTable<RecordingRecord, 'id'>;
+  recordingFiles: EntityTable<RecordingFileRecord, 'id'>;
 };
 
 export const DB_NAME = 'ohrwerk';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
+/**
+ * Stand der gesicherten Tabellen im Backup. Steigt nur, wenn sich eine Tabelle in {@link TABLES}
+ * ändert: Version 5 hat nur Aufnahmen dazubekommen, die nicht ins Backup gehören (D-142). So
+ * lesen auch ältere Fassungen von Ohrwerk neue Backups.
+ */
+export const BACKUP_SCHEMA = 4;
 
-/** Tabellen in Backup-Reihenfolge. */
+/** Tabellen in Backup-Reihenfolge. Aufnahmen zum Heraushören fehlen bewusst (D-142). */
 export const TABLES = [
   'attempts',
   'sessions',
@@ -261,6 +306,13 @@ const SCHEMA_V4 = {
   songProgress: 'songId, updatedAt',
 };
 
+/** Version 5 (D-142): eigene Aufnahmen zum Heraushören, Stand und Datei getrennt. */
+const SCHEMA_V5 = {
+  ...SCHEMA_V4,
+  recordings: '++id, openedAt',
+  recordingFiles: 'id',
+};
+
 /** Karten aus den Versuchen von Phase 3 nachbauen, damit der Fortschritt nicht verloren geht. */
 export function cardsFromAttempts(attempts: readonly AttemptRecord[]): CardRecord[] {
   const cards = replayAttempts(
@@ -294,6 +346,8 @@ function createDb(): OhrwerkDb {
   db.version(3).stores(SCHEMA_V3);
   // Version 4 fügt ebenfalls nur eine leere Tabelle hinzu.
   db.version(4).stores(SCHEMA_V4);
+  // Version 5 fügt zwei leere Tabellen hinzu, ohne Migration.
+  db.version(5).stores(SCHEMA_V5);
   db.on('populate', (tx) => {
     void tx.table<MnemonicRecord, number>('mnemonics').bulkAdd(seedMnemonics(Date.now()));
   });

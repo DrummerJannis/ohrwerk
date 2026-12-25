@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  AudioWaveform,
   BookAudio,
   CalendarCheck,
   ChartColumn,
@@ -28,6 +29,7 @@ import {
 } from '@/pages/library/areas';
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
 import { SONGBOOK_PATH, songPath } from '@/pages/songbook/paths';
+import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { coursePath, unitAnchor } from '@/ui/learn/paths';
@@ -61,6 +63,7 @@ export const SEARCH_OVERVIEW: { title: StringKey; paths: string[] }[] = [
     title: 'search.overviewPractice',
     paths: [
       '/ueben/lieder',
+      '/ueben/heraushoeren',
       '/ueben/intervalle',
       '/ueben/klaenge',
       '/ueben/nebenbei',
@@ -154,6 +157,14 @@ export function pageEntries(): SearchEntry[] {
         icon: Music,
       }),
     ),
+    page({
+      title: t('transcribe.title'),
+      text: t('transcribe.cardText'),
+      keywords:
+        'heraushören raushören transkribieren transkription eigene aufnahme datei mp3 audio video lied song langsamer verlangsamen tempo schleife loop wiederholen abschnitt stelle nachspielen notizen',
+      to: TRANSCRIBE_PATH,
+      icon: AudioWaveform,
+    }),
     page({
       title: t('library.title'),
       text: t('library.cardText'),

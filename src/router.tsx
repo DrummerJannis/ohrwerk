@@ -146,6 +146,19 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/heraushoeren',
+            lazy: async () => ({
+              Component: (await import('./pages/transcribe/TranscribePage')).TranscribePage,
+            }),
+          },
+          {
+            path: 'ueben/heraushoeren/:id',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/transcribe/RecordingPage')).RecordingPage,
+            }),
+          },
+          {
             path: 'ueben/klaenge',
             lazy: async () => ({
               Component: (await import('./pages/library/LibraryPage')).LibraryPage,

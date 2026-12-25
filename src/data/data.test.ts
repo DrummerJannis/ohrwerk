@@ -12,7 +12,7 @@ import {
 } from './backup';
 import { Dexie } from 'dexie';
 import { mergeBackup, mergeProgress, mergeSongProgress, pickCard } from './merge';
-import { db, DB_NAME, DB_VERSION, TABLES } from './db';
+import { BACKUP_SCHEMA, db, DB_NAME, DB_VERSION, TABLES } from './db';
 import {
   addMeasurement,
   addMnemonic,
@@ -26,6 +26,7 @@ import {
   finishSession,
   MAX_SESSION_MS,
   recordAttempt,
+  recordPracticeTime,
   recordLessonResult,
   recordSongRun,
   restoreMnemonicSeeds,
@@ -34,6 +35,14 @@ import {
   updateMnemonic,
 } from './repos';
 import { MNEMONIC_SEEDS } from '@/content/mnemonics';
+import {
+  addRecording,
+  deleteRecording,
+  markRecordingOpened,
+  recordingFile,
+  recordingsByRecent,
+  updateRecording,
+} from './recordings';
 
 const NOW = new Date(2026, 11, 14, 10, 0).getTime();
 const TODAY = dayKey(new Date(NOW));
@@ -317,10 +326,107 @@ describe('Lernkarten', () => {
     old.close();
 
     await db.open();
-    expect(db.verno).toBe(4);
+    expect(db.verno).toBe(DB_VERSION);
     expect(await db.attempts.count()).toBe(1);
     expect(await db.customExercises.count()).toBe(1);
     expect(await db.songProgress.count()).toBe(0);
+  });
+
+  it('Migration von Version 4: Daten bleiben, die Aufnahmen kommen dazu (D-142)', async () => {
+    db.close();
+    await db.delete();
+    const old = new Dexie(DB_NAME);
+    old.version(4).stores({
+      attempts: '++id, at, day, sessionId, exercise, item',
+      sessions: '++id, startedAt, type',
+      daily: 'day',
+      lessonResults: '++id, at, day, courseId, unitId',
+      unitProgress: 'unitId, courseId',
+      mnemonics: '++id, [interval+direction]',
+      cards: 'item, exercise, due, introducedAt',
+      measurements: '++id, kind, at',
+      exams: '++id, at, examId',
+      customExercises: '++id, updatedAt',
+      songProgress: 'songId, updatedAt',
+    });
+    await old.open();
+    await old.table('songProgress').add({ songId: 'entchen', foundAt: NOW, updatedAt: NOW });
+    old.close();
+
+    await db.open();
+    expect(db.verno).toBe(5);
+    expect(await db.songProgress.count()).toBe(1);
+    expect(await db.recordings.count()).toBe(0);
+    expect(await db.recordingFiles.count()).toBe(0);
+  });
+});
+
+describe('Heraushören (D-142)', () => {
+  const input = { name: 'Mein Lied', type: 'audio/mpeg', size: 4, duration: 12.5 };
+
+  it('speichert Stand und Datei getrennt, die zuletzt geöffnete zuerst', async () => {
+    const first = await addRecording(input, new Blob(['abcd'], { type: 'audio/mpeg' }), NOW);
+    const second = await addRecording({ ...input, name: 'Zweites' }, new Blob(['ef']), NOW + 10);
+    expect((await recordingsByRecent()).map((r) => r.name)).toEqual(['Zweites', 'Mein Lied']);
+    await markRecordingOpened(first, NOW + 20);
+    expect((await recordingsByRecent()).map((r) => r.id)).toEqual([first, second]);
+
+    const saved = await db.recordings.get(first);
+    expect(saved).toMatchObject({
+      name: 'Mein Lied',
+      duration: 12.5,
+      sections: [],
+      position: 0,
+      rate: 1,
+      loop: null,
+      looping: false,
+      gap: 'none',
+      notes: '',
+    });
+    expect(saved?.peaks).toBeUndefined();
+    expect(await recordingFile(first)).not.toBeNull();
+
+    await updateRecording(first, {
+      position: 3.2,
+      rate: 0.75,
+      loop: { start: 1, end: 4 },
+      looping: true,
+      gap: 'echo',
+      notes: 'G-Dur',
+      peaks: [0, 1],
+      sections: [{ id: 'a', name: 'Intro', start: 0, end: 4 }],
+    });
+    expect(await db.recordings.get(first)).toMatchObject({
+      rate: 0.75,
+      gap: 'echo',
+      peaks: [0, 1],
+    });
+
+    await deleteRecording(first);
+    expect(await db.recordings.get(first)).toBeUndefined();
+    expect(await recordingFile(first)).toBeNull();
+    expect(await db.recordings.count()).toBe(1);
+  });
+
+  it('Aufnahmen gehören nicht ins Backup und bleiben beim Ersetzen', async () => {
+    await addRecording(input, new Blob(['abcd']), NOW);
+    const backup = await createBackup({}, '1.0.0');
+    expect(backup.schema).toBe(BACKUP_SCHEMA);
+    expect(Object.keys(backup.data)).not.toContain('recordings');
+    expect(Object.keys(backup.data)).not.toContain('recordingFiles');
+    await restoreBackup(parseBackup(JSON.stringify(backup)));
+    expect(await db.recordings.count()).toBe(1);
+    expect(await db.recordingFiles.count()).toBe(1);
+  });
+
+  it('zählt nur die aktive Zeit als Übungszeit, höchstens eine Stunde', async () => {
+    await recordPracticeTime('transcribe', NOW, 90_400, NOW + 600_000);
+    await recordPracticeTime('transcribe', NOW, 400, NOW + 600_000);
+    await recordPracticeTime('transcribe', NOW, 5 * MAX_SESSION_MS, NOW + 600_000);
+    const sessions = await db.sessions.where('type').equals('transcribe').toArray();
+    expect(sessions.map((s) => s.durationMs)).toEqual([90_400, MAX_SESSION_MS]);
+    expect(sessions[0]).toMatchObject({ questions: 0, passed: null, endedAt: NOW + 600_000 });
+    expect((await db.daily.get(TODAY))?.seconds).toBe(90 + MAX_SESSION_MS / 1000);
   });
 });
 
@@ -494,7 +600,7 @@ describe('Backup', () => {
     expect(backup).toMatchObject({
       format: BACKUP_FORMAT,
       version: 1,
-      schema: DB_VERSION,
+      schema: BACKUP_SCHEMA,
       app: '1.2.3',
     });
     expect(backup.data.attempts).toHaveLength(1);

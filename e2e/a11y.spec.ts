@@ -20,6 +20,7 @@ const PAGES: [path: string, heading: string | RegExp][] = [
   ['./#/ueben/lieder', 'Liederbuch'],
   ['./#/ueben/lieder/greensleeves', 'Greensleeves'],
   ['./#/ueben/lieder/mary', 'Mary Had a Little Lamb'],
+  ['./#/ueben/heraushoeren', 'Heraushören'],
   ['./#/statistik', 'Statistik'],
   ['./#/einstellungen', 'Einstellungen'],
   ['./#/sound-check', 'Sound-Check'],

@@ -342,9 +342,14 @@ export function PianoKeyboard({
   };
 
   return (
+    // `isolate`: Die Ebenen der schwarzen Tasten (z-20/z-30) bleiben in der Klaviatur und
+    // schieben sich beim Scrollen nicht über feste Seitenköpfe mit gleicher Ebene.
     <div
       ref={frame}
-      className={cx('min-w-0 rounded-card border border-border bg-surface-2 p-2', className)}
+      className={cx(
+        'isolate min-w-0 rounded-card border border-border bg-surface-2 p-2',
+        className,
+      )}
     >
       <div
         ref={scroller}

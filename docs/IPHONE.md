@@ -87,6 +87,22 @@ ignoriert den Stummschalter.
 - [ ] Einstellungen → Daten → „Backup speichern“ legt eine Datei in „Dateien“ ab.
 - [ ] „Backup laden“ mit dieser Datei stellt den Lernstand wieder her.
 
+## 8. Heraushören (eigene Aufnahmen)
+
+- [ ] Üben → Heraushören → „Aufnahme hinzufügen“: Eine Datei aus „Dateien“ (zum Beispiel MP3
+      oder M4A) und ein Video aus „Fotos“ lassen sich laden. Danach öffnet sich der Spieler mit
+      Wellenbild.
+- [ ] Bei 50 % klingt die Musik langsamer, aber nicht tiefer.
+- [ ] „Anfang setzen“ und „Ende setzen“ während der Musik: Die Stelle läuft in Schleife. Mit
+      „Zum Nachspielen“ folgt nach jedem Durchgang Stille, unten steht „Jetzt du“, danach geht
+      es von selbst weiter.
+- [ ] Solange die Musik läuft, geht der Bildschirm nicht aus.
+- [ ] Bildschirm von Hand sperren: Die Musik läuft weiter, und auf dem Sperrbildschirm steht der
+      Name der Aufnahme mit Abspielen, Pause und Springen. Prüfen, ob die Schleife und die Pause
+      zum Nachspielen auch gesperrt weiterlaufen.
+- [ ] App schließen und wieder öffnen: Die Aufnahme beginnt an derselben Stelle, Schleife,
+      Tempo, Abschnitte und Notizen sind noch da.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

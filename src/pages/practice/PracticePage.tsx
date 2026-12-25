@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  AudioWaveform,
   BookAudio,
   CalendarCheck,
   Gauge,
@@ -15,6 +16,7 @@ import { AreaLinks } from '@/pages/library/AreaLinks';
 import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
 import { SONGBOOK_PATH } from '@/pages/songbook/paths';
+import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -85,6 +87,12 @@ export function PracticePage() {
                 />
               }
               description={t('songbook.cardText')}
+            />
+            <LinkRow
+              to={TRANSCRIBE_PATH}
+              icon={AudioWaveform}
+              title={t('transcribe.title')}
+              description={t('transcribe.cardText')}
             />
             <LinkRow
               to="/ueben/intervalle"

@@ -1,7 +1,7 @@
 import {
+  BACKUP_SCHEMA,
   cardsFromAttempts,
   db,
-  DB_VERSION,
   TABLES,
   type AttemptRecord,
   type TableName,
@@ -192,7 +192,7 @@ export async function createBackup(settings: unknown, app: string): Promise<Back
   return {
     format: BACKUP_FORMAT,
     version: BACKUP_VERSION,
-    schema: DB_VERSION,
+    schema: BACKUP_SCHEMA,
     app,
     exportedAt: new Date().toISOString(),
     settings,
@@ -219,7 +219,7 @@ export function parseBackup(text: string): ParsedBackup {
   if (typeof raw.version !== 'number' || raw.version > BACKUP_VERSION) {
     throw new BackupError('Das Backup stammt aus einer neueren Version von Ohrwerk.');
   }
-  if (typeof raw.schema !== 'number' || raw.schema > DB_VERSION) {
+  if (typeof raw.schema !== 'number' || raw.schema > BACKUP_SCHEMA) {
     throw new BackupError('Das Backup stammt aus einer neueren Version von Ohrwerk.');
   }
   if (!isRecord(raw.data)) throw new BackupError('Im Backup fehlen die Daten.');

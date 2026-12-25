@@ -44,9 +44,17 @@ describe('Suche', () => {
 
   it('das Liederbuch und jedes Lied sind zu finden (D-139)', () => {
     expect(top('Liederbuch')?.to).toBe('/ueben/lieder');
-    expect(top('heraushören')?.to).toBe('/ueben/lieder');
+    expect(search(index, 'heraushören').map((h) => h.entry.to)).toContain('/ueben/lieder');
     expect(top('Entchen')?.to).toBe('/ueben/lieder/entchen');
     expect(top('Für Elise')?.to).toBe('/ueben/lieder/elise');
+  });
+
+  it('Heraushören mit eigenen Aufnahmen ist zu finden (D-142)', () => {
+    expect(top('Heraushören')?.to).toBe('/ueben/heraushoeren');
+    expect(top('transkribieren')?.to).toBe('/ueben/heraushoeren');
+    expect(top('mp3')?.to).toBe('/ueben/heraushoeren');
+    expect(top('Schleife')?.to).toBe('/ueben/heraushoeren');
+    expect(top('langsamer')?.to).toBe('/ueben/heraushoeren');
   });
 
   it('die Klangbibliothek und ihre Bereiche sind zu finden', () => {

@@ -323,6 +323,10 @@ A sheet with an icon disc (check or X on bluish green or vermilion), a headline,
 - **Counts after a title:** quiet (text-sm, muted, normal weight) so the name leads, e.g. "Intervalle 72 Klänge".
 - **Area pills and start points:** the ten library areas appear on Üben as pill links with a brass icon, like the quick links. On Lernen, placement test and library share one surface card as two start points divided by a hairline (stacked on phones, side by side from 768px), each with a plate icon well, title, text and a secondary link button.
 
+### Transport bar and waveform
+The recording player (Heraushören) keeps its controls in a fixed bar at the bottom edge, so they stay in reach while the hand works the keyboard further down: a 2px brass line on top that runs with the music, skip back and forward by 5 s (Lucide rotate arrows with a tiny "5"), the 64px brass play button, the time (current semibold over the muted total) and the loop toggle at the right (`aria-pressed`, brass ring when on). During the "Zum Nachspielen" pause the time becomes "Jetzt du" in brass with the seconds left, and the toggle becomes a "Weiter" button. Surface at 95 % with blur, a hairline on top and an upward shadow with offset and blur, safe-area padding. When the bar is narrower than 19.5rem (a container query, so it follows the text size), the time moves into its own line above the buttons. The page reserves 8rem plus the safe area at the bottom and sets scroll padding for the sticky header and the bar, so focused controls are never hidden (WCAG 2.4.11).
+The waveform is a slider on surface-2 with an inset hairline: muted bars, the played part clipped in brass from the same `--p` variable as the bar (no re-render per frame), the loop as a faint band between two edges, a thin playhead. Nothing moves while paused. The on-screen keyboard isolates its stacking context (`isolate`), so its black keys never paint over sticky headers.
+
 ## Do's and Don'ts
 
 ### Do:

@@ -61,6 +61,8 @@ const ROUTES = [
   'ueben/lieder/amazing/akkorde/im-takt?tonart=F&tempo=langsam&klick=aus',
   'ueben/lieder/jakob/akkorde/im-takt',
   'ueben/lieder/gibt-es-nicht',
+  'ueben/heraushoeren',
+  'ueben/heraushoeren/999',
   'ueben/hoerschwelle',
   'ueben/stimmumfang',
   'ueben/eselsbruecken',
