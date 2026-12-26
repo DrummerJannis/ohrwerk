@@ -6,6 +6,12 @@ export const ROW_KEY_WIDTH = 40;
 export const COMPACT_KEY_WIDTH = 30;
 /** In Reihen dürfen Tasten etwas schmaler sein: zwei Reihen sind übersichtlicher als drei. */
 export const ROW_SQUEEZE = 0.92;
+/**
+ * Kernbereich einer Klaviatur (D-157): Dort dürfen die Tasten bis gut 34 px schmal werden statt
+ * knapp 37, damit neun weiße Tasten auch bei 360 und 375 px Breite in einer Reihe stehen. Eine
+ * Reihe, in der höher immer rechts liegt, wiegt beim Nachspielen mehr als drei Pixel Breite.
+ */
+export const CORE_KEY_WIDTH = 37;
 /** Mehr Reihen werden zu hoch; dann lieber eine scrollbare Reihe. */
 export const MAX_ROWS = 4;
 

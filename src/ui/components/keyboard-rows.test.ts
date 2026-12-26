@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isBlackKey } from '@/theory/pitch';
 import {
   COMPACT_KEY_WIDTH,
+  CORE_KEY_WIDTH,
   fitsInRow,
   keyboardRows,
   MAX_ROWS,
@@ -19,6 +20,21 @@ describe('keyboardRows', () => {
   it('eine Reihe, wenn die Klaviatur in die Breite passt oder die Breite unbekannt ist', () => {
     expect(keyboardRows(48, 72, 800)).toEqual([[48, 72]]);
     expect(keyboardRows(48, 72, 0)).toEqual([[48, 72]]);
+  });
+
+  it('Kernbereich: neun weiße Tasten (e¹ bis f²) stehen ab 360 px in einer Reihe (D-157)', () => {
+    // Innenbreite der Klaviatur bei Echo, gemessen bei 430, 375, 360 und 320 px Bildschirmbreite.
+    for (const inner of [380, 325, 310]) {
+      expect(keyboardRows(64, 77, inner, CORE_KEY_WIDTH)).toEqual([[64, 77]]);
+      expect(fitsInRow(9, inner, CORE_KEY_WIDTH)).toBe(true);
+    }
+    // Mit der üblichen Mindestbreite wären es bei 375 px zwei Reihen.
+    expect(keyboardRows(64, 77, 325, ROW_KEY_WIDTH)).toHaveLength(2);
+    // Bei 320 px bleiben es zwei Reihen, getrennt vor c².
+    expect(keyboardRows(64, 77, 270, CORE_KEY_WIDTH)).toEqual([
+      [64, 71],
+      [72, 77],
+    ]);
   });
 
   it('bricht auf dem Handy in Reihen um, nur vor C oder F, lückenlos und ausgewogen', () => {

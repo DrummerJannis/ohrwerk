@@ -12,7 +12,13 @@ import type { MidiNoteEvent } from '@/audio/midi/messages';
 import { isBlackKey } from '@/theory/pitch';
 import { onMidiNote } from '@/ui/midi/midi-store';
 import { cx } from '../cx';
-import { COMPACT_KEY_WIDTH, fitsInRow, keyboardRows, ROW_KEY_WIDTH } from './keyboard-rows';
+import {
+  COMPACT_KEY_WIDTH,
+  CORE_KEY_WIDTH,
+  fitsInRow,
+  keyboardRows,
+  ROW_KEY_WIDTH,
+} from './keyboard-rows';
 
 export type KeyMark = 'active' | 'correct' | 'wrong' | 'hint' | 'root' | 'scale' | 'chord';
 
@@ -20,6 +26,11 @@ export interface PianoKeyboardProps {
   /** Tiefste und höchste Taste (MIDI, inklusive). Sollten weiße Tasten sein. */
   low: number;
   high: number;
+  /**
+   * Kernbereich (MIDI, inklusive, weiße Tasten an den Rändern): Bräuchte die ganze Klaviatur
+   * mehrere Reihen, zeigt sie nur diesen Bereich, auf dem Handy hochkant meist in einer Reihe.
+   */
+  core?: readonly [number, number];
   /** Beschriftung einer Taste (z. B. „fis¹“). */
   labelFor: (midi: number) => string;
   /** Welche Tasten beschriftet sind: keine (auch keine Oktavmarken), nur C, alle. */
@@ -60,12 +71,14 @@ const ROW_HEIGHT = ['h-40 sm:h-48', 'h-32', 'h-28', 'h-24'] as const;
 /**
  * Bildschirmklaviatur: Maus, Touch und Multi-Touch (Akkorde, Glissando), per Tastatur mit
  * Pfeiltasten bedienbar. Passt sie nicht in die Breite (Handy hochkant), bricht sie in Reihen
- * um – oben die hohen, unten die tiefen Töne –, damit jede Taste ohne Scrollen erreichbar ist.
- * Nur sehr große Umfänge werden zu einer Reihe, die über den Streifen oben scrollt.
+ * um – oben die hohen, unten die tiefen Töne –, damit jede Taste ohne Scrollen erreichbar ist,
+ * oder sie zeigt nur ihren Kernbereich, wenn es einen gibt. Nur sehr große Umfänge werden zu
+ * einer Reihe, die über den Streifen oben scrollt.
  */
 export function PianoKeyboard({
   low,
   high,
+  core,
   labelFor,
   showLabels = 'c',
   marks,
@@ -102,10 +115,15 @@ export function PianoKeyboard({
     };
   }, []);
   const minKey = short ? COMPACT_KEY_WIDTH : ROW_KEY_WIDTH;
+  // Bräuchte die ganze Klaviatur Reihen, genügt der Kernbereich: Dort bleibt höher rechts (D-157).
+  const [shownLow, shownHigh] =
+    core && width > 0 && keyboardRows(low, high, width, minKey).length > 1 ? core : [low, high];
+  const narrowed = shownLow !== low || shownHigh !== high;
+  const rowKey = narrowed ? Math.min(minKey, CORE_KEY_WIDTH) : minKey;
 
   const rows = useMemo(
     () =>
-      keyboardRows(low, high, width, minKey).map(([rowLow, rowHigh]) => {
+      keyboardRows(shownLow, shownHigh, width, rowKey).map(([rowLow, rowHigh]) => {
         const list: { midi: number; black: boolean; whiteIndex: number }[] = [];
         let whiteIndex = -1;
         for (let midi = rowLow; midi <= rowHigh; midi++) {
@@ -115,11 +133,13 @@ export function PianoKeyboard({
         }
         return { list, whiteCount: whiteIndex + 1 };
       }),
-    [low, high, width, minKey],
+    [shownLow, shownHigh, width, rowKey],
   );
 
   const [pressed, setPressed] = useState<ReadonlySet<number>>(new Set());
   const [focusMidi, setFocusMidi] = useState(() => clampToRange(centerOn ?? 60, low, high));
+  // Die Taste für Tab: im gezeigten Bereich, auch wenn nur der Kernbereich zu sehen ist.
+  const focusKey = clampToRange(focusMidi, shownLow, shownHigh);
   const pointers = useRef(new Map<number, number>());
   const keyRefs = useRef(new Map<number, HTMLButtonElement>());
   const scroller = useRef<HTMLDivElement>(null);
@@ -183,10 +203,10 @@ export function PianoKeyboard({
   // Mittig auf die gewünschte Taste scrollen (nur horizontal).
   useEffect(() => {
     const el = scroller.current;
-    const target = keyRefs.current.get(clampToRange(centerOn ?? 60, low, high));
+    const target = keyRefs.current.get(clampToRange(centerOn ?? 60, shownLow, shownHigh));
     if (!el || !target) return;
     el.scrollLeft = target.offsetLeft + target.offsetWidth / 2 - el.clientWidth / 2;
-  }, [centerOn, low, high]);
+  }, [centerOn, shownLow, shownHigh]);
 
   const midiAt = (x: number, y: number): number | null => {
     const el = document.elementFromPoint(x, y);
@@ -230,7 +250,7 @@ export function PianoKeyboard({
   };
 
   const moveFocus = (midi: number) => {
-    const target = clampToRange(midi, low, high);
+    const target = clampToRange(midi, shownLow, shownHigh);
     setFocusMidi(target);
     keyRefs.current.get(target)?.focus();
   };
@@ -255,11 +275,11 @@ export function PianoKeyboard({
         break;
       case 'Home':
         e.preventDefault();
-        moveFocus(low);
+        moveFocus(shownLow);
         break;
       case 'End':
         e.preventDefault();
-        moveFocus(high);
+        moveFocus(shownHigh);
         break;
       case ' ':
       case 'Enter':
@@ -281,7 +301,7 @@ export function PianoKeyboard({
   const widest = Math.max(...rows.map((r) => r.whiteCount));
   // Eine Reihe: passt sie in die Breite, füllt sie sie aus; sonst scrollt sie (Mindestbreite).
   // Dieselbe Regel wie bei der Reihenaufteilung, sonst scrollt eine „passende“ Reihe doch.
-  const fits = fitsInRow(widest, width, minKey);
+  const fits = fitsInRow(widest, width, rowKey);
   const singleWidth = fits ? '100%' : `max(100%, ${String(widest * WHITE_MIN_WIDTH)}px)`;
   // Der Streifen zum Wischen lohnt nur, wenn die Reihe wirklich breiter ist als der Platz.
   const scrolls = width > 0 && !fits;
@@ -295,10 +315,12 @@ export function PianoKeyboard({
     const mark = marks?.get(k.midi);
     const isPressed = pressed.has(k.midi);
     const name = labelFor(k.midi);
-    // In Reihen trägt auch die erste weiße Taste jeder Reihe ihren Namen (Orientierung).
+    // In Reihen und im Kernbereich trägt auch die erste weiße Taste ihren Namen (Orientierung):
+    // Sonst hält man die Taste ganz links leicht für ein C.
     const visibleLabel =
       showLabels === 'all' ||
-      (showLabels === 'c' && (k.midi % 12 === 0 || (multiRow && rowStart && !k.black)))
+      (showLabels === 'c' &&
+        (k.midi % 12 === 0 || ((multiRow || narrowed) && rowStart && !k.black)))
         ? name
         : null;
     const blackWidth = whiteWidth * 0.62;
@@ -317,7 +339,7 @@ export function PianoKeyboard({
         }}
         type="button"
         data-midi={k.midi}
-        tabIndex={k.midi === focusMidi ? 0 : -1}
+        tabIndex={k.midi === focusKey ? 0 : -1}
         aria-label={mark ? `${name}, ${markLabels?.[mark] ?? MARK_LABEL[mark]}` : name}
         onPointerDown={(e) => {
           onPointerDown(e, k.midi);
@@ -368,6 +390,7 @@ export function PianoKeyboard({
         'isolate min-w-0 rounded-card border border-border bg-surface-2 p-2',
         className,
       )}
+      data-core={narrowed ? '' : undefined}
     >
       <div
         ref={scroller}
@@ -424,7 +447,7 @@ export function PianoKeyboard({
               aria-label={label}
               className={cx('relative flex touch-none select-none', height)}
             >
-              {(rows[0]?.list ?? []).map((k) => renderKey(k, 100 / widest, false))}
+              {(rows[0]?.list ?? []).map((k, i) => renderKey(k, 100 / widest, i === 0))}
             </div>
           </div>
         )}

@@ -2307,3 +2307,48 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Der Hinweis bei zu wenigen Takten sprach von einer „Auswertung“, obwohl die Zahlen schon dastanden. Jetzt heißt es: „Für einen Vorschlag, wie es weitergeht, …“.
   - Die Zeichen für die Versuche waren Listenpunkte mit der Rolle „Bild“, dann ist die Liste für Bildschirmleser keine Liste mehr (axe). Jetzt steht das Bild im Listenpunkt.
   - In „Alles auf einen Blick“ (Suche ohne Suchbegriff) fehlte Echo. Das fiel der Prüfung aus D-138 auf, die dort jedes Werkzeug unter Üben erwartet.
+
+### D-157 · 26.12.2026 · Echo am Handy: die Klaviatur in einer Reihe
+
+**Anlass:** Durchsicht von Echo nach dem Push. Am Handy hochkant passt die Klaviatur mit zwei Oktaven nur in zwei Reihen: unten c¹ bis h¹, oben c² bis c³. Die Melodien lagen zwischen d¹ und g², also mitten über der Trennstelle. Ein Schritt von a¹ nach c², auf dem Klavier fast Nachbartasten, hieß am Handy: von der unteren Reihe rechts in die obere ganz links. Beim Nachspielen nach Gehör zählt aber genau die Richtung: Höher heißt weiter rechts.
+
+**Entscheidung:**
+
+- **Kernbereich der Klaviatur:** Die Klaviatur kennt einen Kernbereich. Bräuchte sie in ihrer ganzen Breite mehrere Reihen, zeigt sie nur ihn. Echo nimmt als Kernbereich die Lage der Melodien. Hochkant steht die Klaviatur damit von 360 px Breite an in einer Reihe von e¹ bis f². Quer, am iPad und am Mac bleiben es zwei Oktaven in einer Reihe.
+  - Im Kernbereich dürfen die weißen Tasten bis gut 34 px schmal werden statt knapp 37 px wie sonst. Nur so passen neun Tasten auch bei 360 und 375 px in eine Reihe (Android-Handys, iPhone SE und mini). Eine Reihe, in der höher immer rechts liegt, wiegt beim Nachspielen mehr als drei Pixel Breite. Erst unter 360 px stehen es zwei Reihen, getrennt vor c².
+  - Im Kernbereich trägt auch die erste Taste ihren Namen („e¹“). Sonst hält man die Taste ganz links leicht für ein C.
+  - Tab, Pfeiltasten, Pos1 und Ende bleiben im gezeigten Bereich.
+  - Ein MIDI-Keyboard zählt weiter mit allen Tasten, auch eine Oktave tiefer oder höher.
+- **Lage der Melodien:** e¹ bis f² statt d¹ bis g², neun weiße Tasten. Die Mitte bleibt gleich, und der Tonvorrat hat je nach Tonart und Stufe fünf bis sieben Töne.
+- **Schluss auf einem Akkordton:** Am Rand des Tonvorrats hat ein Ton nur einen Nachbarn. Dann ließ sich der Schluss nicht immer auf einen Akkordton legen, auf „Leicht“ in B-Dur nur noch bei 40 von 60 Melodien. Jetzt wird eine solche Melodie bis zu sechsmal neu erfunden. In allen 72 Fällen (vier Begleitungen, sechs Tonarten, drei Stufen) enden damit 60 von 60 Melodien auf einem Akkordton. Unter 60 Melodien sind auf „Leicht“ im Schnitt 20 verschiedene (vorher 25), auf „Mittel“ 53 (vorher 56), auf „Schwer“ fast alle.
+- **Dabei behoben (alle Klaviaturen):** Die Klaviatur merkt sich, welche Taste per Tab erreichbar ist: anfangs c¹, danach die zuletzt gewählte. Im Sound-Check und beim Heraushören lag diese Taste nach zweimal „Eine Oktave höher“ außerhalb der Klaviatur. Dann war keine Taste mehr per Tab zu erreichen. Jetzt ist es immer die Taste im gezeigten Bereich, die der gemerkten am nächsten liegt.
+
+**Bewusst nicht:**
+
+- Improvisieren behält zwei Oktaven, am Handy in zwei Reihen. Beim freien Spiel zählt die größere Lage mehr, und keine Melodie gibt einen Weg von Ton zu Ton vor.
+- Keine Klaviatur, die seitlich scrollt: Dabei rutschen Tasten aus dem Bild, genau das war am Handy schon einmal ein Problem.
+- Keine noch schmaleren Tasten, um auch bei 320 px eine Reihe zu erzwingen: Mit 30 px wären die Tasten hochkant zu schmal für den Finger.
+
+**Prüfung:**
+
+- `npm run check` grün: 2306 Unit-Tests. Neu darin:
+  - Der Tonvorrat steht im Test mit der neuen Lage.
+  - Der Test für den Schluss verlangt 54 statt 42 von 60 Melodien auf einem Akkordton.
+  - Ein Test für die Reihen im Kernbereich nimmt die gemessenen Breiten: eine Reihe bei 430, 375 und 360 px, zwei bei 320 px.
+- `e2e/echo.spec.ts`: Am Handy (390 px) steht eine Reihe von e¹ bis f², die erste Taste beschriftet, am Mac zwei Oktaven. Die Tönung wird im jeweils gezeigten Bereich geprüft. Die falschen Töne im Test sind jetzt fis und gis, weil das cis am Handy nicht mehr auf der Klaviatur liegt.
+- `e2e/keyboard.spec.ts`: Im Sound-Check bleibt nach zweimal „Eine Oktave höher“ genau eine Taste per Tab erreichbar, und die Pfeiltaste geht von ihr aus weiter.
+- Alle 364 E2E-Tests grün (356 bestanden, 8 übersprungen), Tiefenprüfung 16 von 16 grün.
+- Gemessen bei Echo, Breite der weißen Tasten:
+
+  | Bildschirmbreite | Klaviatur | weiße Taste |
+  |---|---|---|
+  | 430 px | eine Reihe | 42 px |
+  | 390 px | eine Reihe | 38 px |
+  | 375 px | eine Reihe | 36 px |
+  | 360 px | eine Reihe | 34 px |
+  | 320 px | zwei Reihen | 54 px |
+  | 932 × 430 px quer | zwei Oktaven | 47 px |
+  | Mac 1440 px | zwei Oktaven | 45 px |
+
+  Nirgends läuft etwas seitlich über.
+- Bildschirmfotos: 430 px dunkel (Vorspielen, e¹ leuchtet), 390 px hell (Nachspielen), 320 px dunkel mit 150 % Schrift.

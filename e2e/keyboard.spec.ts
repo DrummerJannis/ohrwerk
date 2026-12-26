@@ -23,6 +23,28 @@ test.describe('Klaviatur', () => {
     expect(consoleErrors).toEqual([]);
   });
 
+  test('nach zwei Oktaven höher bleibt eine Taste per Tab erreichbar (D-157)', async ({
+    page,
+    consoleErrors,
+  }) => {
+    await page.goto('./#/sound-check');
+    await unlockAudio(page);
+    const up = page.getByRole('button', { name: 'Eine Oktave höher' });
+    await up.click();
+    await up.click();
+    await expect(up).toBeDisabled();
+    // Die Taste für Tab war c¹; sie liegt jetzt unterhalb der Klaviatur (c² bis c⁵). Trotzdem
+    // steht genau eine Taste in der Tab-Reihenfolge, und die Pfeiltasten gehen von ihr aus.
+    const tabbable = page.locator('[data-midi][tabindex="0"]');
+    await expect(tabbable).toHaveCount(1);
+    await expect(tabbable).toHaveAttribute('data-midi', '72');
+    await tabbable.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.locator('[data-midi="73"]')).toBeFocused();
+    await expect(tabbable).toHaveAttribute('data-midi', '73');
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('alle Tasten in einer Lektion erreichbar', async ({ page, consoleErrors }) => {
     await page.goto('./#/lernen/by-ear/einen-ton-nachspielen/1');
     await unlockAudio(page);

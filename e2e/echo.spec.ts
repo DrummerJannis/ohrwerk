@@ -89,12 +89,25 @@ async function playOnBeats(page: Page, notes: readonly (readonly [beat: number, 
   }, notes);
 }
 
-/** Zwei Töne, die in keiner Melodie in C vorkommen (cis, fis), auf einen Nachspiel-Takt. */
+/** Zwei Töne, die in keiner Melodie in C vorkommen (fis, gis), auf einen Nachspiel-Takt. */
 const wrongIn = (bar: number) =>
   [
-    [bar * 4 + 0.5, 61],
-    [bar * 4 + 1.5, 66],
+    [bar * 4 + 0.5, 66],
+    [bar * 4 + 1.5, 68],
   ] as const;
+
+/** Tiefste und höchste Taste, die die Klaviatur gerade zeigt. */
+const shownRange = (page: Page) =>
+  page
+    .locator('[data-midi]')
+    .evaluateAll((keys) => keys.map((k) => Number(k.getAttribute('data-midi'))))
+    .then((all) => [Math.min(...all), Math.max(...all)] as const);
+
+/** Von einer Liste von Tasten nur die, die zu sehen sind. */
+async function inView(page: Page, list: readonly number[]) {
+  const [low, high] = await shownRange(page);
+  return list.filter((midi) => midi >= low && midi <= high);
+}
 
 const storedSettings = (page: Page) =>
   page.evaluate(
@@ -129,10 +142,22 @@ test('vom Üben-Bereich zu Echo: Rollen im Akkordblatt, Tönung, die Vorlage leu
     'Takt 2: G, Stufe V, du spielst nach',
   );
   await expect(page.locator('[data-jam-bar="1"] [data-jam-caption]')).toHaveText('Du');
+  // Am Handy hochkant bräuchten zwei Oktaven zwei Reihen: Dann zeigt die Klaviatur nur die Lage
+  // der Melodien (e¹ bis f²) in einer Reihe, und die erste Taste trägt ihren Namen.
+  const keys = page.locator('[data-midi]');
+  if (test.info().project.name === 'mobile') {
+    await expect(page.locator('[data-core]')).toHaveCount(1);
+    await expect(page.locator('[data-rows]')).toHaveCount(0);
+    expect(await shownRange(page)).toEqual([64, 77]);
+    await expect(keys.first()).toHaveText('e¹');
+  } else {
+    await expect(page.locator('[data-core]')).toHaveCount(0);
+    expect(await shownRange(page)).toEqual([60, 84]);
+  }
   // Die Melodien bestehen aus der Dur-Pentatonik: Sie ist getönt.
-  expect(await marked(page, 'kommt in den Melodien vor')).toEqual([
-    60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84,
-  ]);
+  expect(await marked(page, 'kommt in den Melodien vor')).toEqual(
+    await inView(page, [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84]),
+  );
 
   await startButton(page).click();
   await expect(startButton(page)).toHaveAttribute('data-playing', '');
@@ -270,18 +295,18 @@ test('Einstellungen: Hilfe, Stufe und Blues; auf „Leicht“ ohne die verminder
   await expect(page.locator('[data-jam-bar="11"] [data-jam-caption]')).toHaveText('Du');
   await expect(page.getByText('Blues in F-Dur')).toBeVisible();
   // Blues-Tonleiter auf F ohne Ces/H: Auf „Leicht“ singen die Melodien nur, was gut klingt.
-  expect(await marked(page, 'kommt in den Melodien vor')).toEqual([
-    60, 63, 65, 68, 70, 72, 75, 77, 80, 82, 84,
-  ]);
+  expect(await marked(page, 'kommt in den Melodien vor')).toEqual(
+    await inView(page, [60, 63, 65, 68, 70, 72, 75, 77, 80, 82, 84]),
+  );
 
   const level = page.getByRole('radiogroup', { name: 'Stufe' });
   await level.getByRole('radio', { name: 'Mittel' }).click();
   await expect(page.locator('[data-echo-level-text]')).toContainText('Drei oder vier Töne');
   await level.getByRole('radio', { name: 'Schwer' }).click();
   await expect(page.locator('[data-echo-level-text]')).toContainText('Vier oder fünf Töne');
-  expect(await marked(page, 'kommt in den Melodien vor')).toEqual([
-    60, 63, 65, 68, 70, 71, 72, 75, 77, 80, 82, 83, 84,
-  ]);
+  expect(await marked(page, 'kommt in den Melodien vor')).toEqual(
+    await inView(page, [60, 63, 65, 68, 70, 71, 72, 75, 77, 80, 82, 83, 84]),
+  );
 
   expect(await storedSettings(page)).toMatchObject({
     echoLevel: 'hard',

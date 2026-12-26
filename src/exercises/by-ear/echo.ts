@@ -153,9 +153,12 @@ const STEPS: Record<EchoLevel, { steps: readonly number[]; weights: readonly num
   hard: { steps: [-3, -2, -1, 0, 1, 2, 3], weights: [1, 2, 3, 1, 3, 2, 1] },
 };
 
-/** Lage der Phrasen (MIDI): d¹ bis g², mitten auf der Klaviatur der Seite (c¹ bis c³). */
-export const ECHO_LOW = 62;
-export const ECHO_HIGH = 79;
+/**
+ * Lage der Phrasen (MIDI): e¹ bis f², mitten auf der Klaviatur der Seite (c¹ bis c³). Neun weiße
+ * Tasten passen am Handy hochkant in eine Reihe (D-157).
+ */
+export const ECHO_LOW = 64;
+export const ECHO_HIGH = 77;
 /** Hier beginnt eine Phrase, auf einem Ton des Akkords. */
 const START_LOW = 64;
 const START_HIGH = 74;
@@ -227,6 +230,9 @@ function makePhrase(pool: readonly number[], tones: readonly number[], level: Ec
   };
 }
 
+/** So oft wird eine Phrase neu gewürfelt, bis sie auf einem Akkordton endet; danach zählt sie so. */
+const LANDING_TRIES = 6;
+
 /**
  * Die Phrasen einer Sitzung, eine nach der anderen. Jede beginnt auf einem Ton des Akkords, über
  * dem sie zuerst erklingt, bewegt sich im Tonvorrat und endet möglichst auf einem Akkordton. Zwei
@@ -246,12 +252,16 @@ export function echoPhrases(
       const chord = plan.chords[(made.length * ECHO_BARS) % plan.chords.length];
       const tones = chord?.tones ?? plan.scale;
       const previous = made.at(-1);
+      const unfit = (p: EchoPhrase) =>
+        new Set(p.notes.map((n) => n.pitch)).size < 2 ||
+        (previous !== undefined && samePhrase(p, previous));
+      // Am Rand des Tonvorrats hat ein Ton nur einen Nachbarn, dann lässt sich der Schluss nicht
+      // immer auf einen Akkordton legen: Ein paar neue Würfe finden meist eine Phrase, die landet.
+      const lands = (p: EchoPhrase) => tones.includes(chroma(p.notes.at(-1)?.pitch ?? -1));
       let phrase = makePhrase(pool, tones, level, rng);
       for (
         let tries = 0;
-        tries < 20 &&
-        (new Set(phrase.notes.map((n) => n.pitch)).size < 2 ||
-          (previous !== undefined && samePhrase(phrase, previous)));
+        tries < 20 && (unfit(phrase) || (tries < LANDING_TRIES && !lands(phrase)));
         tries++
       ) {
         phrase = makePhrase(pool, tones, level, rng);

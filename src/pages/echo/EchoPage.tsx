@@ -15,6 +15,8 @@ import type { HeldNote } from '@/audio/engine';
 import { velocityGain } from '@/audio/midi/messages';
 import { t } from '@/content/i18n';
 import {
+  ECHO_HIGH,
+  ECHO_LOW,
   echoAttempt,
   echoCallNotes,
   echoCloseKind,
@@ -63,6 +65,11 @@ import { usePlayer } from '@/ui/session/use-player';
 /** Klaviatur: zwei Oktaven ab c¹, wie beim Improvisieren; die Melodien liegen in der Mitte. */
 const LOW = 60;
 const HIGH = 84;
+/**
+ * Bräuchten die zwei Oktaven Reihen (Handy hochkant), zeigt die Klaviatur nur die Lage der
+ * Melodien, in einer Reihe: So liegt jeder höhere Ton rechts vom tieferen (D-157).
+ */
+const CORE = [ECHO_LOW, ECHO_HIGH] as const;
 
 /** So viele nicht getroffene Melodien stehen nach der Runde zum Nachhören da (die letzten). */
 const MISSED_SHOWN = 3;
@@ -398,6 +405,7 @@ function EchoScreen() {
           <PianoKeyboard
             low={LOW}
             high={HIGH}
+            core={CORE}
             label={t('echo.keyboard')}
             labelFor={names.midi}
             showLabels="c"

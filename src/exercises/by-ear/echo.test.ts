@@ -63,15 +63,10 @@ describe('Ablauf', () => {
 
 describe('Phrasen', () => {
   it('nehmen ihre Töne aus dem Tonvorrat, beim Blues erst bei „Schwer“ mit der verminderten Quinte', () => {
-    expect(echoPool(jamPlan('pop', 'C', 'medium'), 'easy')).toEqual([
-      62, 64, 67, 69, 72, 74, 76, 79,
-    ]);
-    expect(echoPool(jamPlan('blues', 'C', 'medium'), 'medium')).toEqual([
-      63, 65, 67, 70, 72, 75, 77, 79,
-    ]);
-    expect(echoPool(jamPlan('blues', 'C', 'medium'), 'hard')).toEqual([
-      63, 65, 66, 67, 70, 72, 75, 77, 78, 79,
-    ]);
+    // e¹ bis f²: neun weiße Tasten, am Handy hochkant in einer Reihe.
+    expect(echoPool(jamPlan('pop', 'C', 'medium'), 'easy')).toEqual([64, 67, 69, 72, 74, 76]);
+    expect(echoPool(jamPlan('blues', 'C', 'medium'), 'medium')).toEqual([65, 67, 70, 72, 75, 77]);
+    expect(echoPool(jamPlan('blues', 'C', 'medium'), 'hard')).toEqual([65, 66, 67, 70, 72, 75, 77]);
   });
 
   it('passen in jeder Folge, Tonart und Stufe zu Rhythmus, Lage und Akkord', () => {
@@ -116,8 +111,9 @@ describe('Phrasen', () => {
               `${where}: zweimal dieselbe Phrase`,
             ).toBe(false);
           }
-          // Meist endet eine Phrase auf einem Ton des Akkords, über dem sie zuerst erklingt.
-          expect(landed, `${style} ${key} ${level}`).toBeGreaterThanOrEqual(42);
+          // Fast immer endet eine Phrase auf einem Ton des Akkords, über dem sie zuerst erklingt,
+          // auch am Rand des Tonvorrats, wo ein Ton nur einen Nachbarn hat (D-157).
+          expect(landed, `${style} ${key} ${level}`).toBeGreaterThanOrEqual(54);
         }
       }
     }

@@ -272,6 +272,8 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Üben → „Frei üben“ → „Echo“ mit eingeschaltetem Stummschalter: Nach „Echo starten“
       spielt die Band, und im ersten Takt spielt das Klavier deutlich hörbar eine kurze Melodie
       vor. Oben steht „Melodie 1“, groß darunter „Hör zu“.
+- [ ] Hochkant steht die Klaviatur in einer Reihe von e¹ bis f², und die erste Taste heißt
+      „e¹“. Quer sind es zwei Oktaven.
 - [ ] Mit Hilfe „Tasten“ leuchtet beim Vorspielen jede Taste in Messing, solange sie klingt.
       Einen Viertelschlag vor dem nächsten Takt steht „Jetzt du“ da, und nichts leuchtet mehr.
 - [ ] Die Melodie gleich nachspielen: Am Ende des Taktes steht „Genau.“ mit Haken da, und wer
