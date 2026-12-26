@@ -2394,3 +2394,44 @@ Auf 390 px breiten Handys sinkt der Anteil der Melodien über zwei Reihen von 73
 - `e2e/keyboard.spec.ts`: In der Lektion „Einen Ton nachspielen“ zeigt die Klaviatur am Handy (390 px) den Kernbereich in einer Reihe. Er umfasst höchstens 14 Halbtöne und alle Töne der Melodie. Am Mac steht die ganze Klaviatur da.
 - Im Browser bei 430 px: Fünf Töne, Liedanfang, ganzes Lied und zwei Hände standen je in einer Reihe, die weißen Tasten 48 bis 63 px breit. Bei 390 px stand ein ganzes Lied über elf weiße Tasten in zwei Reihen, die anderen in einer.
 - `npm run check` grün: 2310 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.
+
+### D-159 · 26.12.2026 · Liederbuch am Handy: die Klaviatur in einer Reihe
+
+**Anlass:** Nach D-158 die übrigen Klaviaturen am iPhone nachgemessen. Im Liedtrainer („Heraushören“ und „Am Stück“) zeigt die Klaviatur alle Töne des Liedes und den Grundton mit zwei Halbtönen Luft, mindestens 17 Halbtöne. Das sind 11 bis 16 weiße Tasten, am iPhone 14 Pro Max passen hochkant aber nur zehn in eine Reihe. So stand die Klaviatur bei jedem der 22 Lieder in jeder der sieben Tonarten in zwei Reihen. In 138 der 154 Fälle lag die Melodie auf beiden Reihen. „Alle meine Entchen“ in C-Dur etwa beginnt unten (a bis e¹) und springt mit dem f¹ in die obere Reihe.
+
+**Entscheidung:**
+
+- **Kernbereich wie in den Lektionen (D-158):** alle Töne des Liedes und die Oktave über dem Grundton, ohne Luft, auf weiße Tasten gerundet. Bräuchte der ganze Ausschnitt am Handy Reihen, zeigt die Klaviatur nur den Kernbereich. Er gilt wie der Ausschnitt für das ganze Lied, damit nichts springt.
+- **Nie über den Ausschnitt hinaus:** Geht ein Lied weit unter den Grundton, reicht schon der Ausschnitt nicht bis zur Oktave darüber, und der Kernbereich endet ebenso. Bei „Bruder Jakob“ in C-Dur ist das g bis h¹.
+- **Eine Regel für beide:** Kernbereich und Rundung auf weiße Tasten stehen jetzt in `src/ui/components/keyboard-core.ts` und gelten für Lektionen und Liederbuch.
+
+**Ergebnis**, gerechnet mit der gemessenen Breite der Klaviatur (380 px bei 430 px Bildschirmbreite, 340 px bei 390 px), über 22 Lieder in je sieben Tonarten:
+
+| Bildschirm | zwei Reihen (vorher → jetzt) | Melodie über zwei Reihen (vorher → jetzt) |
+|---|---|---|
+| iPhone 14 Pro Max, 430 px | 154 → 16 | 138 → 16 |
+| 390 px | 154 → 86 | 138 → 84 |
+
+- Bei 430 px bleiben nur die drei schweren Lieder mit großem Umfang zweireihig: Greensleeves und Für Elise in jeder Tonart, Stille Nacht in B- und Es-Dur. Alle leichten und mittleren Lieder stehen in einer Reihe.
+- Bei 390 px passen nur neun weiße Tasten in eine Reihe. Lieder über mehr als eine Oktave bleiben dort zweireihig, haben aber weniger und breitere Tasten, etwa „Bruder Jakob“ in G-Dur 57 statt 49 px.
+
+**Bewusst nicht:**
+
+- Keine schmaleren Tasten als gut 34 px (D-157), auch nicht für die letzten zweireihigen Lieder.
+- Begleiten bleibt, wie es ist: Am Handy zeigt es statt der Klaviatur ein Griffbild.
+- Heraushören eigener Aufnahmen bleibt bei zwei Oktaven mit Oktavknöpfen. Ohne bekannte Melodie gibt es keinen Kernbereich.
+
+**Prüfung:**
+
+- `src/pages/songbook/song-keyboard.test.ts` (neu, 2 Tests), für jedes Lied in jeder Tonart:
+  - Der Kernbereich liegt in der Klaviatur, beginnt und endet auf weißen Tasten, enthält alle Töne und den Grundton und reicht bis zur Oktave darüber, soweit die Klaviatur reicht. Luft gibt es nur durch die Rundung.
+  - Am iPhone stehen alle leichten und mittleren Lieder in einer Reihe, die schweren in höchstens zwei.
+- `src/ui/components/keyboard-core.test.ts` (neu, 3 Tests): Rundung, Kernbereich einer Melodie (aus `keyboard-view.test.ts` verschoben) und Einpassen in die Klaviatur.
+- `e2e/songbook.spec.ts`:
+  - „Alle meine Entchen“ beim Heraushören: am Handy der Kernbereich c¹ bis c² in einer Reihe, am Mac die ganze Klaviatur (a bis e²).
+  - Die falschen Töne in drei Tests liegen jetzt im Kernbereich (cis¹ und gis¹ statt h).
+- Im Browser bei 430 px:
+  - In einer Reihe: Entchen in C-Dur (c¹ bis c², Tasten 48 px), Bruder Jakob in G-Dur (d bis g¹, 35 px), Stille Nacht in F-Dur (f¹ bis h², 35 px).
+  - Greensleeves in a-Moll in zwei Reihen (a bis f², 48 px).
+  - Bei 390 px stand Entchen in einer Reihe, die drei anderen in zwei. Am Mac ist alles wie bisher.
+- `npm run check` grün: 2314 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.

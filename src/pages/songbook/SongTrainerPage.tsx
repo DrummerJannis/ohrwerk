@@ -20,7 +20,6 @@ import {
   pressKey,
   revealNext,
   songInKey,
-  songKeyboardRange,
   songMusical,
   songSections,
   startTrainer,
@@ -57,6 +56,7 @@ import {
   songPath,
   trainerPath,
 } from './paths';
+import { songKeyboard } from './song-keyboard';
 import { resultText } from './stage';
 import { TrainerHeader } from './TrainerHeader';
 import { useSongSession } from './use-song-session';
@@ -131,7 +131,7 @@ function Trainer({
   const slug = keySlug(tonality);
   const sk = useMemo(() => songInKey(def.id, tonality), [def.id, tonality]);
   const sections = useMemo(() => songSections(def), [def]);
-  const range = useMemo(() => songKeyboardRange(sk), [sk]);
+  const range = useMemo(() => songKeyboard(sk), [sk]);
   const accompanied = hasAccompaniment(sk);
   const back = songBackPath(def, tonality);
 
@@ -496,6 +496,7 @@ function Trainer({
           <PianoKeyboard
             low={range.low}
             high={range.high}
+            core={range.core}
             labelFor={names.midi}
             showLabels="c"
             marks={marks}

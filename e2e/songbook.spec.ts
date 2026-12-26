@@ -91,6 +91,15 @@ test.describe('Liederbuch', () => {
     const message = page.locator('[data-song-message]');
     await expect(message).toContainText('Der erste Ton ist vorgegeben: c¹');
     await expect(page.locator('[data-slot="given"]')).toHaveCount(1);
+    // Am Handy hochkant steht nur der Kernbereich in einer Reihe: c¹ bis c², alle Töne des Liedes
+    // und die Oktave über dem Grundton (D-159). Am Mac die ganze Klaviatur mit etwas Luft.
+    const mobile = (page.viewportSize()?.width ?? 1000) < 600;
+    await expect(page.locator('[data-core]')).toHaveCount(mobile ? 1 : 0);
+    await expect(page.locator('[data-rows]')).toHaveCount(0);
+    const keys = await page
+      .locator('[data-midi]')
+      .evaluateAll((list) => list.map((k) => Number(k.getAttribute('data-midi'))));
+    expect([Math.min(...keys), Math.max(...keys)]).toEqual(mobile ? [60, 72] : [57, 76]);
     // Kürzel wie in den Lektionen: Leertaste hört an und hält an, L beginnt langsamer neu.
     const listenSection = page.locator('[data-song-listen]');
     await page.evaluate(() => {
@@ -102,7 +111,7 @@ test.describe('Liederbuch', () => {
     await expect(listenSection).toHaveText('Anhalten');
     await page.keyboard.press(' ');
     await expect(listenSection).toHaveText('Abschnitt anhören');
-    await page.locator('[data-midi="59"]').click();
+    await page.locator('[data-midi="61"]').click();
     await expect(message).toHaveAttribute('data-song-message', 'wrong');
     await expect(message).toContainText('höher');
     // Der bekannte Ton darf zur Orientierung noch einmal klingen.
@@ -280,9 +289,9 @@ test.describe('Liederbuch', () => {
     await page.goto('./#/ueben/lieder/entchen/am-stueck');
     await unlockAudio(page);
     const message = page.locator('[data-song-message]');
-    await page.locator('[data-midi="59"]').click();
+    await page.locator('[data-midi="61"]').click();
     await expect(message).toHaveText('Nicht ganz.');
-    await page.locator('[data-midi="59"]').click();
+    await page.locator('[data-midi="61"]').click();
     await expect(message).toContainText('höher');
     await playToEnd(page);
     await expect(page.locator('[data-song-result]')).toHaveText('2 Fehler');
@@ -300,7 +309,8 @@ test.describe('Liederbuch', () => {
     page,
     consoleErrors,
   }) => {
-    // Greensleeves in c-Moll braucht die meisten Tasten (a bis h², gut zwei Oktaven).
+    // Greensleeves in c-Moll braucht die meisten Tasten (a bis h², gut zwei Oktaven). Am Handy steht
+    // auch der Kernbereich ohne Luft (c¹ bis a²) noch in zwei Reihen (D-159).
     await page.goto('./#/ueben/lieder/greensleeves/am-stueck?tonart=C');
     await unlockAudio(page);
     await expect(page.getByText('Greensleeves · c-Moll')).toBeVisible();
@@ -326,7 +336,7 @@ test.describe('Liederbuch', () => {
     await expectNoA11yViolations(page);
     await page.goto('./#/ueben/lieder/stille-nacht/heraushoeren');
     await unlockAudio(page);
-    await page.locator('[data-midi="59"]').click();
+    await page.locator('[data-midi="68"]').click();
     await expectNoA11yViolations(page);
     const sectionDone = page.locator('[data-song-section-done]');
     for (let guard = 0; guard < 20 && (await sectionDone.count()) === 0; guard++) {

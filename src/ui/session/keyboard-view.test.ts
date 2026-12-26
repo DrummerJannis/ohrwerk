@@ -4,13 +4,7 @@ import type { ExerciseConfig } from '@/exercises/types';
 import { createRng } from '@/generators/rng';
 import { CORE_KEY_WIDTH, keyboardRows, ROW_KEY_WIDTH } from '@/ui/components/keyboard-rows';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
-import {
-  handsViews,
-  keyboardSpan,
-  keyboardViewOf,
-  melodyCore,
-  type KeyboardView,
-} from './keyboard-view';
+import { handsViews, keyboardSpan, keyboardViewOf, type KeyboardView } from './keyboard-view';
 
 /** Die Ansicht braucht Namen nur für Hinweistexte. */
 const names: NoteNames = {
@@ -48,15 +42,6 @@ function melodyQuestions(): { kind: string; q: MelodyQuestion; view: KeyboardVie
 }
 
 describe('Kernbereich einer Melodie (D-158)', () => {
-  it('umfasst die Melodie und die Oktave über dem Grundton, ohne Luft', () => {
-    // Innerhalb der Oktave: genau die Oktave, die Ränder verraten nichts.
-    expect(melodyCore([60, 62, 64, 67], 60)).toEqual([60, 72]);
-    // Darüber oder darunter: genau bis zum äußersten Ton.
-    expect(melodyCore([55, 60, 64, 76], 60)).toEqual([55, 76]);
-    // Untergrenze, etwa die Trennstelle zwischen den Händen.
-    expect(melodyCore([50, 57, 62], 57, 53)).toEqual([53, 69]);
-  });
-
   it('wird auf weiße Tasten gerundet und bleibt innerhalb der Klaviatur', () => {
     const plain: KeyboardView = {
       low: 54,

@@ -297,6 +297,9 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       Tasten Luft links und rechts.
 - [ ] „Melodie und Akkorde“: Die rechte Hand spielt oben in einer Reihe, die linke Hand darunter
       ebenso.
+- [ ] **Liederbuch** → „Alle meine Entchen“ → Heraushören, hochkant: eine Reihe von c¹ bis c², die
+      erste Taste heißt „c¹“. „Bruder Jakob“ in G-Dur passt mit schmaleren Tasten ebenfalls in eine
+      Reihe. Nur Greensleeves, Für Elise und Stille Nacht in B- und Es-Dur bleiben zweireihig.
 
 ## Schon automatisch geprüft
 
