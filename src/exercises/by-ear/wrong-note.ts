@@ -12,12 +12,12 @@ import { alterPitchClass, chromaOf, type PitchClass } from '@/theory/pitch';
 import { chroma } from './accompany';
 import { tonicChord } from './melody';
 import type { SongProgress } from './song-progress';
+import { snippetRange, snippetStarts } from './song-snippet';
 import {
   hasAccompaniment,
   songbookKeys,
   songInKey,
   songMusical,
-  songSections,
   songStage,
   type SongInKey,
   type SongSection,
@@ -25,6 +25,7 @@ import {
 import { requireSong, SONGS, type SongDef } from './songs';
 import type { WrongNoteLevel } from './wrong-note-level';
 
+export { SNIPPET_SECTIONS, snippetRange, snippetStarts } from './song-snippet';
 export { WRONG_NOTE_LEVELS, type WrongNoteLevel } from './wrong-note-level';
 
 /** Stellen je Runde: kurz genug für zwischendurch. */
@@ -34,8 +35,6 @@ export const NO_ERROR_CHANCE = 0.2;
 export const NO_ERROR_MAX = 2;
 /** Die ersten Töne einer Stelle bleiben richtig: Erst danach hat das Ohr einen Halt. */
 export const FIRST_CHANGEABLE = 2;
-/** Abschnitte je Stelle (meist zwei Textzeilen). */
-export const SNIPPET_SECTIONS = 2;
 /** Kürzere Töne ändern sich nur, wenn die Stelle keine längeren hat (kaum zu hören). */
 const MIN_BEATS = 0.5;
 
@@ -98,24 +97,6 @@ export function wrongNoteOptions(
   const options = [pitch + chroma(up - pitch), pitch - chroma(pitch - down)];
   const fresh = options.filter((p) => p !== notes[index - 1] && p !== notes[index + 1]);
   return fresh.length > 0 ? fresh : options;
-}
-
-/** Abschnitte, mit denen eine Stelle beginnen kann (es folgen noch genug Abschnitte). */
-export function snippetStarts(def: Pick<SongDef, 'sections'>): number[] {
-  const count = Math.max(1, def.sections.length - SNIPPET_SECTIONS + 1);
-  return Array.from({ length: count }, (_, i) => i);
-}
-
-/** Bereich und Zeilen einer Stelle ab Abschnitt `section`. */
-export function snippetRange(
-  def: Pick<SongDef, 'sections'>,
-  section: number,
-): { range: SongSection; lines: number[] } {
-  const parts = songSections(def).slice(section, section + SNIPPET_SECTIONS);
-  const first = parts[0];
-  const last = parts.at(-1);
-  if (!first || !last) throw new Error(`Kein Abschnitt ${String(section + 1)}`);
-  return { range: { start: first.start, end: last.end }, lines: parts.map((p) => p.end - p.start) };
 }
 
 /** Töne einer Stelle, die falsch klingen dürfen, mit den möglichen falschen Tönen. */

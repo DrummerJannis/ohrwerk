@@ -8,6 +8,9 @@ export const SONGBOOK_PATH = '/ueben/lieder';
 /** Falscher Ton (D-144): Stellen aus vielen Liedern, daher neben den Liedern statt darunter. */
 export const WRONG_NOTE_PATH = `${SONGBOOK_PATH}/falscher-ton`;
 
+/** Stufen im Lied (D-145): ebenso Stellen aus vielen Liedern. */
+export const SONG_DEGREES_PATH = `${SONGBOOK_PATH}/stufen`;
+
 const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: 'am-stueck' };
 
 /** Liedseite, auf Wunsch mit gewählter Tonart (Kreuz als „s“: In der Adresse wäre # ein Sprung). */

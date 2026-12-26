@@ -6,6 +6,7 @@ import {
   Gauge,
   Headphones,
   ListMusic,
+  ListOrdered,
   Mic,
   Music,
   ScanSearch,
@@ -16,7 +17,7 @@ import { t } from '@/content/i18n';
 import { AreaLinks } from '@/pages/library/AreaLinks';
 import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
-import { SONGBOOK_PATH, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
+import { SONG_DEGREES_PATH, SONGBOOK_PATH, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
@@ -94,6 +95,12 @@ export function PracticePage() {
               icon={ScanSearch}
               title={t('songbook.wrongNote.title')}
               description={t('songbook.wrongNote.cardText')}
+            />
+            <LinkRow
+              to={SONG_DEGREES_PATH}
+              icon={ListOrdered}
+              title={t('songbook.degrees.title')}
+              description={t('songbook.degrees.cardText')}
             />
             <LinkRow
               to={TRANSCRIBE_PATH}

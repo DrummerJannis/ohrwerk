@@ -10,11 +10,9 @@ import {
   type RefObject,
 } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
-import type { PlaybackHandle } from '@/audio/engine';
 import { appendMusical, musicalLength, type Musical } from '@/audio/plan';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
-import { finishSession, finishWrongNoteRound, startSession } from '@/data/repos';
 import { hasAccompaniment, songInKey } from '@/exercises/by-ear/songbook';
 import { SONGS } from '@/exercises/by-ear/songs';
 import {
@@ -34,7 +32,6 @@ import {
 } from '@/exercises/by-ear/wrong-note';
 import { createRng, randomSeed } from '@/generators/rng';
 import { certaintyOf, type DecisionResult } from '@/learning/certainty';
-import { getEngine } from '@/state/audio-store';
 import { useSettings } from '@/state/settings-store';
 import type { PitchClass } from '@/theory/pitch';
 import { AudioGate } from '@/ui/audio/AudioGate';
@@ -59,6 +56,7 @@ import { FeedbackPanel } from '@/ui/session/FeedbackPanel';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
 import { SONGBOOK_PATH } from './paths';
+import { lineRows, useMelodyFollow, useRoundSession } from './song-round';
 import { useSongProgress } from './song-refresh';
 import { TrainerHeader } from './TrainerHeader';
 
@@ -66,8 +64,6 @@ import { TrainerHeader } from './TrainerHeader';
 const DIFFERENCE_GAP = 1.5;
 /** Abstand der Punkte zum oberen und unteren Rand einer Melodiezeile (Prozent ihrer Höhe). */
 const LINE_PAD = 17;
-
-const NO_OUTCOME = { questions: 0, correct: 0, accuracy: null, passed: null };
 
 type ListenMode = 'altered' | 'original' | 'difference';
 
@@ -86,31 +82,6 @@ interface Round {
 interface Sounding {
   index: number;
   altered: boolean;
-}
-
-/** Eine Runde ist eine Sitzung im Liederbuch: Abbrechen zählt nur die Übungszeit. */
-function useRoundSession() {
-  const current = useRef<{ id: Promise<number>; done: boolean } | null>(null);
-  const close = useCallback(() => {
-    const s = current.current;
-    if (!s || s.done) return;
-    s.done = true;
-    void s.id.then((id) => finishSession(id, NO_OUTCOME)).catch(() => undefined);
-  }, []);
-  useEffect(() => close, [close]);
-  const begin = useCallback(() => {
-    close();
-    const id = startSession({ type: 'songbook' });
-    id.catch(() => undefined);
-    current.current = { id, done: false };
-  }, [close]);
-  const finish = useCallback(async (questions: number, correct: number) => {
-    const s = current.current;
-    if (!s || s.done) return;
-    s.done = true;
-    await finishWrongNoteRound(await s.id, { questions, correct });
-  }, []);
-  return { begin, finish };
 }
 
 /**
@@ -156,10 +127,19 @@ function WrongNoteTrainer() {
   const changes = useRef(0);
   const abandoned = useRef<WrongNoteAnswer[]>([]);
   const [moment, setMoment] = useState<DayMoment | null>(null);
-  const [sounding, setSounding] = useState<Sounding | null>(null);
   /** Was zuletzt angefangen hat zu klingen (für Knopf-Beschriftungen in der Auswertung). */
   const [listening, setListening] = useState<{ snippet: number; mode: ListenMode } | null>(null);
-  const follow = useRef({ token: 0, frame: 0 });
+  const follow = useMelodyFollow();
+  const { track, clear: clearFollow } = follow;
+  const sounding: Sounding | null =
+    follow.sounding && listening
+      ? {
+          index: follow.sounding.index,
+          altered:
+            listening.mode === 'altered' ||
+            (listening.mode === 'difference' && follow.sounding.pass === 0),
+        }
+      : null;
   const titleRef = useRef<HTMLHeadingElement>(null);
   const linesRef = useRef<HTMLDivElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -167,14 +147,6 @@ function WrongNoteTrainer() {
   useEffect(() => {
     document.title = windowTitle(t('songbook.wrongNote.title'));
   }, []);
-
-  useEffect(
-    () => () => {
-      follow.current.token += 1;
-      cancelAnimationFrame(follow.current.frame);
-    },
-    [],
-  );
 
   const progress = useMemo(
     () => new Map<string, SongProgressRecord>((records ?? []).map((r) => [r.songId, r])),
@@ -184,52 +156,6 @@ function WrongNoteTrainer() {
     () => SONGS.filter((def) => songWeight(def, progress.get(def.id)) > 0).length,
     [progress],
   );
-
-  /** Hebt hervor, welcher Ton gerade klingt, im Takt der Wiedergabe. */
-  const track = useCallback((handle: PlaybackHandle, notes: number, mode: ListenMode) => {
-    const engine = getEngine();
-    const state = follow.current;
-    state.token += 1;
-    const token = state.token;
-    cancelAnimationFrame(state.frame);
-    setSounding(null);
-    if (!engine || notes === 0) return;
-    const melody = handle.notes.filter((n) => n.tag === 'melody').sort((a, b) => a.time - b.time);
-    let shown = -1;
-    const tick = () => {
-      if (state.token !== token) return;
-      const heard = engine.heardTime(performance.now());
-      let at = -1;
-      for (let i = 0; i < melody.length; i++) {
-        if ((melody[i]?.time ?? Infinity) <= heard) at = i;
-        else break;
-      }
-      const last = melody[melody.length - 1];
-      const over = at === melody.length - 1 && last !== undefined && heard >= last.time + last.dur;
-      const index = over ? -1 : at;
-      if (index !== shown) {
-        shown = index;
-        const pass = Math.floor(index / notes);
-        setSounding(
-          index < 0
-            ? null
-            : {
-                index: index % notes,
-                altered: mode === 'altered' || (mode === 'difference' && pass === 0),
-              },
-        );
-      }
-      state.frame = requestAnimationFrame(tick);
-    };
-    state.frame = requestAnimationFrame(tick);
-    void handle.finished.then(() => {
-      if (state.token !== token) return;
-      state.token += 1;
-      cancelAnimationFrame(state.frame);
-      setSounding(null);
-      setListening(null);
-    });
-  }, []);
 
   const listen = useCallback(
     (snippetIndex: number, mode: ListenMode, options: { slower?: boolean; from?: Round } = {}) => {
@@ -262,18 +188,16 @@ function WrongNoteTrainer() {
       });
       if (!handle) return;
       setListening({ snippet: snippetIndex, mode });
-      track(handle, snippet.range.end - snippet.range.start, mode);
+      track(handle, snippet.range.end - snippet.range.start, () => setListening(null));
     },
     [player, voice, track],
   );
 
   const stop = useCallback(() => {
     player.stop();
-    follow.current.token += 1;
-    cancelAnimationFrame(follow.current.frame);
-    setSounding(null);
+    clearFollow();
     setListening(null);
-  }, [player]);
+  }, [player, clearFollow]);
 
   const resetPick = () => {
     pickRef.current = null;
@@ -994,17 +918,6 @@ function MelodyPick({
       {checked ? <Legend target={target} pick={pick} /> : null}
     </div>
   );
-}
-
-/** Töne (ab 0) je Zeile der Anzeige. */
-function lineRows(lines: readonly number[]): number[][] {
-  const rows: number[][] = [];
-  let start = 0;
-  for (const count of lines) {
-    rows.push(Array.from({ length: count }, (_, i) => start + i));
-    start += count;
-  }
-  return rows;
 }
 
 /** Nach dem Prüfen: was Haken und Kreuz in der Melodie bedeuten. */

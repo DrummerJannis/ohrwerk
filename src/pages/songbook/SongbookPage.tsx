@@ -1,4 +1,4 @@
-import { History, Music, ScanSearch } from 'lucide-react';
+import { History, ListOrdered, Music, ScanSearch } from 'lucide-react';
 import { useMemo } from 'react';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
@@ -15,7 +15,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { dateOf, relativeDay } from '@/ui/stats/format';
-import { songPath, trainerPath, WRONG_NOTE_PATH } from './paths';
+import { SONG_DEGREES_PATH, songPath, trainerPath, WRONG_NOTE_PATH } from './paths';
 import { songRefreshState, useSongProgress, type SongRefreshState } from './song-refresh';
 import { LEVEL_KEYS, levelTitle, milestoneFlags, songSummary } from './stage';
 import { StagePips } from './StagePips';
@@ -51,6 +51,12 @@ export function SongbookPage() {
               icon={ScanSearch}
               title={t('songbook.wrongNote.title')}
               description={t('songbook.wrongNote.cardText')}
+            />
+            <LinkRow
+              to={SONG_DEGREES_PATH}
+              icon={ListOrdered}
+              title={t('songbook.degrees.title')}
+              description={t('songbook.degrees.cardText')}
             />
           </LinkList>
         </ListSection>

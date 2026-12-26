@@ -272,4 +272,19 @@ describe('Einstellungen', () => {
       wrongNoteChords: true,
     });
   });
+
+  it('Stufen im Lied: anfangs Grundton, Terz und Quinte mit Begleitung, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ songDegreesLevel: 'triad', songDegreesChords: true });
+    useSettings.getState().setSongDegreesLevel('all');
+    useSettings.getState().setSongDegreesChords(false);
+    expect(currentSettings()).toMatchObject({ songDegreesLevel: 'all', songDegreesChords: false });
+    expect(sanitizeSettings({ songDegreesLevel: 'alle', songDegreesChords: 1 })).toMatchObject({
+      songDegreesLevel: 'triad',
+      songDegreesChords: true,
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songDegreesLevel: 'triad',
+      songDegreesChords: true,
+    });
+  });
 });

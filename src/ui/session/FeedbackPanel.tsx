@@ -224,7 +224,8 @@ export function FeedbackPanel({
 
   return (
     <>
-      {/* Am Handy liegt das Blatt fest unten: Der Platzhalter hält alles darüber erreichbar. */}
+      {/* Am Handy liegt das Blatt fest unten: Der Platzhalter hält alles darüber erreichbar. Auch
+          mit großer Schrift auf kleinen Handys bleibt über dem Blatt ein Fenster zur Aufgabe. */}
       <div aria-hidden="true" className="sm:hidden" style={{ height }} />
       <section
         ref={sheetRef}
@@ -234,7 +235,7 @@ export function FeedbackPanel({
       >
         <div
           className={cx(
-            'flex flex-col rounded-t-[1.75rem] max-sm:max-h-[80dvh] max-sm:shadow-[inset_0_1px_0_oklch(1_0_0/0.07),0_-12px_32px_-14px_var(--floor)] sm:rounded-card',
+            'flex flex-col rounded-t-[1.75rem] max-sm:max-h-[min(80dvh,calc(100dvh-12rem))] max-sm:shadow-[inset_0_1px_0_oklch(1_0_0/0.07),0_-12px_32px_-14px_var(--floor)] sm:rounded-card',
             correct
               ? 'bg-[linear-gradient(var(--sheet-right),var(--sheet-right))]'
               : 'bg-[linear-gradient(var(--sheet-wrong),var(--sheet-wrong))]',

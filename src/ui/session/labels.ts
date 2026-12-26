@@ -96,6 +96,8 @@ export interface Labeler {
   answer(exercise: ExerciseId, q: BaseQuestion, answer: unknown): string;
   /** Die Frage als Satz über den Antworten. */
   prompt(exercise: ExerciseId, q: BaseQuestion): string;
+  /** Eine Stufe nach Einstellung: Zahl, Silbe oder Tonname in der Tonart (Stufen im Lied, D-145). */
+  degree(id: DegreeId, key?: Pick<KeyContext, 'context' | 'tonic'>): string;
 }
 
 /** Richtungspfeil; er hängt mit geschütztem Leerzeichen am Intervall („große Terz ↑“, D-138). */
@@ -190,7 +192,7 @@ export function createLabeler(
       ? names.key(keyOf(q))
       : `${names.pitchClass(pitchClassOf(q.tonic))} ${contextName(q.context).toLowerCase()}`;
   /** Stufe nach Einstellung: Zahl, Silbe oder Tonname in der Tonart der Frage. */
-  const degreeName = (id: DegreeId, q?: KeyContext) => {
+  const degreeName = (id: DegreeId, q?: Pick<KeyContext, 'context' | 'tonic'>) => {
     if (display.degrees === 'solfege')
       return degreeSyllable(id, q?.context ?? 'major', display.minorSolfege);
     if (display.degrees === 'notes' && q)
@@ -237,7 +239,7 @@ export function createLabeler(
   const theory = createTheoryLabels(names);
   const melodyLabels = createMelodyLabels(names);
   const singLabels = createSingLabels(names, (id, tonic, mode) =>
-    degreeName(id, { context: mode, frame: 'cadence', tonic, cadence: null }),
+    degreeName(id, { context: mode, tonic }),
   );
   const byEar = createByEarLabels(names, { chordList, templateLabel });
   const poly = createPolyLabels(names);
@@ -865,7 +867,7 @@ export function createLabeler(
     }
   };
 
-  return { item, choice, solution, answer, prompt };
+  return { item, choice, solution, answer, prompt, degree: degreeName };
 }
 
 export function useLabeler(): Labeler {

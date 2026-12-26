@@ -172,10 +172,11 @@ export async function finishSession(
 }
 
 /**
- * Falscher Ton (D-144): Ende einer Runde. Die Sitzung bekommt Stellen und Treffer, und die Runde
- * zählt fürs Tagesziel wie ein ganzes Lied im Liederbuch (eine Lektion).
+ * Ende einer Runde mit Liedstellen („Falscher Ton im Lied“, D-144; „Stufen im Lied“, D-145). Die
+ * Sitzung bekommt Stellen und Treffer, und die Runde zählt fürs Tagesziel wie ein ganzes Lied im
+ * Liederbuch (eine Lektion).
  */
-export async function finishWrongNoteRound(
+export async function finishSongRound(
   id: number,
   result: { questions: number; correct: number },
   now = Date.now(),

@@ -13,6 +13,7 @@ import {
   House,
   Info,
   ListMusic,
+  ListOrdered,
   ListPlus,
   Mic,
   Music,
@@ -29,7 +30,12 @@ import {
   type LibraryArea,
 } from '@/pages/library/areas';
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
-import { SONGBOOK_PATH, songPath, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
+import {
+  SONG_DEGREES_PATH,
+  SONGBOOK_PATH,
+  songPath,
+  WRONG_NOTE_PATH,
+} from '@/pages/songbook/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { courseIcon } from '@/ui/learn/course-icons';
@@ -166,6 +172,15 @@ export function pageEntries(): SearchEntry[] {
         'falscher ton falsche töne fehler fehlersuche verspielt schief daneben stimmt nicht melodie lied lieder erkennen hören unterwegs ohne klavier kopfhörer inneres ohr',
       to: WRONG_NOTE_PATH,
       icon: ScanSearch,
+    }),
+    page({
+      title: t('songbook.degrees.title'),
+      context: t('songbook.title'),
+      text: t('songbook.degrees.cardText'),
+      keywords:
+        'stufen stufe tonstufen tonstufe stufenhören funktionelles hören grundton terz quinte leitton solmisation do re mi relative melodie lied lieder tonart kadenz unterwegs ohne klavier kopfhörer',
+      to: SONG_DEGREES_PATH,
+      icon: ListOrdered,
     }),
     page({
       title: t('transcribe.title'),

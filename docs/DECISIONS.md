@@ -1606,3 +1606,73 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Alle 246 End-to-End-Tests am Mac und am Handy grün. Der Test von „Heraushören“ lief nach der Korrektur (siehe oben) dreimal hintereinander grün.
 - Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
 - Bildschirmfotos einer ganzen Runde bei 320 px mit 150 % Schrift, 430 px hoch und quer und 1440 px, dunkel und hell. Gesehen und behoben: Der klingende Ton war zu unauffällig, der Haken stieß an tiefe Punkte, nach „Weiter“ stand man am kleinen Handy mitten in der Melodie, und im Rückblick wurden lange Liedtitel abgeschnitten.
+
+### D-145 · 26.12.2026 · Stufen im Lied: hören, auf welcher Stufe eine bekannte Melodie steht, ohne Klavier
+
+**Anlass:** Weiterarbeit an der App. „Falscher Ton im Lied“ (D-144) übt das innere Hören ohne Klavier. Zum Nachspielen nach Gehör gehört noch ein zweiter Schritt: zu wissen, wo man in der Tonart steht. Der Kurs „Tonstufen“ übt das mit erfundenen Tonfolgen nach einer Kadenz. In echten Liedern klingt eine Stufe aber anders, weil die Melodie davor zu ihr hinführt. Wer im Lied hört „hier steht die 5“, findet den Ton am Klavier, ohne zu suchen. Auch das geht nur mit den Ohren, unterwegs mit Kopfhörern.
+
+**Entscheidung:**
+
+- **Eine Runde** hat 8 Stellen aus verschiedenen Liedern des Liederbuchs. Alle 22 Lieder sind dabei.
+  - Erst klingt eine Kadenz in der Tonart wie im Kurs „Tonstufen“, dann eine Stelle aus einem Lied. Die Melodie bleibt auf einem Ton stehen, er klingt mindestens zwei Schläge lang.
+  - Du wählst die Stufe dieses Tons, dann „Prüfen“.
+  - Eine Stelle sind wie bei D-144 bis zu zwei aufeinanderfolgende Abschnitte. Gefragt ist frühestens der dritte Ton.
+- **Stufen:**
+  - „1 · 3 · 5“ (Standard): Grundton, Terz und Quinte, die Töne des Grundakkords.
+  - „1–5“: dazu die 2 und die 4. „1–7“: alle sieben Stufen der Tonleiter.
+  - In Moll heißen die Knöpfe 1, 2, ♭3, 4, 5, ♭6 und ♭7.
+  - Jede Stufe der Auswahl kommt in einer Runde gleich oft dran, gemischt und nie zweimal hintereinander. Fehlt eine Stufe in allen Liedern, entfällt sie.
+  - Gefragt sind nur leitereigene Töne, die mindestens einen halben Schlag dauern. Chromatische Töne (etwa in „Für Elise“) und der erhöhte siebte Ton in Moll sind nie gefragt: Sie haben keinen eigenen Knopf.
+- **Welche Lieder und Tonarten:**
+  - Lieder, die du im Liederbuch übst, kommen öfter: angefangen doppelt, herausgehört dreimal, auswendig viermal so oft wie ein neues. Neue Lieder kommen auch dran, denn die Stufe lässt sich auch in einem unbekannten Lied hören.
+  - Kein Lied kommt zweimal in einer Runde.
+  - Die Tonarten des Liederbuchs wechseln reihum, keine kommt öfter als zweimal. So bleibt die Stufe im Ohr und nicht ein bestimmter Ton.
+- **Anzeige:**
+  - Vor dem Prüfen ist jeder Ton ein Punkt auf einer waagerechten Linie, Zeile für Zeile wie im Lied, nur bis zum gefragten Ton. Der gefragte Ton ist ein Ring mit „?“ darunter. Höhen zeigt die Linie noch nicht, sonst verriete sie die Stufe.
+  - Beim Abspielen hebt sich der klingende Ton hervor.
+  - Nach dem Prüfen gleiten die Punkte in ihre Höhen, und die ganze Stelle erscheint mit der Stufe unter jedem Ton. So sieht man, wie sich die Melodie durch die Tonart bewegt. Der gefragte Ton ist farbig, die Knöpfe zeigen Haken und Kreuz.
+  - Die Stufen heißen wie in den Einstellungen: Zahlen, Silben (do, re, mi) oder Tonnamen der Tonart. Bei Silben und Tonnamen steht die Zahl klein darunter.
+- **Klang:**
+  - Mit Begleitung (Standard) klingen die Akkorde des Liedes unter der Melodie. Der Akkord unter dem gefragten Ton klingt mit ihm aus.
+  - Ohne Begleitung klingt nach der Kadenz nur die Melodie. Das ist etwas schwerer.
+  - „Noch einmal“, „Langsamer“, Leertaste und L wie in den Lektionen. Stufen und Begleitung merkt sich die App.
+- **Nach dem Prüfen:**
+  - Die Auflösung klingt von selbst: vom Ton schrittweise zum Grundton, wie im Kurs „Tonstufen“. So hört man, wohin die Stufe will.
+  - Die Lösung nennt Stufe, Ton und Tonart: „Die Melodie blieb auf Stufe 5 stehen: B in Es-Dur.“ Lag die Wahl eine Stufe daneben, heißt es: „Knapp daneben: Das ist die Nachbarstufe.“
+  - Nach einem Fehler gibt es „Mit deiner Stufe“ (die Stelle endet auf der gewählten Stufe), „Wie im Lied“ und „Unterschied hören“ (erst deine Stufe, kurze Pause, dann das Original). Dabei steht über der Melodie, welche Fassung gerade klingt. Darunter stehen die Hörmerkmale beider Stufen aus dem Kurs, etwa „Stufe 5: Stabil und offen wie ein zweites Zuhause.“
+  - „Auflösung“ und „Ganze Stelle“ gibt es auch nach richtigen Antworten.
+  - Umentscheidungen vor dem Prüfen zählen wie in den Lektionen (D-137).
+- **Ende der Runde:**
+  - Ganz oben steht das Ergebnis, etwa „7 von 8 Stufen erkannt“, mit ruhigem Lob. Bei höchstens einem Fehler kommt der Hinweis auf die nächste Auswahl.
+  - „Deine Stufen“ zeigt für jede Stufe, wie oft sie richtig war, Moll getrennt.
+  - Darunter stehen alle Stellen der Runde zum Nachhören.
+- **Tagesziel:** wie bei D-144. Eine Runde zählt als Lektion, mit der Übungszeit. Eine abgebrochene Runde zählt nur als Übungszeit.
+- **Zu finden:** im Liederbuch unter „Ohne Klavier“, unter Üben direkt nach „Falscher Ton im Lied“ und in der Suche, auch unter „Stufe“, „Tonstufen“, „Grundton“, „Solmisation“ und „unterwegs“.
+- **Ohne Maus:** Die Stufen sind eine Auswahlgruppe wie bei D-144: Pfeiltasten wandern, Leertaste oder Klick wählt, Enter auf der gewählten Stufe prüft. Dazu wählen die Ziffern 1 bis 7 die Stufe direkt, in Moll die 3 also die ♭3. Für Bildschirmleser heißt jeder Knopf „Stufe 5“, mit Silben oder Tonnamen etwa „Stufe 5, sol“. Nach dem Prüfen wird die Melodie als Liste ihrer Stufen vorgelesen.
+- **Nebenbei:**
+  - Am Handy bleibt über dem Rückmeldeblatt immer ein Fenster zur Aufgabe, bei allen Übungen. Bisher konnte das Blatt bei 320 px Breite mit 150 % Schrift alles bis zum Kopf der Seite verdecken. Jetzt bleiben darüber mindestens 12 rem frei, 192 Pixel bei normaler Schrift, mit größerer Schrift entsprechend mehr. Auf großen Handys ändert sich kaum etwas: Am iPhone 14 Pro Max ist das Blatt höchstens 6 Pixel niedriger.
+  - „Falscher Ton im Lied“ und „Stufen im Lied“ teilen sich jetzt die Stellen, die Runde mit Tagesziel und die Wiedergabe mit dem mitlaufenden Punkt.
+
+**Bewusst nicht:**
+
+- Keine Klaviatur und kein Mikrofon: Es soll mit Kopfhörern unterwegs gehen. Den Ton am Klavier suchen kann man danach im Liederbuch.
+- Keine chromatischen Stufen. Sie kommen in den Liedern zu selten vor, um eine Runde zu füllen. Der Kurs „Tonstufen“ übt sie gezielt.
+- Keine Tonnamen in der Frage: Wer den Ton benennen kann, braucht die Stufe nicht zu hören.
+- Kein Zeitdruck, keine Punkte, keine Serie über Runden. Die Runde frischt keine Lieder auf (D-143).
+- Kein Platz im Tagestraining: Die Stellen sind keine Lernkarten, und eine Runde dauert länger als ein Häppchen.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2158 Unit-Tests grün. Neu sind 15:
+  - 14 für die Logik: Stufen je Auswahl, Stufe jedes Tons (in Moll vom Mollgrundton aus, das Dis in „Für Elise“ als ♯4 ohne Platz in der Tonleiter), nur leitereigene und nicht zu kurze Töne ab dem dritten, für jede Stufe Lieder auch ohne Fortschritt, jede Stufe gleich oft und nie zweimal hintereinander aus verschiedenen Liedern mit wechselnden Tonarten (über 40 Startwerte und alle drei Auswahlen), „1 · 3 · 5“ auch in Moll, gleicher Startwert gleiche Runde mit Vorrang für geübte Lieder, feste Kadenz je Stelle, Klang bis zum gefragten Ton mit Halten, Begleitung unter dem letzten Ton, eigene Antwort in der nächsten Lage, Auflösung und ganze Stelle, Bewertung mit Abstand in der Tonleiter, Zählung je Stufe.
+  - 1 für die Einstellungen: Grundton, Terz und Quinte mit Begleitung zu Beginn, alte Daten ergänzt.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `song-degrees.spec.ts`, 4 neue Tests an Handy und Mac:
+  - Eine ganze Runde vom Üben aus: Auswahl umschalten, flache Linie vor dem Prüfen, eine falsche Wahl mit Lösung, Markierung, Melodie mit Stufen und „Unterschied hören“, dann „7 von 8 Stufen erkannt“ mit Hinweis auf „1–5“. Sitzung und Tagesziel stehen in der Datenbank, der Lerntag-Moment erscheint.
+  - Tastatur in einer festen Runde: Ziffern außerhalb der Auswahl tun nichts, die Ziffer der Lösung wählt, Pfeile und Pos1/Ende wandern ohne Wählen, Enter prüft und geht weiter, der Fokus springt richtig.
+  - „1–7“ ohne Begleitung: Beides bleibt nach dem Neuladen, die Frage hat sieben Knöpfe mit Namen für Bildschirmleser.
+  - axe auf Start, Frage, Auswahl, Rückmeldung und Ergebnis, dazu der Eintrag im Liederbuch.
+- Alle 254 End-to-End-Tests am Mac und am Handy grün.
+- Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos einer ganzen Runde bei 320 px mit 150 % Schrift, 390 und 430 px hoch, 932 px quer und 1440 px, dunkel und hell, mit Zahlen, Silben und Tonnamen. Gesehen und behoben: Das Rückmeldeblatt verdeckte am kleinen Handy mit großer Schrift die ganze Aufgabe (siehe oben). Im Querformat lagen die Stufenknöpfe unter dem Rand; jetzt sind Titel und Zeilen dort kompakter und der Hinweis entfällt. Der klingende Punkt folgte der Musik zu träge, weil er die langsame Bewegung der Höhen mitmachte. Die Tonarten wiederholten sich in einer Runde manchmal; jetzt wechseln sie reihum.

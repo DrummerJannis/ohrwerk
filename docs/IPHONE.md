@@ -115,6 +115,17 @@ ignoriert den Stummschalter.
       dann richtig. Über der Melodie steht dabei, welche Fassung gerade klingt.
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
 
+## 10. Stufen im Lied (unterwegs)
+
+- [ ] Liederbuch → „Stufen im Lied“ mit Kopfhörern und eingeschaltetem Stummschalter: Erst
+      klingt die Kadenz, dann die Stelle. Der letzte Ton bleibt hörbar liegen.
+- [ ] Der Punkt des klingenden Tons läuft mit, auch mit Bluetooth-Kopfhörern (AirPods).
+- [ ] Die Stufenknöpfe lassen sich mit dem Daumen treffen, bei „1–7“ in zwei Reihen.
+- [ ] Nach „Prüfen“ klingt die Auflösung von selbst, und die Punkte gleiten in ihre Höhen, mit
+      der Stufe unter jedem Ton. Über dem Rückmeldeblatt bleibt die Melodie zu sehen.
+- [ ] Im Querformat sind Melodie und Stufenknöpfe zu sehen, ohne dass etwas abgeschnitten ist.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
