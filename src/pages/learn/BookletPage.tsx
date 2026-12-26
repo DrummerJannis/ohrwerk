@@ -78,7 +78,7 @@ function Examples({
               <Volume2 className="size-[1.125rem]" />
             </span>
             <span className="min-w-0">
-              <span className="block font-medium">{labeler.item(example.item)}</span>
+              <span className="block font-medium hyphenate">{labeler.item(example.item)}</span>
               {example.note ? (
                 <span className="block text-sm text-muted">{example.note}</span>
               ) : null}

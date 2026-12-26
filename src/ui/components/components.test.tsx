@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { isEditableTarget } from '../hooks/useHotkey';
 import { Figures } from './Figures';
+import { KeepNumber } from './KeepNumber';
 import { ProgressBar } from './ProgressBar';
 import { SegmentedControl } from './SegmentedControl';
 import { Switch } from './Switch';
@@ -87,6 +88,31 @@ describe('Switch', () => {
     expect(sw).toHaveAccessibleDescription('Beschreibung');
     await user.click(sw);
     expect(onChange).toHaveBeenCalledWith(true);
+  });
+});
+
+describe('KeepNumber (D-151)', () => {
+  it('hängt die Nummer mit normalem Leerzeichen in einem Stück an, das nicht umbricht', () => {
+    const { container } = render(
+      <p>
+        <KeepNumber>{'Akkorde\u00a0· Kennenlernen\u00a02'}</KeepNumber>
+      </p>,
+    );
+    const p = container.querySelector('p');
+    // Das Wort davor steht frei (trennbar), die Nummer mit Leerzeichen im festen Stück.
+    expect(p?.textContent).toBe('Akkorde\u00a0· Kennenlernen 2');
+    const glued = container.querySelector('span.whitespace-nowrap');
+    expect(glued?.textContent).toBe(' 2');
+  });
+
+  it('lässt Texte ohne angehängte Nummer unverändert', () => {
+    const { container } = render(
+      <p>
+        <KeepNumber>{'12\u00a0Übungstage\u00a0· z.\u00a0B.'}</KeepNumber>
+      </p>,
+    );
+    expect(container.querySelector('p')?.textContent).toBe('12\u00a0Übungstage\u00a0· z.\u00a0B.');
+    expect(container.querySelector('span')).toBeNull();
   });
 });
 

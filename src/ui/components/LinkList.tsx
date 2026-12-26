@@ -18,7 +18,9 @@ export interface LinkRowProps {
 
 /**
  * Eine Zeile einer Linkliste: Symbol, Titel, eine Zeile Beschreibung, Pfeil. Die ganze Zeile
- * ist der Link (große Trefferfläche auf dem Handy).
+ * ist der Link (große Trefferfläche auf dem Handy). Wird die Zeile schmal (kleines Handy mit
+ * großer Schrift; die Abfragen rechnen in rem), rückt der Zusatz unter die Beschreibung und
+ * danach fällt das Symbol weg, damit der Titel nicht in eine Handbreit Spalte gequetscht wird.
  */
 export function LinkRow({
   to,
@@ -30,7 +32,7 @@ export function LinkRow({
   clamp = false,
 }: LinkRowProps) {
   return (
-    <li>
+    <li className="@container">
       <Link
         to={to}
         aria-label={ariaLabel}
@@ -39,20 +41,25 @@ export function LinkRow({
         {Icon ? (
           <span
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)] @max-[15rem]:hidden"
           >
             <Icon className="size-5" />
           </span>
         ) : null}
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{title}</span>
+          <span className="block font-medium hyphenate">{title}</span>
           {description ? (
             <span className={cx('mt-0.5 text-sm text-muted', clamp ? 'line-clamp-2' : 'block')}>
               {description}
             </span>
           ) : null}
+          {meta ? (
+            <span className="mt-1 hidden text-sm text-muted @max-[17rem]:block">{meta}</span>
+          ) : null}
         </span>
-        {meta ? <span className="shrink-0 text-sm text-muted">{meta}</span> : null}
+        {meta ? (
+          <span className="shrink-0 text-sm text-muted @max-[17rem]:hidden">{meta}</span>
+        ) : null}
         <ChevronRight
           aria-hidden="true"
           className="size-5 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"

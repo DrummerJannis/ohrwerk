@@ -6,6 +6,8 @@ export { Dialog, type DialogProps } from './Dialog';
 export { Figures } from './Figures';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { Kbd } from './Kbd';
+export { KeepNumber } from './KeepNumber';
+export { KeyHint } from './KeyHint';
 export { LinkList, LinkRow, ListSection, type LinkRowProps } from './LinkList';
 export { Notice, type NoticeProps, type NoticeTone } from './Notice';
 export { ProgressBar, type ProgressBarProps } from './ProgressBar';

@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { cx } from '../cx';
+import { fitEm } from '../text-fit';
 
 export interface SwitchProps {
   label: string;
@@ -10,7 +11,13 @@ export interface SwitchProps {
   className?: string;
 }
 
-/** Ein/Aus-Schalter mit Beschriftung (ARIA-Rolle „switch“). Die ganze Zeile ist klickbar. */
+/**
+ * Ein/Aus-Schalter mit Beschriftung (ARIA-Rolle „switch“). Beschriftung und Schalter stehen in einer
+ * Zeile, die Beschreibung darunter über die ganze Breite. Passt das längste Wort der Beschriftung
+ * nicht neben den Schalter (kleines Handy mit großer Schrift), rückt der Schalter unter die
+ * Beschriftung, wie am iPhone bei sehr großer Schrift. Vorher blieb neben ihm eine Spalte von
+ * Handbreite, und „Bewegung“ brach als „Bewegun-g“ um.
+ */
 export function Switch({
   label,
   description,
@@ -22,17 +29,15 @@ export function Switch({
   const labelId = useId();
   const descriptionId = useId();
   return (
-    <div className={cx('flex items-start justify-between gap-4', className)}>
-      <div className="min-w-0">
-        <label id={labelId} htmlFor={`${labelId}-switch`} className="block font-medium hyphenate">
-          {label}
-        </label>
-        {description ? (
-          <div id={descriptionId} className="mt-0.5 text-sm text-muted">
-            {description}
-          </div>
-        ) : null}
-      </div>
+    <div className={cx('flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5', className)}>
+      <label
+        id={labelId}
+        htmlFor={`${labelId}-switch`}
+        className="min-w-0 grow font-medium hyphenate"
+        style={{ flexBasis: `${fitEm(label, { weight: 'medium' }).toFixed(2)}rem` }}
+      >
+        {label}
+      </label>
       <button
         id={`${labelId}-switch`}
         type="button"
@@ -43,7 +48,7 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          'relative mt-0.5 inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45',
+          'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45',
           checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-2',
         )}
       >
@@ -55,6 +60,11 @@ export function Switch({
           )}
         />
       </button>
+      {description ? (
+        <div id={descriptionId} className="-mt-1 basis-full text-sm text-muted">
+          {description}
+        </div>
+      ) : null}
     </div>
   );
 }

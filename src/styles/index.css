@@ -651,14 +651,15 @@
   min-height: calc(100dvh - 3rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
 }
 
-/* Silbentrennung nur für lange Wörter (ab 12 Zeichen, je Teil mindestens 5): Titel in schmalen
-   Zeilen trennen „Dominant-septakkord“ sauber, kurze Wörter wie „Singen“ bleiben ganz. */
+/* Silbentrennung nur für lange Wörter (ab 12 Zeichen, je Teil mindestens 4): Titel in schmalen
+   Zeilen trennen „Dominant-septakkord“ sauber, kurze Wörter wie „Singen“ bleiben ganz. Vier statt
+   fünf, damit auch „Weihnachts-mann“ eine Trennstelle hat und nicht mitten im Wort bricht. */
 @utility hyphenate {
   -webkit-hyphens: auto;
   hyphens: auto;
-  hyphenate-limit-chars: 12 5 5;
-  -webkit-hyphenate-limit-before: 5;
-  -webkit-hyphenate-limit-after: 5;
+  hyphenate-limit-chars: 12 4 4;
+  -webkit-hyphenate-limit-before: 4;
+  -webkit-hyphenate-limit-after: 4;
 }
 
 /* Segmente: passen alle in eine Zeile, teilen sie sie gleichmäßig; sonst je zwei pro Zeile statt

@@ -35,7 +35,7 @@ export function Slider({
         <label htmlFor={id} className="font-medium">
           {label}
         </label>
-        <output htmlFor={id} className="tabular text-sm text-muted">
+        <output htmlFor={id} className="tabular text-sm whitespace-nowrap text-muted">
           {text}
         </output>
       </div>

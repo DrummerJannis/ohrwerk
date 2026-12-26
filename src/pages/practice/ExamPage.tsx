@@ -74,7 +74,7 @@ function History() {
                 <CircleDashed aria-hidden="true" className="size-5 shrink-0 text-muted" />
               )}
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">
+                <span className="block font-medium hyphenate">
                   {t('exam.historyItem', { title: e.title, grade: formatGrade(e.grade) })}
                 </span>
                 <span className="block text-sm text-muted">

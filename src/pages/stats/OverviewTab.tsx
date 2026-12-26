@@ -7,7 +7,7 @@ import { exerciseTitle } from '@/content/exercise-titles';
 import { formatGrade } from '@/learning/exam';
 import { dayKey } from '@/learning/streak';
 import { db } from '@/data/db';
-import { buttonClasses, Card, ProgressBar } from '@/ui/components';
+import { buttonClasses, Card, KeepNumber, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { courseById } from '@/ui/learn/catalog';
 import { cardOverview } from '@/ui/learn/gold';
@@ -215,7 +215,7 @@ function ItemList({ items, tone }: { items: ItemStat[]; tone: 'success' | 'accen
           <li key={s.item} className="py-2.5">
             <div className="flex items-baseline justify-between gap-3">
               <span className="min-w-0">
-                <span className="block font-medium">{labeler.item(s.item)}</span>
+                <span className="block font-medium hyphenate">{labeler.item(s.item)}</span>
                 <span className="block text-sm text-muted">{exerciseTitle(s.exercise)}</span>
               </span>
               <span className="shrink-0 text-sm tabular-nums">{percent(rate)}</span>
@@ -322,7 +322,7 @@ function AchievementsCard() {
               <li key={m.unitId} className="flex items-center gap-3 py-2">
                 <Flag aria-hidden="true" className="size-5 shrink-0 text-success" />
                 <span className="min-w-0 flex-1">
-                  <span className="block font-medium">
+                  <span className="block font-medium hyphenate">
                     {unitTitle(m.courseId, m.unitId) ?? m.title}
                   </span>
                   <span className="block text-sm text-muted">
@@ -440,7 +440,7 @@ function RecentLessons() {
                     style={{ flexBasis: wordBasis(`${unit ?? ''} ${r.title}`) }}
                   >
                     <span className="block font-medium hyphenate">
-                      {unit ? `${unit}\u00a0· ${r.title}` : r.title}
+                      <KeepNumber>{unit ? `${unit}\u00a0· ${r.title}` : r.title}</KeepNumber>
                     </span>
                     <span className="block text-sm text-muted">
                       {dateTime(r.at)} ·{' '}

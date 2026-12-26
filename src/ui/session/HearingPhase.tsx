@@ -127,7 +127,9 @@ export function HearingPhase({ exercise, items, onDone }: HearingPhaseProps) {
           </>
         ) : null}
       </div>
-      <ul className="grid gap-2 sm:grid-cols-2">
+      {/* Eine Spalte, die nie breiter wird als der Bildschirm: Lange Namen („Dominantseptnon-
+          akkord“) brechen dann im Knopf um, statt ihn über den Rand zu schieben. */}
+      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         {unique.map((item) => (
           <li key={item}>
             <button
@@ -144,7 +146,7 @@ export function HearingPhase({ exercise, items, onDone }: HearingPhaseProps) {
               )}
             >
               <Volume2 aria-hidden="true" className="size-5 shrink-0" />
-              {labeler.item(item)}
+              <span className="min-w-0 hyphenate">{labeler.item(item)}</span>
             </button>
           </li>
         ))}

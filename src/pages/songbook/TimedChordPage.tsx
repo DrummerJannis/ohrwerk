@@ -60,7 +60,7 @@ import type { TapInput } from '@/theory/timing';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { playCue } from '@/ui/audio/cues';
 import { ensureEngine } from '@/ui/audio/use-audio';
-import { Button, buttonClasses, Switch } from '@/ui/components';
+import { Button, buttonClasses, KeyHint, Switch } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { haptic } from '@/ui/feedback/haptics';
 import { useHotkey } from '@/ui/hooks/useHotkey';
@@ -1046,7 +1046,7 @@ function TimedPalette({
               if (event.detail === 0) onInput(entry.token, event.timeStamp, 'keyboard');
             }}
             className={cx(
-              'relative flex min-h-16 key-travel touch-manipulation flex-col items-center justify-center gap-0.5 rounded-control px-2 text-center select-none',
+              '@container relative flex min-h-16 key-travel touch-manipulation flex-col items-center justify-center gap-0.5 rounded-control px-2 text-center select-none',
               wrong
                 ? 'answer-shake bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
                 : on
@@ -1063,14 +1063,7 @@ function TimedPalette({
               {labels.degree(entry.display)}
             </span>
             {wrong ? <span className="sr-only">, {t('songbook.timed.wrongMark')}</span> : null}
-            {key ? (
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1.5 hidden font-mono text-[0.625rem] text-muted [@media(pointer:fine)]:block"
-              >
-                {key}
-              </span>
-            ) : null}
+            {key ? <KeyHint label={key} narrow="hide" /> : null}
           </button>
         );
       })}

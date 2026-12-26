@@ -12,8 +12,8 @@ import { percent, secondsValue, shortDate } from '@/ui/stats/format';
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div>
-      <dt className="text-xs text-muted">{label}</dt>
+    <div className="min-w-0">
+      <dt className="text-xs hyphenate text-muted">{label}</dt>
       <dd className="font-semibold">{value}</dd>
     </div>
   );

@@ -23,9 +23,11 @@ export function AboutPage() {
         <Card title={t('about.licensesTitle')} description={t('about.licensesIntro')}>
           <ul className="divide-y divide-border">
             {LICENSES.map((entry) => (
+              // Name und Lizenz in einer Zeile; ist sie zu schmal (große Schrift, kleines Handy),
+              // rückt die Lizenz darunter nach rechts, statt „Apache-2.0“ zu zerbrechen.
               <li
                 key={entry.name}
-                className="flex items-center justify-between gap-4 py-2.5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-x-4 gap-y-0.5 py-2.5 text-sm"
               >
                 <a
                   href={entry.url}
@@ -36,7 +38,7 @@ export function AboutPage() {
                   {entry.name}
                   <ExternalLink aria-hidden="true" className="size-3.5" />
                 </a>
-                <span className="text-muted">{entry.license}</span>
+                <span className="ms-auto whitespace-nowrap text-muted">{entry.license}</span>
               </li>
             ))}
           </ul>

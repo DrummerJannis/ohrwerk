@@ -20,7 +20,7 @@ import { Link, useLocation, useParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
 import { SECTION_NUMBERS, type SectionNumber } from '@/learning/courses/types';
-import { buttonClasses, Notice, ProgressBar } from '@/ui/components';
+import { buttonClasses, KeepNumber, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { wordBasis } from '@/ui/text-fit';
 import { PageFallback } from '@/ui/layout/PageFallback';
@@ -161,8 +161,10 @@ function LessonPathList({
             key={lesson.id}
             data-next-lesson={next ? '' : undefined}
             className={cx(
-              'flex items-center gap-3 ps-[calc(var(--path-offset)*0.5rem)] @min-[30rem]:ps-[calc(var(--path-offset)*1.25rem)]',
-              next && 'mt-8 scroll-my-24',
+              // Oben bündig: Der Wegpunkt steht neben Titel und Stand (zusammen so hoch wie er);
+              // rutscht der Knopf bei großer Schrift darunter, bleibt der Punkt beim Titel.
+              'flex items-start gap-3 ps-[calc(var(--path-offset)*0.5rem)] @min-[30rem]:ps-[calc(var(--path-offset)*1.25rem)]',
+              next && 'relative mt-8 scroll-my-24',
             )}
             style={
               {
@@ -171,6 +173,19 @@ function LessonPathList({
               } as CSSProperties
             }
           >
+            {next ? (
+              // Wie ein Wegweiser über dem Wegpunkt, links bündig mit ihm, damit er nie über den
+              // Rand ragt. Er hängt an der Zeile, nicht am Wegpunkt: Wird die Zeile bei großer
+              // Schrift höher als der Punkt, schwebt er sonst über dem Titel daneben. Platz
+              // dafür hält der Abstand über der Zeile frei (mt-8).
+              <span className="path-marker absolute start-[calc(var(--path-offset)*0.5rem)] bottom-full mb-2.5 rounded-lg bg-accent px-2.5 py-1 text-xs font-bold whitespace-nowrap text-accent-fg shadow-[0_6px_14px_-6px_var(--floor)] @min-[30rem]:start-[calc(var(--path-offset)*1.25rem)]">
+                {t('learn.nextHere')}
+                <span
+                  aria-hidden="true"
+                  className="absolute top-full left-[calc(1.25rem-0.3125rem)] size-2.5 -translate-y-1/2 rotate-45 bg-accent"
+                />
+              </span>
+            ) : null}
             <span
               className={cx(
                 'relative flex size-10 shrink-0 items-center justify-center rounded-full border-2',
@@ -181,16 +196,6 @@ function LessonPathList({
               )}
             >
               <Icon aria-hidden="true" className="size-5" />
-              {next ? (
-                // Wie ein Wegweiser über dem Wegpunkt; links bündig, damit er nie über den Rand ragt.
-                <span className="path-marker absolute bottom-full left-0 mb-2.5 rounded-lg bg-accent px-2.5 py-1 text-xs font-bold whitespace-nowrap text-accent-fg shadow-[0_6px_14px_-6px_var(--floor)]">
-                  {t('learn.nextHere')}
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-full left-[calc(1.25rem-0.3125rem)] size-2.5 -translate-y-1/2 rotate-45 bg-accent"
-                  />
-                </span>
-              ) : null}
             </span>
             <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1.5">
               <span
@@ -205,7 +210,7 @@ function LessonPathList({
                     lesson.status === 'locked' && 'text-muted',
                   )}
                 >
-                  {lesson.title}
+                  <KeepNumber>{lesson.title}</KeepNumber>
                 </span>
                 <span className="block text-xs text-muted">
                   {lesson.status === 'locked'
@@ -304,7 +309,7 @@ function UnitCard({
           />
         </summary>
         <div className="border-t border-border px-3 pt-4 pb-5 sm:px-4">
-          <p className="text-muted">{unit.unit.summary}</p>
+          <p className="hyphenate text-muted">{unit.unit.summary}</p>
           {unit.missing.length > 0 ? (
             <Notice tone="info" className="mt-3">
               {unit.missing.length > 1 ? (

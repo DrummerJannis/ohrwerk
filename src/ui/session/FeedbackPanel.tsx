@@ -270,11 +270,14 @@ export function FeedbackPanel({
                   ) : null}
                   {headline}
                 </h2>
-                <p className="mt-0.5 text-pretty" data-feedback-solution="">
+                <p className="mt-0.5 text-pretty hyphenate" data-feedback-solution="">
                   {correct || plain ? solution : t('session.solution', { value: solution })}
                 </p>
                 {!correct && answer ? (
-                  <p className="mt-1 text-sm text-pretty text-muted" data-feedback-answer="">
+                  <p
+                    className="mt-1 text-sm text-pretty hyphenate text-muted"
+                    data-feedback-answer=""
+                  >
                     {plain ? answer : t('session.yourAnswer', { value: answer })}
                   </p>
                 ) : null}

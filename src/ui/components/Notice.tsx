@@ -23,9 +23,12 @@ export interface NoticeProps {
 export function Notice({ tone = 'info', title, children, className }: NoticeProps) {
   const { icon: Icon, box, text } = styles[tone];
   return (
-    <div className={cx('flex gap-3 rounded-card p-4', box, className)}>
+    <div className={cx('flex flex-wrap gap-x-3 gap-y-1.5 rounded-card p-4', box, className)}>
       <Icon aria-hidden="true" className={cx('mt-0.5 size-5 shrink-0', text)} />
-      <div className="min-w-0 text-sm">
+      {/* Der Text braucht mindestens 8rem neben dem Symbol; ist der Kasten schmaler (große Schrift
+          in einer eingerückten Spalte), steht er darunter in voller Breite. Lange Wörter
+          („Prüfungsbedingungen“) werden getrennt statt mitten im Wort gebrochen. */}
+      <div className="min-w-0 grow basis-32 text-sm hyphenate">
         {title ? <p className={cx('font-semibold', text)}>{title}</p> : null}
         {children ? <div className={cx(title ? 'mt-0.5' : null, 'text-fg')}>{children}</div> : null}
       </div>

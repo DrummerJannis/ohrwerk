@@ -1988,3 +1988,59 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - `e2e/song-interval.spec.ts` mit 5 Tests an Handy und Mac: eine Runde von Üben aus mit knapp daneben, Tastatur, „bis Oktave“ mit Begleitung über einen Neustart, große Schrift am 320-px-Handy (nichts ragt aus Knöpfen oder Punktreihe), Barrierefreiheit mit axe. Dazu einer in `e2e/song-again.spec.ts`: Derselbe Schritt kommt in einer anderen Tonart wieder. Alle 300 E2E-Tests grün.
 - Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün (hoch und quer, hell und dunkel, leer und mit Daten).
 - Bildschirmfotos bei 320 px (100 und 150 % Schrift), 390 px (dunkel und hell) und 430 px sowie bei 1440 px: Start, Frage, falsch, richtig, Ergebnis, alle drei Stufen, lange und kurze Intervallnamen. Gesehen und behoben: Mit 150 % Schrift ragten Kürzel und Namen aus den Knöpfen, bei 320 px liefen die Beschriftungen unter den Punkten ineinander (siehe oben).
+
+### D-151 · 26.12.2026 · Große Schrift ohne Bruch
+
+**Anlass:** Weiterarbeit an der App. Die Textgröße lässt sich in den Einstellungen bis 150 % stellen. Eine Prüfsonde hat alle Seiten, die Werkzeuge des Liederbuchs, Lektionen jeder Übungsart aus allen 15 Kursen und die wichtigsten Abläufe bei 320, 390 und 430 px mit 100 und 150 % Schrift durchsucht. Bei 320 px mit 150 % brachen fast 500 Wörter mitten im Wort um, ohne Trennstrich: allein 491 in Antwortknöpfen („Quin“ über „te“), dazu Titel, Schalter, Hinweise und Zahlen der Statistik. In der Hörphase waren 19 Beispiele abgeschnitten.
+
+**Entscheidung:**
+
+- **Antwortknöpfe nach Schriftbreite:** Wie viele Knöpfe nebeneinander stehen, richtet sich nach dem längsten Namen, gemessen in der App-Schrift. Eine Tabelle kennt die Breite jedes Zeichens (gegen ganze Wörter geprüft: höchstens 1,5 % zu breit), daraus folgt die Mindestbreite eines Knopfs.
+  - Passt ein Name nicht, wird er höchstens auf 85 % verkleinert. Reicht das nicht, gibt es eine Spalte weniger, die Reihen bleiben gleichmäßig gefüllt.
+  - Bei 100 % Schrift bleibt alles wie vorher.
+- **Hörphase:** Die Beispiele stehen untereinander, lange Namen trennen mit Strich.
+- **Notenwerte im Melodiediktat** stehen auf schmalem Platz zu dritt und zu zweit, „Sechzehntel“ ist ganz zu lesen.
+- **Kopf der Fokus-Seiten:** Lektion, Liedtrainer, Anhören und Aufnahme teilen jetzt einen Kopf.
+  - Titel und Stand haben zwei Zeilen. Wird der Kopf schmal, steht der Titel über die ganze Breite, mit bis zu drei Zeilen, und trennt lange Wörter mit Strich („Dominantsept-akkord“).
+  - Er wächst wie die Titelleiste am iPhone nur begrenzt mit: Titel bis 20 px, Stand und Uhr bis 17 px. Der Inhalt darunter wächst voll mit.
+- **Seitenkopf:** Der Titel wird nur so weit kleiner, dass sein längstes Wort in eine Zeile passt, nie unter 1,125 rem. Neben der Lupe steht nur der Titel, die Einleitung läuft darunter über die volle Breite.
+- **Untere Leiste:** Sie wächst wie bei iOS kaum mit. Die Beschriftung bleibt einzeilig und wird nur so groß, dass „Einstellungen“ in seine Spalte passt.
+- **Reiter** blenden am Rand weich aus, wo weitere folgen, statt als „Detai…“ abgeschnitten zu wirken.
+- **Klangbibliothek:** „Alle anhören“ rückt unter den Gruppentitel, wenn daneben kein ganzes Wort mehr passt. Der Titel bricht der Reihe nach um.
+- **Hinweise und der Stand über der Notenzeile:** Der Text läuft über die ganze Breite, die Knöpfe rücken darunter nach rechts.
+- **Schalter:** Beschriftung und Schalter teilen sich eine Zeile, die Beschreibung läuft darunter über die volle Breite. Passt das längste Wort der Beschriftung nicht neben den Schalter, rückt er unter sie, wie bei iOS mit sehr großer Schrift. Vorher brach „Bewegung“ als „Bewegun-g“. Auch bei normaler Schrift steht die Beschreibung jetzt unter dem Schalter statt daneben.
+- **Regler:** Der Wert bricht nicht um („60 %“). **Lizenzen:** Ist die Zeile zu schmal, rückt die Lizenz unter den Namen, statt „Apache-2.0“ zu zerbrechen.
+- **„Ton einschalten“:** „Tippe zum Starten“ bleibt in einer Zeile.
+- **Silbentrennung mit Maß:** Die neue Klasse `hyphenate` trennt nur Wörter ab 12 Buchstaben, mit mindestens 4 vor und nach dem Strich; kürzere bleiben ganz. Sie gilt in Listen, Rückmeldung, Zusammenfassungen der Einheiten, Kartenbeschreibungen, Texten der Klangbibliothek, Kennzahlen der Kurse und in der Einstufung.
+- **Nummer am Wort:** „Kennenlernen 2“ hängt mit geschütztem Leerzeichen am Wort (D-138). Damit hielt der Browser „Kennenlernen 2“ für ein Wort mit Ziffer, trennte es nicht und brach es als „Kennenlerne“ über „n 2“. Jetzt steht die Nummer mit normalem Leerzeichen in einem Stück, das nicht umbricht: „Kennen-“ über „lernen 2“, im Kurspfad, im Kopf der Lektion und im Verlauf der Statistik.
+- **Verwechslungen:** Auf dem Handy brechen die Zeilennamen um und bleiben beim seitlichen Wischen stehen. Bei 390 und 430 px passt das Raster jetzt ganz; bei 320 px mit 150 % wischt man ein Stück. Am Rechner stehen die Namen wie bisher in einer Zeile.
+- **Kleineres:**
+  - Tastenkürzel fallen in schmalen Knöpfen weg, statt über dem Text zu liegen.
+  - Das Säulendiagramm rechnet in rem und lässt „min“ ganz.
+  - Das Tagesziel rückt unter die Platte, wenn daneben „Lektionen“ nicht passt.
+  - Listenzeilen stellen den Zusatz unter die Beschreibung und lassen danach das Symbol weg.
+  - Im Kurspfad steht der Wegpunkt oben bündig neben Titel und Stand. „Hier geht’s weiter“ hängt an der Zeile und schwebt nicht mehr über dem Titel daneben, wenn die Zeile mit großer Schrift höher wird.
+  - Farbmuster der Gestaltungsseite und Titel mit Anzahl brechen sauber um.
+- **Umschalten in rem:** Alle diese Wechsel sind Container-Abfragen in rem und folgen damit der Textgröße. Media-Abfragen bleiben für die Gerätebreite.
+- **Neue Testreihe** `e2e/large-text.spec.ts`, bei 320 und 390 px mit 150 % am Handy:
+  - Seiten: Klangbibliothek (Rhythmus, Akkorde, Intervalle, Tonleitern), zwei Kurse, Prüfungen, Lieder, Einstellungen, Über, Gestaltung und alle Reiter der Statistik.
+  - Sechs Lektionen mit Hörphase, Antwortraster und Notenwerten.
+  - Kein Wort bricht mitten im Wort. Wo Silbentrennung an ist, muss ein Trennstrich stehen; die Testreihe erkennt ihn am Kasten des gezeichneten Strichs. Nichts ragt aus einem Knopf, Antwortnamen sind höchstens auf 85 % verkleinert.
+
+**Bewusst nicht:**
+
+- Beschreibungen in Listen und in der Kursübersicht bleiben auf zwei Zeilen gekürzt. Sie sind Wegweiser, der volle Text steht auf der Seite dahinter.
+- Sehr lange Lektionstitel werden im festen Kopf nach drei Zeilen gekürzt. Im Kurspfad stehen sie ganz.
+- Eigenheiten der Silbentrennung im Browser („Dominants-eptnonakkord“) bleiben.
+- Knöpfe dürfen bei 320 px mit 150 % zwei oder drei Zeilen haben („Zum Sound-Check“).
+- Native Auswahllisten kürzen lange Einträge („Intervalle be…“). Das macht das System.
+- Liednamen in den Ergebnislisten der Werkzeuge stehen bei 320 px mit 150 % auf bis zu fünf Zeilen, sauber getrennt („Weih-nachts-mann“). Der Platz neben Häkchen und Anhören-Knopf ist dort so schmal.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2237 Unit-Tests, davon 17 neu (fünf für die Spaltenzahl, zehn für die Breite in der App-Schrift, zwei für die Nummer am Wort), 71 Audio-Tests, Build.
+- `e2e/large-text.spec.ts` mit 4 Tests am Handy (320 und 390 px, je Seiten und Lektionen). Dass sie anschlägt, ist geprüft: Gegen einen Zwischenstand ohne die letzten Korrekturen meldet sie 19 Brüche (Schalter, Statistik, Lizenzen, Kurspfad). Ohne die Spaltenbremse meldet sie verkleinerte Antwortnamen („Prime“ auf 73 %), ohne Bremse und Schriftmessung brechende Wörter. Alle 308 E2E-Tests grün (304 bestanden, 4 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy).
+- Tiefenprüfung aller Seiten: 16 von 16 grün (hoch und quer, hell und dunkel, leer und mit Daten).
+- Prüfsonde nach den Änderungen: In den Lektionen bei 320 px mit 150 % bricht kein Antwortname mehr (vorher 491), keine Hörphase ist abgeschnitten (vorher 19), bei 430 px bricht nichts. Auf allen Seiten bei 320 px mit 150 % bleiben zwei Meldungen, beide Umbrüche an einem weichen Trennstrich („Prüfungs-“ über „vorbereitung“), auf dem Bildschirmfoto richtig. In den Werkzeugen und Abläufen bricht kein Wort.
+- Bildschirmfotos bei 320 px mit 150 %, 390 px mit 100 % und 430 px mit 150 % von Lektionen, Kopf, Einstellungen, Statistik, Lizenzen, Kurspfad und Verwechslungen (diese auch bei 1440 px). Gesehen und behoben: „Kennenlerne“ über „n 2“ im Kurspfad und Zeilennamen der Verwechslungen, die beim Wischen verschwanden (siehe oben).

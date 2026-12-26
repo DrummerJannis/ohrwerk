@@ -50,7 +50,9 @@ export function Card({
                 {title}
               </Heading>
             ) : null}
-            {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+            {description ? (
+              <p className="mt-1 text-sm hyphenate text-muted">{description}</p>
+            ) : null}
           </div>
           {actions ? <div className="shrink-0">{actions}</div> : null}
         </div>

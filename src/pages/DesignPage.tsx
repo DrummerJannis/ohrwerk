@@ -69,7 +69,8 @@ export function DesignPage() {
       <PageHeader title={t('design.title')} intro={t('design.intro')} />
       <div className="flex flex-col gap-4">
         <Card title={t('design.colors')}>
-          <ul className="grid grid-cols-4 gap-3 sm:grid-cols-8">
+          {/* So viele Spalten, wie Namen wie „surface-2“ nebeneinander Platz haben. */}
+          <ul className="grid grid-cols-[repeat(auto-fit,minmax(4.25rem,1fr))] gap-3">
             {SWATCHES.map(([name, cls]) => (
               <li key={name} className="flex flex-col items-center gap-1.5">
                 <span className={`block size-12 rounded-control border border-border ${cls}`} />

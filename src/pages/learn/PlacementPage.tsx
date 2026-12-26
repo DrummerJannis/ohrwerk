@@ -117,7 +117,7 @@ function CourseRow({
   return (
     <li className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
       <span className="min-w-0 flex-1 basis-48">
-        <span className="block font-medium">{state.course.title}</span>
+        <span className="block font-medium hyphenate">{state.course.title}</span>
         {plan && entry && state.current !== null ? (
           <>
             {/* Zwei Zeilen statt einer langen: bricht nie mitten in „6 Abschnitte“ um (D-138). */}
@@ -288,7 +288,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
                 )}
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 gap-y-2">
                   <span className="min-w-0 flex-1 basis-48">
-                    <span className="block font-medium">{plan.course.title}</span>
+                    <span className="block font-medium hyphenate">{plan.course.title}</span>
                     <span className="block text-sm text-muted">
                       {text}
                       {status === 'tested'
@@ -341,7 +341,7 @@ function NextCourse({
   }
   return (
     <Card title={t('placement.upNext', { course: next.title })}>
-      <p className="text-muted">{next.description}</p>
+      <p className="hyphenate text-muted">{next.description}</p>
       <div className="mt-4 flex flex-wrap justify-end gap-3">
         <Button variant="ghost" onClick={onFinish}>
           {t('placement.finish')}

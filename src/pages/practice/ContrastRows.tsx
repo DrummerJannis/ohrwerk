@@ -50,7 +50,7 @@ export function ContrastRows() {
           <GitCompareArrows className="size-5" />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">{t('contrast.title')}</span>
+          <span className="block font-medium hyphenate">{t('contrast.title')}</span>
           <span className="mt-0.5 block text-sm text-muted">{t('contrast.empty')}</span>
         </span>
       </li>

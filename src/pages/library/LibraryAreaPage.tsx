@@ -16,6 +16,7 @@ import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { courseById } from '@/ui/learn/catalog';
 import { coursePath } from '@/ui/learn/paths';
+import { fitEm } from '@/ui/text-fit';
 import { SONGBOOK_PATH } from '../songbook/paths';
 import {
   areaFromSlug,
@@ -245,18 +246,26 @@ function GroupSection({
   const text = optionalText(`library.groupTexts.${group.key}`);
   const now = library.now;
   const running = now?.kind === 'sequence' && now.group === group.key;
+  // Kopf und Text werden nie schmaler als ihr längstes Wort (Überschrift text-xl, Text text-sm):
+  // Passt „Alle anhören“ daneben nicht mehr (große Schrift, kleines Handy), rutscht der Knopf
+  // in die nächste Zeile, statt „Zusammengesetzte Taktarten“ Buchstabe für Buchstabe zu brechen.
+  // Die Überschrift bricht gierig (text-wrap statt balance), damit nur getrennt wird, was auch
+  // allein nicht in die Zeile passt.
+  const headEm = fitEm(title, { tracking: -0.025 }) * 1.25;
+  const textEm = text ? fitEm(text, { weight: 'normal' }) * 0.875 : 0;
+  const basis = `${Math.max(headEm, textEm).toFixed(2)}rem`;
   return (
     <section aria-labelledby={headingId} data-library-group={group.key}>
-      <div className="mb-1 flex items-end justify-between gap-3">
-        <div className="min-w-0">
+      <div className="mb-1 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0 grow" style={{ flexBasis: basis }}>
           <h2
             id={headingId}
             tabIndex={-1}
-            className="scroll-mt-6 text-xl leading-snug font-bold tracking-tight outline-none"
+            className="scroll-mt-6 text-xl leading-snug font-bold tracking-tight text-wrap hyphenate outline-none"
           >
             {title}
           </h2>
-          {text ? <p className="mt-0.5 text-sm text-pretty text-muted">{text}</p> : null}
+          {text ? <p className="mt-0.5 text-sm text-pretty hyphenate text-muted">{text}</p> : null}
         </div>
         {group.items.length > 1 ? (
           <Button
@@ -269,7 +278,7 @@ function GroupSection({
                 : t('library.playAllLabel', { group: title })
             }
             onClick={() => (running ? library.stop() : void library.playGroup(group))}
-            className="shrink-0"
+            className="ml-auto shrink-0"
           >
             {running ? t('library.stopAll') : t('library.playAll')}
           </Button>
@@ -341,10 +350,10 @@ function LibraryRow({
       />
       <div className="min-w-0 pt-0.5">
         <p className="font-medium hyphenate">{name}</p>
-        {detail ? <p className="text-sm text-muted">{detail}</p> : null}
-        {trait ? <p className="mt-0.5 text-sm text-pretty text-muted">{trait}</p> : null}
+        {detail ? <p className="text-sm hyphenate text-muted">{detail}</p> : null}
+        {trait ? <p className="mt-0.5 text-sm text-pretty hyphenate text-muted">{trait}</p> : null}
         {songs.length > 0 ? (
-          <p className="mt-1 text-sm text-pretty">
+          <p className="mt-1 text-sm text-pretty hyphenate">
             <span className="text-muted">{t('library.mnemonics')} </span>
             {songs.join(SEP)}
           </p>
@@ -426,11 +435,12 @@ function CompareSection({
 
   if (options.length < 2) return null;
   return (
-    <details className="group rounded-card bg-surface" data-library-compare="">
+    <details className="group @container rounded-card bg-surface" data-library-compare="">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
+        {/* Bei großer Schrift auf dem kleinen Handy weicht das Symbol dem Titel. */}
         <span
           aria-hidden="true"
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)] @max-[13rem]:hidden"
         >
           <GitCompareArrows className="size-4" />
         </span>

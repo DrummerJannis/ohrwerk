@@ -41,7 +41,7 @@ export function ExamOverview({
             className="flex items-start justify-between gap-3 border-b border-border py-2.5"
           >
             <span className="min-w-0">
-              <span className="block font-medium">{part.title}</span>
+              <span className="block font-medium hyphenate">{part.title}</span>
               <span className="block text-muted">
                 {[
                   questions(part.questions),

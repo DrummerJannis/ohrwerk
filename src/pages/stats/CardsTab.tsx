@@ -34,7 +34,7 @@ function CardItem({ row, now }: { row: CardRow; now: number }) {
     <li className="py-3">
       <div className="flex items-start justify-between gap-3">
         <span className="min-w-0">
-          <span className="block font-medium">{name}</span>
+          <span className="block font-medium hyphenate">{name}</span>
           <span className="block text-sm text-muted">{exerciseTitle(row.exercise)}</span>
         </span>
         <span className="shrink-0 text-right text-sm">

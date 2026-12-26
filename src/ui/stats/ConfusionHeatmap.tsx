@@ -27,6 +27,9 @@ export interface ConfusionHeatmapProps {
 /**
  * Verwechslungsraster: Zeilen = was erklang, Spalten = was geantwortet wurde. Jede Zelle
  * zeigt die Anzahl als Zahl; die Farbe verstärkt nur (ein Farbton, hell nach kräftig).
+ * Die Zeilennamen brechen auf zwei Zeilen um, statt das Raster breit zu machen, und bleiben
+ * beim seitlichen Wischen stehen: Auf kleinen Handys mit großer Schrift passt nur ein Teil der
+ * Spalten daneben, und ohne Namen wüsste man nicht mehr, welche Zeile welche ist (D-151).
  */
 export function ConfusionHeatmap({ grid, label, caption }: ConfusionHeatmapProps) {
   const labels = grid.items.map(label);
@@ -43,7 +46,7 @@ export function ConfusionHeatmap({ grid, label, caption }: ConfusionHeatmapProps
           <caption className="sr-only">{caption}</caption>
           <thead>
             <tr>
-              <td className="p-1 align-bottom text-xs text-muted">
+              <td className="sticky left-0 z-[1] bg-surface p-1 align-bottom text-xs text-muted">
                 <span className="block">{t('stats.confusionGiven')} →</span>
                 <span className="block">{t('stats.confusionHeard')} ↓</span>
               </td>
@@ -64,10 +67,9 @@ export function ConfusionHeatmap({ grid, label, caption }: ConfusionHeatmapProps
               <tr key={grid.items[r]}>
                 <th
                   scope="row"
-                  className="max-w-40 truncate py-1 pr-2 text-left text-xs font-medium"
-                  title={labels[r]}
+                  className="sticky left-0 z-[1] bg-surface py-1 pr-2 text-left text-xs leading-tight font-medium"
                 >
-                  {labels[r]}
+                  <span className="block max-w-[13ch] hyphenate sm:max-w-none">{labels[r]}</span>
                 </th>
                 {row.map((count, c) => {
                   const idx = level(count, grid.max);

@@ -446,11 +446,16 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
               )}
             >
               {i === active ? (
-                <div className="mb-1 flex items-start justify-between gap-2">
-                  <p className="min-h-5 text-sm text-muted" aria-live="polite">
+                // Der Stand braucht 8rem neben den Knöpfen; sonst (große Schrift, kleines Handy)
+                // steht er über die ganze Breite und die Knöpfe rücken darunter nach rechts.
+                <div className="mb-1 flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+                  <p
+                    className="min-h-5 min-w-0 grow basis-32 text-sm text-muted"
+                    aria-live="polite"
+                  >
                     {status}
                   </p>
-                  <div className="flex shrink-0 gap-1">
+                  <div className="ml-auto flex shrink-0 gap-1">
                     <Button
                       size="sm"
                       variant="ghost"
@@ -492,11 +497,13 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
       </div>
 
       {mode !== 'pitch' ? (
-        <div className="flex flex-col gap-2">
+        <div className="@container flex flex-col gap-2">
+          {/* Fünf Notenwerte in einer Reihe; wird es dafür zu eng (große Schrift, kleines Handy),
+              stehen sie zu dritt und zu zweit, beide Reihen mittig, statt „Ganze“ abzuschneiden. */}
           <div
             role="group"
             aria-label={t('notationInput.valuesLabel')}
-            className="grid grid-cols-5 gap-1.5 sm:gap-2"
+            className="flex flex-wrap justify-center gap-(--gap) [--gap:0.375rem] sm:[--gap:0.5rem]"
           >
             {INPUT_VALUES.map((v, index) => {
               const fits = valueFits(current, total, v, dots) && !(v === 1 && dot);
@@ -512,7 +519,7 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
                   aria-keyshortcuts={String(index + 1)}
                   onClick={() => (mode === 'rhythm' ? addRhythm(v) : setValue(v))}
                   className={cx(
-                    'relative flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-control border px-0.5 pt-1 pb-1.5 transition-colors duration-150',
+                    'relative flex min-h-16 w-[calc((100%-4*var(--gap))/5)] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control border px-0.5 pt-1 pb-1.5 transition-colors duration-150 @max-[17.5rem]:w-[calc((100%-2*var(--gap))/3)]',
                     selected
                       ? 'border-accent bg-accent-soft'
                       : 'border-border bg-surface-2 hover:border-accent hover:bg-accent-soft',
@@ -530,7 +537,7 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
                     width={40}
                     scale={0.62}
                   />
-                  <span className="text-[0.6875rem] leading-tight font-medium hyphens-auto">
+                  <span className="max-w-full text-[0.6875rem] leading-tight font-medium hyphens-auto">
                     {label}
                   </span>
                 </button>

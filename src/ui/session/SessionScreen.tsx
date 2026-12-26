@@ -1,4 +1,4 @@
-import { EyeOff, Flame, Undo2, X } from 'lucide-react';
+import { EyeOff, Flame, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
@@ -27,10 +27,10 @@ import type { ExerciseId, ItemKey } from '@/exercises/types';
 import { currentSettings, useSettings } from '@/state/settings-store';
 import { playCue } from '@/ui/audio/cues';
 import { haptic } from '@/ui/feedback/haptics';
-import { Button, Dialog, Figures, IconButton, Notice, ProgressBar } from '@/ui/components';
+import { Button, Dialog, Figures, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
-import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
+import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { HearingPhase } from './HearingPhase';
 import { QuestionView } from './QuestionView';
@@ -105,7 +105,7 @@ function Elapsed() {
     return () => window.clearInterval(timer);
   }, []);
   return (
-    <span aria-hidden="true" className="w-12 text-right text-sm text-muted">
+    <span aria-hidden="true" className="min-w-[3em] text-right text-sm text-muted">
       <Figures>{clock(Math.floor((now - start) / 1000))}</Figures>
     </span>
   );
@@ -416,63 +416,52 @@ export function SessionScreen({
 
   return (
     <div className="flex flex-col gap-6 short:gap-3">
-      <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5">
-        <div className="flex items-center gap-3">
-          <IconButton
-            label={t('session.quit')}
-            icon={<X />}
-            variant="ghost"
-            onClick={() => setQuitOpen(true)}
-          />
-          <div className="min-w-0 flex-1">
-            <h1
-              id={PAGE_TITLE_ID}
-              tabIndex={-1}
-              className="truncate text-base font-semibold outline-none"
-            >
-              {title}
-            </h1>
-            <p className="truncate text-sm text-muted">
-              {stage === 'hearing'
-                ? t('session.hearing.title')
-                : partLabel
-                  ? t('exam.partProgress', {
-                      part: partLabel,
-                      current,
-                      total,
-                    })
-                  : t('session.progress', { current, total })}
-            </p>
+      <FocusHeader
+        title={title}
+        subtitle={
+          stage === 'hearing'
+            ? t('session.hearing.title')
+            : partLabel
+              ? t('exam.partProgress', {
+                  part: partLabel,
+                  current,
+                  total,
+                })
+              : t('session.progress', { current, total })
+        }
+        closeLabel={t('session.quit')}
+        onClose={() => setQuitOpen(true)}
+        below={
+          <div className="mt-3 flex items-center gap-3 short:mt-1.5">
+            <ProgressBar
+              className="flex-1"
+              size="lg"
+              glow={combo >= STREAK_MIN}
+              value={stage === 'hearing' ? 0 : done}
+              max={Math.max(1, total)}
+              label={t('session.progressLabel')}
+              valueText={t('session.progressValue', { done, total })}
+            />
+            {/* Serie: ab drei richtigen in Folge steht die Flamme mit der Zahl am Balken. */}
+            {combo >= STREAK_MIN ? (
+              <span
+                key={combo}
+                className="ohrwerk-pop -my-1 inline-flex items-center gap-0.5 text-sm font-bold text-warning tabular-nums"
+              >
+                <Flame aria-hidden="true" className="size-4" />
+                {combo}
+                <span className="sr-only">{t('session.streak', { count: combo })}</span>
+              </span>
+            ) : null}
           </div>
-          {mode.timeLimitMs !== null ? (
-            <Countdown limitMs={mode.timeLimitMs} onTimeUp={onTimeUp} />
-          ) : (
-            <Elapsed />
-          )}
-        </div>
-        <div className="mt-3 flex items-center gap-3 short:mt-1.5">
-          <ProgressBar
-            className="flex-1"
-            size="lg"
-            glow={combo >= STREAK_MIN}
-            value={stage === 'hearing' ? 0 : done}
-            max={Math.max(1, total)}
-            label={t('session.progressLabel')}
-            valueText={t('session.progressValue', { done, total })}
-          />
-          {/* Serie: ab drei richtigen in Folge steht die Flamme mit der Zahl am Balken. */}
-          {combo >= STREAK_MIN ? (
-            <span
-              key={combo}
-              className="ohrwerk-pop -my-1 inline-flex items-center gap-0.5 text-sm font-bold text-warning tabular-nums"
-            >
-              <Flame aria-hidden="true" className="size-4" />
-              {combo}
-              <span className="sr-only">{t('session.streak', { count: combo })}</span>
-            </span>
-          ) : null}
-        </div>
-      </header>
+        }
+      >
+        {mode.timeLimitMs !== null ? (
+          <Countdown limitMs={mode.timeLimitMs} onTimeUp={onTimeUp} />
+        ) : (
+          <Elapsed />
+        )}
+      </FocusHeader>
 
       {mode.feedback === 'end' ? (
         <p className="sr-only" aria-live="polite">

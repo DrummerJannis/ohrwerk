@@ -46,7 +46,7 @@ import type { KeyRef } from '@/theory/keys';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { playCue } from '@/ui/audio/cues';
 import { ensureEngine } from '@/ui/audio/use-audio';
-import { Button, buttonClasses, ProgressBar } from '@/ui/components';
+import { Button, buttonClasses, KeyHint, ProgressBar } from '@/ui/components';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { cx } from '@/ui/cx';
 import { haptic } from '@/ui/feedback/haptics';
@@ -669,7 +669,7 @@ function Palette({
             }}
             onClick={() => onChoose(entry.token)}
             className={cx(
-              'relative flex min-h-16 key-travel flex-col items-center justify-center gap-0.5 rounded-control px-2 text-center',
+              '@container relative flex min-h-16 key-travel flex-col items-center justify-center gap-0.5 rounded-control px-2 text-center',
               right
                 ? 'answer-pop bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
                 : wrong
@@ -692,14 +692,7 @@ function Palette({
               {labels.degree(entry.display)}
             </span>
             {isShown ? <span className="sr-only">, {t('songbook.chords.shownLabel')}</span> : null}
-            {key && !disabled ? (
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1.5 hidden font-mono text-[0.625rem] text-muted [@media(pointer:fine)]:block"
-              >
-                {key}
-              </span>
-            ) : null}
+            {key && !disabled ? <KeyHint label={key} narrow="hide" /> : null}
           </button>
         );
       })}

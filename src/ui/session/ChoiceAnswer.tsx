@@ -1,8 +1,11 @@
 import { Check, X } from 'lucide-react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { KeyHint } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { keyMode, type PlateMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
-import { answerGridStyle, type ColumnLimits } from './answer-grid';
+import { fitEm, fitFont } from '@/ui/text-fit';
+import { answerGridStyle, fittingColumns, type ColumnLimits } from './answer-grid';
 import { answerKeyLabel } from './keys';
 
 export interface Choice {
@@ -62,6 +65,41 @@ function columnLimits(choices: readonly Choice[], wide: boolean): ColumnLimits {
 const MEDIUM_WORD = 9;
 const LONG_WORD = 12;
 
+/**
+ * Wie weit ein Name kleiner werden darf, damit eine Spalte mehr passt (große Schrift auf dem
+ * kleinen Handy): auf 85 %. Bei 150 % Schrift bleibt er so immer noch größer als bei 100 %.
+ */
+const MIN_SHRINK = 0.85;
+
+/**
+ * Bei großer Schrift auf schmalen Bildschirmen: höchstens so viele Spalten, dass das breiteste
+ * Wort der Namen (auf `MIN_SHRINK` verkleinert) in einen Knopf passt. Gemessen wird am Raster,
+ * die Wortbreite kommt aus der Schrifttabelle (`fitEm`). Ohne Messung (Tests) keine Grenze.
+ */
+function useColumnCap(needEm: number) {
+  const grid = useRef<HTMLDivElement>(null);
+  const [cap, setCap] = useState(Infinity);
+  useLayoutEffect(() => {
+    const element = grid.current;
+    if (!element || typeof ResizeObserver === 'undefined') return;
+    const measure = () => {
+      const button = element.querySelector('button');
+      if (!button) return;
+      const style = getComputedStyle(button);
+      const padding = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
+      const need = needEm * parseFloat(style.fontSize) * MIN_SHRINK + padding;
+      const gap = parseFloat(getComputedStyle(element).columnGap) || 0;
+      const next = fittingColumns(element.clientWidth, gap, need);
+      setCap((prev) => (prev === next ? prev : next));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [needEm]);
+  return { grid, cap };
+}
+
 /** Antwortraster: Knöpfe mit Tastenkürzeln (1–0, Q–P), Reihen gleich voll. */
 export function ChoiceAnswer({
   label,
@@ -73,16 +111,22 @@ export function ChoiceAnswer({
   figures: figureMap = null,
 }: ChoiceAnswerProps) {
   const answered = marks !== null;
+  const labels = choices.map((c) => c.label).join(' ');
+  const { grid, cap } = useColumnCap(fitEm(labels, { weight: 'semibold' }));
+  // Passt das breiteste Wort auch so nicht ganz, wird der Name etwas kleiner (höchstens auf
+  // MIN_SHRINK, dafür sorgt die Spaltenzahl), statt mitten im Wort zu brechen.
+  const labelFit = { '--label-fit': fitFont(labels, { weight: 'semibold' }) } as CSSProperties;
   const word = wide ? 0 : longestWord(choices);
   // Jede Antwort trägt ihre Klangfigur – dieselbe, in die sich nach der Antwort der Sand auf
   // der Platte legt. Bei sehr langen Wörtern bleibt der Platz dem Text.
   const figures = word < MEDIUM_WORD;
   return (
     <div
+      ref={grid}
       role="group"
       aria-label={label}
       className="answer-grid"
-      style={answerGridStyle(choices.length, columnLimits(choices, wide))}
+      style={answerGridStyle(choices.length, columnLimits(choices, wide), cap)}
     >
       {choices.map((choice, index) => {
         const isCorrect = marks?.correct.includes(choice.value) === true;
@@ -101,7 +145,14 @@ export function ChoiceAnswer({
               // Tasten mit Anschlag: Vor der Antwort stehen sie leicht über der Platte und sinken
               // beim Drücken ein. Danach liegen sie flach; die richtige federt einmal auf, die
               // falsch gewählte schüttelt kurz den Kopf.
-              'relative isolate flex key-travel items-center justify-center gap-2 overflow-hidden rounded-control px-2 text-center font-semibold [overflow-wrap:anywhere]',
+              // Figur und Name stehen nebeneinander, solange das längste Wort neben der Figur Platz
+              // hat; sonst rutscht der Name darunter (große Schrift, schmales Handy), statt
+              // mitten im Wort zu brechen.
+              '@container relative isolate flex key-travel flex-wrap content-center items-center justify-center gap-x-2 gap-y-1 overflow-hidden rounded-control px-2 text-center font-semibold',
+              // Mit Tastenkürzel oben rechts bleibt über und unter dem Text so viel frei, wie das
+              // Kürzel hoch ist: Ein Name über zwei Zeilen (große Schrift) reicht nie darunter.
+              // Einzeilig ändert das nichts, die Mindesthöhe ist größer.
+              key && '[@media(pointer:fine)]:py-3.5',
               wide ? 'min-h-20 text-base' : 'min-h-14 text-sm sm:text-[0.9375rem]',
               isCorrect
                 ? 'answer-pop bg-success-soft text-success shadow-[inset_0_0_0_1.5px_var(--success)]'
@@ -134,15 +185,15 @@ export function ChoiceAnswer({
                 )}
               />
             ) : null}
-            <span>{choice.label}</span>
-            {key && !answered ? (
-              <span
-                aria-hidden="true"
-                className="absolute top-1 right-1.5 hidden font-mono text-[0.625rem] text-muted [@media(pointer:fine)]:block"
-              >
-                {key}
-              </span>
-            ) : null}
+            {/* Breite: so schmal wie das längste Wort, wächst bis zur ganzen Zeile. Nur wenn
+                selbst ein Wort nicht in den Knopf passt, bricht es (min-w-0). */}
+            <span
+              className="w-min max-w-max min-w-0 grow text-[length:min(1em,var(--label-fit))] [overflow-wrap:break-word]"
+              style={labelFit}
+            >
+              {choice.label}
+            </span>
+            {key && !answered ? <KeyHint label={key} /> : null}
           </button>
         );
       })}

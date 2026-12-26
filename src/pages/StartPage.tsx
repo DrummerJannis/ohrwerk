@@ -312,81 +312,85 @@ function TodayPlate() {
   const streak = today.streak;
   const savedYesterday = streak.protectedDays.includes(previousDay(day));
   return (
-    <section
-      aria-labelledby="today-title"
-      className="grid grid-cols-[minmax(0,min(11.5rem,44vw))_minmax(0,1fr)] items-center gap-x-5 gap-y-5 pb-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-4 sm:pb-6"
-    >
+    // Die Platte steht neben dem Tagesziel. Bleibt daneben zu wenig Platz für „Lektionen“ (kleines
+    // Handy mit großer Schrift; die Abfrage rechnet in rem), rückt das Ziel unter die Platte.
+    <section aria-labelledby="today-title" className="@container pb-5 sm:pb-6">
       <h2 id="today-title" className="sr-only">
         {t('start.todayTitle')}
       </h2>
-      <div className="relative aspect-square w-full sm:row-span-2">
-        <PlateDial
-          value={progress.ratio}
-          marks={Array.from({ length: progress.goal }, (_, k) => k / progress.goal)}
-          className="absolute inset-0 size-full"
-        />
-        <div className="absolute inset-[7.5%]">
-          <SoundPlate
-            figure={figure}
-            settled={progress.reached ? 1 : 0.3 + 0.7 * progress.ratio}
-            seed={seed}
-            boss
+      <div className="grid grid-cols-[minmax(0,min(11.5rem,44vw))_minmax(0,1fr)] items-center gap-x-5 gap-y-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-4 @max-[15rem]:grid-cols-1">
+        <div className="relative aspect-square w-full sm:row-span-2 @max-[15rem]:w-[70%]">
+          <PlateDial
+            value={progress.ratio}
+            marks={Array.from({ length: progress.goal }, (_, k) => k / progress.goal)}
+            className="absolute inset-0 size-full"
           />
-        </div>
-      </div>
-      <div className="min-w-0 sm:self-end">
-        <h3 id="goal-title" className="flex items-center gap-1.5 text-sm font-semibold text-muted">
-          <Target aria-hidden="true" className="size-4 shrink-0 text-accent" />
-          {t('start.goalTitle')}
-        </h3>
-        <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
-          {t('start.goalValue', {
-            done: Math.min(progress.done, progress.goal),
-            goal: progress.goal,
-          })}
-        </p>
-        <p className={cx('mt-1 text-sm', progress.reached ? 'text-success' : 'text-muted')}>
-          {progress.reached ? t('start.goalReached') : t('start.plateHint')}
-        </p>
-      </div>
-      <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:self-start">
-        <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:justify-start">
-          <div>
-            <h3
-              id="streak-title"
-              className="flex items-center gap-1.5 text-sm font-semibold text-muted"
-            >
-              <Flame aria-hidden="true" className="size-4 shrink-0 text-accent" />
-              {t('start.streakTitle')}
-            </h3>
-            <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
-              {streak.days === 0
-                ? '0'
-                : streak.days === 1
-                  ? t('start.streakOne')
-                  : t('start.streakDays', { value: streak.days })}
-            </p>
+          <div className="absolute inset-[7.5%]">
+            <SoundPlate
+              figure={figure}
+              settled={progress.reached ? 1 : 0.3 + 0.7 * progress.ratio}
+              seed={seed}
+              boss
+            />
           </div>
-          <WeekPlates week={today.week} className="w-full max-w-56 min-w-44 flex-1" />
         </div>
-        {streak.days === 0 || !streak.activeToday ? (
-          <p className="mt-2 text-sm text-muted">
-            {streak.days === 0 ? t('start.streakNone') : t('start.streakKeep')}
+        <div className="min-w-0 sm:self-end">
+          <h3
+            id="goal-title"
+            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+          >
+            <Target aria-hidden="true" className="size-4 shrink-0 text-accent" />
+            {t('start.goalTitle')}
+          </h3>
+          <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
+            {t('start.goalValue', {
+              done: Math.min(progress.done, progress.goal),
+              goal: progress.goal,
+            })}
           </p>
-        ) : null}
-        {streak.days > 0 && (savedYesterday || streak.freezes > 0) ? (
-          <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
-            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-            {savedYesterday ? <span>{t('start.streakSaved')}</span> : null}
-            {streak.freezes > 0 ? (
-              <span>
-                {streak.freezes === 1
-                  ? t('dayMoment.freezesOne')
-                  : t('dayMoment.freezesMany', { value: streak.freezes })}
-              </span>
-            ) : null}
+          <p className={cx('mt-1 text-sm', progress.reached ? 'text-success' : 'text-muted')}>
+            {progress.reached ? t('start.goalReached') : t('start.plateHint')}
           </p>
-        ) : null}
+        </div>
+        <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:self-start @max-[15rem]:col-span-1">
+          <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:justify-start">
+            <div>
+              <h3
+                id="streak-title"
+                className="flex items-center gap-1.5 text-sm font-semibold text-muted"
+              >
+                <Flame aria-hidden="true" className="size-4 shrink-0 text-accent" />
+                {t('start.streakTitle')}
+              </h3>
+              <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
+                {streak.days === 0
+                  ? '0'
+                  : streak.days === 1
+                    ? t('start.streakOne')
+                    : t('start.streakDays', { value: streak.days })}
+              </p>
+            </div>
+            <WeekPlates week={today.week} className="w-full max-w-56 min-w-44 flex-1" />
+          </div>
+          {streak.days === 0 || !streak.activeToday ? (
+            <p className="mt-2 text-sm text-muted">
+              {streak.days === 0 ? t('start.streakNone') : t('start.streakKeep')}
+            </p>
+          ) : null}
+          {streak.days > 0 && (savedYesterday || streak.freezes > 0) ? (
+            <p className="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted">
+              <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+              {savedYesterday ? <span>{t('start.streakSaved')}</span> : null}
+              {streak.freezes > 0 ? (
+                <span>
+                  {streak.freezes === 1
+                    ? t('dayMoment.freezesOne')
+                    : t('dayMoment.freezesMany', { value: streak.freezes })}
+                </span>
+              ) : null}
+            </p>
+          ) : null}
+        </div>
       </div>
     </section>
   );

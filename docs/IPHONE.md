@@ -193,6 +193,26 @@ ignoriert den Stummschalter.
       Lied, und darüber steht, was gerade klingt. Die Eselsbrücke passt zur Richtung.
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
 
+## 16. Große Textgröße
+
+Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
+
+- [ ] Üben → „Intervalle frei üben“ mit allen Intervallen bis zur Oktave: Die Antwortknöpfe
+      stehen zu zweit, kein Name bricht mitten im Wort („Quin-te“ ohne Strich wäre ein Fehler).
+      Oben steht der Titel über die ganze Breite, Frage und Uhr darunter in einer Zeile.
+- [ ] „Ton einschalten“ vor der ersten Lektion: „Tippe zum Starten“ steht in einer Zeile.
+- [ ] Üben → Klänge → Rhythmus: „Zusammengesetzte Taktarten“ bricht höchstens mit Trennstrich
+      um, „Alle anhören“ steht darunter rechts.
+- [ ] Sobald im Melodiediktat „Nur Rhythmus“ offen ist: Die fünf Notenwerte stehen zu dritt und
+      zu zweit, „Ganze“ und „Sechzehntel“ sind ganz zu lesen.
+- [ ] Die untere Leiste bleibt flach, „Einstellungen“ passt in eine Zeile.
+- [ ] Einstellungen: Passt neben einen Schalter kein ganzes Wort mehr, steht er unter seiner
+      Beschriftung; „Bewegung reduzieren“ bricht nicht als „Bewegun-g“.
+- [ ] Ein Kurs mit „Kennenlernen 2“ im Pfad (etwa Harmonik): Die Nummer bleibt am Wort, das
+      Wort trennt höchstens mit Strich („Kennen-“ über „lernen 2“).
+- [ ] Statistik → Details → Verwechslungen: Die Zeilennamen stehen auf mehreren Zeilen und
+      bleiben links stehen, wenn du das Raster zur Seite wischst.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -207,3 +227,7 @@ einen Blick wert.
   etwa 0,6 s bei iPhone-ähnlichem WLAN, 0,4 s als installierte App.
 - **Barrierefreiheit**: axe ohne Befund auf allen Hauptseiten in hellem und dunklem Design. Eine
   ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).
+- **Große Textgröße**: Bei 150 % auf 320 und 390 px bricht in Klangbibliothek, Kursseiten,
+  Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen und
+  Notenwerten kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
+  einem Knopf, und Antwortnamen werden höchstens auf 85 % verkleinert (`e2e/large-text.spec.ts`).

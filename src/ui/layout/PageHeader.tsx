@@ -1,16 +1,25 @@
 import { Search } from 'lucide-react';
-import { useEffect, ViewTransition, type ReactNode } from 'react';
+import { useEffect, ViewTransition, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { PageFigure } from '../figures/PageFigure';
 import type { Area } from '../figures/page-figures';
 import { cx } from '../cx';
+import { fitFont } from '../text-fit';
 import { windowTitle } from './window-title';
 
 export const PAGE_TITLE_ID = 'page-title';
 
+/**
+ * Bei großer Schrift auf schmalen Handys wird der Titel nur so weit kleiner, dass sein längstes
+ * Wort in eine Zeile passt (`--title-fit`), statt mitten im Wort zu brechen. Nie kleiner als
+ * 1,125rem, damit er über dem Fließtext bleibt; ein Wort, das selbst dann nicht passt, bricht um.
+ */
 const TITLE_CLASS =
-  'text-[2rem] leading-[1.1] font-bold tracking-[-0.025em] outline-none sm:text-[2.5rem]';
+  'text-[length:clamp(1.125rem,var(--title-fit),2rem)] leading-[1.1] font-bold tracking-[-0.025em] outline-none sm:text-[length:clamp(1.125rem,var(--title-fit),2.5rem)]';
+
+/** Der Suchknopf neben dem Titel: 2,75rem breit, −0,5rem Rand, 1rem Abstand. */
+const SEARCH_ROOM = '3.25rem';
 
 export interface PageHeaderProps {
   title: string;
@@ -45,12 +54,20 @@ export function PageHeader({
   useEffect(() => {
     document.title = windowTitle(title);
   }, [title]);
+  const fit = {
+    '--title-fit': fitFont(title, { tracking: -0.025, room: search ? SEARCH_ROOM : '0px' }),
+  } as CSSProperties;
 
+  // Mit Suchknopf steht nur der Titel neben der Lupe; die Einleitung läuft darunter über die
+  // volle Breite, statt neben dem Knopf (bei großer Schrift auf dem Handy) eine schmale Spalte zu
+  // bilden. Ab der Seitenleiste fehlt die Lupe, die Einleitung bleibt dann einfach unterm Titel.
   return (
     <header
       className={cx(
-        'relative isolate mb-8 flex justify-between gap-4 sm:mb-10',
-        search ? 'items-start' : 'flex-wrap items-end',
+        '@container relative isolate mb-8 gap-4 sm:mb-10',
+        search
+          ? 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-y-0'
+          : 'flex flex-wrap items-end justify-between',
       )}
     >
       {figure ? (
@@ -59,19 +76,23 @@ export function PageHeader({
           className="absolute -top-10 -right-14 -z-10 size-56 [mask-image:linear-gradient(205deg,black_38%,transparent_78%)] text-sand/30 sm:-top-16 sm:-right-20 sm:size-80 lg:-right-8"
         />
       ) : null}
-      <div className="max-w-2xl min-w-0">
+      <div className={cx('max-w-2xl min-w-0', search && 'contents')}>
         {titleTransition ? (
           <ViewTransition name={titleTransition} share="morph" default="none">
-            <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={cx(TITLE_CLASS, 'w-fit')}>
+            <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={cx(TITLE_CLASS, 'w-fit')} style={fit}>
               {title}
             </h1>
           </ViewTransition>
         ) : (
-          <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={TITLE_CLASS}>
+          <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={TITLE_CLASS} style={fit}>
             {title}
           </h1>
         )}
-        {intro ? <p className="mt-3 max-w-[60ch] text-muted">{intro}</p> : null}
+        {intro ? (
+          <p className={cx('mt-3 max-w-[60ch] text-muted', search && 'col-span-full row-start-2')}>
+            {intro}
+          </p>
+        ) : null}
       </div>
       {actions ? (
         // Höchstens so breit wie die Zeile: Passen die Knöpfe nicht nebeneinander, brechen sie um.
@@ -81,7 +102,7 @@ export function PageHeader({
         <Link
           to="/suche"
           aria-label={t('nav.search')}
-          className="-me-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg lg:hidden"
+          className="col-start-2 row-start-1 -me-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg lg:hidden"
         >
           <Search aria-hidden="true" className="size-6" />
         </Link>

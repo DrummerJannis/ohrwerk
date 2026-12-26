@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Trash2, X } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { formatSize } from '@/audio/recording/files';
@@ -31,20 +31,11 @@ import {
   updateRecording,
   type RecordingChanges,
 } from '@/data/recordings';
-import {
-  Button,
-  buttonClasses,
-  Card,
-  Dialog,
-  IconButton,
-  Notice,
-  Slider,
-  toast,
-} from '@/ui/components';
+import { Button, buttonClasses, Card, Dialog, Notice, Slider, toast } from '@/ui/components';
 import { TextField } from '@/ui/components/TextField';
 import { cx } from '@/ui/cx';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
-import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
+import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { LoopCard } from './LoopCard';
@@ -83,26 +74,12 @@ function RecordingHeader({ title, subtitle }: { title: string; subtitle: string 
     document.title = windowTitle(title);
   }, [title]);
   return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5">
-      <div className="flex items-center gap-3">
-        <IconButton
-          label={t('transcribe.close')}
-          icon={<X />}
-          variant="ghost"
-          onClick={() => void navigate(TRANSCRIBE_PATH)}
-        />
-        <div className="min-w-0 flex-1">
-          <h1
-            id={PAGE_TITLE_ID}
-            tabIndex={-1}
-            className="truncate text-base font-semibold outline-none"
-          >
-            {title}
-          </h1>
-          <p className="truncate text-sm text-muted">{subtitle}</p>
-        </div>
-      </div>
-    </header>
+    <FocusHeader
+      title={title}
+      subtitle={subtitle}
+      closeLabel={t('transcribe.close')}
+      onClose={() => void navigate(TRANSCRIBE_PATH)}
+    />
   );
 }
 

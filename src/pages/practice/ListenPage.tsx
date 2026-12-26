@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Headphones, Pause, Play, RotateCcw, X } from 'lucide-react';
+import { Headphones, Pause, Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { musicalLength } from '@/audio/plan';
@@ -20,15 +20,7 @@ import {
 import { dayKey } from '@/learning/streak';
 import { LISTEN_MINUTES, useSettings, type ListenMinutes } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
-import {
-  Button,
-  buttonClasses,
-  Figures,
-  IconButton,
-  Notice,
-  SegmentedControl,
-  Switch,
-} from '@/ui/components';
+import { Button, buttonClasses, Figures, Notice, SegmentedControl, Switch } from '@/ui/components';
 import { keyMode } from '@/ui/figures/chladni';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
 import {
@@ -40,7 +32,7 @@ import {
 } from '@/ui/hooks/useGermanVoice';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useWakeLock } from '@/ui/hooks/useWakeLock';
-import { PAGE_TITLE_ID } from '@/ui/layout/PageHeader';
+import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { availableUnits, courseById, unitIndex, unitLessons } from '@/ui/learn/catalog';
 import { unitPath } from '@/ui/learn/paths';
@@ -478,27 +470,14 @@ function ListenHeader({
     document.title = windowTitle(t('listen.title'));
   }, []);
   return (
-    <header className="sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5">
-      <div className="flex items-center gap-3">
-        <IconButton
-          label={t('listen.close')}
-          icon={<X />}
-          variant="ghost"
-          onClick={() => void navigate(back)}
-        />
-        <div className="min-w-0 flex-1">
-          <h1
-            id={PAGE_TITLE_ID}
-            tabIndex={-1}
-            className="truncate text-base font-semibold outline-none"
-          >
-            {t('listen.title')}
-          </h1>
-          {subtitle ? <p className="truncate text-sm text-muted">{subtitle}</p> : null}
-        </div>
-        {children}
-      </div>
-    </header>
+    <FocusHeader
+      title={t('listen.title')}
+      subtitle={subtitle}
+      closeLabel={t('listen.close')}
+      onClose={() => void navigate(back)}
+    >
+      {children}
+    </FocusHeader>
   );
 }
 
