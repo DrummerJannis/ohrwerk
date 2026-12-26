@@ -177,12 +177,17 @@ export async function seedStats(page: Page): Promise<void> {
     }
 
     // Liederbuch (D-139, D-143): eins ist zum Auffrischen dran, eins sitzt noch, eins ist angefangen.
+    // Dazu Stellen, die in den Werkzeugen ohne Klavier danebenlagen (D-148).
     put('songProgress', {
       songId: 'entchen',
       foundAt: now - 30 * DAY,
       best: { C: 0, G: 1 },
       resume: null,
       updatedAt: now - 12 * DAY,
+      misses: [
+        { tool: 'degrees', section: 0, note: 4, at: now - 3 * DAY },
+        { tool: 'rhythm', section: 0, at: now - 3 * DAY },
+      ],
     });
     put('songProgress', {
       songId: 'jakob',
@@ -208,6 +213,11 @@ export async function seedStats(page: Page): Promise<void> {
       best: { C: 4 },
       resume: { key: 'C', section: 1 },
       updatedAt: now - 2 * DAY,
+      misses: [
+        { tool: 'wrongNote', section: 0, at: now - 2 * DAY },
+        { tool: 'tonic', section: 0, at: now - 2 * DAY },
+        { tool: 'rhythm', section: 1, at: now - 2 * DAY },
+      ],
     });
 
     await new Promise<void>((resolve, reject) => {

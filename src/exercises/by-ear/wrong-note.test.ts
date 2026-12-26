@@ -20,6 +20,7 @@ import {
   songWeight,
   WRONG_NOTE_LEVELS,
   WRONG_NOTE_ROUND,
+  wrongNoteLineFits,
   wrongNoteOptions,
   type WrongNoteSnippet,
 } from './wrong-note';
@@ -158,6 +159,57 @@ describe('Falscher Ton: Runde', () => {
   it('dieselbe Saat ergibt dieselbe Runde', () => {
     expect(planRound(NONE, 'subtle', createRng(42))).toEqual(
       planRound(NONE, 'subtle', createRng(42)),
+    );
+  });
+
+  it('bringt Stellen wieder, die danebenlagen, nach denselben Regeln wie alle (D-148)', () => {
+    const mary = requireSong('mary').def;
+    const last = snippetStarts(mary).length;
+    expect(wrongNoteLineFits({ songId: 'mary', section: 0 }, 'clear')).toBe(true);
+    expect(wrongNoteLineFits({ songId: 'mary', section: last }, 'clear')).toBe(false);
+    expect(wrongNoteLineFits({ songId: 'gibtsnicht', section: 0 }, 'clear')).toBe(false);
+    // Mit der Tonart, in der sie danebenlagen: Sie kommen in einer anderen wieder, auch wenn es
+    // die Originaltonart war (dort passt sonst sicher ein falscher Ton).
+    const again = [
+      { songId: 'mary', section: last },
+      { songId: 'mary', section: 1, key: 'C' },
+      { songId: 'jakob', section: 1, key: 'G' },
+      { songId: 'entchen', section: 0 },
+    ];
+    const avoided: Record<string, string> = { mary: 'C', jakob: 'G' };
+    const places = new Set<number>();
+    const keys = new Set<string>();
+    let withError = 0;
+    let right = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const level = seed % 2 ? 'clear' : 'subtle';
+      const round = planRound(NONE, level, createRng(seed), WRONG_NOTE_ROUND, again);
+      expect(round).toHaveLength(WRONG_NOTE_ROUND);
+      expect(new Set(round.map((s) => s.songId)).size).toBe(WRONG_NOTE_ROUND);
+      expect(round[0]?.change).not.toBeNull();
+      expect(round.filter((s) => s.change === null).length).toBeLessThanOrEqual(NO_ERROR_MAX);
+      const back = round.filter((s) => s.again);
+      expect(back.map((s) => [s.songId, s.section]).sort()).toEqual([
+        ['jakob', 1],
+        ['mary', 1],
+      ]);
+      for (const s of back) {
+        if (s.change) withError += 1;
+        else right += 1;
+        expect(s.key.tonic).not.toBe(avoided[s.songId]);
+        keys.add(s.key.tonic);
+      }
+      round.forEach((s, i) => {
+        if (s.again) places.add(i);
+      });
+    }
+    expect(places.size).toBeGreaterThan(3);
+    expect(keys.size).toBeGreaterThan(3);
+    // Meist mit einem neuen falschen Ton, manchmal ganz richtig: Der Hinweis verrät nichts.
+    expect(withError).toBeGreaterThan(right);
+    expect(right).toBeGreaterThan(0);
+    expect(planRound(NONE, 'clear', createRng(9), WRONG_NOTE_ROUND, [])).toEqual(
+      planRound(NONE, 'clear', createRng(9)),
     );
   });
 });

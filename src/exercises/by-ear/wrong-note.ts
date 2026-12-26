@@ -11,10 +11,12 @@ import { keyScale, type KeyRef } from '@/theory/keys';
 import { alterPitchClass, chromaOf, type PitchClass } from '@/theory/pitch';
 import { chroma } from './accompany';
 import { tonicChord } from './melody';
+import { AGAIN_MAX, mixIn, pickAgain, type SongLine } from './song-misses';
 import type { SongProgress } from './song-progress';
 import { snippetRange, snippetStarts } from './song-snippet';
 import {
   hasAccompaniment,
+  originalKey,
   songbookKeys,
   songInKey,
   songMusical,
@@ -22,7 +24,7 @@ import {
   type SongInKey,
   type SongSection,
 } from './songbook';
-import { requireSong, SONGS, type SongDef } from './songs';
+import { requireSong, songById, SONGS, type SongDef } from './songs';
 import type { WrongNoteLevel } from './wrong-note-level';
 
 export { SNIPPET_SECTIONS, snippetRange, snippetStarts } from './song-snippet';
@@ -58,6 +60,8 @@ export interface WrongNoteSnippet {
   range: SongSection;
   /** null: Diesmal stimmt alles. */
   change: WrongNoteChange | null;
+  /** Kommt wieder, weil sie beim letzten Mal danebenlag (D-148). */
+  again?: boolean;
 }
 
 /** Antwort: der Ton der Stelle (ab 0), der falsch klang, oder `none` für „alles richtig“. */
@@ -158,33 +162,83 @@ export function songWeight(
 }
 
 /**
+ * Kann diese Stelle wiederkommen (D-148)? Lied und Abschnitt gibt es noch, und ein Ton darin lässt
+ * sich bei dieser Stufe falsch spielen, falls sie mit einem Fehler drankommt.
+ */
+export function wrongNoteLineFits(line: SongLine, level: WrongNoteLevel): boolean {
+  const song = songById(line.songId);
+  if (!song || !snippetStarts(song.def).includes(line.section)) return false;
+  const sk = songInKey(line.songId, originalKey(song.def.mode));
+  return changeableNotes(sk, snippetRange(song.def, line.section).range, level).length > 0;
+}
+
+/**
  * Eine Runde: verschiedene Lieder, je eine Stelle in einer zufälligen Tonart. Die erste Stelle
- * hat immer einen Fehler, danach stimmt hin und wieder eine ganz.
+ * hat immer einen Fehler, danach stimmt hin und wieder eine ganz. Bis zu zwei Stellen, die beim
+ * letzten Mal danebenlagen (`again`, die ältesten zuerst), kommen an zufälligen Plätzen wieder,
+ * mit einem neuen falschen Ton oder ganz richtig, wie jede andere Stelle, und in einer anderen
+ * Tonart als damals (D-148).
  */
 export function planRound(
   progress: ReadonlyMap<string, SongProgress>,
   level: WrongNoteLevel,
   rng: Rng,
   size = WRONG_NOTE_ROUND,
+  again: readonly SongLine[] = [],
 ): WrongNoteSnippet[] {
   const weightOf = (def: SongDef) => songWeight(def, progress.get(def.id));
+  const back = pickAgain(
+    again,
+    (line) => wrongNoteLineFits(line, level),
+    Math.min(AGAIN_MAX, size),
+  );
   const pool = SONGS.filter((def) => weightOf(def) > 0);
   const songs: SongDef[] = [];
-  let remaining = [...pool];
-  while (songs.length < size) {
+  let remaining = pool.filter((def) => !back.some((line) => line.songId === def.id));
+  while (songs.length < size - back.length) {
     if (remaining.length === 0) remaining = [...pool];
     const def = rng.weighted(remaining, remaining.map(weightOf));
     songs.push(def);
     remaining = remaining.filter((d) => d !== def);
   }
+  // Erst stehen die Plätze fest, dann die Fehler: Gemerkte Stellen folgen denselben Regeln wie
+  // alle. Sonst verriete der Hinweis „Lag beim letzten Mal daneben“, dass ein Ton falsch ist.
+  const slots = mixIn(
+    songs.map((def) => ({
+      def,
+      section: null as number | null,
+      avoid: undefined as string | undefined,
+    })),
+    back.map((line) => ({
+      def: requireSong(line.songId).def,
+      section: line.section,
+      avoid: line.key,
+    })),
+    rng,
+  );
   let quiet = 0;
-  return songs.map((def, i) => {
+  return slots.map(({ def, section, avoid }, i) => {
     const withError = i === 0 || quiet >= NO_ERROR_MAX || !rng.chance(NO_ERROR_CHANCE);
     if (!withError) quiet += 1;
+    if (section !== null) {
+      // Nicht in der Tonart, in der die Stelle danebenlag.
+      const keys = songbookKeys(def.mode).filter((k) => k.tonic !== avoid);
+      const snippet = makeSnippet(def.id, rng.pick(keys), section, level, withError, rng);
+      if (!withError || snippet.change) return { ...snippet, again: true };
+      // Ohne falschen Ton in dieser Tonart: In der Originaltonart passt sicher einer
+      // (wrongNoteLineFits), sonst in einer der übrigen.
+      const original = originalKey(def.mode);
+      for (const key of [original, ...rng.shuffle(keys)]) {
+        if (key.tonic === avoid) continue;
+        const sure = makeSnippet(def.id, key, section, level, true, rng);
+        if (sure.change) return { ...sure, again: true };
+      }
+      return { ...makeSnippet(def.id, original, section, level, true, rng), again: true };
+    }
     const key = rng.pick(songbookKeys(def.mode));
     const starts = rng.shuffle(snippetStarts(def));
-    for (const section of starts) {
-      const snippet = makeSnippet(def.id, key, section, level, withError, rng);
+    for (const start of starts) {
+      const snippet = makeSnippet(def.id, key, start, level, withError, rng);
       if (!withError || snippet.change) return snippet;
     }
     return makeSnippet(def.id, key, starts[0] ?? 0, level, false, rng);

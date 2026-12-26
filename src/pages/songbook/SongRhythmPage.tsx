@@ -13,11 +13,13 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import { appendMusical, musicalLength, type Musical } from '@/audio/plan';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
+import { againLines, pickAgain } from '@/exercises/by-ear/song-misses';
 import {
   DIFFERENCE_GAP,
   gradeRhythm,
   planRound,
   questionMusical,
+  rhythmLineFits,
   rhythmTally,
   rhythmTapTask,
   rhythmTempo,
@@ -67,9 +69,10 @@ import { FeedbackPanel } from '@/ui/session/FeedbackPanel';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
 import { settingsSectionPath } from '../settings/sections';
+import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { SONGBOOK_PATH } from './paths';
 import { RhythmLine } from './RhythmLine';
-import { useMelodyFollow, useRoundSession } from './song-round';
+import { againReviewText, useMelodyFollow, useNoteLine, useRoundSession } from './song-round';
 import { useSongProgress } from './song-refresh';
 import { TrainerHeader } from './TrainerHeader';
 
@@ -221,6 +224,10 @@ function SongRhythmTrainer() {
     () => new Map<string, SongProgressRecord>((records ?? []).map((r) => [r.songId, r])),
     [records],
   );
+  // Zeilen, die beim letzten Mal danebenlagen (D-148), und wie viele davon diesmal kommen.
+  const again = useMemo(() => againLines(records ?? [], 'rhythm'), [records]);
+  const comingBack = useMemo(() => pickAgain(again, rhythmLineFits).length, [again]);
+  const noteLine = useNoteLine('rhythm');
 
   const listen = useCallback(
     (snippetIndex: number, mode: ListenMode, from?: Round) => {
@@ -271,7 +278,12 @@ function SongRhythmTrainer() {
 
   const startRound = () => {
     if (!records) return;
-    const snippets = planRound(progress, createRng(seedRef.current ?? randomSeed()));
+    const snippets = planRound(
+      progress,
+      createRng(seedRef.current ?? randomSeed()),
+      SONG_RHYTHM_ROUND,
+      again,
+    );
     seedRef.current = null;
     if (snippets.length === 0) return;
     const fresh: Round = {
@@ -298,6 +310,10 @@ function SongRhythmTrainer() {
       if (!current || !snippet || current.done) return;
       const result = gradeRhythm(snippet, answer, current.tempo);
       const first = current.results.length === current.index;
+      if (first) {
+        const line = { songId: snippet.songId, section: snippet.section, key: snippet.key.tonic };
+        noteLine(line, result.passed);
+      }
       commit({
         ...current,
         results: first ? [...current.results, result] : current.results,
@@ -306,7 +322,7 @@ function SongRhythmTrainer() {
       playCue(result.passed ? 'cueRight' : 'cueWrong');
       haptic(result.passed ? 'right' : 'wrong');
     },
-    [commit],
+    [commit, noteLine],
   );
 
   const tapNow = useCallback(() => {
@@ -403,6 +419,7 @@ function SongRhythmTrainer() {
         sound={sound}
         tempo={tempo}
         measured={measured}
+        comingBack={comingBack}
         ready={records !== undefined}
         onSound={setSound}
         onTempo={setTempo}
@@ -474,6 +491,7 @@ function StartView({
   sound,
   tempo,
   measured,
+  comingBack,
   ready,
   onSound,
   onTempo,
@@ -482,6 +500,7 @@ function StartView({
   sound: SongRhythmSound;
   tempo: SongRhythmTempo;
   measured: boolean;
+  comingBack: number;
   ready: boolean;
   onSound: (sound: SongRhythmSound) => void;
   onTempo: (tempo: SongRhythmTempo) => void;
@@ -501,6 +520,7 @@ function StartView({
             {t('songbook.rhythm.round', { count: SONG_RHYTHM_ROUND })}{' '}
             {t('songbook.rhythm.pool', { count: SONGS.length })}
           </p>
+          <AgainStart count={comingBack} unit="lines" />
         </div>
         <div className="flex flex-col gap-2">
           <SegmentedControl
@@ -659,6 +679,7 @@ function Question({
           tabIndex={-1}
           className="text-2xl font-semibold tracking-tight text-balance outline-none short:text-xl"
           data-song-rhythm-song={snippet.songId}
+          data-song-key={snippet.key.tonic}
         >
           {def.title}
         </h2>
@@ -668,6 +689,7 @@ function Question({
             t('songbook.rhythm.meter', { meter: def.meter }),
           ].join(SEP)}
         </p>
+        {snippet.again ? <AgainMarker /> : null}
       </div>
 
       {result ? null : (
@@ -907,6 +929,7 @@ function DoneView({
   const total = round.snippets.length;
   const tally = rhythmTally(round.results);
   const passed = tally.passed;
+  const settled = round.snippets.filter((s, i) => s.again && round.results[i]?.passed).length;
   const verdict = passed === total ? 'great' : passed * 2 >= total ? 'good' : 'keepGoing';
   const next = round.sound === 'melody' ? 'melody' : round.tempo === 'slower' ? 'slower' : null;
   const mean = tally.timing?.medianMs ?? null;
@@ -934,6 +957,7 @@ function DoneView({
             {t(`songbook.rhythm.tryNext.${next}`)}
           </p>
         ) : null}
+        <AgainDone settled={settled} missed={total - passed} unit="lines" />
         <div className="flex flex-wrap justify-center gap-3">
           <Button
             ref={focusPrimary}
@@ -1030,7 +1054,13 @@ function DoneView({
                       {right ? t('session.correct') : t('session.wrong')}
                       {SEP}
                     </span>
-                    {[t('songbook.rhythm.part', { number: snippet.section + 1 }), status].join(SEP)}
+                    {[
+                      t('songbook.rhythm.part', { number: snippet.section + 1 }),
+                      status,
+                      againReviewText(snippet.again, right),
+                    ]
+                      .filter(Boolean)
+                      .join(SEP)}
                   </p>
                 </div>
                 <IconButton

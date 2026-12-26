@@ -1,3 +1,4 @@
+import { cleanMisses } from '@/exercises/by-ear/song-misses';
 import {
   BACKUP_SCHEMA,
   cardsFromAttempts,
@@ -142,11 +143,6 @@ function cleanBest(value: Record<string, unknown>): Record<string, number> {
   );
 }
 
-/**
- * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
- * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141) ist freiwillig: Was nicht
- * passt, fällt weg.
- */
 const MEMORY_STATES: ReadonlySet<unknown> = new Set(['new', 'learning', 'review', 'relearning']);
 
 /** Gedächtnisstand eines Liedes (Auffrischen, D-143): nur mit allen Werten, sonst fällt er weg. */
@@ -161,8 +157,14 @@ function isSongReview(value: unknown): boolean {
   );
 }
 
+/**
+ * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
+ * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141), der Auffrisch-Plan (D-143)
+ * und die gemerkten Stellen (D-148) sind freiwillig: Was nicht passt, fällt weg.
+ */
 function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
-  const { chordsFoundAt, chordsBest, chordsTimedBest, review, ...rest } = row;
+  const { chordsFoundAt, chordsBest, chordsTimedBest, review, misses, ...rest } = row;
+  const again = cleanMisses(misses);
   const best = cleanBest(row.best as Record<string, unknown>);
   const chords = isRecord(chordsBest) ? cleanBest(chordsBest) : {};
   const timed = isRecord(chordsTimedBest) ? cleanBest(chordsTimedBest) : {};
@@ -182,6 +184,7 @@ function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown
     ...(Object.keys(chords).length > 0 ? { chordsBest: chords } : {}),
     ...(Object.keys(timed).length > 0 ? { chordsTimedBest: timed } : {}),
     ...(isSongReview(review) ? { review } : {}),
+    ...(again.length > 0 ? { misses: again } : {}),
   };
 }
 

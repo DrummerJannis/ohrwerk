@@ -13,6 +13,7 @@ import { Link, useLocation, useSearchParams } from 'react-router';
 import { appendMusical, musicalLength, type Musical } from '@/audio/plan';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
+import { againLines, pickAgain } from '@/exercises/by-ear/song-misses';
 import { hasAccompaniment, songInKey } from '@/exercises/by-ear/songbook';
 import { SONGS } from '@/exercises/by-ear/songs';
 import {
@@ -26,6 +27,7 @@ import {
   songWeight,
   WRONG_NOTE_LEVELS,
   WRONG_NOTE_ROUND,
+  wrongNoteLineFits,
   type WrongNoteAnswer,
   type WrongNoteLevel,
   type WrongNoteSnippet,
@@ -55,8 +57,15 @@ import { CheckBar } from '@/ui/session/CheckBar';
 import { FeedbackPanel } from '@/ui/session/FeedbackPanel';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
+import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { SONGBOOK_PATH } from './paths';
-import { lineRows, useMelodyFollow, useRoundSession } from './song-round';
+import {
+  againReviewText,
+  lineRows,
+  useMelodyFollow,
+  useNoteLine,
+  useRoundSession,
+} from './song-round';
 import { useSongProgress } from './song-refresh';
 import { TrainerHeader } from './TrainerHeader';
 
@@ -156,6 +165,13 @@ function WrongNoteTrainer() {
     () => SONGS.filter((def) => songWeight(def, progress.get(def.id)) > 0).length,
     [progress],
   );
+  // Stellen, die beim letzten Mal danebenlagen (D-148), und wie viele davon diesmal kommen.
+  const again = useMemo(() => againLines(records ?? [], 'wrongNote'), [records]);
+  const comingBack = useMemo(
+    () => pickAgain(again, (line) => wrongNoteLineFits(line, level)).length,
+    [again, level],
+  );
+  const noteLine = useNoteLine('wrongNote');
 
   const listen = useCallback(
     (snippetIndex: number, mode: ListenMode, options: { slower?: boolean; from?: Round } = {}) => {
@@ -208,7 +224,13 @@ function WrongNoteTrainer() {
 
   const startRound = () => {
     if (!records) return;
-    const snippets = planRound(progress, level, createRng(seedRef.current ?? randomSeed()));
+    const snippets = planRound(
+      progress,
+      level,
+      createRng(seedRef.current ?? randomSeed()),
+      WRONG_NOTE_ROUND,
+      again,
+    );
     seedRef.current = null;
     const fresh: Round = {
       chords,
@@ -253,6 +275,7 @@ function WrongNoteTrainer() {
       hadRight: !right && abandoned.current.some((a) => isRightAnswer(snippet, a)),
     };
     stop();
+    noteLine({ songId: snippet.songId, section: snippet.section, key: snippet.key.tonic }, right);
     const next: Round = {
       ...current,
       checked: true,
@@ -351,6 +374,7 @@ function WrongNoteTrainer() {
         level={level}
         chords={chords}
         pool={pool}
+        comingBack={comingBack}
         ready={records !== undefined}
         onLevel={setLevel}
         onChords={setChords}
@@ -419,6 +443,7 @@ function StartView({
   level,
   chords,
   pool,
+  comingBack,
   ready,
   onLevel,
   onChords,
@@ -427,6 +452,7 @@ function StartView({
   level: WrongNoteLevel;
   chords: boolean;
   pool: number;
+  comingBack: number;
   ready: boolean;
   onLevel: (level: WrongNoteLevel) => void;
   onChords: (chords: boolean) => void;
@@ -449,6 +475,7 @@ function StartView({
               ? t('songbook.wrongNote.poolAll', { count: pool })
               : t('songbook.wrongNote.pool', { count: pool })}
           </p>
+          <AgainStart count={comingBack} unit="spots" />
         </div>
         <div className="flex flex-col gap-2">
           <SegmentedControl
@@ -539,10 +566,12 @@ function Question({
           tabIndex={-1}
           className="text-2xl font-semibold tracking-tight text-balance outline-none"
           data-wrong-note-song={snippet.songId}
+          data-song-key={snippet.key.tonic}
         >
           {def.title}
         </h2>
         <p className="text-sm text-muted">{[part, names.key(snippet.key)].join(SEP)}</p>
+        {snippet.again ? <AgainMarker /> : null}
       </div>
 
       {round.checked ? null : (
@@ -965,6 +994,7 @@ function DoneView({
     return answer !== undefined && isRightAnswer(s, answer);
   });
   const correct = results.filter(Boolean).length;
+  const settled = round.snippets.filter((s, i) => s.again && results[i]).length;
   const verdict = correct === total ? 'great' : correct * 2 >= total ? 'good' : 'keepGoing';
   // Der nächste Schritt bekommt den Fokus.
   const focusPrimary = useCallback((el: HTMLElement | null) => {
@@ -990,6 +1020,7 @@ function DoneView({
             {t('songbook.wrongNote.tryFine')}
           </p>
         ) : null}
+        <AgainDone settled={settled} missed={total - correct} unit="spots" />
         <div className="flex flex-wrap justify-center gap-3">
           <Button
             ref={focusPrimary}
@@ -1054,7 +1085,9 @@ function DoneView({
                       {right ? t('session.correct') : t('session.wrong')}
                       {SEP}
                     </span>
-                    {[names.key(snippet.key), status].join(SEP)}
+                    {[names.key(snippet.key), status, againReviewText(snippet.again, right)]
+                      .filter(Boolean)
+                      .join(SEP)}
                   </p>
                 </div>
                 <IconButton

@@ -282,6 +282,50 @@ describe('Rhythmus im Lied (D-147)', () => {
     expect(jingle).toBeGreaterThan(jingleNew);
   });
 
+  it('bringt bis zu zwei Stellen wieder, die danebenlagen (D-148)', () => {
+    const empty = new Map<string, SongProgress>();
+    // Mit der Tonart, in der sie danebenlagen: Sie kommen in einer anderen wieder.
+    const again = [
+      { songId: 'mary', section: 1, key: 'A' },
+      { songId: 'mary', section: 0 },
+      { songId: 'ode', section: 99 },
+      { songId: 'jakob', section: 2, key: 'Eb' },
+      { songId: 'entchen', section: 0 },
+    ];
+    const avoided: Record<string, string> = { mary: 'A', jakob: 'Eb' };
+    const places = new Set<number>();
+    const keys = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const round = planRound(empty, createRng(seed), 6, again);
+      expect(round).toHaveLength(6);
+      expect(new Set(round.map((s) => s.songId)).size).toBe(6);
+      // Die ältesten passenden, je Lied eine: Mary ab Abschnitt 2 und Bruder Jakob ab Abschnitt 3.
+      const back = round.filter((s) => s.again);
+      expect(back.map((s) => [s.songId, s.section])).toEqual(
+        expect.arrayContaining([
+          ['mary', 1],
+          ['jakob', 2],
+        ]),
+      );
+      expect(back).toHaveLength(2);
+      for (const s of back) {
+        expect(s.key.tonic).not.toBe(avoided[s.songId]);
+        keys.add(s.key.tonic);
+      }
+      expect(round.filter((s) => !s.again).every((s) => s.again === undefined)).toBe(true);
+      round.forEach((s, i) => {
+        if (s.again) places.add(i);
+      });
+    }
+    // Sie stehen mal hier, mal dort in der Runde, und in wechselnden Tonarten.
+    expect(places.size).toBeGreaterThan(3);
+    expect(keys.size).toBeGreaterThan(3);
+    // Unpassendes kommt nicht, und ohne gemerkte Stellen bleibt die Runde, wie sie war.
+    expect(planRound(empty, createRng(5), 6, [{ songId: 'gibtsnicht', section: 0 }])).toEqual(
+      planRound(empty, createRng(5)),
+    );
+  });
+
   it('zieht Bilanz: geschaffte Stellen, Töne im Takt, Tendenz', () => {
     const a = makeSnippet('morgen', 0, C);
     const b = makeSnippet('entchen', 1, C);

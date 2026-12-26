@@ -16,6 +16,7 @@ import {
   type UnitProgressRecord,
 } from './db';
 import { dayKey } from '@/learning/streak';
+import { mergeMisses } from '@/exercises/by-ear/song-misses';
 
 /**
  * Backup mit den Daten auf diesem Gerät zusammenführen (D-117): Was es schon gibt, bleibt;
@@ -80,6 +81,7 @@ function mergeBest(
  * Liederbuch von zwei Geräten (D-139): herausgehört ab dem früheren Zeitpunkt, je Tonart das
  * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät. Für die Begleitung (D-140) und
  * das Begleiten im Takt (D-141) genauso; fehlt sie auf beiden Geräten, fehlt sie auch danach.
+ * Gemerkte Stellen (D-148) kommen von beiden Geräten zusammen, jede mit dem späteren Zeitpunkt.
  */
 export function mergeSongProgress(
   local: SongProgressRecord,
@@ -94,6 +96,7 @@ export function mergeSongProgress(
     (incoming.review?.lastReview ?? -1) > (local.review?.lastReview ?? -1)
       ? incoming.review
       : (local.review ?? incoming.review);
+  const misses = mergeMisses(local.misses ?? [], incoming.misses ?? []);
   return {
     songId: local.songId,
     foundAt: minOf(local.foundAt, incoming.foundAt),
@@ -103,6 +106,7 @@ export function mergeSongProgress(
     ...(Object.keys(chordsBest).length > 0 ? { chordsBest } : {}),
     ...(Object.keys(chordsTimedBest).length > 0 ? { chordsTimedBest } : {}),
     ...(review ? { review } : {}),
+    ...(misses.length > 0 ? { misses } : {}),
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
   };
 }

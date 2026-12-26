@@ -30,6 +30,7 @@ import {
   recordPracticeTime,
   recordLessonResult,
   recordSongRun,
+  noteSongLine,
   restoreMnemonicSeeds,
   saveSongResume,
   startSession,
@@ -716,6 +717,205 @@ describe('Liederbuch', () => {
       { songId: 'auld', foundAt: null, best: {}, resume: null, updatedAt: NOW },
     ]);
     expect(parsed.dropped).toBe(2);
+  });
+});
+
+describe('Daneben kommt wieder (D-148)', () => {
+  it('merkt sich die Tonart, in der die Stelle danebenlag', async () => {
+    await noteSongLine('tonic', { songId: 'mary', section: 1, key: 'G' }, false, NOW);
+    expect((await db.songProgress.get('mary'))?.misses).toEqual([
+      { tool: 'tonic', section: 1, key: 'G', at: NOW },
+    ]);
+    // Wieder daneben, jetzt in D: Es zählt die letzte Tonart.
+    await noteSongLine('tonic', { songId: 'mary', section: 1, key: 'D' }, false, NOW + 1);
+    expect((await db.songProgress.get('mary'))?.misses).toEqual([
+      { tool: 'tonic', section: 1, key: 'D', at: NOW + 1 },
+    ]);
+    // Richtig in einer anderen Tonart: In jeder Tonart ist es dieselbe Stelle.
+    await noteSongLine('tonic', { songId: 'mary', section: 1, key: 'F' }, true, NOW + 2);
+    expect(await db.songProgress.get('mary')).toBeUndefined();
+  });
+
+  it('merkt eine Stelle, die danebenlag, und löst sie, sobald sie sitzt', async () => {
+    await noteSongLine('rhythm', { songId: 'mary', section: 2 }, false, NOW);
+    // Ein Lied ohne Fortschritt bekommt einen leeren Eintrag, der nicht als geübt gilt.
+    expect(await db.songProgress.get('mary')).toEqual({
+      songId: 'mary',
+      foundAt: null,
+      best: {},
+      resume: null,
+      updatedAt: 0,
+      misses: [{ tool: 'rhythm', section: 2, at: NOW }],
+    });
+    // Noch einmal daneben: dieselbe Stelle, neuer Zeitpunkt. Andere Werkzeuge und Töne zählen extra.
+    await noteSongLine('rhythm', { songId: 'mary', section: 2 }, false, NOW + 5);
+    await noteSongLine('tonic', { songId: 'mary', section: 2 }, false, NOW + 6);
+    await noteSongLine('degrees', { songId: 'mary', section: 2, note: 4 }, false, NOW + 7);
+    await noteSongLine('degrees', { songId: 'mary', section: 2, note: 6 }, false, NOW + 8);
+    expect((await db.songProgress.get('mary'))?.misses).toEqual([
+      { tool: 'rhythm', section: 2, at: NOW + 5 },
+      { tool: 'tonic', section: 2, at: NOW + 6 },
+      { tool: 'degrees', section: 2, note: 4, at: NOW + 7 },
+      { tool: 'degrees', section: 2, note: 6, at: NOW + 8 },
+    ]);
+    // Richtig löst nur genau diese Stelle; eine richtige Stelle ohne Eintrag schreibt nichts.
+    await noteSongLine('degrees', { songId: 'mary', section: 2, note: 4 }, true, NOW + 9);
+    await noteSongLine('rhythm', { songId: 'jakob', section: 0 }, true, NOW + 9);
+    expect(await db.songProgress.get('jakob')).toBeUndefined();
+    expect((await db.songProgress.get('mary'))?.misses).toEqual([
+      { tool: 'rhythm', section: 2, at: NOW + 5 },
+      { tool: 'tonic', section: 2, at: NOW + 6 },
+      { tool: 'degrees', section: 2, note: 6, at: NOW + 8 },
+    ]);
+    for (const [tool, note] of [
+      ['rhythm', undefined],
+      ['tonic', undefined],
+      ['degrees', 6],
+    ] as const) {
+      await noteSongLine(tool, { songId: 'mary', section: 2, note }, true, NOW + 10);
+    }
+    // Nichts kommt mehr wieder: Der leere Eintrag verschwindet.
+    expect(await db.songProgress.get('mary')).toBeUndefined();
+  });
+
+  it('lässt den Fortschritt im Liederbuch und das Auffrischen unberührt', async () => {
+    await saveSongResume('jakob', { key: 'G', section: 1 }, NOW);
+    await noteSongLine('wrongNote', { songId: 'jakob', section: 1 }, false, NOW + 50);
+    expect(await db.songProgress.get('jakob')).toEqual({
+      songId: 'jakob',
+      foundAt: null,
+      best: {},
+      resume: { key: 'G', section: 1 },
+      updatedAt: NOW,
+      misses: [{ tool: 'wrongNote', section: 1, at: NOW + 50 }],
+    });
+    // Der Liederbuch-Trainer behält die gemerkten Stellen.
+    await recordSongRun({ songId: 'jakob', mode: 'find', key: 'G', mistakes: 0 }, NOW + 60);
+    expect(await db.songProgress.get('jakob')).toMatchObject({
+      foundAt: NOW + 60,
+      updatedAt: NOW + 60,
+      misses: [{ tool: 'wrongNote', section: 1, at: NOW + 50 }],
+    });
+    // Ist sie gelöst, bleibt der Fortschritt stehen.
+    await noteSongLine('wrongNote', { songId: 'jakob', section: 1 }, true, NOW + 70);
+    expect(await db.songProgress.get('jakob')).toEqual({
+      songId: 'jakob',
+      foundAt: NOW + 60,
+      best: {},
+      resume: null,
+      updatedAt: NOW + 60,
+    });
+    // Ein alter Stand ohne Auffrisch-Plan (vor D-143) rechnet mit `updatedAt`: Er bleibt gleich.
+    await db.songProgress.put({
+      songId: 'ode',
+      foundAt: NOW - 9,
+      best: { C: 0 },
+      resume: null,
+      updatedAt: NOW - 5,
+    });
+    await noteSongLine('tonic', { songId: 'ode', section: 0 }, false, NOW);
+    expect(await db.songProgress.get('ode')).toMatchObject({ updatedAt: NOW - 5 });
+    expect(await db.songProgress.get('ode')).not.toHaveProperty('review');
+  });
+
+  it('merkt sich je Werkzeug höchstens zwölf Stellen, die jüngsten', async () => {
+    const songs = ['entchen', 'haenschen', 'jakob', 'morgen', 'mary', 'london', 'macdonald'];
+    for (let i = 0; i < 14; i++) {
+      await noteSongLine('rhythm', { songId: songs[i % 7] ?? 'mary', section: i }, false, NOW + i);
+    }
+    await noteSongLine('tonic', { songId: 'entchen', section: 0 }, false, NOW - 100);
+    const all = (await db.songProgress.toArray()).flatMap((r) => r.misses ?? []);
+    const rhythm = all.filter((m) => m.tool === 'rhythm').map((m) => m.section);
+    expect(rhythm.sort((a, b) => a - b)).toEqual([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    // Die anderen Werkzeuge zählen für sich, auch mit einem älteren Eintrag.
+    expect(all.filter((m) => m.tool === 'tonic')).toEqual([
+      { tool: 'tonic', section: 0, at: NOW - 100 },
+    ]);
+  });
+
+  it('führt die gemerkten Stellen zweier Geräte zusammen', () => {
+    const base = { foundAt: null, best: {}, resume: null };
+    const merged = mergeSongProgress(
+      {
+        songId: 'mary',
+        ...base,
+        updatedAt: 0,
+        misses: [
+          { tool: 'rhythm', section: 1, at: 10 },
+          { tool: 'degrees', section: 0, note: 3, at: 50 },
+        ],
+      },
+      {
+        songId: 'mary',
+        ...base,
+        updatedAt: 0,
+        misses: [
+          { tool: 'rhythm', section: 1, at: 30 },
+          { tool: 'degrees', section: 0, note: 5, at: 20 },
+        ],
+      },
+    );
+    expect(merged.misses).toEqual([
+      { tool: 'rhythm', section: 1, at: 30 },
+      { tool: 'degrees', section: 0, note: 3, at: 50 },
+      { tool: 'degrees', section: 0, note: 5, at: 20 },
+    ]);
+    expect(merged.updatedAt).toBe(0);
+    expect(
+      mergeSongProgress(
+        { songId: 'mary', ...base, updatedAt: 4 },
+        { songId: 'mary', ...base, updatedAt: 3 },
+      ),
+    ).not.toHaveProperty('misses');
+  });
+
+  it('prüft gemerkte Stellen im Backup', () => {
+    const parsed = parseBackup(
+      JSON.stringify({
+        format: BACKUP_FORMAT,
+        version: 1,
+        schema: 4,
+        data: {
+          songProgress: [
+            {
+              songId: 'mary',
+              foundAt: null,
+              best: {},
+              resume: null,
+              updatedAt: 0,
+              misses: [
+                { tool: 'rhythm', section: 1, at: 10, extra: 'weg' },
+                { tool: 'rhythm', section: 1, at: 40 },
+                { tool: 'degrees', section: 0, note: 3, at: 50 },
+                { tool: 'klavier', section: 0, at: 5 },
+                { tool: 'tonic', section: -1, at: 5 },
+                { tool: 'tonic', section: 1.5, at: 5 },
+                { tool: 'tonic', section: 1, at: 'gestern' },
+                { tool: 'degrees', section: 0, note: -2, at: 5 },
+                'kaputt',
+                null,
+              ],
+            },
+            { songId: 'ode', foundAt: null, best: {}, resume: null, updatedAt: 3, misses: 'alle' },
+          ],
+        },
+      }),
+    );
+    expect(parsed.data.songProgress).toEqual([
+      {
+        songId: 'mary',
+        foundAt: null,
+        best: {},
+        resume: null,
+        updatedAt: 0,
+        misses: [
+          { tool: 'rhythm', section: 1, at: 40 },
+          { tool: 'degrees', section: 0, note: 3, at: 50 },
+        ],
+      },
+      { songId: 'ode', foundAt: null, best: {}, resume: null, updatedAt: 3 },
+    ]);
+    expect(parsed.dropped).toBe(0);
   });
 });
 

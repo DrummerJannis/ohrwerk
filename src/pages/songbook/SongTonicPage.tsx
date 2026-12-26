@@ -23,6 +23,7 @@ import {
   snippetSong,
   SONG_TONIC_LEVELS,
   SONG_TONIC_ROUND,
+  tonicLineFits,
   tonicTally,
   tryMusical,
   tryStart,
@@ -30,6 +31,7 @@ import {
   type TonicScore,
   type TonicSnippet,
 } from '@/exercises/by-ear/song-tonic';
+import { againLines, pickAgain } from '@/exercises/by-ear/song-misses';
 import { songInKey } from '@/exercises/by-ear/songbook';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { spellDegree } from '@/exercises/degrees/context';
@@ -59,12 +61,15 @@ import { FeedbackPanel } from '@/ui/session/FeedbackPanel';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { useLabeler } from '@/ui/session/labels';
 import { usePlayer } from '@/ui/session/use-player';
+import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { MelodyLine } from './MelodyLine';
 import { SONGBOOK_PATH } from './paths';
 import {
+  againReviewText,
   keyQuestion,
   useDegreeWords,
   useMelodyFollow,
+  useNoteLine,
   useRoundSession,
   type SoundingNote,
 } from './song-round';
@@ -182,6 +187,10 @@ function SongTonicTrainer() {
     () => new Map<string, SongProgressRecord>((records ?? []).map((r) => [r.songId, r])),
     [records],
   );
+  // Stellen, die beim letzten Mal danebenlagen (D-148), und wie viele davon diesmal kommen.
+  const again = useMemo(() => againLines(records ?? [], 'tonic'), [records]);
+  const comingBack = useMemo(() => pickAgain(again, tonicLineFits).length, [again]);
+  const noteLine = useNoteLine('tonic');
 
   const listen = useCallback(
     (
@@ -258,7 +267,13 @@ function SongTonicTrainer() {
 
   const startRound = () => {
     if (!records) return;
-    const snippets = planRound(progress, level, createRng(seedRef.current ?? randomSeed()));
+    const snippets = planRound(
+      progress,
+      level,
+      createRng(seedRef.current ?? randomSeed()),
+      SONG_TONIC_ROUND,
+      again,
+    );
     seedRef.current = null;
     if (snippets.length === 0) return;
     const fresh: Round = {
@@ -297,6 +312,7 @@ function SongTonicTrainer() {
     if (!current || !snippet || current.checked || answer === null) return;
     const right = isRightAnswer(snippet, answer);
     stop();
+    noteLine({ songId: snippet.songId, section: snippet.section, key: snippet.key.tonic }, right);
     const next: Round = { ...current, checked: true, answers: [...current.answers, answer] };
     commit(next);
     playCue(right ? 'cueRight' : 'cueWrong');
@@ -409,6 +425,7 @@ function SongTonicTrainer() {
       <StartView
         level={level}
         chords={chords}
+        comingBack={comingBack}
         ready={records !== undefined}
         onLevel={setLevel}
         onChords={setChords}
@@ -477,6 +494,7 @@ function SongTonicTrainer() {
 function StartView({
   level,
   chords,
+  comingBack,
   ready,
   onLevel,
   onChords,
@@ -484,6 +502,7 @@ function StartView({
 }: {
   level: SongTonicLevel;
   chords: boolean;
+  comingBack: number;
   ready: boolean;
   onLevel: (level: SongTonicLevel) => void;
   onChords: (chords: boolean) => void;
@@ -503,6 +522,7 @@ function StartView({
             {t('songbook.tonic.round', { count: SONG_TONIC_ROUND })}{' '}
             {t('songbook.tonic.pool', { count: SONGS.length })}
           </p>
+          <AgainStart count={comingBack} unit="spots" />
         </div>
         <div className="flex flex-col gap-2">
           <SegmentedControl
@@ -631,6 +651,7 @@ function Question({
           tabIndex={-1}
           className="text-2xl font-semibold tracking-tight text-balance outline-none short:text-xl"
           data-song-tonic-song={snippet.songId}
+          data-song-key={snippet.key.tonic}
         >
           {def.title}
         </h2>
@@ -638,6 +659,7 @@ function Question({
         <p className="text-sm text-muted" data-song-tonic-part="">
           {round.checked ? [part, names.key(snippet.key)].join(SEP) : part}
         </p>
+        {snippet.again ? <AgainMarker /> : null}
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
@@ -1010,6 +1032,7 @@ function DoneView({
     return answer !== undefined && isRightAnswer(s, answer);
   });
   const correct = results.filter(Boolean).length;
+  const settled = round.snippets.filter((s, i) => s.again && results[i]).length;
   const verdict = correct === total ? 'great' : correct * 2 >= total ? 'good' : 'keepGoing';
   const tally = tonicTally(round.snippets, round.answers);
   const next = round.level === 'three' ? 'three' : round.chords ? 'chords' : null;
@@ -1050,6 +1073,7 @@ function DoneView({
             {t(`songbook.tonic.tryNext.${next}`)}
           </p>
         ) : null}
+        <AgainDone settled={settled} missed={total - correct} unit="spots" />
         <div className="flex flex-wrap justify-center gap-3">
           <Button
             ref={focusPrimary}
@@ -1155,7 +1179,9 @@ function DoneView({
                       {right ? t('session.correct') : t('session.wrong')}
                       {SEP}
                     </span>
-                    {[names.key(snippet.key), status].join(SEP)}
+                    {[names.key(snippet.key), status, againReviewText(snippet.again, right)]
+                      .filter(Boolean)
+                      .join(SEP)}
                   </p>
                 </div>
                 <IconButton

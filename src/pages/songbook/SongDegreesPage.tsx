@@ -15,6 +15,7 @@ import { degreeTrait } from '@/content/sound-traits';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
 import {
+  againTarget,
   answerPitch,
   contextOf,
   degreeOfStep,
@@ -34,6 +35,7 @@ import {
   type DegreeSnippet,
   type SongDegreesLevel,
 } from '@/exercises/by-ear/song-degrees';
+import { againLines, pickAgain } from '@/exercises/by-ear/song-misses';
 import { songInKey } from '@/exercises/by-ear/songbook';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { spellDegree } from '@/exercises/degrees/context';
@@ -64,12 +66,15 @@ import { FeedbackPanel, type SoundTraitLine } from '@/ui/session/FeedbackPanel';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { useLabeler } from '@/ui/session/labels';
 import { usePlayer } from '@/ui/session/use-player';
+import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { SONGBOOK_PATH } from './paths';
 import { MelodyLine } from './MelodyLine';
 import {
+  againReviewText,
   keyQuestion,
   useDegreeWords,
   useMelodyFollow,
+  useNoteLine,
   useRoundSession,
   type SoundingNote,
 } from './song-round';
@@ -156,6 +161,13 @@ function SongDegreesTrainer() {
     () => new Map<string, SongProgressRecord>((records ?? []).map((r) => [r.songId, r])),
     [records],
   );
+  // Gefragte Töne, die beim letzten Mal danebenlagen (D-148), und wie viele davon diesmal kommen.
+  const again = useMemo(() => againLines(records ?? [], 'degrees'), [records]);
+  const comingBack = useMemo(
+    () => pickAgain(again, (line) => againTarget(line, level) !== null).length,
+    [again, level],
+  );
+  const noteLine = useNoteLine('degrees');
 
   const listen = useCallback(
     (snippetIndex: number, mode: ListenMode, options: { slower?: boolean; from?: Round } = {}) => {
@@ -222,7 +234,13 @@ function SongDegreesTrainer() {
 
   const startRound = () => {
     if (!records) return;
-    const snippets = planRound(progress, level, createRng(seedRef.current ?? randomSeed()));
+    const snippets = planRound(
+      progress,
+      level,
+      createRng(seedRef.current ?? randomSeed()),
+      SONG_DEGREES_ROUND,
+      again,
+    );
     seedRef.current = null;
     if (snippets.length === 0) return;
     const fresh: Round = {
@@ -268,6 +286,15 @@ function SongDegreesTrainer() {
       hadRight: !right && abandoned.current.some((a) => isRightAnswer(snippet, a)),
     };
     stop();
+    noteLine(
+      {
+        songId: snippet.songId,
+        section: snippet.section,
+        note: snippet.target,
+        key: snippet.key.tonic,
+      },
+      right,
+    );
     const next: Round = {
       ...current,
       checked: true,
@@ -387,6 +414,7 @@ function SongDegreesTrainer() {
       <StartView
         level={level}
         chords={chords}
+        comingBack={comingBack}
         ready={records !== undefined}
         onLevel={setLevel}
         onChords={setChords}
@@ -455,6 +483,7 @@ function SongDegreesTrainer() {
 function StartView({
   level,
   chords,
+  comingBack,
   ready,
   onLevel,
   onChords,
@@ -462,6 +491,7 @@ function StartView({
 }: {
   level: SongDegreesLevel;
   chords: boolean;
+  comingBack: number;
   ready: boolean;
   onLevel: (level: SongDegreesLevel) => void;
   onChords: (chords: boolean) => void;
@@ -481,6 +511,7 @@ function StartView({
             {t('songbook.degrees.round', { count: SONG_DEGREES_ROUND })}{' '}
             {t('songbook.degrees.pool', { count: SONGS.length })}
           </p>
+          <AgainStart count={comingBack} unit="spots" />
         </div>
         <div className="flex flex-col gap-2">
           <SegmentedControl
@@ -614,10 +645,12 @@ function Question({
           tabIndex={-1}
           className="text-2xl font-semibold tracking-tight text-balance outline-none short:text-xl"
           data-song-degrees-song={snippet.songId}
+          data-song-key={snippet.key.tonic}
         >
           {def.title}
         </h2>
         <p className="text-sm text-muted">{[part, names.key(snippet.key)].join(SEP)}</p>
+        {snippet.again ? <AgainMarker /> : null}
       </div>
 
       <div className="flex flex-wrap justify-center gap-2">
@@ -963,6 +996,7 @@ function DoneView({
     return answer !== undefined && isRightAnswer(s, answer);
   });
   const correct = results.filter(Boolean).length;
+  const settled = round.snippets.filter((s, i) => s.again && results[i]).length;
   const verdict = correct === total ? 'great' : correct * 2 >= total ? 'good' : 'keepGoing';
   const tally = degreeTally(round.snippets, round.answers);
   const next = round.level === 'all' ? null : round.level;
@@ -993,6 +1027,7 @@ function DoneView({
             {t(`songbook.degrees.tryNext.${next}`)}
           </p>
         ) : null}
+        <AgainDone settled={settled} missed={total - correct} unit="spots" />
         <div className="flex flex-wrap justify-center gap-3">
           <Button
             ref={focusPrimary}
@@ -1087,7 +1122,9 @@ function DoneView({
                       {right ? t('session.correct') : t('session.wrong')}
                       {SEP}
                     </span>
-                    {[names.key(snippet.key), status].join(SEP)}
+                    {[names.key(snippet.key), status, againReviewText(snippet.again, right)]
+                      .filter(Boolean)
+                      .join(SEP)}
                   </p>
                 </div>
                 <IconButton

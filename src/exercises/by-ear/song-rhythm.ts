@@ -22,11 +22,12 @@ import type { Rng } from '@/generators/rng';
 import type { KeyRef } from '@/theory/keys';
 import { barTicks, meterDef, meterPulses } from '@/theory/rhythm';
 import { timingStats, type Alignment, type TimingStats } from '@/theory/timing';
+import { AGAIN_MAX, mixIn, pickAgain, type SongLine } from './song-misses';
 import type { SongProgress } from './song-progress';
 import type { SongRhythmSound, SongRhythmTempo } from './song-rhythm-options';
 import { keyRotation, snippetSongWeight } from './song-snippet';
 import { songInKey, songMusical, songSections, type SongSection } from './songbook';
-import { requireSong, SONGS, type ParsedSong, type SongDef } from './songs';
+import { requireSong, songById, SONGS, type ParsedSong, type SongDef } from './songs';
 
 /** Stellen je Runde: Klopfen ist anstrengender als Antippen, darum weniger als sonst. */
 export const SONG_RHYTHM_ROUND = 6;
@@ -65,6 +66,8 @@ export interface RhythmSnippet {
   range: SongSection;
   /** Schlag im Lied, mit dem der Einzähler beginnt: ein ganzer Takt vor dem ersten Ton. */
   countFrom: number;
+  /** Kommt wieder, weil sie beim letzten Mal danebenlag (D-148). */
+  again?: boolean;
 }
 
 /** Wie man einen Ton geklopft hat. */
@@ -336,20 +339,30 @@ export function rhythmVariety(song: ParsedSong, range: SongSection): number {
   return Math.min(3, Math.max(1, gaps.size));
 }
 
+/** Kann diese Stelle drankommen? Lied und Abschnitt gibt es noch (D-148). */
+export function rhythmLineFits(line: SongLine): boolean {
+  const song = songById(line.songId);
+  return song !== null && line.section < songSections(song.def).length;
+}
+
 /**
  * Eine Runde: Stellen aus verschiedenen Liedern, geübte Lieder öfter. Innerhalb eines Liedes
  * kommen Abschnitte mit abwechslungsreichem Rhythmus öfter dran als solche aus lauter gleichen
  * Notenwerten. Die Tonarten wechseln reihum (der Rhythmus soll nicht an einem Ton hängen).
+ * Bis zu zwei Stellen, die beim letzten Mal danebenlagen (`again`, die ältesten zuerst), kommen
+ * an zufälligen Plätzen wieder, in einer anderen Tonart als damals (D-148).
  */
 export function planRound(
   progress: ReadonlyMap<string, SongProgress>,
   rng: Rng,
   size = SONG_RHYTHM_ROUND,
+  again: readonly SongLine[] = [],
 ): RhythmSnippet[] {
   const drawKey = keyRotation(rng);
-  const used = new Set<string>();
+  const back = pickAgain(again, rhythmLineFits, Math.min(AGAIN_MAX, size));
+  const used = new Set<string>(back.map((line) => line.songId));
   const out: RhythmSnippet[] = [];
-  for (let i = 0; i < size; i++) {
+  for (let i = 0; i < size - back.length; i++) {
     const fresh = SONGS.filter((def) => !used.has(def.id));
     const pool = fresh.length > 0 ? fresh : SONGS;
     const def = rng.weighted(
@@ -365,7 +378,12 @@ export function planRound(
     );
     out.push(makeSnippet(def.id, section, drawKey(def.mode)));
   }
-  return out;
+  if (back.length === 0) return out;
+  const returning = back.map((line) => ({
+    ...makeSnippet(line.songId, line.section, drawKey(requireSong(line.songId).def.mode, line.key)),
+    again: true,
+  }));
+  return mixIn(out, returning, rng);
 }
 
 export interface RhythmTally {

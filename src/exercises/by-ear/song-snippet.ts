@@ -6,6 +6,7 @@
 
 import type { Rng } from '@/generators/rng';
 import type { KeyRef, Mode } from '@/theory/keys';
+import type { PitchClass } from '@/theory/pitch';
 import type { SongProgress } from './song-progress';
 import { songbookKeys, songSections, songStage, type SongSection } from './songbook';
 import type { SongDef } from './songs';
@@ -48,15 +49,25 @@ export function snippetSongWeight(progress: SongProgress | undefined): number {
 
 /**
  * Tonarten des Liederbuchs reihum (je Tongeschlecht gemischt, erst alle, dann von vorn): So
- * bleibt in einer Runde die Stufe im Ohr und nicht ein bestimmter Ton.
+ * bleibt in einer Runde die Stufe im Ohr und nicht ein bestimmter Ton. `avoid` lässt die Tonart
+ * mit diesem Grundton aus: Eine Stelle, die wiederkommt, klingt in einer anderen als der, in der
+ * sie danebenlag (D-148). Die ausgelassene bleibt im Beutel. Ohne `avoid` zieht der Zufall genau
+ * wie vorher.
  */
-export function keyRotation(rng: Rng): (mode: Mode) => KeyRef {
+export function keyRotation(rng: Rng): (mode: Mode, avoid?: PitchClass) => KeyRef {
   const bags = new Map<Mode, KeyRef[]>();
-  return (mode) => {
+  return (mode, avoid) => {
     let bag = bags.get(mode) ?? [];
     if (bag.length === 0) bag = rng.shuffle(songbookKeys(mode));
-    const key = bag.shift() ?? songbookKeys(mode)[0] ?? { tonic: 'C', mode };
+    const at = avoid === undefined ? 0 : bag.findIndex((key) => key.tonic !== avoid);
+    if (at < 0) {
+      // Im Beutel ist nur noch die vermiedene Tonart: eine andere, und der Beutel bleibt.
+      bags.set(mode, bag);
+      const others = songbookKeys(mode).filter((key) => key.tonic !== avoid);
+      return others.length > 0 ? rng.pick(others) : (bag[0] ?? { tonic: 'C', mode });
+    }
+    const [key] = bag.splice(at, 1);
     bags.set(mode, bag);
-    return key;
+    return key ?? songbookKeys(mode)[0] ?? { tonic: 'C', mode };
   };
 }

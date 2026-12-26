@@ -5,6 +5,7 @@ import { DIATONIC } from '@/exercises/degrees/items';
 import { createRng } from '@/generators/rng';
 import type { KeyRef } from '@/theory/keys';
 import {
+  againTarget,
   answerPitch,
   degreeOfStep,
   degreeTally,
@@ -177,6 +178,56 @@ describe('Stufen im Lied: eine Runde', () => {
       if (planRound(NONE, 'triad', createRng(seed)).some((s) => s.songId === 'jingle')) fresh += 1;
     }
     expect(jingle).toBeGreaterThan(fresh);
+  });
+
+  it('bringt gefragte Töne wieder, die danebenlagen, wenn ihre Stufe dran ist (D-148)', () => {
+    const [fifth] = songTargets(requireSong('entchen').def, 'triad').filter((t) => t.step === 4);
+    const [third] = songTargets(requireSong('mary').def, 'triad').filter((t) => t.step === 2);
+    const [fourth] = songTargets(requireSong('jakob').def, 'all').filter((t) => t.step === 3);
+    if (!fifth || !third || !fourth) throw new Error('Ziele fehlen');
+    const line = (t: { songId: string; section: number; index: number }) => ({
+      songId: t.songId,
+      section: t.section,
+      note: t.index,
+    });
+    // Die Quarte gehört nicht zu „1 3 5“, ein Ton ohne Nummer zu keiner Stelle.
+    expect(againTarget(line(fourth), 'triad')).toBeNull();
+    expect(againTarget(line(fourth), 'all')).toEqual(fourth);
+    expect(againTarget({ songId: 'entchen', section: 0 }, 'all')).toBeNull();
+    // Mit der Tonart, in der sie danebenlagen: Sie kommen in einer anderen wieder.
+    const avoided: Record<string, string> = { entchen: 'D', mary: 'F' };
+    const again = [line(fourth), { ...line(fifth), key: 'D' }, { ...line(third), key: 'F' }];
+    const places = new Set<number>();
+    const keys = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const round = planRound(NONE, 'triad', createRng(seed), SONG_DEGREES_ROUND, again);
+      expect(round).toHaveLength(SONG_DEGREES_ROUND);
+      expect(new Set(round.map((s) => s.songId)).size).toBe(SONG_DEGREES_ROUND);
+      // Die Stufen bleiben ausgewogen und nie zweimal hintereinander.
+      const steps = round.map((s) => scaleStep(s.degree, s.key.mode));
+      const counts = [0, 2, 4].map((step) => steps.filter((x) => x === step).length);
+      expect(Math.max(...counts) - Math.min(...counts)).toBeLessThanOrEqual(1);
+      steps.slice(1).forEach((step, i) => expect(step).not.toBe(steps[i]));
+      const back = round.filter((s) => s.again);
+      expect(back.map((s) => [s.songId, s.section, s.target]).sort()).toEqual(
+        [
+          ['entchen', fifth.section, fifth.index],
+          ['mary', third.section, third.index],
+        ].sort(),
+      );
+      for (const s of back) {
+        expect(s.key.tonic).not.toBe(avoided[s.songId]);
+        keys.add(s.key.tonic);
+      }
+      round.forEach((s, i) => {
+        if (s.again) places.add(i);
+      });
+    }
+    expect(places.size).toBeGreaterThan(3);
+    expect(keys.size).toBeGreaterThan(3);
+    expect(planRound(NONE, 'five', createRng(11), SONG_DEGREES_ROUND, [])).toEqual(
+      planRound(NONE, 'five', createRng(11)),
+    );
   });
 
   it('legt die Kadenz fest, damit jede Wiederholung gleich klingt', () => {

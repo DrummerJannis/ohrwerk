@@ -1,13 +1,16 @@
 /**
  * Gemeinsames der Runden mit Liedstellen („Falscher Ton im Lied“, D-144; „Stufen im Lied“,
- * D-145; „Grundton im Lied“, D-146): die Sitzung im Liederbuch, der Mitlauf, welcher Ton der
- * Stelle gerade klingt, und die Namen der Stufen in der Tonart einer Stelle.
+ * D-145; „Grundton im Lied“, D-146; „Rhythmus im Lied“, D-147): die Sitzung im Liederbuch, der
+ * Mitlauf, welcher Ton der Stelle gerade klingt, die Namen der Stufen in der Tonart einer Stelle
+ * und was beim letzten Mal danebenlag (D-148).
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlaybackHandle } from '@/audio/engine';
-import { finishSession, finishSongRound, startSession } from '@/data/repos';
+import { t } from '@/content/i18n';
+import { finishSession, finishSongRound, noteSongLine, startSession } from '@/data/repos';
 import { contextOf } from '@/exercises/by-ear/song-degrees';
+import type { SongLine, SongTool } from '@/exercises/by-ear/song-misses';
 import { degreeNumber, type DegreeId } from '@/exercises/degrees/items';
 import { getEngine } from '@/state/audio-store';
 import { useSettings } from '@/state/settings-store';
@@ -39,6 +42,25 @@ export function useRoundSession() {
     await finishSongRound(await s.id, { questions, correct });
   }, []);
   return { begin, finish };
+}
+
+/**
+ * Merkt sich das Ergebnis des ersten Versuchs einer Stelle (D-148): Daneben kommt wieder,
+ * Geschafftes fällt weg. Klappt das Speichern nicht, geht die Runde trotzdem weiter.
+ */
+export function useNoteLine(tool: SongTool) {
+  return useCallback(
+    (line: SongLine, passed: boolean) => {
+      void noteSongLine(tool, line, passed).catch(() => undefined);
+    },
+    [tool],
+  );
+}
+
+/** Zusatz in der Rückschau der Runde: Eine gemerkte Stelle sitzt jetzt oder kam wieder. */
+export function againReviewText(again: boolean | undefined, right: boolean): string | null {
+  if (!again) return null;
+  return right ? t('songbook.again.reviewSettled') : t('songbook.again.reviewAgain');
 }
 
 /** Was gerade klingt: Ton der Stelle (ab 0) und, bei zwei Fassungen hintereinander, welche. */

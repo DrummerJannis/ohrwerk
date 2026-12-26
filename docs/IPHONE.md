@@ -155,6 +155,17 @@ ignoriert den Stummschalter.
       Rhythmusbild über dem Rückmeldeblatt.
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
 
+## 13. Daneben kommt wieder
+
+- [ ] In „Falscher Ton im Lied“ eine Stelle absichtlich falsch beantworten und die Runde zu Ende
+      spielen. Am Ende steht: „Was danebenlag, kommt in den nächsten Runden wieder, bis es sitzt.“
+- [ ] „Neue Runde“: Unter dem Titel einer Stelle steht „Lag beim letzten Mal daneben“, mit einem
+      kleinen Uhrzeichen. Es ist dasselbe Lied in einer anderen Tonart.
+- [ ] Diesmal richtig beantworten. Am Ende steht „Eine Stelle, die beim letzten Mal danebenlag,
+      sitzt jetzt.“, in der Liste darunter „sitzt jetzt“.
+- [ ] Zurück ins Liederbuch und wieder hinein: Der Satz am Start erscheint nur, wenn etwas
+      wiederkommt. Auch nach dem Schließen der App bleibt gemerkt, was danebenlag.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

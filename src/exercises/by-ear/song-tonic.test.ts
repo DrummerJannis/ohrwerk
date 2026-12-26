@@ -4,7 +4,7 @@ import { degreeOfPitch } from '@/exercises/degrees/context';
 import { createRng } from '@/generators/rng';
 import { melodyDegrees } from './song-degrees';
 import type { SongProgress } from './song-progress';
-import { snippetRange } from './song-snippet';
+import { snippetRange, snippetStarts } from './song-snippet';
 import {
   confirmMusical,
   isRightAnswer,
@@ -15,6 +15,7 @@ import {
   planRound,
   questionMusical,
   SONG_TONIC_ROUND,
+  tonicLineFits,
   tonicTally,
   TRY_HOLD,
   tryMusical,
@@ -22,7 +23,7 @@ import {
   type TonicSnippet,
 } from './song-tonic';
 import { songInKey } from './songbook';
-import { SONGS } from './songs';
+import { requireSong, SONGS } from './songs';
 
 const G = { tonic: 'G', mode: 'major' } as const;
 const E_MINOR = { tonic: 'E', mode: 'minor' } as const;
@@ -114,6 +115,52 @@ describe('Grundton im Lied (D-146)', () => {
     expect(jingle).toBeGreaterThan(150);
     // Als erste Stelle viel öfter als ein Lied unter 22 (etwa 9 von 200).
     expect(first).toBeGreaterThan(20);
+  });
+
+  it('bringt Stellen wieder, die danebenlagen, mit demselben Schluss (D-148)', () => {
+    // Je eine Stelle, die auf dem Grundton endet, und eine, die es nicht tut.
+    const ends = (songId: string, onTonic: boolean) => {
+      const def = requireSong(songId).def;
+      const section = snippetStarts(def).find(
+        (s) => (melodyDegrees(songId)[snippetRange(def, s).range.end - 1] === '1') === onTonic,
+      );
+      if (section === undefined) throw new Error(`${songId}: keine passende Stelle`);
+      return { songId, section };
+    };
+    // Mit der Tonart, in der sie danebenlagen: Sie kommen in einer anderen wieder.
+    const home = { ...ends('entchen', true), key: 'C' };
+    const away = { ...ends('mary', false), key: 'G' };
+    expect(tonicLineFits(home)).toBe(true);
+    expect(tonicLineFits({ songId: 'mary', section: 99 })).toBe(false);
+    const places = new Set<number>();
+    const keys = new Set<string>();
+    for (let seed = 1; seed <= 40; seed++) {
+      const round = planRound(new Map(), 'five', createRng(seed), SONG_TONIC_ROUND, [
+        { songId: 'mary', section: 99 },
+        home,
+        away,
+      ]);
+      expect(round).toHaveLength(SONG_TONIC_ROUND);
+      expect(new Set(round.map((s) => s.songId)).size).toBe(SONG_TONIC_ROUND);
+      expect(round.filter((s) => s.endsOnTonic)).toHaveLength(SONG_TONIC_ROUND / 2);
+      const back = round.filter((s) => s.again);
+      expect(back.map((s) => [s.songId, s.section, s.endsOnTonic]).sort()).toEqual([
+        ['entchen', home.section, true],
+        ['mary', away.section, false],
+      ]);
+      for (const s of back) {
+        expect(s.key.tonic).not.toBe(s.songId === 'entchen' ? home.key : away.key);
+        keys.add(s.key.tonic);
+      }
+      round.forEach((s, i) => {
+        if (s.again) places.add(i);
+      });
+    }
+    expect(places.size).toBeGreaterThan(3);
+    expect(keys.size).toBeGreaterThan(3);
+    expect(planRound(new Map(), 'three', createRng(4), SONG_TONIC_ROUND, [])).toEqual(
+      planRound(new Map(), 'three', createRng(4)),
+    );
   });
 
   it('spielt die Stelle ohne Kadenz und ohne Grundakkord, auf Wunsch begleitet', () => {

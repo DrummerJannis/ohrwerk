@@ -2587,6 +2587,25 @@ export const de = {
       again: 'Neue Runde',
       toSongbook: 'Zum Liederbuch',
     },
+    /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton) und Zeilen (Rhythmus). */
+    again: {
+      start: {
+        spotsOne: 'Eine Stelle, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',
+        spots: '{count} Stellen, die beim letzten Mal danebenlagen, kommen in dieser Runde wieder.',
+        linesOne: 'Eine Zeile, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',
+        lines: '{count} Zeilen, die beim letzten Mal danebenlagen, kommen in dieser Runde wieder.',
+      },
+      marker: 'Lag beim letzten Mal daneben',
+      settled: {
+        spotsOne: 'Eine Stelle, die beim letzten Mal danebenlag, sitzt jetzt.',
+        spots: '{count} Stellen, die beim letzten Mal danebenlagen, sitzen jetzt.',
+        linesOne: 'Eine Zeile, die beim letzten Mal danebenlag, sitzt jetzt.',
+        lines: '{count} Zeilen, die beim letzten Mal danebenlagen, sitzen jetzt.',
+      },
+      missed: 'Was danebenlag, kommt in den nächsten Runden wieder, bis es sitzt.',
+      reviewSettled: 'sitzt jetzt',
+      reviewAgain: 'kam wieder',
+    },
   },
   transcribe: {
     title: 'Heraushören',

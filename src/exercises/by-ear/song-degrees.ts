@@ -30,10 +30,11 @@ import type { KeyRef, Mode } from '@/theory/keys';
 import { accompaniment } from './accompany';
 import { tonicChord } from './melody';
 import type { SongDegreesLevel } from './song-degrees-level';
+import { AGAIN_MAX, pickAgain, type SongLine } from './song-misses';
 import type { SongProgress } from './song-progress';
 import { keyRotation, snippetRange, snippetSongWeight, snippetStarts } from './song-snippet';
 import { clipNotes, hasAccompaniment, songInKey, songMusical, type SongSection } from './songbook';
-import { requireSong, SONGS, type SongDef } from './songs';
+import { requireSong, songById, SONGS, type SongDef } from './songs';
 
 export { SONG_DEGREES_LEVELS, type SongDegreesLevel } from './song-degrees-level';
 
@@ -133,6 +134,8 @@ export interface DegreeSnippet {
   degree: DegreeId;
   /** Kadenz vor der Stelle (fest, damit jede Wiederholung gleich klingt). */
   cadence: ContextChord[];
+  /** Kommt wieder, weil sie beim letzten Mal danebenlag (D-148). */
+  again?: boolean;
 }
 
 /** Eine Stelle zu einem gefragten Ton in einer Tonart. */
@@ -152,16 +155,32 @@ export function makeSnippet(target: DegreeTarget, key: KeyRef, rng: Rng): Degree
 }
 
 /**
+ * Der gefragte Ton einer gemerkten Stelle (D-148), solange es ihn bei dieser Auswahl gibt: Lied,
+ * Abschnitt und Ton passen noch, und seine Stufe gehört dazu. Sonst null.
+ */
+export function againTarget(line: SongLine, level: SongDegreesLevel): DegreeTarget | null {
+  const song = songById(line.songId);
+  if (!song || line.note === undefined) return null;
+  return (
+    songTargets(song.def, level).find((t) => t.section === line.section && t.index === line.note) ??
+    null
+  );
+}
+
+/**
  * Eine Runde: Die Stufen kommen gleich oft dran (gemischt, nie zweimal dieselbe hintereinander),
  * jede Stelle aus einem anderen Lied. Auch die Tonarten wechseln reihum, damit die Stufe und
  * nicht ein Ton im Ohr bleibt. Lieder, die man übt, kommen öfter. Fehlt eine Stufe in allen
- * Liedern, entfällt sie.
+ * Liedern, entfällt sie. Bis zu zwei Töne, die beim letzten Mal danebenlagen (`again`, die
+ * ältesten zuerst), kommen wieder, wenn ihre Stufe an der Reihe ist (D-148), in einer anderen
+ * Tonart als damals.
  */
 export function planRound(
   progress: ReadonlyMap<string, SongProgress>,
   level: SongDegreesLevel,
   rng: Rng,
   size = SONG_DEGREES_ROUND,
+  again: readonly SongLine[] = [],
 ): DegreeSnippet[] {
   const weight = new Map(SONGS.map((def) => [def.id, snippetSongWeight(progress.get(def.id))]));
   const targets = SONGS.filter((def) => (weight.get(def.id) ?? 0) > 0).flatMap((def) =>
@@ -169,7 +188,16 @@ export function planRound(
   );
   const steps = LEVEL_STEPS[level].filter((step) => targets.some((t) => t.step === step));
   if (steps.length === 0) return [];
-  const used = new Set<string>();
+  // Mit der Tonart, in der die Stelle danebenlag: Sie kommt in einer anderen wieder.
+  const pending = pickAgain(
+    again,
+    (line) => againTarget(line, level) !== null,
+    Math.min(AGAIN_MAX, size),
+  ).flatMap((line) => {
+    const target = againTarget(line, level);
+    return target ? [{ target, avoid: line.key }] : [];
+  });
+  const used = new Set<string>(pending.map((p) => p.target.songId));
   const drawKey = keyRotation(rng);
   const snippets: DegreeSnippet[] = [];
   let bag: number[] = [];
@@ -181,6 +209,19 @@ export function planRound(
       if (bag.length > 1 && bag[0] === previous) bag.push(bag.shift() ?? 0);
     }
     const step = bag.shift() ?? 0;
+    const returning = pending.findIndex((p) => p.target.step === step);
+    // Kommt die Stufe in dieser Runde sicher noch einmal dran (ein ganzer Beutel passt noch),
+    // wartet die Stelle mit halber Chance: So steht sie mal vorn, mal weiter hinten.
+    const later = size - snippets.length - 1 >= bag.length + steps.length;
+    if (returning >= 0 && (!later || rng.chance(0.5))) {
+      const [back] = pending.splice(returning, 1);
+      if (back) {
+        previous = step;
+        const { mode } = requireSong(back.target.songId).def;
+        snippets.push({ ...makeSnippet(back.target, drawKey(mode, back.avoid), rng), again: true });
+        continue;
+      }
+    }
     const ofStep = targets.filter((t) => t.step === step);
     const fresh = ofStep.filter((t) => !used.has(t.songId));
     const pool = fresh.length > 0 ? fresh : ofStep;

@@ -3,6 +3,13 @@ import type { UnitProgressData } from '@/learning/courses/types';
 import { newCard, reviewCard, type SrsRating } from '@/learning/srs/srs';
 import { reviewSongRun, songReviewOf } from '@/exercises/by-ear/song-review';
 import { CLEAN_MAX } from '@/exercises/by-ear/song-progress';
+import {
+  MISS_MAX,
+  sameLine,
+  type SongLine,
+  type SongMiss,
+  type SongTool,
+} from '@/exercises/by-ear/song-misses';
 import type { ParamValue } from '@/exercises/types';
 import {
   db,
@@ -441,6 +448,86 @@ export async function saveSongResume(
       resume,
       updatedAt: now,
     });
+  });
+}
+
+/**
+ * Ein Lied, das nur wegen gemerkter Stellen (D-148) einen Eintrag hat: `updatedAt` 0, damit es
+ * beim Zusammenführen nicht als jüngster Stand gilt (sonst ginge ein „Weitermachen“ verloren).
+ */
+function bareSong(songId: string): SongProgressRecord {
+  return { songId, foundAt: null, best: {}, resume: null, updatedAt: 0 };
+}
+
+/** Ohne Fortschritt und ohne gemerkte Stellen: Der Eintrag kann weg. */
+function isBare(record: SongProgressRecord): boolean {
+  return (
+    record.updatedAt === 0 &&
+    record.foundAt === null &&
+    record.resume === null &&
+    Object.keys(record.best).length === 0 &&
+    record.chordsFoundAt == null &&
+    Object.keys(record.chordsBest ?? {}).length === 0 &&
+    Object.keys(record.chordsTimedBest ?? {}).length === 0 &&
+    record.review === undefined &&
+    (record.misses ?? []).length === 0
+  );
+}
+
+/** Schreibt die gemerkten Stellen eines Liedes; ein leerer Eintrag verschwindet. */
+async function putMisses(record: SongProgressRecord, misses: SongMiss[]): Promise<void> {
+  const next: SongProgressRecord = { ...record, misses };
+  if (misses.length === 0) delete next.misses;
+  if (isBare(next)) await db.songProgress.delete(next.songId);
+  else await db.songProgress.put(next);
+}
+
+/** Je Werkzeug höchstens {@link MISS_MAX} Stellen: Die am längsten zurückliegenden fallen weg. */
+async function capMisses(tool: SongTool): Promise<void> {
+  const records = await db.songProgress.toArray();
+  const all = records.flatMap((record) =>
+    (record.misses ?? []).filter((m) => m.tool === tool).map((miss) => ({ record, miss })),
+  );
+  if (all.length <= MISS_MAX) return;
+  all.sort((a, b) => a.miss.at - b.miss.at || a.record.songId.localeCompare(b.record.songId));
+  const drop = new Set(all.slice(0, all.length - MISS_MAX).map((e) => e.miss));
+  for (const record of new Set(all.filter((e) => drop.has(e.miss)).map((e) => e.record))) {
+    await putMisses(
+      record,
+      (record.misses ?? []).filter((m) => !drop.has(m)),
+    );
+  }
+}
+
+/**
+ * Daneben kommt wieder (D-148): der erste Versuch an einer Stelle ohne Klavier. Daneben merkt sie
+ * sich (mit dem neuen Zeitpunkt und der Tonart, damit sie in einer anderen wiederkommt), richtig
+ * löst sie. `updatedAt` bleibt, wie es war: Weitermachen, Zusammenführen und Auffrischen rechnen
+ * damit.
+ */
+export async function noteSongLine(
+  tool: SongTool,
+  line: SongLine,
+  passed: boolean,
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.songProgress, async () => {
+    const known = await db.songProgress.get(line.songId);
+    const before = known?.misses ?? [];
+    const kept = before.filter((m) => !sameLine(m, tool, line));
+    if (passed) {
+      if (known && kept.length < before.length) await putMisses(known, kept);
+      return;
+    }
+    const miss: SongMiss = {
+      tool,
+      section: line.section,
+      ...(line.note !== undefined ? { note: line.note } : {}),
+      ...(line.key !== undefined ? { key: line.key } : {}),
+      at: now,
+    };
+    await putMisses(known ?? bareSong(line.songId), [...kept, miss]);
+    await capMisses(tool);
   });
 }
 

@@ -2,6 +2,7 @@ import { Dexie, type EntityTable } from 'dexie';
 import { MNEMONIC_SEEDS } from '@/content/mnemonics';
 import type { LoopGap, RecordingLoop, RecordingSection } from '@/audio/recording/loop';
 import type { PitchedVoice } from '@/audio/types';
+import type { SongMiss } from '@/exercises/by-ear/song-misses';
 import type { Evaluation, ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
 import type { Certainty, Confusion } from '@/learning/certainty';
@@ -192,6 +193,13 @@ export interface SongProgressRecord {
    * Liedern, die noch nicht sitzen oder seit D-143 noch nicht am Stück gespielt wurden.
    */
   review?: SrsMemory;
+  /**
+   * Daneben kommt wieder (D-148): Stellen der Werkzeuge ohne Klavier, die beim ersten Versuch
+   * danebenlagen. Fehlt, solange keine wiederkommt. Ein Lied, das nur deshalb einen Eintrag hat,
+   * steht mit `updatedAt` 0 da; der Eintrag verschwindet, sobald nichts mehr wiederkommt.
+   */
+  misses?: SongMiss[];
+  /** Zuletzt im Liederbuch geübt. Gemerkte Stellen (D-148) ändern es nicht. */
   updatedAt: number;
 }
 

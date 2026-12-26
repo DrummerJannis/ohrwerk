@@ -1833,3 +1833,60 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Beim Klopfen hoben sich die schon getippten Punkte kaum ab. Jetzt treten die übrigen zurück.
   - Im Querformat verschwand das Rhythmusbild nach dem Klopfen unter Kopf und Rückmeldeblatt. Jetzt rückt die Fläche beim Klopfen ganz ins Bild. Danach kommt das Rhythmusbild zurück. „Noch einmal klopfen“ und die Abweichungen stehen in einer Reihe, bei wenig Höhe ohne Legende.
   - Ein 170 ms zu später Tipp hieß in manchen Zeilen „fehlt“ und „ein Tipp zu viel“, und die Zeile fiel durch. Jetzt heißt er „zu spät“ (siehe Bewertung).
+
+### D-148 · 26.12.2026 · Daneben kommt wieder: Stellen, die danebenlagen, kommen in der nächsten Runde wieder
+
+**Anlass:** Weiterarbeit an der App. In den Lektionen kommen falsche Antworten in derselben Lektion wieder, und das Tagestraining fragt Schwieriges früher ab („Wiederholen, wenn es zählt“ unter „So lernst du hier“). Die vier Werkzeuge ohne Klavier (D-144 bis D-147) zogen dagegen jede Runde frisch aus dem Liederbuch. Eine Stelle, die danebenlag, kam nur zufällig wieder, oft erst nach vielen Runden.
+
+**Entscheidung:**
+
+- **Was zählt:** der erste Versuch einer Stelle.
+  - Liegt er daneben, merkt sich Ohrwerk die Stelle: Lied und Abschnitt, bei „Stufen im Lied“ auch den gefragten Ton, dazu die Tonart, in der sie klang.
+  - Gelingt sie später beim ersten Versuch, fällt sie weg, in welcher Tonart auch immer: In jeder ist es dieselbe Stelle.
+  - „Noch einmal klopfen“ in „Rhythmus im Lied“ ändert daran nichts, wie schon beim Ergebnis der Runde.
+  - Gemerkt wird gleich nach dem Prüfen. Auch eine abgebrochene Runde zählt.
+- **Nächste Runde:** Bis zu zwei gemerkte Stellen kommen wieder, die ältesten zuerst, je Lied höchstens eine.
+  - Die übrigen kommen in den Runden danach.
+  - Je Werkzeug merkt sich Ohrwerk höchstens zwölf Stellen. Kommen mehr dazu, fällt die älteste weg.
+  - Jede Stelle kommt in einer anderen Tonart wieder als der, in der sie danebenlag. Es zählt das Ohr, nicht die Erinnerung an einen Ton, und bei „Grundton im Lied“ nicht die Lösung von damals. Bei sieben Tonarten je Tongeschlecht käme sonst jede siebte Stelle in derselben wieder.
+  - Die übrigen Stellen der Runde ziehen ihre Tonart wie vorher reihum. Die ausgelassene Tonart bleibt im Beutel und kommt später dran.
+- **Jedes Werkzeug behält seine Regeln:**
+  - **Falscher Ton:** Die Stelle steht an einem zufälligen Platz. Sie hat einen neuen falschen Ton oder stimmt ganz, wie jede andere Stelle, sonst verriete der Hinweis, dass ein Ton falsch ist. Die erste Stelle der Runde hat weiter immer einen Fehler, und höchstens zwei Stellen stimmen ganz. Passt in der gezogenen Tonart kein falscher Ton, nimmt Ohrwerk die Originaltonart und danach die übrigen, nie aber die von damals.
+  - **Stufen im Lied:** Gefragt ist derselbe Ton. Er kommt, wenn seine Stufe an der Reihe ist: So bleiben die Stufen gleich oft dran und nie zweimal hintereinander. Kommt die Stufe in der Runde sicher noch einmal, wartet er mit halber Chance. So steht er nicht immer vorn.
+  - **Grundton im Lied:** Die Stelle bekommt einen zufälligen Platz mit demselben Schluss. So endet weiter genau die Hälfte auf dem Grundton.
+  - **Rhythmus im Lied:** Die Zeile steht an einem zufälligen Platz.
+  - Passt eine Stelle gerade nicht, bleibt sie gemerkt und kommt wieder, sobald sie passt. Ein Beispiel ist die 4 bei der Auswahl „1 3 5“.
+- **Anzeige:** ruhig und mit dem Zeichen vom Auffrischen der Lieder (D-143), denn auch hier kommt etwas wieder dran.
+  - Am Start steht, nur wenn es welche gibt, etwa „2 Stellen, die beim letzten Mal danebenlagen, kommen in dieser Runde wieder.“ Bei „Rhythmus im Lied“ heißen sie Zeilen.
+  - In der Frage steht unter Titel und Abschnitt „Lag beim letzten Mal daneben“.
+  - Am Ende steht etwa „Eine Stelle, die beim letzten Mal danebenlag, sitzt jetzt.“ Lag in der Runde etwas daneben, folgt „Was danebenlag, kommt in den nächsten Runden wieder, bis es sitzt.“
+  - In der Liste der Runde steht bei gemerkten Stellen „sitzt jetzt“ oder „kam wieder“.
+- **Speicher:** Die gemerkten Stellen liegen im Fortschritt des Liedes, als Feld neben den Bestwerten.
+  - So braucht es keine neue Tabelle und keine neue Backup-Version. Ältere Versionen von Ohrwerk lesen ein neues Backup weiter.
+  - Backup und Zusammenführen kennen das Feld. Beim Zusammenführen gilt je Stelle der spätere Eintrag.
+  - Eine gemerkte Stelle ändert nicht, wann ein Lied zuletzt geübt wurde: Davon hängt bei alten Ständen ab, wann ein Lied zum Auffrischen dran ist.
+  - Ein Lied, das man nur aus einem Werkzeug kennt, gilt im Liederbuch weiter als neu. Sein Eintrag verschwindet, sobald nichts mehr wiederkommt.
+
+**Bewusst nicht:**
+
+- Keine eigene Übung „Fehler üben“. Die Stellen kommen in der normalen Runde mit, zwischen neuen: Gemischt lernt man nachhaltiger als im Block.
+- Keine Zahl im Liederbuch oder auf der Startseite. Gemerkte Stellen sind kein Rückstand, den man abarbeiten muss.
+- Kein Satz gleich in der Rückmeldung. Er stünde neben Lösung und Vergleich und lenkte vom Hören ab. Das Ende der Runde fasst zusammen.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2198 Unit-Tests grün. Neu sind 19:
+  - 6 für die gemerkten Stellen: gleiche Stelle je Werkzeug, Reihenfolge, Auswahl der ältesten (eine je Lied, Unpassendes übersprungen), Mischen ohne Zufall, wenn nichts wiederkommt, die Tonart gehört nicht zur Stelle, Zusammenführen und Bereinigen (eine unlesbare Tonart fällt allein weg).
+  - 6 für den Speicher: merken und wegfallen (der leere Eintrag verschwindet), die Tonart von damals (die letzte zählt, ein Treffer in jeder Tonart löst), Fortschritt und Auffrischen bleiben unberührt, höchstens zwölf je Werkzeug, Zusammenführen und Backup.
+  - 3 für die Tonarten reihum: erst alle, dann von vorn; ohne Tonart zum Auslassen dieselbe Folge wie vorher; die ausgelassene kommt später dran, auch wenn sie als letzte im Beutel lag.
+  - 4 für die Runden, je Werkzeug einer: bis zu zwei Stellen wieder, verschiedene Lieder, an wechselnden Plätzen und in wechselnden Tonarten, nie in der von damals, auch nicht in der Originaltonart bei „Falscher Ton“. Die Regeln des Werkzeugs bleiben, ohne gemerkte Stellen ist die Runde dieselbe wie vorher.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `song-again.spec.ts`, 4 neue Tests an Handy und Mac:
+  - „Falscher Ton“ zweimal hintereinander: Die verpasste Stelle steht mit ihrer Tonart in der Datenbank, kommt in der nächsten Runde genau einmal wieder, in einer anderen Tonart und mit Hinweis, und sitzt danach. Der Eintrag verschwindet, und am Start steht nichts mehr.
+  - „Stufen im Lied“: Hinweis am Start und in der Frage, gefragt ist derselbe Ton in einer anderen Tonart, axe ohne Befund.
+  - „Grundton im Lied“: Nicht in der Tonart von damals. Wieder daneben, dann „kam wieder“, und die Stelle bleibt gemerkt, jetzt mit der neuen Tonart.
+  - „Rhythmus im Lied“: Die Zeile kommt in einer anderen Tonart wieder und sitzt.
+- Alle 280 End-to-End-Tests am Mac und am Handy grün. Die Testdaten von Statistik und Tiefenprüfung haben jetzt gemerkte Stellen, an Liedern mit Fortschritt.
+- Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos von Start, Frage und Ende bei 430 px dunkel und hell und bei 1440 px.

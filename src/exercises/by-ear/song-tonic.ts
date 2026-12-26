@@ -18,11 +18,12 @@ import type { Rng } from '@/generators/rng';
 import type { KeyRef, Mode } from '@/theory/keys';
 import { tonicChord } from './melody';
 import { melodyDegrees } from './song-degrees';
+import { AGAIN_MAX, pickAgain, type SongLine } from './song-misses';
 import type { SongProgress } from './song-progress';
 import { keyRotation, snippetRange, snippetSongWeight, snippetStarts } from './song-snippet';
 import type { SongTonicLevel } from './song-tonic-level';
 import { hasAccompaniment, songInKey, songMusical, type SongSection } from './songbook';
-import { requireSong, SONGS, type SongDef } from './songs';
+import { requireSong, songById, SONGS, type SongDef } from './songs';
 
 export { SONG_TONIC_LEVELS, type SongTonicLevel } from './song-tonic-level';
 
@@ -83,6 +84,8 @@ export interface TonicSnippet {
   answer: number;
   /** Kadenz zur Bestätigung nach dem Prüfen (fest, damit jede Wiederholung gleich klingt). */
   cadence: ContextChord[];
+  /** Kommt wieder, weil sie beim letzten Mal danebenlag (D-148). */
+  again?: boolean;
 }
 
 /** Eine Stelle ab Abschnitt `section` in einer Tonart, mit den Tönen zur Wahl. */
@@ -115,22 +118,49 @@ export function makeSnippet(
   };
 }
 
+/** Kann diese Stelle wiederkommen (D-148)? Lied und Abschnitt gibt es noch. */
+export function tonicLineFits(line: SongLine): boolean {
+  const song = songById(line.songId);
+  return song !== null && snippetStarts(song.def).includes(line.section);
+}
+
+/** Endet die Stelle ab Abschnitt `section` auf dem Grundton? */
+function endsOnTonicAt(def: SongDef, section: number): boolean {
+  return melodyDegrees(def.id)[snippetRange(def, section).range.end - 1] === '1';
+}
+
 /**
  * Eine Runde: jede Stelle aus einem anderen Lied, Lieder, die man übt, öfter. Die Hälfte der
  * Stellen endet auf dem Grundton, die andere nicht, gemischt: Der letzte Ton allein verrät es also
- * nicht. Die Tonarten wechseln reihum.
+ * nicht. Die Tonarten wechseln reihum. Bis zu zwei Stellen, die beim letzten Mal danebenlagen
+ * (`again`, die ältesten zuerst), kommen auf zufälligen Plätzen mit demselben Schluss wieder
+ * (D-148): So bleibt die Hälfte auf dem Grundton. Ihre Tonart ist eine andere als damals, sonst
+ * ließe sich der Grundton von der Lösung her merken.
  */
 export function planRound(
   progress: ReadonlyMap<string, SongProgress>,
   level: SongTonicLevel,
   rng: Rng,
   size = SONG_TONIC_ROUND,
+  again: readonly SongLine[] = [],
 ): TonicSnippet[] {
   const weight = new Map(SONGS.map((def) => [def.id, snippetSongWeight(progress.get(def.id))]));
   const drawKey = keyRotation(rng);
   const endings = rng.shuffle(Array.from({ length: size }, (_, i) => i % 2 === 0));
-  const used = new Set<string>();
-  return endings.map((onTonic) => {
+  const back = new Map<number, SongLine>();
+  for (const line of pickAgain(again, tonicLineFits, Math.min(AGAIN_MAX, size))) {
+    const onTonic = endsOnTonicAt(requireSong(line.songId).def, line.section);
+    const free = endings.flatMap((e, i) => (e === onTonic && !back.has(i) ? [i] : []));
+    if (free.length > 0) back.set(rng.pick(free), line);
+  }
+  const used = new Set<string>([...back.values()].map((line) => line.songId));
+  return endings.map((onTonic, slot) => {
+    const line = back.get(slot);
+    if (line) {
+      const { mode } = requireSong(line.songId).def;
+      const key = drawKey(mode, line.key);
+      return { ...makeSnippet(line.songId, line.section, key, level, rng), again: true };
+    }
     const fresh = SONGS.filter((def) => !used.has(def.id));
     const pool = fresh.length > 0 ? fresh : SONGS;
     const def = rng.weighted(
@@ -138,11 +168,8 @@ export function planRound(
       pool.map((d) => weight.get(d.id) ?? 1),
     );
     used.add(def.id);
-    const degrees = melodyDegrees(def.id);
     const starts = snippetStarts(def);
-    const fitting = starts.filter(
-      (s) => (degrees[snippetRange(def, s).range.end - 1] === '1') === onTonic,
-    );
+    const fitting = starts.filter((s) => endsOnTonicAt(def, s) === onTonic);
     const section = rng.pick(fitting.length > 0 ? fitting : starts);
     return makeSnippet(def.id, section, drawKey(def.mode), level, rng);
   });
