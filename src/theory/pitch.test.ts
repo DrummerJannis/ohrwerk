@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  alterPitchClass,
   isBlackKey,
   midiToNote,
   centsBetween,
@@ -68,5 +69,21 @@ describe('Tonhöhe', () => {
     expect(isBlackKey(61)).toBe(true);
     expect(isBlackKey(64)).toBe(false);
     expect(isBlackKey(-2)).toBe(true);
+  });
+});
+
+describe('alterPitchClass', () => {
+  it('ändert einen Ton auf demselben Buchstaben um einen Halbton', () => {
+    expect(alterPitchClass('E', -1)).toBe('Eb');
+    expect(alterPitchClass('G', 1)).toBe('G#');
+    expect(alterPitchClass('F#', -1)).toBe('F');
+    expect(alterPitchClass('Bb', 1)).toBe('B');
+  });
+
+  it('schreibt unübliche Töne einfach: F tiefer ist E, H höher ist C', () => {
+    expect(alterPitchClass('F', -1)).toBe('E');
+    expect(alterPitchClass('B', 1)).toBe('C');
+    expect(alterPitchClass('C', -1)).toBe('B');
+    expect(alterPitchClass('Eb', -1)).toBe('D');
   });
 });

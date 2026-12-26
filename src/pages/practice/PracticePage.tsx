@@ -8,6 +8,7 @@ import {
   ListMusic,
   Mic,
   Music,
+  ScanSearch,
   Trophy,
 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -15,7 +16,7 @@ import { t } from '@/content/i18n';
 import { AreaLinks } from '@/pages/library/AreaLinks';
 import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
-import { SONGBOOK_PATH } from '@/pages/songbook/paths';
+import { SONGBOOK_PATH, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
@@ -87,6 +88,12 @@ export function PracticePage() {
                 />
               }
               description={t('songbook.cardText')}
+            />
+            <LinkRow
+              to={WRONG_NOTE_PATH}
+              icon={ScanSearch}
+              title={t('songbook.wrongNote.title')}
+              description={t('songbook.wrongNote.cardText')}
             />
             <LinkRow
               to={TRANSCRIBE_PATH}

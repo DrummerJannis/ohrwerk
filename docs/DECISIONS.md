@@ -1528,3 +1528,81 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Alle 240 End-to-End-Tests am Mac und am Handy grün.
 - Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
 - Bildschirmfotos bei 320, 430 und 1440 px, dunkel und hell, auch mit 150 % Schrift. Gemessen und behoben: das Springen der Liste und das Umbrechen mitten im Wort (siehe oben).
+
+### D-144 · 26.12.2026 · Falscher Ton im Lied: hören, wo eine bekannte Melodie nicht stimmt, ohne Klavier
+
+**Anlass:** Weiterarbeit an der App. Du übst oft abends am iPhone oder unterwegs. Das Liederbuch (D-139 bis D-143) braucht aber die Klaviatur: Heraushören, am Stück spielen und Begleiten gehen am Handy nur mit Tippen auf kleinen Tasten, unterwegs kaum. Dabei steckt in jedem dieser Schritte dieselbe Fähigkeit: das Lied innerlich hören und merken, wenn etwas nicht dazu passt. Diese Fehlersuche geht auch nur mit den Ohren, mit Kopfhörern im Bus.
+
+**Entscheidung:**
+
+- **Eine Runde** hat 6 kurze Stellen aus verschiedenen Liedern des Liederbuchs, jede in einer zufälligen Tonart aus dem Liederbuch.
+  - Eine Stelle sind zwei aufeinanderfolgende Abschnitte eines Liedes, meist zwei Textzeilen.
+  - Meist klingt darin ein Ton falsch. Du tippst auf den Ton, an dem es nicht stimmt, oder auf „Kein falscher Ton“, dann auf „Prüfen“.
+- **Welche Lieder:**
+  - Ohne Übung nur Lieder aus der leichten Stufe: Die bekannten Kinderlieder hat man im Ohr.
+  - Jedes Lied, das du im Liederbuch anfängst, kommt dazu, auch aus den schweren Stufen. Lieder, an denen du schon geübt hast, kommen öfter dran: angefangen doppelt so oft wie ein neues, herausgehört dreimal, auswendig viermal so oft.
+  - In einer Runde kommt kein Lied zweimal, solange es genug Lieder gibt.
+- **Der falsche Ton:**
+  - „Deutlich“ (Standard): einen Halbton daneben und nicht in der Tonart. In Moll gelten alle drei Formen als Tonart, damit ein erhöhter sechster oder siebter Ton nicht als Fehler durchgeht. Das fällt meist sofort auf.
+  - „Fein“: der Nachbarton aus der Tonleiter, einen Halb- oder Ganzton daneben. Er passt in die Tonart, man hört ihn nur, wenn man das Lied kennt. Möglichst nicht der Ton, der direkt davor oder danach kommt: Sonst klingt es nur, als wäre ein Ton verrutscht.
+  - Die ersten beiden Töne stimmen immer, damit das Ohr einen Halt hat. Sie sind als leere Kreise gezeichnet und nicht wählbar.
+  - Geändert werden nur leitereigene Töne. Chromatische Töne im Lied (etwa das Dis in „Für Elise“) bleiben, wie sie sind.
+  - Töne kürzer als ein halber Schlag ändern sich nur, wenn die Stelle keine längeren hat. Sonst wäre der Fehler kaum zu hören.
+- **Raten reicht nicht:** Eine Stelle stimmt mit 20 % Wahrscheinlichkeit ganz, nie die erste und höchstens zwei je Runde. So ist „Kein falscher Ton“ eine echte Antwort.
+- **Anzeige:**
+  - Jeder Ton ist ein Punkt, so hoch, wie er klingen soll, verbunden zur Melodielinie, ein Abschnitt je Zeile.
+  - Beim Abspielen hebt sich der gerade klingende Ton hervor, im Takt der Wiedergabe. So weiß man, auf welchen Punkt man tippen muss.
+  - In der Frage stehen keine Noten und keine Tonnamen. Die Melodie hat man im Kopf, die Linie zeigt nur, wo man ist.
+- **Klang:**
+  - Mit Begleitung (Standard, bei allen Liedern mit Akkorden) klingen die Akkorde des Liedes darunter.
+  - Ohne Begleitung klingt vorher der Grundakkord, damit die Tonart im Ohr ist.
+  - „Langsamer“, Leertaste (abspielen und anhalten) und L (langsamer) wie in den Lektionen.
+  - Schwierigkeit und Begleitung merkt sich die App.
+- **Nach dem Prüfen:**
+  - Die Lösung nennt Ton, Richtung und Abstand in der Schreibweise der Tonart: „Der 8. Ton war einen Halbton zu hoch: Cis statt C.“ Bei einer Stelle ohne Fehler: „Diesmal stimmte jeder Ton.“
+  - Im Bild steht ein Haken über dem falschen Ton und ein Kreuz an deiner Wahl. Die Legende darunter sagt, was was ist, also nicht nur Farbe.
+  - Lag die Wahl genau einen Ton daneben: „Knapp daneben: Der falsche Ton kam direkt danach.“
+  - Zum Nachhören gibt es „Mit Fehler“, „Richtig“ und „Unterschied hören“ (erst mit Fehler, kurze Pause, dann richtig). Dabei steht über der Melodie „Jetzt: mit Fehler“ oder „Jetzt: richtig“.
+  - Umentscheidungen vor dem Prüfen zählen wie in den Lektionen (D-137).
+- **Ende der Runde:**
+  - Ganz oben steht das Ergebnis, etwa „5 von 6 gefunden“, mit ruhigem Lob.
+  - Darunter stehen alle Stellen der Runde mit ihrem Ergebnis. Jede lässt sich noch einmal anhören: mit Fehler als Unterschied zum Original, ohne Fehler so, wie sie war.
+  - Bei „Deutlich“ mit höchstens einem Fehler kommt der Hinweis auf „Fein“.
+  - Weiter geht es mit „Neue Runde“ oder „Zum Liederbuch“.
+- **Tagesziel:** Eine Runde zählt wie ein ganzes Lied als Lektion, mit der Übungszeit. Die Sitzung speichert Stellen und Treffer. Eine abgebrochene Runde zählt als Übungszeit, nicht als Lektion.
+- **Zu finden:**
+  - im Liederbuch im neuen Abschnitt „Ohne Klavier“ ganz oben,
+  - unter Üben bei „Frei üben“ direkt nach dem Liederbuch,
+  - in der Suche, auch unter „Fehler“, „schief“, „unterwegs“, „ohne Klavier“ und „Kopfhörer“.
+  - Der Name ist „Falscher Ton im Lied“, weil es im Kurs Tonleitern schon die Einheiten „Falscher Ton“ gibt. Die Suche zeigte sonst dreimal denselben Namen.
+- **Ohne Maus:** Die Töne sind eine Auswahlgruppe. Pfeiltasten wandern, ohne zu wählen. Leertaste oder Klick wählt. Enter wählt und prüft beim zweiten Mal. Für Bildschirmleser heißt jeder Ton „Ton 5“, nach dem Prüfen mit „klang falsch“ oder „deine Wahl“. Die Erklärung über der Melodie gehört zur Auswahl.
+- **Nebenbei:**
+  - Die Rückmeldung der Lektionen kann jetzt Lösungen ohne „Richtig war:“ zeigen, die Hörknöpfe auch nach richtigen Antworten und mit eigenen Beschriftungen. Bestehende Fragen sehen aus wie vorher.
+  - Jede neue Stelle und das Ergebnis beginnen oben auf der Seite. Am kleinen Handy stand man sonst nach „Weiter“ mitten in der Melodie.
+  - Ein Test von „Heraushören“ (D-142) scheiterte unter Last ab und zu. Er las die Position in ganzen Sekunden (abgerundet), die Schleife beginnt aber auf die Zehntelsekunde genau. So lag das Ende manchmal nur eine Zehntelsekunde hinter dem Anfang, und die App lehnte die Schleife zu Recht als zu kurz ab. Der Test wartet jetzt zwei ganze Sekunden.
+
+**Bewusst nicht:**
+
+- Keine Klaviatur und kein Mikrofon: Es soll mit Kopfhörern unterwegs gehen.
+- Nur falsche Tonhöhen, keine falschen Rhythmen. Ein verschobener Rhythmus ist eine eigene Fähigkeit, und bei Liedern, die man nur ungefähr im Ohr hat, wäre er nicht eindeutig.
+- Kein Zeitdruck, keine Punkte, keine Serie über Runden.
+- Die Runde frischt keine Lieder auf (D-143). Auffrischen heißt, das Lied am Klavier zu spielen.
+- Keine unbekannten Lieder: Ohne innere Vorstellung gäbe es nichts zu vergleichen. Schwerere Lieder kommen erst dazu, wenn du sie im Liederbuch anfängst.
+- Kein Platz im Tagestraining: Die Stellen sind keine Lernkarten, und eine Runde dauert länger als ein Häppchen.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2143 Unit-Tests grün. Neu sind 21:
+  - 16 für die Logik: Töne der Tonart (Moll mit allen drei Formen), „Deutlich“ nie leitereigen, „Fein“ möglichst nicht der Nachbar, erste Töne und chromatische Töne bleiben, jedes Lied hat in jeder Tonart und Stufe eine Stelle mit möglichem Fehler, Stelle aus zwei Abschnitten, falscher Ton passt zur Stufe, Stelle ohne Fehler, Runde mit sechs verschiedenen Liedern (erste mit Fehler, höchstens zwei ohne), Liederauswahl ohne und mit Übung, gleiche Saat gleiche Runde, Auswertung mit „knapp daneben“, Klang mit und ohne Fehler, Grundakkord ohne Begleitung, Schreibweise der Lösung.
+  - 2 für die Schreibweise eines um einen Halbton geänderten Tons.
+  - 2 für die Datenbank: Eine Runde zählt Zeit und Lektion genau einmal, auch nach Backup und Zusammenführen.
+  - 1 für die Einstellungen.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `wrong-note.spec.ts`, 3 neue Tests an Handy und Mac:
+  - Eine ganze Runde vom Üben aus: Schwierigkeit umschalten, eine falsche Wahl mit Lösung, Markierung und „Unterschied hören“, dann „5 von 6 gefunden“ mit Hinweis auf „Fein“. Sitzung und Tagesziel stehen in der Datenbank, der Lerntag-Moment erscheint.
+  - Tastatur und „Kein falscher Ton“ in einer festen Runde: wandern ohne Wählen, Leertaste wählt, Enter prüft und geht weiter, der Fokus springt richtig.
+  - axe auf Start, Frage, Auswahl, Rückmeldung und Ergebnis, dazu der Eintrag im Liederbuch.
+- Alle 246 End-to-End-Tests am Mac und am Handy grün. Der Test von „Heraushören“ lief nach der Korrektur (siehe oben) dreimal hintereinander grün.
+- Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos einer ganzen Runde bei 320 px mit 150 % Schrift, 430 px hoch und quer und 1440 px, dunkel und hell. Gesehen und behoben: Der klingende Ton war zu unauffällig, der Haken stieß an tiefe Punkte, nach „Weiter“ stand man am kleinen Handy mitten in der Melodie, und im Rückblick wurden lange Liedtitel abgeschnitten.

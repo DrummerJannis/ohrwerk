@@ -84,15 +84,19 @@ test('Aufnahme laden, in Schleife mit Pause üben, und alles bleibt gemerkt', as
   // Anfang hier, eine gute Sekunde später das Ende: Die Schleife läuft sofort.
   await page.getByRole('button', { name: 'Anfang setzen' }).click();
   await expect(summary(page)).toContainText('Jetzt das Ende setzen');
+  // Die Position zählt ganze Sekunden, abgerundet; der echte Anfang liegt bis zu einer Sekunde
+  // dahinter. Erst zwei Sekunden weiter ist die Stelle sicher länger als die kürzeste Schleife.
   const start = await position(page);
-  await expect.poll(() => position(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(start + 1);
+  await expect
+    .poll(() => position(page), { timeout: 10_000, intervals: [100] })
+    .toBeGreaterThanOrEqual(start + 2);
   await page.getByRole('button', { name: 'Ende setzen' }).click();
   await expect(summary(page)).toContainText(' bis ');
   await expect(loopToggle(page)).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('switch', { name: 'Schleife wiederholen' })).toBeChecked();
   // Drei Sekunden später ist die Stelle immer noch in der Schleife.
   await page.waitForTimeout(3000);
-  expect(await position(page)).toBeLessThanOrEqual(start + 2);
+  expect(await position(page)).toBeLessThanOrEqual(start + 3);
 
   // Pause zum Nachspielen: „Jetzt du“ erscheint, „Weiter“ überspringt sie.
   await page.getByRole('radio', { name: 'Zum Nachspielen' }).click();
@@ -178,7 +182,7 @@ test('Tastenkürzel, Umbenennen, Abschnitt zurückholen und Aufnahme löschen', 
     await expect.poll(() => position(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(1);
     await page.keyboard.press('a');
     const start = await position(page);
-    await expect.poll(() => position(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(start + 1);
+    await expect.poll(() => position(page), { timeout: 10_000 }).toBeGreaterThanOrEqual(start + 2);
     await page.keyboard.press('b');
     await expect(loopToggle(page)).toHaveAttribute('aria-pressed', 'true');
     await page.keyboard.press('l');

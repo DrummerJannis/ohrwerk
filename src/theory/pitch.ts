@@ -62,6 +62,14 @@ export function transpose(note: string, interval: string): string {
   return result;
 }
 
+/**
+ * Tonklasse einen Halbton höher (+1) oder tiefer (−1) auf demselben Buchstaben: E → Es, G → Gis.
+ * Wo das unüblich wäre, die einfache Schreibweise: F tiefer ist E (nicht Fes), H höher ist C.
+ */
+export function alterPitchClass(pc: PitchClass, by: 1 | -1): PitchClass {
+  return Note.simplify(transpose(parsePitchClass(pc).pc, by > 0 ? '1A' : '-1A'));
+}
+
 /** Ton aus Tonklasse und Oktave, z. B. ('F#', 4) → 'F#4'. */
 export function withOctave(pc: PitchClass, oct: number): NoteName {
   return `${parsePitchClass(pc).pc}${oct}`;

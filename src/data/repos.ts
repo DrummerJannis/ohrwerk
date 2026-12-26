@@ -172,6 +172,34 @@ export async function finishSession(
 }
 
 /**
+ * Falscher Ton (D-144): Ende einer Runde. Die Sitzung bekommt Stellen und Treffer, und die Runde
+ * zählt fürs Tagesziel wie ein ganzes Lied im Liederbuch (eine Lektion).
+ */
+export async function finishWrongNoteRound(
+  id: number,
+  result: { questions: number; correct: number },
+  now = Date.now(),
+): Promise<void> {
+  await db.transaction('rw', db.sessions, db.daily, async () => {
+    const session = await db.sessions.get(id);
+    if (session?.endedAt !== null) return;
+    const durationMs = Math.min(MAX_SESSION_MS, Math.max(0, now - session.startedAt));
+    await db.sessions.update(id, {
+      questions: result.questions,
+      correct: result.correct,
+      accuracy: result.questions > 0 ? result.correct / result.questions : null,
+      passed: true,
+      endedAt: now,
+      durationMs,
+    });
+    await bumpDaily(dayKey(new Date(now)), {
+      seconds: Math.round(durationMs / 1000),
+      lessons: 1,
+    });
+  });
+}
+
+/**
  * Übungszeit ohne Fragen (Heraushören, D-142): eine abgeschlossene Sitzung mit der aktiven Zeit.
  * Die Seite misst selbst, wann wirklich geübt wurde (Musik lief oder auf der Klaviatur gespielt).
  */

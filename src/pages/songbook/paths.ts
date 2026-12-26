@@ -5,6 +5,9 @@ import type { KeyRef } from '@/theory/keys';
 /** Liederbuch (D-139, D-140): Übersicht, Liedseite und die Trainer als Fokus-Seiten. */
 export const SONGBOOK_PATH = '/ueben/lieder';
 
+/** Falscher Ton (D-144): Stellen aus vielen Liedern, daher neben den Liedern statt darunter. */
+export const WRONG_NOTE_PATH = `${SONGBOOK_PATH}/falscher-ton`;
+
 const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: 'am-stueck' };
 
 /** Liedseite, auf Wunsch mit gewählter Tonart (Kreuz als „s“: In der Adresse wäre # ein Sprung). */

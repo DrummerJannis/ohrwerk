@@ -1,4 +1,4 @@
-import { History, Music } from 'lucide-react';
+import { History, Music, ScanSearch } from 'lucide-react';
 import { useMemo } from 'react';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
@@ -15,7 +15,7 @@ import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { dateOf, relativeDay } from '@/ui/stats/format';
-import { songPath, trainerPath } from './paths';
+import { songPath, trainerPath, WRONG_NOTE_PATH } from './paths';
 import { songRefreshState, useSongProgress, type SongRefreshState } from './song-refresh';
 import { LEVEL_KEYS, levelTitle, milestoneFlags, songSummary } from './stage';
 import { StagePips } from './StagePips';
@@ -44,6 +44,16 @@ export function SongbookPage() {
       <PageHeader title={t('songbook.title')} intro={t('songbook.intro')} />
       <div className="flex flex-col gap-10">
         {refresh ? <Refresh state={refresh} /> : null}
+        <ListSection title={t('songbook.noPiano')} description={t('songbook.noPianoText')}>
+          <LinkList>
+            <LinkRow
+              to={WRONG_NOTE_PATH}
+              icon={ScanSearch}
+              title={t('songbook.wrongNote.title')}
+              description={t('songbook.wrongNote.cardText')}
+            />
+          </LinkList>
+        </ListSection>
         {SONGBOOK_LEVELS.map((level) => (
           <ListSection
             key={level}

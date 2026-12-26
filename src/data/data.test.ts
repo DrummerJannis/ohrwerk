@@ -24,6 +24,7 @@ import {
   recordDailyTraining,
   setCardPaused,
   finishSession,
+  finishWrongNoteRound,
   MAX_SESSION_MS,
   recordAttempt,
   recordPracticeTime,
@@ -427,6 +428,37 @@ describe('Heraushören (D-142)', () => {
     expect(sessions.map((s) => s.durationMs)).toEqual([90_400, MAX_SESSION_MS]);
     expect(sessions[0]).toMatchObject({ questions: 0, passed: null, endedAt: NOW + 600_000 });
     expect((await db.daily.get(TODAY))?.seconds).toBe(90 + MAX_SESSION_MS / 1000);
+  });
+});
+
+describe('Falscher Ton (D-144)', () => {
+  it('eine Runde zählt Zeit, Stellen und Treffer und fürs Tagesziel wie ein Lied', async () => {
+    const id = await startSession({ type: 'songbook' }, NOW);
+    await finishWrongNoteRound(id, { questions: 6, correct: 5 }, NOW + 150_000);
+    expect(await db.sessions.get(id)).toMatchObject({
+      questions: 6,
+      correct: 5,
+      accuracy: 5 / 6,
+      passed: true,
+      endedAt: NOW + 150_000,
+      durationMs: 150_000,
+    });
+    expect(await db.daily.get(TODAY)).toMatchObject({ seconds: 150, lessons: 1, questions: 0 });
+    // Schon beendet (z. B. beim Schließen): zählt nicht doppelt.
+    await finishWrongNoteRound(id, { questions: 6, correct: 6 }, NOW + 200_000);
+    expect(await db.daily.get(TODAY)).toMatchObject({ seconds: 150, lessons: 1 });
+    expect((await db.sessions.get(id))?.correct).toBe(5);
+  });
+
+  it('nach dem Zusammenführen zählt die Runde wieder wie ein Lied', async () => {
+    const id = await startSession({ type: 'songbook' }, NOW);
+    await finishWrongNoteRound(id, { questions: 6, correct: 4 }, NOW + 60_000);
+    const backup = await createBackup({}, '1.0.0');
+    db.close();
+    await db.delete();
+    await db.open();
+    await mergeBackup(parseBackup(JSON.stringify(backup)));
+    expect(await db.daily.get(TODAY)).toMatchObject({ seconds: 60, lessons: 1 });
   });
 });
 

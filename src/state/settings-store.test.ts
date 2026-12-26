@@ -257,4 +257,19 @@ describe('Einstellungen', () => {
     useSettings.getState().setPracticeTime('99:99');
     expect(currentSettings().practiceTime).toBeNull();
   });
+
+  it('Falscher Ton im Lied: anfangs deutlich und mit Begleitung, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ wrongNoteLevel: 'clear', wrongNoteChords: true });
+    useSettings.getState().setWrongNoteLevel('subtle');
+    useSettings.getState().setWrongNoteChords(false);
+    expect(currentSettings()).toMatchObject({ wrongNoteLevel: 'subtle', wrongNoteChords: false });
+    expect(sanitizeSettings({ wrongNoteLevel: 'leicht', wrongNoteChords: 'ja' })).toMatchObject({
+      wrongNoteLevel: 'clear',
+      wrongNoteChords: true,
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      wrongNoteLevel: 'clear',
+      wrongNoteChords: true,
+    });
+  });
 });

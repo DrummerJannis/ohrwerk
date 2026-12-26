@@ -35,7 +35,16 @@ export interface FeedbackPanelProps {
   partly: { correct: number; total: number } | null;
   solution: string;
   answer: string;
-  item: ItemKey;
+  /** Karte der Frage: Merkhilfe zum Intervall (fehlt bei Übungen ohne Karten). */
+  item?: ItemKey;
+  /** Lösung und Antwort als ganze Sätze, ohne „Richtig war:“ und „Deine Antwort:“ davor. */
+  plain?: boolean;
+  /** Eigene Beschriftung der Hörknöpfe, z. B. „Mit Fehler“ und „Richtig“. */
+  hearLabels?: { yours?: string; correct?: string };
+  /** Die Hörknöpfe auch nach einer richtigen Antwort zeigen. */
+  hearAlways?: boolean;
+  /** Beschriftung von „Weiter“, z. B. „Zum Ergebnis“ nach der letzten Frage. */
+  nextLabel?: string;
   /** Richtige Antworten in Folge einschließlich dieser. */
   streak?: number;
   /** Position der Frage in der Sitzung: wählt das Lob (wechselt von Frage zu Frage). */
@@ -144,6 +153,10 @@ export function FeedbackPanel({
   solution,
   answer,
   item,
+  plain = false,
+  hearLabels,
+  hearAlways = false,
+  nextLabel,
   streak = 0,
   position = 0,
   willRetry,
@@ -252,12 +265,12 @@ export function FeedbackPanel({
                   ) : null}
                   {headline}
                 </h2>
-                <p className="mt-0.5">
-                  {correct ? solution : t('session.solution', { value: solution })}
+                <p className="mt-0.5 text-pretty" data-feedback-solution="">
+                  {correct || plain ? solution : t('session.solution', { value: solution })}
                 </p>
                 {!correct && answer ? (
-                  <p className="mt-1 text-sm text-muted">
-                    {t('session.yourAnswer', { value: answer })}
+                  <p className="mt-1 text-sm text-pretty text-muted">
+                    {plain ? answer : t('session.yourAnswer', { value: answer })}
                   </p>
                 ) : null}
                 {correct && streak >= STREAK_MIN ? <StreakBadge count={streak} /> : null}
@@ -293,16 +306,21 @@ export function FeedbackPanel({
               </div>
             </div>
 
-            {!correct ? (
-              <div className="mt-4 flex flex-col gap-3 border-t border-danger/25 pt-4">
+            {!correct || hearAlways ? (
+              <div
+                className={cx(
+                  'mt-4 flex flex-col gap-3 border-t pt-4',
+                  correct ? 'border-success/25' : 'border-danger/25',
+                )}
+              >
                 <div className="flex flex-wrap gap-2">
                   {onHearYours ? (
                     <Button size="sm" icon={<Volume2 />} onClick={onHearYours}>
-                      {t('session.hearYours')}
+                      {hearLabels?.yours ?? t('session.hearYours')}
                     </Button>
                   ) : null}
                   <Button size="sm" icon={<Volume2 />} onClick={onHearCorrect}>
-                    {t('session.hearCorrect')}
+                    {hearLabels?.correct ?? t('session.hearCorrect')}
                   </Button>
                   {onHearDifference ? (
                     <Button size="sm" icon={<ArrowLeftRight />} onClick={onHearDifference}>
@@ -311,7 +329,7 @@ export function FeedbackPanel({
                   ) : null}
                 </div>
                 {traits.length > 0 ? <TraitList traits={traits} /> : null}
-                <MnemonicTip item={item} />
+                {item !== undefined && !correct ? <MnemonicTip item={item} /> : null}
                 {willRetry ? (
                   <p className="flex items-center gap-2 text-sm text-muted">
                     <RotateCcw aria-hidden="true" className="size-4 shrink-0" />
@@ -331,7 +349,7 @@ export function FeedbackPanel({
               aria-keyshortcuts="Enter"
               className="w-full sm:w-auto sm:min-w-44"
             >
-              {t('session.next')}
+              {nextLabel ?? t('session.next')}
               <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
                 <Kbd>⏎</Kbd>
               </span>

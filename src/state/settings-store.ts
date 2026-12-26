@@ -8,6 +8,7 @@ import type { MinorSolfege } from '@/theory/solfege';
 import { DAILY_MINUTES, type DailyMinutes } from '@/learning/daily';
 import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
 import { TAP_INPUTS, TAP_LATENCY_RANGE, type TapInput } from '@/theory/timing';
+import { WRONG_NOTE_LEVELS, type WrongNoteLevel } from '@/exercises/by-ear/wrong-note-level';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -87,6 +88,10 @@ export interface Settings {
   listenSpeak: boolean;
   /** Nebenbei hören: Dauer einer Runde in Minuten. */
   listenMinutes: ListenMinutes;
+  /** Falscher Ton (D-144): Stufe der Runde. */
+  wrongNoteLevel: WrongNoteLevel;
+  /** Falscher Ton: Stellen mit Begleitung (wo das Lied eine hat). */
+  wrongNoteChords: boolean;
   /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
   dailyHelpers: boolean;
   /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
@@ -149,6 +154,8 @@ export const DEFAULT_SETTINGS: Settings = {
   replaySolution: true,
   listenSpeak: true,
   listenMinutes: '5',
+  wrongNoteLevel: 'clear',
+  wrongNoteChords: true,
   dailyHelpers: true,
   practiceTime: null,
   practiceDays: [0, 1, 2, 3, 4, 5, 6],
@@ -187,6 +194,8 @@ interface SettingsActions {
   setReplaySolution: (on: boolean) => void;
   setListenSpeak: (on: boolean) => void;
   setListenMinutes: (minutes: ListenMinutes) => void;
+  setWrongNoteLevel: (level: WrongNoteLevel) => void;
+  setWrongNoteChords: (on: boolean) => void;
   setDailyHelpers: (on: boolean) => void;
   /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
   setPracticeTime: (time: string | null) => void;
@@ -332,6 +341,11 @@ export function sanitizeSettings(raw: unknown): Settings {
     listenSpeak:
       typeof input.listenSpeak === 'boolean' ? input.listenSpeak : DEFAULT_SETTINGS.listenSpeak,
     listenMinutes: oneOf(input.listenMinutes, LISTEN_MINUTES, DEFAULT_SETTINGS.listenMinutes),
+    wrongNoteLevel: oneOf(input.wrongNoteLevel, WRONG_NOTE_LEVELS, DEFAULT_SETTINGS.wrongNoteLevel),
+    wrongNoteChords:
+      typeof input.wrongNoteChords === 'boolean'
+        ? input.wrongNoteChords
+        : DEFAULT_SETTINGS.wrongNoteChords,
     dailyHelpers:
       typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
     practiceTime: sanitizePracticeTime(input.practiceTime),
@@ -386,6 +400,8 @@ function persisted(state: Settings): Settings {
     replaySolution: state.replaySolution,
     listenSpeak: state.listenSpeak,
     listenMinutes: state.listenMinutes,
+    wrongNoteLevel: state.wrongNoteLevel,
+    wrongNoteChords: state.wrongNoteChords,
     dailyHelpers: state.dailyHelpers,
     practiceTime: state.practiceTime,
     practiceDays: state.practiceDays,
@@ -445,6 +461,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setReplaySolution: (replaySolution) => set({ replaySolution }),
       setListenSpeak: (listenSpeak) => set({ listenSpeak }),
       setListenMinutes: (listenMinutes) => set({ listenMinutes }),
+      setWrongNoteLevel: (wrongNoteLevel) => set({ wrongNoteLevel }),
+      setWrongNoteChords: (wrongNoteChords) => set({ wrongNoteChords }),
       setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
       setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
       setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),

@@ -103,6 +103,18 @@ ignoriert den Stummschalter.
 - [ ] App schließen und wieder öffnen: Die Aufnahme beginnt an derselben Stelle, Schleife,
       Tempo, Abschnitte und Notizen sind noch da.
 
+## 9. Falscher Ton im Lied (unterwegs)
+
+- [ ] Liederbuch → „Falscher Ton im Lied“ mit Kopfhörern und eingeschaltetem Stummschalter: Die
+      Stelle ist zu hören, mit Begleitung und ohne (dann klingt vorher ein Akkord).
+- [ ] Der leuchtende Punkt läuft mit dem Ton mit, auch mit Bluetooth-Kopfhörern (AirPods). Er
+      sollte nicht deutlich vor dem Ton springen.
+- [ ] Jeder Punkt lässt sich mit dem Daumen treffen (die ganze Spalte über und unter dem Punkt
+      zählt), auch der letzte in der Zeile und „Kein falscher Ton“.
+- [ ] Nach „Prüfen“ gleitet die Rückmeldung hoch, „Unterschied hören“ spielt erst mit Fehler und
+      dann richtig. Über der Melodie steht dabei, welche Fassung gerade klingt.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

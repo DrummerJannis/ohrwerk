@@ -119,6 +119,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/lieder/falscher-ton',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/songbook/WrongNotePage')).WrongNotePage,
+            }),
+          },
+          {
             path: 'ueben/lieder/:id',
             lazy: async () => ({
               Component: (await import('./pages/songbook/SongPage')).SongPage,

@@ -16,6 +16,7 @@ import {
   ListPlus,
   Mic,
   Music,
+  ScanSearch,
   SlidersHorizontal,
   Trophy,
 } from 'lucide-react';
@@ -28,7 +29,7 @@ import {
   type LibraryArea,
 } from '@/pages/library/areas';
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
-import { SONGBOOK_PATH, songPath } from '@/pages/songbook/paths';
+import { SONGBOOK_PATH, songPath, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { courseIcon } from '@/ui/learn/course-icons';
@@ -157,6 +158,15 @@ export function pageEntries(): SearchEntry[] {
         icon: Music,
       }),
     ),
+    page({
+      title: t('songbook.wrongNote.title'),
+      context: t('songbook.title'),
+      text: t('songbook.wrongNote.cardText'),
+      keywords:
+        'falscher ton falsche töne fehler fehlersuche verspielt schief daneben stimmt nicht melodie lied lieder erkennen hören unterwegs ohne klavier kopfhörer inneres ohr',
+      to: WRONG_NOTE_PATH,
+      icon: ScanSearch,
+    }),
     page({
       title: t('transcribe.title'),
       text: t('transcribe.cardText'),
