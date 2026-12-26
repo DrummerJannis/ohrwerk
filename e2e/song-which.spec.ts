@@ -316,7 +316,7 @@ test.describe('Welches Lied? (D-153)', () => {
     await page.addInitScript(() => {
       localStorage.setItem(
         'ohrwerk.settings',
-        JSON.stringify({ state: { autoAdvance: false, fontScale: 1.5 }, version: 13 }),
+        JSON.stringify({ state: { autoAdvance: false, fontScale: 1.5 }, version: 14 }),
       );
     });
     await page.goto('./#/ueben/lieder/welches-lied?seed=4');

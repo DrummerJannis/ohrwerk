@@ -389,4 +389,20 @@ describe('Einstellungen', () => {
     ).toMatchObject(start);
     expect(sanitizeSettings({ theme: 'light' })).toMatchObject(start);
   });
+
+  it('Echo: anfangs leicht mit gezeigten Tasten, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ echoLevel: 'easy', echoHelp: 'keys' });
+    const s = useSettings.getState();
+    s.setEchoLevel('hard');
+    s.setEchoHelp('none');
+    expect(currentSettings()).toMatchObject({ echoLevel: 'hard', echoHelp: 'none' });
+    expect(sanitizeSettings({ echoLevel: 'extrem', echoHelp: true })).toMatchObject({
+      echoLevel: 'easy',
+      echoHelp: 'keys',
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      echoLevel: 'easy',
+      echoHelp: 'keys',
+    });
+  });
 });

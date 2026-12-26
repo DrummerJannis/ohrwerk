@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AudioEngine, PlaybackHandle } from '@/audio/engine';
-import { render, type Musical } from '@/audio/plan';
+import { render, type Musical, type MusicalNote } from '@/audio/plan';
 import {
   EARLY,
   JAM_BEATS,
@@ -27,6 +27,8 @@ export interface BandClock {
   markBar: number;
   /** Runde der Folge (ab 1). */
   round: number;
+  /** Takt seit dem Start, über die Runden weiterzählend (ab 0). */
+  absolute: number;
 }
 
 /** Was nach dem Anhalten von einer Runde bleibt. */
@@ -35,10 +37,17 @@ export interface BandTake {
   notes: JamNote[];
 }
 
+/** Was die Band über die Begleitung hinaus spielt, etwa die Vorlage bei Echo (D-156). */
+export interface BandOptions {
+  /** Zusätzliche Töne für einen Takt (über die Runden weiterzählend), Schläge ab Taktanfang. */
+  extra?: (bar: number) => MusicalNote[];
+}
+
 interface Band {
   plan: JamPlan;
   cycles: { drums: Musical; quiet: Musical };
   drums: boolean;
+  extra: BandOptions['extra'];
   /** Sekunden je Schlag. */
   spb: number;
   /** Audio-Zeit des ersten Taktes. */
@@ -80,7 +89,9 @@ function fill(band: Band, engine: AudioEngine): void {
     const at = band.start + band.next * barLength;
     if (at >= now) {
       const cycle = band.drums ? band.cycles.drums : band.cycles.quiet;
-      const music = jamSlice(cycle, band.next % jamBars(band.plan));
+      const slice = jamSlice(cycle, band.next % jamBars(band.plan));
+      const extra = band.extra?.(band.next) ?? [];
+      const music = extra.length > 0 ? { ...slice, notes: [...slice.notes, ...extra] } : slice;
       const handle = engine.play(render(music, { tempo: band.plan.tempo }), { at });
       band.handles.add(handle);
       void handle.finished.then(() => band.handles.delete(handle));
@@ -90,9 +101,9 @@ function fill(band: Band, engine: AudioEngine): void {
 }
 
 /**
- * Die kleine Band fürs Improvisieren (D-155): Start, Anhalten, die Uhr fürs Akkordblatt und die
- * gespielten Töne für die Auswertung. Das Schlagzeug lässt sich während des Spielens umschalten
- * und gilt ab dem nächsten geplanten Takt.
+ * Die kleine Band fürs Improvisieren (D-155) und für Echo (D-156): Start, Anhalten, die Uhr fürs
+ * Akkordblatt und die gespielten Töne für die Auswertung. Das Schlagzeug lässt sich während des
+ * Spielens umschalten und gilt ab dem nächsten geplanten Takt.
  */
 export function useBand(drums: boolean) {
   const band = useRef<Band | null>(null);
@@ -125,7 +136,7 @@ export function useBand(drums: boolean) {
   }, [halt]);
 
   const start = useCallback(
-    (plan: JamPlan, withDrums: boolean): boolean => {
+    (plan: JamPlan, withDrums: boolean, options: BandOptions = {}): boolean => {
       halt();
       const engine = ensureEngine();
       if (!engine) return false;
@@ -133,6 +144,7 @@ export function useBand(drums: boolean) {
         plan,
         cycles: { drums: jamCycle(plan, { drums: true }), quiet: jamCycle(plan, { drums: false }) },
         drums: withDrums,
+        extra: options.extra,
         spb: 60 / plan.tempo,
         start: engine.now() + START_LEAD,
         next: 0,
@@ -165,6 +177,7 @@ export function useBand(drums: boolean) {
           beat: Math.min(JAM_BEATS - 1, Math.floor(whole - absolute * JAM_BEATS)),
           markBar: jamBarAt(plan, beats + EARLY),
           round: Math.floor(absolute / bars) + 1,
+          absolute,
         };
         const key = `${String(next.bar)}|${String(next.beat)}|${String(next.markBar)}`;
         if (key !== shown) {
@@ -173,7 +186,7 @@ export function useBand(drums: boolean) {
         }
         current.frame = requestAnimationFrame(tick);
       };
-      setClock({ bar: 0, beat: 0, markBar: 0, round: 1 });
+      setClock({ bar: 0, beat: 0, markBar: 0, round: 1, absolute: 0 });
       current.frame = requestAnimationFrame(tick);
       return true;
     },
@@ -190,6 +203,17 @@ export function useBand(drums: boolean) {
     if (beat >= -EARLY) current.notes.push({ beat, pitch });
   }, []);
 
+  /** Die eigenen Töne bisher (für Bewertungen während des Spielens). */
+  const peek = useCallback((): readonly JamNote[] => band.current?.notes ?? [], []);
+
+  /** Wo die Band gerade ist, in Schlägen seit dem ersten Takt, so wie man sie hört. */
+  const beatNow = useCallback((): number | null => {
+    const current = band.current;
+    const engine = getEngine();
+    if (!current || !engine) return null;
+    return (engine.heardTime(performance.now()) - current.start) / current.spb;
+  }, []);
+
   // Beim Verlassen der Seite verstummt die Band.
   useEffect(
     () => () => {
@@ -198,5 +222,5 @@ export function useBand(drums: boolean) {
     [halt],
   );
 
-  return { clock, start, stop, note };
+  return { clock, start, stop, note, peek, beatNow };
 }

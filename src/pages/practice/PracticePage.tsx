@@ -13,6 +13,7 @@ import {
   ListOrdered,
   Mic,
   Music,
+  Repeat2,
   ScanSearch,
   TrendingUpDown,
   Trophy,
@@ -31,6 +32,7 @@ import {
   SONGBOOK_PATH,
   WRONG_NOTE_PATH,
 } from '@/pages/songbook/paths';
+import { ECHO_PATH } from '@/pages/echo/paths';
 import { IMPROVISE_PATH } from '@/pages/improvise/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
@@ -157,6 +159,12 @@ export function PracticePage() {
               icon={KeyboardMusic}
               title={t('improvise.title')}
               description={t('improvise.cardText')}
+            />
+            <LinkRow
+              to={ECHO_PATH}
+              icon={Repeat2}
+              title={t('echo.title')}
+              description={t('echo.cardText')}
             />
             <LinkRow
               to="/ueben/intervalle"

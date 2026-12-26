@@ -51,7 +51,9 @@ export type SessionType =
   /** Heraushören (D-142): nur Übungszeit, ohne Fragen. */
   | 'transcribe'
   /** Improvisieren (D-155): nur Übungszeit, ohne Fragen. */
-  | 'improvise';
+  | 'improvise'
+  /** Echo (D-156): nur Übungszeit, ohne Fragen. */
+  | 'echo';
 
 export interface SessionRecord {
   id?: number;

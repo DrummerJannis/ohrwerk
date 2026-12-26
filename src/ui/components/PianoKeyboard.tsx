@@ -26,6 +26,8 @@ export interface PianoKeyboardProps {
   showLabels?: 'none' | 'c' | 'all';
   /** Hervorhebungen von außen (z. B. gerade klingende Töne, richtig/falsch). */
   marks?: ReadonlyMap<number, KeyMark>;
+  /** Eigene Worte für Hervorhebungen im Namen der Taste (Screenreader), etwa bei Echo. */
+  markLabels?: Partial<Record<KeyMark, string>>;
   /** Taste gedrückt; `from` ist gesetzt, wenn der Ton vom MIDI-Keyboard kommt. */
   onNoteOn?: (midi: number, from?: MidiNoteEvent) => void;
   onNoteOff?: (midi: number, from?: MidiNoteEvent) => void;
@@ -67,6 +69,7 @@ export function PianoKeyboard({
   labelFor,
   showLabels = 'c',
   marks,
+  markLabels,
   onNoteOn,
   onNoteOff,
   midi: listenMidi = true,
@@ -315,7 +318,7 @@ export function PianoKeyboard({
         type="button"
         data-midi={k.midi}
         tabIndex={k.midi === focusMidi ? 0 : -1}
-        aria-label={mark ? `${name}, ${MARK_LABEL[mark]}` : name}
+        aria-label={mark ? `${name}, ${markLabels?.[mark] ?? MARK_LABEL[mark]}` : name}
         onPointerDown={(e) => {
           onPointerDown(e, k.midi);
         }}

@@ -215,6 +215,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/echo',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/echo/EchoPage')).EchoPage,
+            }),
+          },
+          {
             path: 'ueben/klaenge',
             lazy: async () => ({
               Component: (await import('./pages/library/LibraryPage')).LibraryPage,

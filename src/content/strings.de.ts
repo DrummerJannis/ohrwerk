@@ -2901,6 +2901,131 @@ export const de = {
     },
     lessHelp: 'Mit weniger Hilfe weiterspielen',
   },
+  echo: {
+    title: 'Echo',
+    cardText:
+      'Das Klavier spielt eine kurze Melodie vor, du spielst sie im nächsten Takt nach. Die Band spielt dazu.',
+    intro:
+      'Die Band spielt im Kreis. Einen Takt lang spielt dir das Klavier eine kurze Melodie vor, im Takt danach spielst du sie nach. Jede Melodie kommt zweimal. So bringst du Gehörtes ohne Umweg auf die Tasten, mitten in der Musik.',
+    close: 'Zurück zu Üben',
+    subtitle: '{style} in {key}',
+    phrase: 'Melodie {count}',
+    chart: 'Akkordfolge mit Vorspielen und Nachspielen',
+    roles: {
+      call: 'Hören',
+      response: 'Du',
+    },
+    roleNames: {
+      call: 'das Klavier spielt vor',
+      response: 'du spielst nach',
+    },
+    start: 'Echo starten',
+    stop: 'Anhalten',
+    again: 'Weiterspielen',
+    status: {
+      call: 'Hör zu',
+      callAgain: 'Noch einmal hören',
+      response: 'Jetzt du',
+      responseAgain: 'Noch einmal du',
+    },
+    results: {
+      exact: 'Genau.',
+      close: 'Fast.',
+      miss: 'Daneben.',
+      silent: 'Nichts gespielt.',
+    },
+    details: {
+      inTime: 'Auch im Rhythmus.',
+      offTime: 'Der Rhythmus war noch anders.',
+      changed: 'Ein Ton war anders.',
+      extra: 'Ein Ton zu viel.',
+      missing: 'Ein Ton fehlte.',
+      firstRight: 'Der Anfang stimmte.',
+      firstWrong: 'Schon der erste Ton war ein anderer.',
+      silent: 'Du bist im Takt nach dem Vorspielen dran.',
+    },
+    resultWords: {
+      exact: 'genau',
+      close: 'fast',
+      miss: 'daneben',
+      silent: 'nichts gespielt',
+    },
+    attempt: '{attempt}. Versuch: {result}',
+    level: 'Stufe',
+    levels: {
+      easy: 'Leicht',
+      medium: 'Mittel',
+      hard: 'Schwer',
+    },
+    levelText: {
+      easy: 'Zwei oder drei Töne, jeder zum Nachbarn auf der Tonleiter.',
+      medium: 'Drei oder vier Töne, mit Achteln und kleinen Sprüngen.',
+      hard: 'Vier oder fünf Töne, mit größeren Sprüngen und Synkopen.',
+    },
+    help: 'Hilfe auf der Klaviatur',
+    helps: {
+      keys: 'Tasten',
+      scale: 'Tonleiter',
+      none: 'Ohne',
+    },
+    helpText: {
+      keys: 'Beim Vorspielen leuchtet jede Taste, während sie klingt. Blau getönt sind die Töne, aus denen die Melodien bestehen.',
+      scale:
+        'Blau getönt sind die Töne, aus denen die Melodien bestehen. Welche es sind, hörst du selbst.',
+      none: 'Keine Markierung: Du findest die Töne nur mit dem Ohr.',
+    },
+    drums: 'Schlagzeug',
+    drumsText: 'Ohne Schlagzeug spielen nur Bass und E-Piano.',
+    settingsWhilePlaying:
+      'Stufe, Begleitung, Tonart und Tempo lassen sich ändern, wenn die Band pausiert.',
+    keyboard: 'Klaviatur zum Nachspielen',
+    legendScale: 'kommt in den Melodien vor',
+    legendActive: 'klingt gerade',
+    summary: {
+      title: 'Deine Runde',
+      played: 'Nachgespielt',
+      playedValue: '{count} von {total}',
+      exact: 'Davon genau',
+      exactValue: '{count} ({percent}\u00a0%)',
+      close: 'Davon fast',
+      inTime: 'Genau und im Rhythmus',
+    },
+    tips: {
+      more: 'Für einen Vorschlag, wie es weitergeht, braucht es mindestens vier nachgespielte Takte. Spiel einfach mit, auch wenn nicht gleich alles stimmt: Schon der erste Ton zählt.',
+      easier:
+        'Die Melodien waren noch recht schwer. Probier die Stufe „{level}“: Dort sind sie kürzer und ruhiger.',
+      showKeys:
+        'Lass dir beim Vorspielen die Tasten zeigen: Dann siehst du, wo die Töne liegen, und hörst sie zugleich.',
+      slower: 'Probier es ruhiger: Dann bleibt mehr Zeit zum Hören und Nachspielen.',
+      firstNote:
+        'Fang mit dem ersten Ton an: Stimmt er, findest du den Rest Schritt für Schritt. Auf „Leicht“ geht jede Melodie von Ton zu Ton nur zur nächsten blau getönten Taste hinauf oder hinab.',
+      keep: 'Bleib dran: Mit jeder Runde findest du die Töne schneller.',
+      rhythm:
+        'Die Töne stimmten fast immer, der Rhythmus noch nicht ganz. Spiel jeden Ton an der Stelle im Takt, an der du ihn in der Vorlage gehört hast.',
+      lessHelpKeys:
+        'Das klappte gut. Probier als Nächstes die Hilfe „Tonleiter“: Dann zeigt die Klaviatur nicht mehr, welche Taste gerade klingt.',
+      lessHelpScale: 'Das klappte gut. Probier als Nächstes ganz ohne Markierung.',
+      harder:
+        'Das klappte gut, ganz ohne Hilfe. Probier die Stufe „{level}“: Dort werden die Melodien länger und bewegter.',
+      improvise:
+        'Das klappte sogar auf „Schwer“ ohne Hilfe. Jetzt bist du bereit fürs freie Spiel: Erfinde beim Improvisieren eigene Antworten auf die Band.',
+    },
+    actions: {
+      easier: 'Leichter weiterspielen',
+      showKeys: 'Mit Tasten weiterspielen',
+      slower: 'Ruhiger weiterspielen',
+      lessHelp: 'Mit weniger Hilfe weiterspielen',
+      harder: 'Schwerer weiterspielen',
+      improvise: 'Zum Improvisieren',
+    },
+    missed: {
+      title: 'Zum Nachhören',
+      text: 'Diese Melodien hast du noch nicht genau getroffen. Hör sie dir an und spiel sie auf der Klaviatur nach.',
+      phrase: 'Melodie {count}',
+      listen: 'Anhören',
+      listenLabel: 'Melodie {count} anhören',
+    },
+  },
   transcribe: {
     title: 'Heraushören',
     intro:

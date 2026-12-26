@@ -18,7 +18,7 @@ declare global {
 async function seed(page: Page, state: Record<string, unknown> = {}) {
   await page.addInitScript((value) => {
     localStorage.setItem('ohrwerk.debug', '1');
-    localStorage.setItem('ohrwerk.settings', JSON.stringify({ state: value, version: 13 }));
+    localStorage.setItem('ohrwerk.settings', JSON.stringify({ state: value, version: 14 }));
   }, state);
 }
 

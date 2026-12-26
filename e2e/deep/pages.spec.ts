@@ -73,6 +73,7 @@ const ROUTES = [
   'ueben/heraushoeren',
   'ueben/heraushoeren/999',
   'ueben/improvisieren',
+  'ueben/echo',
   'ueben/hoerschwelle',
   'ueben/stimmumfang',
   'ueben/eselsbruecken',

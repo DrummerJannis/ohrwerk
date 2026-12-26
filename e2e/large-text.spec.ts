@@ -210,6 +210,7 @@ for (const width of [320, 390]) {
         'ueben/pruefung',
         'ueben/lieder',
         'ueben/improvisieren',
+        'ueben/echo',
         'einstellungen',
         'ueber',
         'gestaltung',

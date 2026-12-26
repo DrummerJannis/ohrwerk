@@ -12,7 +12,7 @@ async function settings(page: Page, state: Record<string, unknown>) {
     if (localStorage.getItem('ohrwerk.settings')) return;
     localStorage.setItem(
       'ohrwerk.settings',
-      JSON.stringify({ state: { autoAdvance: false, ...value }, version: 13 }),
+      JSON.stringify({ state: { autoAdvance: false, ...value }, version: 14 }),
     );
   }, state);
 }

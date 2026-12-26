@@ -2241,3 +2241,69 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Die Stufe „I⁷“ stand in einer fremden Ersatzschrift. Jetzt ist die Ziffer echt hochgestellt.
   - „Hell sind …“ war zweideutig, weil weiße Tasten immer hell sind. Jetzt heißt es „Blau getönt ist …“.
   - Die Auswertung zählte das F zu C-Dur als „außerhalb der Tonart“, obwohl es dazugehört. Jetzt zählen alle Töne der Tonart als passend, und die Legende sagt „passt fast immer“ statt „passt zur Tonart“.
+
+### D-156 · 26.12.2026 · Echo: vorspielen und nachspielen mit der Band
+
+**Anlass:** Weiterarbeit an der App. Beim Improvisieren (D-155) spielt man frei. In den Kursen und im Liederbuch spielt man Melodien nach, aber ohne Band und mit so viel Zeit, wie man will. Beim Musizieren mit anderen bleibt diese Zeit nicht: Man hört eine kurze Phrase und spielt sie im nächsten Takt zurück. So lernen viele Musiker nach Gehör, im Jazz und im Blues heißt das „Call and Response“. Die Band aus D-155 war schon da.
+
+**Entscheidung:**
+
+- **Ablauf:** Die Band aus „Improvisieren“ spielt im Kreis, mit denselben vier Begleitungen, sechs Tonarten und drei Tempi. Die Takte wechseln sich ab: Im ersten spielt das Klavier eine kurze Melodie vor, im zweiten spielt man sie nach. Jede Melodie kommt zweimal, dann folgt die nächste. Die Takte zählen über die Runden weiter, so geht das auch im zwölftaktigen Blues auf.
+- **Melodien:** Ohrwerk erfindet sie fortlaufend. Zwei hintereinander sind nie gleich, und jede hat mindestens zwei verschiedene Töne.
+  - Sie bestehen aus den Tönen, die beim Improvisieren blau getönt sind: Dur- oder Moll-Pentatonik, beim Blues die Blues-Tonleiter. Beim Blues fehlt außer auf „Schwer“ die verminderte Quinte. Sie klingt nur im Vorbeigehen gut, und nachspielen soll man, was gut klingt.
+  - Lage d¹ bis g², mitten auf der Klaviatur der Seite. Jede Melodie beginnt auf einem Ton des Akkords, über dem sie zuerst erklingt, und endet möglichst auf einem Akkordton. So klingt sie fertig.
+  - Kein Ton beginnt nach Schlag 3, und mit dem Taktstrich ist die Melodie zu Ende. So bleibt Zeit, den Anfang des eigenen Taktes zu erwischen. Im Shuffle klingen die Achtel ternär wie bei der Band.
+  - „Leicht“: zwei oder drei Töne in Vierteln und Halben, jeder zum Nachbarn im Tonvorrat.
+  - „Mittel“: drei oder vier Töne, mit Achteln und Schritten bis zum übernächsten Ton.
+  - „Schwer“: vier oder fünf Töne, mit Synkopen und Sprüngen bis zum dritten Ton.
+- **Die Vorlage** klingt in der Klangfarbe der Klaviatur und lauter als die Band. Sie wird mit der Band Takt für Takt geplant und liegt dadurch genau im Takt.
+- **Rückmeldung nach jedem Nachspielen:** Es zählen die Töne ab einem Viertelschlag vor dem Takt bis einen Viertelschlag vor dem nächsten. Was man beim Vorspielen mitspielt, zählt nicht.
+  - „Genau.“: dieselben Töne in derselben Reihenfolge, auch eine Oktave höher oder tiefer. Dazu „Auch im Rhythmus.“, wenn jeder Ton höchstens 0,3 Schläge neben seiner Stelle in der Vorlage lag, sonst „Der Rhythmus war noch anders.“
+  - „Fast.“: ab drei Tönen genau ein Ton anders, zu viel oder fehlend, und die Rückmeldung sagt, welches. Bei zwei Tönen wäre ein anderer Ton schon die Hälfte.
+  - „Daneben.“: sonst, mit dem Hinweis, ob wenigstens der erste Ton stimmte.
+  - „Nichts gespielt.“, mit dem Hinweis, wann man dran ist.
+  - Die Rückmeldung steht da, während die Vorlage danach klingt, mit Zeichen, Farbe und Wort. Bildschirmleser sagen sie an, ohne die Vorlage zu unterbrechen. Beim Nachspielen ist der Platz frei.
+- **Wer dran ist:** Groß in der Mitte steht „Hör zu“ mit einem Ohr oder „Jetzt du“ mit einer Hand in Messing, beim zweiten Mal „Noch einmal hören“ und „Noch einmal du“. Es wechselt einen Viertelschlag vor dem Taktstrich, wie die Punkte beim Improvisieren. Oben steht die Melodie („Melodie 2“). Das Akkordblatt zeigt unter jedem Takt „Hören“ oder „Du“, Bildschirmleser hören „das Klavier spielt vor“ oder „du spielst nach“.
+- **Hilfe auf der Klaviatur,** auch im Spiel umschaltbar:
+  - „Tasten“: Beim Vorspielen leuchtet jede Taste in Messing, solange sie klingt. Blau getönt ist der Tonvorrat der Melodien.
+  - „Tonleiter“: nur die Tönung.
+  - „Ohne“: keine Markierung.
+  - Beim Nachspielen leuchtet nie etwas. Bildschirmleser hören zur Taste „kommt in den Melodien vor“ oder „klingt gerade“, und unter der Klaviatur erklärt eine Legende beides.
+- **Auswertung nach dem Anhalten,** ruhig und ohne Note: „Nachgespielt“ (Takte mit eigenen Tönen von allen Nachspiel-Takten), „Davon genau“ mit Anteil, „Davon fast“ und „Genau und im Rhythmus“. Darunter steht genau ein Vorschlag. Sein Knopf stellt ihn gleich ein und startet die Band.
+  - Weniger als vier nachgespielte Takte: einfach mitspielen.
+  - Unter 40 % genau: eine leichtere Stufe. Auf „Leicht“ die Hilfe „Tasten“, dann das Tempo „Ruhig“. Geht es nicht leichter: mit dem ersten Ton anfangen.
+  - Ab 80 % genau: Lag in weniger als der Hälfte der genauen Takte auch der Rhythmus richtig, kommt der Rhythmus dran. Sonst weniger Hilfe, ohne Hilfe die nächste Stufe, und auf „Schwer“ ohne Hilfe weiter zum Improvisieren.
+  - Dazwischen: dranbleiben.
+- **Zum Nachhören:** bis zu drei Melodien der Runde, die in keinem Versuch genau saßen, mit ihren Tönen als Namen und einem Zeichen je Versuch. „Anhören“ spielt eine Melodie mit ihrem Takt der Band vor, ohne Schlagzeug.
+- **Einstellungen:** Begleitung, Tonart, Tempo und Schlagzeug teilt Echo mit Improvisieren. Neu sind Stufe und Hilfe, anfangs „Leicht“ und „Tasten“ (Einstellungen Version 14). Stufe, Begleitung, Tonart und Tempo lassen sich nur in der Pause ändern, Hilfe und Schlagzeug auch im Spiel.
+- **Übungszeit** wie beim Improvisieren, als eigene Sitzung „Echo“ ohne Fragen.
+- **Einträge:** unter Üben in „Frei üben“ nach Improvisieren, in der Suche („echo“, „nachspielen“, „vorspielen“, „call and response“, „Ruf und Antwort“, „lick“) und in „Alles auf einen Blick“.
+- **Gemeinsam mit Improvisieren:** Die Band nimmt je Takt zusätzliche Töne an (die Vorlage) und sagt, welchen Schlag man gerade hört. Die Einstellungen der Band und das Akkordblatt sind gemeinsame Bausteine, und das Akkordblatt kann unter jedem Takt eine Zeile zeigen.
+
+**Bewusst nicht:**
+
+- Keine Noten und keine Tonnamen beim Spielen, denn es geht ums Hören. Erst unter „Zum Nachhören“ stehen die Tonnamen der verpassten Melodien.
+- Kein Warten, bis man nachgespielt hat. Die Band spielt weiter wie im echten Zusammenspiel; wer mehr Zeit braucht, stellt „Ruhig“ ein. Ohne Band und ohne Zeitdruck gibt es das Nachspielen im Kurs „Nach Gehör spielen“ und im Liederbuch.
+- Keine Wertung, wie lange ein Ton gehalten wird. Am Klavier verklingt ein Ton ohnehin, und beim Nachspielen zählt, welcher Ton wann kommt.
+- Keine Lieder als Vorlage. Erfundene Melodien gehen nie aus und lassen sich nicht auswendig lernen. Lieder gibt es im Liederbuch.
+- Keine Punkte, keine Serie, keine Note (D-029). „Genau“ ist eine Rückmeldung, keine Wertung.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2305 Unit-Tests, davon 18 neu (17 für die Logik: Ablauf der Takte, Fenster und fällige Takte, Tonvorrat mit und ohne verminderte Quinte, 60 Melodien je Begleitung, Tonart und Stufe mit Tonzahl, Anfang, Lage, Schrittweite und Schluss, gleicher Seed gleiche Melodien, Hervorhebung, Vorlage im Shuffle, Nachhören, Bewertung mit Oktave, Rhythmus, „fast“, „daneben“ und Shuffle, Auswertung und alle Vorschläge; einer für die Einstellungen), 71 Audio-Tests, Build.
+- `e2e/echo.spec.ts` mit 7 Tests an Handy und Mac. Die Töne fallen dort genau auf Schläge der laufenden Band, und im Testmodus verrät die Seite ihre Melodien.
+  - Von Üben aus starten: Rollen im Akkordblatt, Tönung, die leuchtende Taste der Vorlage, „Jetzt du“ ohne Leuchten, gesperrte Einstellungen.
+  - Genau nachgespielt und im Rhythmus, dann daneben: Rückmeldung, Status und Versuch je Takt, beim Nachspielen leerer Platz, Auswertung mit 2 von 2 und dem Vorschlag „mitspielen“.
+  - Viermal daneben auf „Mittel“: Vorschlag „Leicht“ mit Knopf, beide Melodien unter „Zum Nachhören“ mit Tönen und Versuchen, „Anhören“ an und aus.
+  - Einstellungen: Hilfe in drei Stufen mit Legende, Blues in F-Dur mit zwölf Takten, Tonvorrat ohne und auf „Schwer“ mit verminderter Quinte, alles gemerkt.
+  - Verlassen: Die Band verstummt, die Übungszeit ist als Sitzung „Echo“ gespeichert.
+  - axe in hellem und dunklem Design: bereit, mit Rückmeldung und nach der Runde.
+  - Dreimal hintereinander mit vier gleichzeitigen Browsern: 42 von 42 grün.
+- Dazu je ein Eintrag in `e2e/large-text.spec.ts` (150 % bei 320 und 390 px) und in der Tiefenprüfung. Alle 362 E2E-Tests grün (354 bestanden, 8 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy). Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün.
+- Bildschirmfotos bei 430 px dunkel, 1440 px hell und 320 px dunkel mit 150 % Schrift: bereit, Vorspielen mit leuchtender Taste, „Genau“, Nachspielen, „Daneben“ und Auswertung. Gesehen und behoben:
+  - Mit großer Schrift waren „Hören“ und „Du“ am schmalen Handy abgeschnitten („H…“). Jetzt wachsen sie wie die Akkordnamen mit der Breite des Taktes.
+  - Unter „Zum Nachhören“ brach „Melodie 2“ neben dem Knopf mitten im Wort um. Jetzt rutscht der Knopf unter die Melodie.
+  - Der Hinweis bei zu wenigen Takten sprach von einer „Auswertung“, obwohl die Zahlen schon dastanden. Jetzt heißt es: „Für einen Vorschlag, wie es weitergeht, …“.
+  - Die Zeichen für die Versuche waren Listenpunkte mit der Rolle „Bild“, dann ist die Liste für Bildschirmleser keine Liste mehr (axe). Jetzt steht das Bild im Listenpunkt.
+  - In „Alles auf einen Blick“ (Suche ohne Suchbegriff) fehlte Echo. Das fiel der Prüfung aus D-138 auf, die dort jedes Werkzeug unter Üben erwartet.

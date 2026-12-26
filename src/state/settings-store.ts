@@ -37,6 +37,12 @@ import {
   type JamStyle,
   type JamTempo,
 } from '@/exercises/by-ear/jam-options';
+import {
+  ECHO_HELPS,
+  ECHO_LEVELS,
+  type EchoHelp,
+  type EchoLevel,
+} from '@/exercises/by-ear/echo-options';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -150,6 +156,10 @@ export interface Settings {
   jamHelp: JamHelp;
   /** Improvisieren: mit Schlagzeug. */
   jamDrums: boolean;
+  /** Echo (D-156): wie schwer die Phrasen zum Nachspielen sind. Die Band teilt sich Echo mit Improvisieren. */
+  echoLevel: EchoLevel;
+  /** Echo: was die Klaviatur zeigt (die Tasten der Vorlage, den Tonvorrat oder nichts). */
+  echoHelp: EchoHelp;
   /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
   dailyHelpers: boolean;
   /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
@@ -173,7 +183,7 @@ export const LISTEN_MINUTES: readonly ListenMinutes[] = ['3', '5', '10'];
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 13;
+export const SETTINGS_VERSION = 14;
 /** Standard: Notenwerte und Pausen kommen nicht ins Tagestraining (D-130). */
 export const DEFAULT_DAILY_EXCLUDED_TOPICS: readonly string[] = ['theory.rhythm'];
 
@@ -229,6 +239,8 @@ export const DEFAULT_SETTINGS: Settings = {
   jamTempo: 'medium',
   jamHelp: 'chord',
   jamDrums: true,
+  echoLevel: 'easy',
+  echoHelp: 'keys',
   dailyHelpers: true,
   practiceTime: null,
   practiceDays: [0, 1, 2, 3, 4, 5, 6],
@@ -284,6 +296,8 @@ interface SettingsActions {
   setJamTempo: (tempo: JamTempo) => void;
   setJamHelp: (help: JamHelp) => void;
   setJamDrums: (drums: boolean) => void;
+  setEchoLevel: (level: EchoLevel) => void;
+  setEchoHelp: (help: EchoHelp) => void;
   setDailyHelpers: (on: boolean) => void;
   /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
   setPracticeTime: (time: string | null) => void;
@@ -474,6 +488,8 @@ export function sanitizeSettings(raw: unknown): Settings {
     jamTempo: oneOf(input.jamTempo, JAM_TEMPOS, DEFAULT_SETTINGS.jamTempo),
     jamHelp: oneOf(input.jamHelp, JAM_HELPS, DEFAULT_SETTINGS.jamHelp),
     jamDrums: typeof input.jamDrums === 'boolean' ? input.jamDrums : DEFAULT_SETTINGS.jamDrums,
+    echoLevel: oneOf(input.echoLevel, ECHO_LEVELS, DEFAULT_SETTINGS.echoLevel),
+    echoHelp: oneOf(input.echoHelp, ECHO_HELPS, DEFAULT_SETTINGS.echoHelp),
     dailyHelpers:
       typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
     practiceTime: sanitizePracticeTime(input.practiceTime),
@@ -545,6 +561,8 @@ function persisted(state: Settings): Settings {
     jamTempo: state.jamTempo,
     jamHelp: state.jamHelp,
     jamDrums: state.jamDrums,
+    echoLevel: state.echoLevel,
+    echoHelp: state.echoHelp,
     dailyHelpers: state.dailyHelpers,
     practiceTime: state.practiceTime,
     practiceDays: state.practiceDays,
@@ -621,6 +639,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setJamTempo: (jamTempo) => set({ jamTempo }),
       setJamHelp: (jamHelp) => set({ jamHelp }),
       setJamDrums: (jamDrums) => set({ jamDrums }),
+      setEchoLevel: (echoLevel) => set({ echoLevel }),
+      setEchoHelp: (echoHelp) => set({ echoHelp }),
       setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
       setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
       setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),

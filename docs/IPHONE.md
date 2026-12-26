@@ -267,6 +267,25 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Mit großer Schrift passen die Akkordnamen in ihre Takte, und die Werte der Auswertung
       bleiben auf einer Zeile.
 
+## 20. Echo
+
+- [ ] Üben → „Frei üben“ → „Echo“ mit eingeschaltetem Stummschalter: Nach „Echo starten“
+      spielt die Band, und im ersten Takt spielt das Klavier deutlich hörbar eine kurze Melodie
+      vor. Oben steht „Melodie 1“, groß darunter „Hör zu“.
+- [ ] Mit Hilfe „Tasten“ leuchtet beim Vorspielen jede Taste in Messing, solange sie klingt.
+      Einen Viertelschlag vor dem nächsten Takt steht „Jetzt du“ da, und nichts leuchtet mehr.
+- [ ] Die Melodie gleich nachspielen: Am Ende des Taktes steht „Genau.“ mit Haken da, und wer
+      auch den Rhythmus trifft, liest dazu „Auch im Rhythmus.“ Ein falscher erster Ton ergibt
+      „Daneben.“ mit dem Hinweis, dass schon der erste Ton anders war.
+- [ ] Jede Melodie kommt zweimal („Noch einmal hören“, „Noch einmal du“), dann folgt
+      „Melodie 2“. Im Akkordblatt steht unter jedem Takt „Hören“ oder „Du“.
+- [ ] Nach „Anhalten“: Auswertung mit „Nachgespielt“, „Davon genau“ und einem Vorschlag. Unter
+      „Zum Nachhören“ spielt „Anhören“ eine verpasste Melodie mit ihrem Akkord vor.
+- [ ] Handy sperren oder in eine andere App wechseln: Die Band hört auf, und beim Zurückkommen
+      steht die Auswertung da.
+- [ ] Mit großer Schrift passen „Hören“ und „Du“ in ihre Takte, und „Melodie 2“ bricht unter
+      „Zum Nachhören“ nicht mitten im Wort um.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -283,5 +302,5 @@ einen Blick wert.
   ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).
 - **Große Textgröße**: Bei 150 % auf 320 und 390 px bricht in Klangbibliothek, Kursseiten,
   Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen,
-  Notenwerten, beim Singen im Lied, bei „Welches Lied?“ und beim Improvisieren kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
+  Notenwerten, beim Singen im Lied, bei „Welches Lied?“, beim Improvisieren und bei Echo kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
   einem Knopf, und Antwortnamen werden höchstens auf 85 % verkleinert (`e2e/large-text.spec.ts`).

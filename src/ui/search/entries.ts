@@ -21,6 +21,7 @@ import {
   ListPlus,
   Mic,
   Music,
+  Repeat2,
   ScanSearch,
   TrendingUpDown,
   SlidersHorizontal,
@@ -45,6 +46,7 @@ import {
   songPath,
   WRONG_NOTE_PATH,
 } from '@/pages/songbook/paths';
+import { ECHO_PATH } from '@/pages/echo/paths';
 import { IMPROVISE_PATH } from '@/pages/improvise/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
@@ -82,6 +84,7 @@ export const SEARCH_OVERVIEW: { title: StringKey; paths: string[] }[] = [
       '/ueben/lieder',
       '/ueben/heraushoeren',
       '/ueben/improvisieren',
+      '/ueben/echo',
       '/ueben/intervalle',
       '/ueben/klaenge',
       '/ueben/nebenbei',
@@ -245,6 +248,14 @@ export function pageEntries(): SearchEntry[] {
         'improvisieren improvisation impro jam jammen frei spielen solo begleitung band playalong play along mitspielen akkordfolge pop blues shuffle moll kadenz pentatonik tonleiter schlagzeug bass e-piano',
       to: IMPROVISE_PATH,
       icon: KeyboardMusic,
+    }),
+    page({
+      title: t('echo.title'),
+      text: t('echo.cardText'),
+      keywords:
+        'echo nachspielen vorspielen call and response ruf und antwort frage antwort melodie phrase lick licks nach gehör spielen sofort nachspielen band mitspielen improvisieren lernen gehör klavier',
+      to: ECHO_PATH,
+      icon: Repeat2,
     }),
     page({
       title: t('library.title'),
