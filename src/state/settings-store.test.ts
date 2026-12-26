@@ -320,4 +320,24 @@ describe('Einstellungen', () => {
       songRhythmTempo: 'song',
     });
   });
+
+  it('Intervall im Lied: anfangs bis zur Terz ohne Begleitung, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({
+      songIntervalLevel: 'third',
+      songIntervalChords: false,
+    });
+    useSettings.getState().setSongIntervalLevel('octave');
+    useSettings.getState().setSongIntervalChords(true);
+    expect(currentSettings()).toMatchObject({
+      songIntervalLevel: 'octave',
+      songIntervalChords: true,
+    });
+    expect(sanitizeSettings({ songIntervalLevel: 'none', songIntervalChords: 'ja' })).toMatchObject(
+      { songIntervalLevel: 'third', songIntervalChords: false },
+    );
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songIntervalLevel: 'third',
+      songIntervalChords: false,
+    });
+  });
 });

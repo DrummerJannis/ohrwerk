@@ -12,6 +12,7 @@ import {
   Mic,
   Music,
   ScanSearch,
+  TrendingUpDown,
   Trophy,
 } from 'lucide-react';
 import { useMemo } from 'react';
@@ -21,6 +22,7 @@ import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
 import {
   SONG_DEGREES_PATH,
+  SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   SONGBOOK_PATH,
@@ -103,6 +105,12 @@ export function PracticePage() {
               icon={ScanSearch}
               title={t('songbook.wrongNote.title')}
               description={t('songbook.wrongNote.cardText')}
+            />
+            <LinkRow
+              to={SONG_INTERVAL_PATH}
+              icon={TrendingUpDown}
+              title={t('songbook.interval.title')}
+              description={t('songbook.interval.cardText')}
             />
             <LinkRow
               to={SONG_DEGREES_PATH}

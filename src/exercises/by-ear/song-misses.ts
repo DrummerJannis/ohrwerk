@@ -6,9 +6,15 @@
  */
 
 /** Die Werkzeuge ohne Klavier, deren Stellen wiederkommen. */
-export type SongTool = 'wrongNote' | 'degrees' | 'tonic' | 'rhythm';
+export type SongTool = 'wrongNote' | 'degrees' | 'tonic' | 'rhythm' | 'interval';
 
-export const SONG_TOOLS: readonly SongTool[] = ['wrongNote', 'degrees', 'tonic', 'rhythm'];
+export const SONG_TOOLS: readonly SongTool[] = [
+  'wrongNote',
+  'degrees',
+  'tonic',
+  'rhythm',
+  'interval',
+];
 
 /** Höchstens so viele Stellen kommen in einer Runde wieder; die übrigen warten auf die nächste. */
 export const AGAIN_MAX = 2;
@@ -17,14 +23,18 @@ export const AGAIN_MAX = 2;
 export const MISS_MAX = 12;
 
 /**
- * Eine Stelle: Lied, erster Abschnitt und bei „Stufen im Lied“ der gefragte Ton. Das macht sie
- * aus. Die Tonart gehört nicht dazu: In jeder Tonart ist es dieselbe Stelle.
+ * Eine Stelle: Lied, erster Abschnitt und bei „Stufen im Lied“ und „Intervall im Lied“ (D-150) der
+ * gefragte Ton. Das macht sie aus. Die Tonart gehört nicht dazu: In jeder Tonart ist es dieselbe
+ * Stelle.
  */
 export interface SongLine {
   songId: string;
   /** Erster Abschnitt der Stelle (ab 0). */
   section: number;
-  /** Stufen im Lied: der gefragte Ton der Stelle (ab 0). Bei den anderen Werkzeugen fehlt er. */
+  /**
+   * Stufen im Lied: der gefragte Ton der Stelle (ab 0); Intervall im Lied: der zweite Ton des
+   * gefragten Schritts. Bei den anderen Werkzeugen fehlt er.
+   */
   note?: number;
   /**
    * Grundton der Tonart, in der die Stelle klang (beim Merken) oder danebenlag (beim

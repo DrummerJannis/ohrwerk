@@ -1,5 +1,5 @@
 /**
- * Daneben kommt wieder (D-148): die ruhigen Hinweise der vier Werkzeuge ohne Klavier. Am Start
+ * Daneben kommt wieder (D-148): die ruhigen Hinweise der Werkzeuge ohne Klavier. Am Start
  * steht, wie viele gemerkte Stellen in dieser Runde wiederkommen, in der Frage, dass diese beim
  * letzten Mal danebenlag, am Ende, was jetzt sitzt. Das Zeichen ist dasselbe wie beim Auffrischen
  * der Lieder (D-143): Etwas kommt wieder dran.

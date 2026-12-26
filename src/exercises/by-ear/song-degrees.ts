@@ -5,13 +5,7 @@
  * gerade steht. Das geht ohne Klaviatur, also auch unterwegs.
  */
 
-import {
-  appendMusical,
-  musicalLength,
-  progressionMusical,
-  type Musical,
-  type MusicalNote,
-} from '@/audio/plan';
+import { appendMusical, musicalLength, progressionMusical, type Musical } from '@/audio/plan';
 import {
   cadenceChords,
   degreeOfPitch,
@@ -27,13 +21,18 @@ import {
 } from '@/exercises/degrees/items';
 import type { Rng } from '@/generators/rng';
 import type { KeyRef, Mode } from '@/theory/keys';
-import { accompaniment } from './accompany';
 import { tonicChord } from './melody';
 import type { SongDegreesLevel } from './song-degrees-level';
 import { AGAIN_MAX, pickAgain, type SongLine } from './song-misses';
 import type { SongProgress } from './song-progress';
-import { keyRotation, snippetRange, snippetSongWeight, snippetStarts } from './song-snippet';
-import { clipNotes, hasAccompaniment, songInKey, songMusical, type SongSection } from './songbook';
+import {
+  heldPassage,
+  keyRotation,
+  snippetRange,
+  snippetSongWeight,
+  snippetStarts,
+} from './song-snippet';
+import { hasAccompaniment, songInKey, songMusical, type SongSection } from './songbook';
 import { requireSong, songById, SONGS, type SongDef } from './songs';
 
 export { SONG_DEGREES_LEVELS, type SongDegreesLevel } from './song-degrees-level';
@@ -288,30 +287,12 @@ export function questionMusical(
   options: { chords: boolean; pitch?: number; cadence?: boolean },
 ): Musical {
   const sk = songInKey(snippet.songId, snippet.key);
-  const notes = sk.song.notes.slice(snippet.range.start, snippet.range.start + snippet.target + 1);
-  const first = notes[0];
-  const last = notes.at(-1);
-  if (!first || !last) return { notes: [] };
-  const from = first.beat;
-  const cut = last.beat + last.beats - from;
-  const end = last.beat - from + Math.max(last.beats, TARGET_HOLD);
-  const melody: MusicalNote[] = notes.map((n, i) => {
-    const isTarget = i === notes.length - 1;
-    return {
-      beat: n.beat - from,
-      beats: isTarget ? end - (n.beat - from) : n.beats,
-      pitch: isTarget && options.pitch !== undefined ? options.pitch : n.pitch + sk.shift,
-      vel: 0.8,
-      tag: 'melody',
-    };
+  const passage = heldPassage(sk, snippet.range, snippet.target, {
+    chords: options.chords && hasAccompaniment(sk),
+    hold: TARGET_HOLD,
+    pitch: options.pitch,
   });
-  const chords =
-    options.chords && hasAccompaniment(sk)
-      ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, from + cut).map((n) =>
-          n.beat + n.beats >= cut - 1e-9 ? { ...n, beats: end - n.beat } : n,
-        )
-      : [];
-  const passage: Musical = { notes: [...chords, ...melody], length: end };
+  if (passage.notes.length === 0) return passage;
   return options.cadence === false
     ? passage
     : appendMusical(cadenceMusical(snippet, sk.song.def.tempo), passage);

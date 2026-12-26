@@ -10,6 +10,9 @@ import { lineRows } from './song-round';
 /** Abstand der Punkte zum oberen und unteren Rand einer Zeile (Prozent ihrer Höhe). */
 const LINE_PAD = 14;
 
+/** Ungefähre Breite eines Zeichens der Beschriftung, in em (Ziffern und Kleinbuchstaben). */
+const LABEL_CHAR_EM = 0.54;
+
 /** Aussehen eines Punktes: schlicht, betont, gefragt, richtig oder falsch. */
 export type MelodyDot = 'plain' | 'strong' | 'ask' | 'right' | 'wrong';
 
@@ -71,9 +74,15 @@ export function MelodyLine({
     contour ? LINE_PAD + (1 - level(pitches[note] ?? low)) * (100 - 2 * LINE_PAD) : 50;
   const rows = lineRows(lines).filter((row) => row.some(shown));
   const grid = { gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` };
+  // Längster Text unter einem Punkt („gr2“, „Sol“): Sind die Spalten dafür zu schmal (viele Töne,
+  // kleines Handy, große Schrift), wird die Schrift so weit kleiner, dass Nachbarn nicht
+  // ineinanderlaufen. Gemessen an der Breite der Zeile (Container), mit etwas Luft; `text-xs`
+  // bleibt als Rückfall für Browser ohne Container-Einheiten.
+  const longest = Math.max(1, ...pitches.map((_, note) => label(note)?.text.length ?? 0));
+  const labelFont = `min(0.75rem, ${(92 / (LABEL_CHAR_EM * longest * columns)).toFixed(2)}cqi)`;
   return (
     <div
-      className="flex flex-col gap-1"
+      className="@container flex flex-col gap-1"
       {...{ [`data-${testId}-line`]: contour ? 'melody' : 'flat' }}
     >
       {srText ? <p className="sr-only">{srText}</p> : null}
@@ -130,7 +139,7 @@ export function MelodyLine({
             </div>
             <div
               className="grid h-5 text-center text-xs leading-5 tabular-nums short:h-4 short:leading-4"
-              style={grid}
+              style={{ ...grid, fontSize: labelFont }}
             >
               {row.map((note) => {
                 const text = label(note);

@@ -1,14 +1,24 @@
 /**
  * Stellen aus Liedern des Liederbuchs, wie sie „Falscher Ton im Lied“ (D-144), „Stufen im Lied“
- * (D-145) und „Grundton im Lied“ (D-146) vorspielen: zwei Abschnitte am Stück, meist zwei
- * Textzeilen. Dazu, wie oft ein Lied drankommt und wie die Tonarten wechseln.
+ * (D-145), „Grundton im Lied“ (D-146) und „Intervall im Lied“ (D-150) vorspielen: zwei Abschnitte
+ * am Stück, meist zwei Textzeilen. Dazu, wie oft ein Lied drankommt, wie die Tonarten wechseln
+ * und wie eine Stelle auf einem Ton stehen bleibt.
  */
 
+import type { Musical, MusicalNote } from '@/audio/plan';
 import type { Rng } from '@/generators/rng';
 import type { KeyRef, Mode } from '@/theory/keys';
 import type { PitchClass } from '@/theory/pitch';
+import { accompaniment } from './accompany';
 import type { SongProgress } from './song-progress';
-import { songbookKeys, songSections, songStage, type SongSection } from './songbook';
+import {
+  clipNotes,
+  songbookKeys,
+  songSections,
+  songStage,
+  type SongInKey,
+  type SongSection,
+} from './songbook';
 import type { SongDef } from './songs';
 
 /** Abschnitte je Stelle (meist zwei Textzeilen). */
@@ -70,4 +80,40 @@ export function keyRotation(rng: Rng): (mode: Mode, avoid?: PitchClass) => KeyRe
     bags.set(mode, bag);
     return key ?? songbookKeys(mode)[0] ?? { tonic: 'C', mode };
   };
+}
+
+/**
+ * Eine Stelle bis zu einem ihrer Töne (`target`, ab 0), der mindestens `hold` Schläge liegen
+ * bleibt. Mit `pitch` klingt dort ein anderer Ton (eine Antwort zum Vergleich). Mit `chords` bleibt
+ * der Akkord unter dem letzten Ton mit ihm liegen.
+ */
+export function heldPassage(
+  sk: SongInKey,
+  range: Pick<SongSection, 'start'>,
+  target: number,
+  options: { chords: boolean; hold: number; pitch?: number | undefined },
+): Musical {
+  const notes = sk.song.notes.slice(range.start, range.start + target + 1);
+  const first = notes[0];
+  const last = notes.at(-1);
+  if (!first || !last) return { notes: [] };
+  const from = first.beat;
+  const cut = last.beat + last.beats - from;
+  const end = last.beat - from + Math.max(last.beats, options.hold);
+  const melody: MusicalNote[] = notes.map((n, i) => {
+    const isTarget = i === notes.length - 1;
+    return {
+      beat: n.beat - from,
+      beats: isTarget ? end - (n.beat - from) : n.beats,
+      pitch: isTarget && options.pitch !== undefined ? options.pitch : n.pitch + sk.shift,
+      vel: 0.8,
+      tag: 'melody',
+    };
+  });
+  const chords = options.chords
+    ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, from + cut).map((n) =>
+        n.beat + n.beats >= cut - 1e-9 ? { ...n, beats: end - n.beat } : n,
+      )
+    : [];
+  return { notes: [...chords, ...melody], length: end };
 }

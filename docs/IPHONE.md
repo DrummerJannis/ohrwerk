@@ -178,6 +178,21 @@ ignoriert den Stummschalter.
 - [ ] Ein Backup vom Mac unter Einstellungen → Daten mit „Ersetzen“ laden: Danach erinnert die
       Startseite nicht, obwohl auf dem iPhone selbst nie gesichert wurde.
 
+## 15. Intervall im Lied (unterwegs)
+
+- [ ] Liederbuch → „Intervall im Lied“ mit Kopfhörern und eingeschaltetem Stummschalter: Die
+      Stelle klingt ohne Kadenz und ohne Begleitung, der letzte Ton bleibt hörbar liegen.
+- [ ] Vor dem Prüfen liegen die Punkte auf einer Linie, der Ton davor ist hell, unter dem
+      letzten steht „?“. Der Punkt des klingenden Tons läuft mit, auch mit AirPods.
+- [ ] Die Intervallknöpfe lassen sich mit dem Daumen treffen: bei „bis Terz“ vier in einer
+      Reihe, bei „bis Oktave“ zehn in zwei Reihen. Mit großer Schrift steht darin nur das
+      Kürzel, Haken und Kreuz rücken darunter, nichts ragt heraus.
+- [ ] Nach „Prüfen“ klingen die zwei Töne von selbst für sich, ruhig und etwas langsamer. Die
+      Punkte gleiten in ihre Höhen, unter jedem Ton der Schritt in ihn hinein.
+- [ ] Nach einem Fehler: „Unterschied hören“ spielt erst mit deinem Intervall, dann wie im
+      Lied, und darüber steht, was gerade klingt. Die Eselsbrücke passt zur Richtung.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

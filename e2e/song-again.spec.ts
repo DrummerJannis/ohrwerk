@@ -287,4 +287,41 @@ test.describe('Daneben kommt wieder (D-148)', () => {
     );
     await expect.poll(() => readMisses(page)).toEqual({});
   });
+
+  test('Intervall im Lied: derselbe Schritt kommt in einer anderen Tonart wieder', async ({
+    page,
+  }) => {
+    // Hänschen klein, Abschnitt 1: Der Schritt in den fünften Ton ist eine kleine Terz abwärts.
+    await seedMiss(page, './#/ueben/lieder/intervall', 'haenschen', {
+      tool: 'interval',
+      section: 0,
+      note: 4,
+      key: 'D',
+    });
+    await expect(page.locator('[data-song-again-start]')).toHaveText(
+      'Eine Stelle, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',
+    );
+    await page.getByRole('button', { name: 'Los geht’s' }).click();
+    const song = page.locator('[data-song-interval-song]');
+    let seen = 0;
+    for (let i = 0; i < 8; i++) {
+      await expect(page.getByRole('button', { name: 'Prüfen' })).toBeDisabled();
+      const solution = String(
+        await page.locator('[data-song-interval-answer]').getAttribute('data-song-interval-answer'),
+      );
+      if ((await marker(page).count()) > 0) {
+        seen += 1;
+        await expect(song).toHaveAttribute('data-song-interval-song', 'haenschen');
+        expect(solution).toBe('k3');
+        expect(await keyOf(page)).not.toBe('D');
+        await expectNoA11yViolations(page);
+      }
+      await page.locator(`[data-song-interval-option="${solution}"]`).click();
+      await page.getByRole('button', { name: 'Prüfen' }).click();
+      await page.getByRole('button', { name: i === 7 ? 'Zum Ergebnis' : 'Weiter' }).click();
+    }
+    expect(seen).toBe(1);
+    await expect(page.locator('[data-song-again-done]')).toHaveAttribute('data-settled', '1');
+    await expect.poll(() => readMisses(page)).toEqual({});
+  });
 });

@@ -20,6 +20,7 @@ import {
   Mic,
   Music,
   ScanSearch,
+  TrendingUpDown,
   SlidersHorizontal,
   Trophy,
 } from 'lucide-react';
@@ -34,6 +35,7 @@ import {
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
 import {
   SONG_DEGREES_PATH,
+  SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   SONGBOOK_PATH,
@@ -176,6 +178,15 @@ export function pageEntries(): SearchEntry[] {
         'falscher ton falsche töne fehler fehlersuche verspielt schief daneben stimmt nicht melodie lied lieder erkennen hören unterwegs ohne klavier kopfhörer inneres ohr',
       to: WRONG_NOTE_PATH,
       icon: ScanSearch,
+    }),
+    page({
+      title: t('songbook.interval.title'),
+      context: t('songbook.title'),
+      text: t('songbook.interval.cardText'),
+      keywords:
+        'intervall intervalle schritt schritte sprung sprünge abstand sekunde terz quarte quinte sexte septime oktave aufwärts abwärts melodie lied lieder nachspielen relatives hören unterwegs ohne klavier kopfhörer',
+      to: SONG_INTERVAL_PATH,
+      icon: TrendingUpDown,
     }),
     page({
       title: t('songbook.degrees.title'),

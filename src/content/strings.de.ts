@@ -2601,7 +2601,75 @@ export const de = {
       again: 'Neue Runde',
       toSongbook: 'Zum Liederbuch',
     },
-    /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton) und Zeilen (Rhythmus). */
+    interval: {
+      title: 'Intervall im Lied',
+      cardText:
+        'Lieder, die du kennst, bleiben nach einem Schritt stehen: Wie groß war der letzte Sprung?',
+      intro:
+        'Eine Stelle aus einem Lied klingt und bleibt nach einem Schritt der Melodie stehen. Welches Intervall war dieser letzte Schritt? Im Kurs klingen Intervalle für sich, hier mitten in Melodien. Beim Nachspielen ist genau das die Frage: Wie weit liegt der nächste Ton?',
+      round:
+        '{count} Stellen aus verschiedenen Liedern, in wechselnden Tonarten, aufwärts und abwärts.',
+      pool: 'Aus allen {count} Liedern des Liederbuchs. Lieder, die du dort übst, kommen öfter dran.',
+      level: 'Intervalle',
+      levels: { third: 'bis Terz', fifth: 'bis Quinte', octave: 'bis Oktave' },
+      levelText: {
+        third:
+          'Kleine und große Sekunden und Terzen: die Schritte, aus denen die meisten Melodien gebaut sind.',
+        fifth: 'Dazu Quarte und Quinte, die Sprünge, mit denen viele Melodien Schwung holen.',
+        octave:
+          'Dazu Sexten, kleine Septime und Oktave. Weil Lieder sie selten haben, kommen sie aus wenigen Stellen, zwei je Runde.',
+      },
+      chords: 'Mit Begleitung',
+      chordsHint:
+        'Akkorde unter der Melodie, wie in einer Aufnahme. Ohne Begleitung klingt nur die Melodie, so hörst du das Intervall am klarsten.',
+      start: 'Los geht’s',
+      position: 'Stelle {number} von {total}',
+      progress: 'Fortschritt der Runde',
+      part: 'Abschnitt {from} und {to}',
+      partOne: 'Abschnitt {number}',
+      listen: 'Anhören',
+      listenAgain: 'Noch einmal',
+      question: 'Welches Intervall war der letzte Schritt?',
+      questionHint:
+        'Jeder Punkt ist ein Ton, der letzte bleibt liegen. Wie weit liegt er vom Ton davor?',
+      melodySteps: 'Schritte der ganzen Stelle: {steps}',
+      up: 'aufwärts',
+      down: 'abwärts',
+      same: 'gleicher Ton',
+      rightMark: 'richtig',
+      yourMark: 'deine Wahl',
+      nowYours: 'Jetzt: mit deinem Intervall',
+      nowOriginal: 'Jetzt: wie im Lied',
+      solution: 'Der letzte Schritt war eine {interval} {direction}, von {from} nach {to}.',
+      answer: 'Du hast die {interval} gewählt.',
+      bigger: 'Knapp daneben: Der Schritt war einen Halbton größer.',
+      smaller: 'Knapp daneben: Der Schritt war einen Halbton kleiner.',
+      yours: 'Mit deinem Intervall',
+      original: 'Wie im Lied',
+      step: 'Die zwei Töne',
+      whole: 'Ganze Stelle',
+      last: 'Zum Ergebnis',
+      done: '{correct} von {total} Intervallen erkannt',
+      doneAll: 'Alle {total} Intervalle erkannt',
+      doneText: {
+        great: 'Du hörst sicher, wie weit eine Melodie springt.',
+        good: 'Gut gehört. Die Stellen unten kannst du dir noch einmal anhören.',
+        keepGoing:
+          'Das braucht noch etwas Übung. Hör nach jeder Stelle auf die zwei Töne für sich: So klingt der Schritt ohne das Lied drumherum.',
+      },
+      tryNext: {
+        third: 'Probier als Nächstes „bis Quinte“: Dann kommen Quarte und Quinte dazu.',
+        fifth: 'Probier als Nächstes „bis Oktave“ mit Sexten, Septime und Oktave.',
+      },
+      tally: 'Deine Intervalle',
+      tallyItem: '{right} von {total}',
+      review: 'Die Stellen dieser Runde',
+      reviewRight: '{interval} {direction}',
+      reviewWrong: '{interval} {direction}, deine Antwort: {answer}',
+      again: 'Neue Runde',
+      toSongbook: 'Zum Liederbuch',
+    },
+    /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton, Intervall) und Zeilen (Rhythmus). */
     again: {
       start: {
         spotsOne: 'Eine Stelle, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',

@@ -1937,3 +1937,54 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Alle 288 End-to-End-Tests am Mac und am Handy grün. Mit den Testdaten von Statistik und Tiefenprüfung steht die Erinnerung jetzt auf der Startseite und wird dort mitgeprüft.
 - Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
 - Bildschirmfotos bei 430 px dunkel und hell und bei 1440 px: fällig, gespeichert und später.
+
+### D-150 · 26.12.2026 · Intervall im Lied: Wie weit springt die Melodie?
+
+**Anlass:** Weiterarbeit an der App. Im Kurs „Intervalle“ klingen zwei Töne für sich, ohne Zusammenhang. Beim Nachspielen nach Gehör ist die Frage aber immer dieselbe: Wie weit liegt der nächste Ton? Die vier Werkzeuge ohne Klavier (D-144 bis D-147) üben falsche Töne, Stufen, Grundton und Rhythmus in Liedern, den Abstand zweier Töne mitten in einer Melodie aber nicht.
+
+**Entscheidung:**
+
+- **Die Aufgabe:** Eine Stelle aus einem Lied des Liederbuchs klingt und bleibt nach einem Schritt der Melodie stehen. Der zweite Ton des Schritts klingt lang. Gefragt ist, welches Intervall dieser letzte Schritt war.
+  - Die Stelle beginnt am Anfang ihres Abschnitts, vor dem Schritt liegt mindestens ein Ton. Der zweite Ton dauert mindestens einen halben Schlag.
+  - Keine Kadenz: Ein Abstand braucht keine Tonart, und ohne Kadenz klingt die Stelle wie im Lied.
+- **Drei Stufen:** „bis Terz“ (kleine und große Sekunde und Terz), „bis Quinte“ (dazu Quarte und Quinte) und „bis Oktave“ (dazu die Sexten, die kleine Septime und die Oktave).
+  - Gezählt in den 22 Liedern: kleine Sekunde 141 Stellen in 18 Liedern, große Sekunde 354 in 22, kleine Terz 108 in 17, große Terz 67 in 15, Quarte 43 in 15, Quinte 29 in 11. Selten sind kleine Sexte (3 Stellen in 2 Liedern), große Sexte (7 in 5), kleine Septime (2 in 1) und Oktave (3 in 2).
+  - Damit sich die seltenen nicht als „das Lied mit dem großen Sprung“ merken lassen, teilen sich die beiden Sexten einen Platz und kleine Septime und Oktave einen zweiten. Bei „bis Oktave“ kommt je Runde also eine Sexte und eine Septime oder Oktave, dazu jedes der sechs häufigen Intervalle einmal.
+- **Eine Runde:** acht Stellen aus verschiedenen Liedern, in wechselnden Tonarten.
+  - Die Plätze kommen gleich oft dran, nie derselbe zweimal hintereinander.
+  - Bei jedem Intervall wechseln aufwärts und abwärts. Ein Lied, das in der Runde noch nicht dran war, geht der Richtung vor.
+  - Lieder, die man im Liederbuch übt, kommen öfter dran, wie in den anderen Werkzeugen.
+  - Bei „bis Oktave“ kommt ein Lied selten zweimal in einer Runde vor, in etwa jeder fünfzigsten: Sexten und Septimen stehen nur in wenigen Liedern.
+- **Antworten:** Knöpfe mit dem Kürzel groß („k3“), darunter der Name, wenn lange Intervallnamen eingestellt sind. Auf der Tastatur wählen die Ziffern 1 bis 9 und die 0 für das zehnte, die Pfeile wandern, Enter prüft. Die Leertaste spielt die Stelle noch einmal, L langsamer.
+- **Vor dem Prüfen** liegen die Punkte auf einer Linie, nur bis zum gefragten Ton, denn die Höhe verriete den Sprung. Der Ton davor ist hervorgehoben, unter dem letzten steht „?“.
+- **Nach dem Prüfen:**
+  - Die zwei Töne klingen von selbst für sich, ohne Begleitung und in festem Maß: der erste einen Schlag, der zweite zwei, bei 90 Schlägen pro Minute, wie schnell das Lied auch ist. So hört man den Schritt ohne das Lied drumherum. „Die zwei Töne“ und „Ganze Stelle“ spielen sie wieder.
+  - Die ganze Stelle entfaltet sich zur Melodie, unter jedem Ton der Schritt in ihn hinein („=“ für denselben Ton). Bildschirmleser hören die Schritte als Satz.
+  - Die Lösung nennt Intervall, Richtung und beide Töne: „Der letzte Schritt war eine große Sekunde abwärts, von g¹ nach f¹.“
+  - Nach einem Fehler kommen die Hörmerkmale beider Intervalle und die Eselsbrücke zum richtigen Intervall in seiner Richtung (aus dem Kurs). „Mit deinem Intervall“ spielt die Stelle mit dem Schritt deiner Antwort, „Unterschied hören“ erst deine Fassung, dann wie im Lied.
+  - Lag die Antwort einen Halbton daneben, steht das dabei: „Knapp daneben: Der Schritt war einen Halbton größer.“
+- **Am Ende:** wie viele Intervalle erkannt wurden, ein Satz dazu und der Vorschlag für die nächste Stufe. „Deine Intervalle“ zeigt Treffer je Intervall, darunter stehen alle Stellen zum Nachhören. Eine Runde zählt fürs Tagesziel wie ein Lied.
+- **Daneben kommt wieder (D-148):** Ein verpasster Schritt kommt in einer der nächsten Runden wieder, derselbe Schritt in einer anderen Tonart, sofern er zur gewählten Stufe gehört.
+- **Einstellungen:** Stufe und Begleitung bleiben gemerkt. Anfangs „bis Terz“ ohne Begleitung, denn mit der Melodie allein hört man das Intervall am klarsten. Die Umentscheidungen vor dem Prüfen zählen wie überall (D-137).
+- **Einträge:** im Liederbuch unter „Ohne Klavier“, unter Üben und in der Suche.
+- **Gemeinsam mit Stufen im Lied:** Beide bauen die Stelle mit dem gehaltenen letzten Ton und der mitklingenden Begleitung mit derselben Funktion.
+- **Große Schrift:**
+  - Die Knöpfe messen ihren Platz in rem (Container-Abfragen), große Schrift zählt also mit.
+  - Ab 3,375 rem je Knopf stehen Haken oder Kreuz neben dem Kürzel und der Name darunter. Sonst steht nur das Kürzel darin, und das Zeichen rückt nach dem Prüfen darunter.
+  - Zehn Knöpfe stehen zu fünft in zwei Reihen. Am kleinen Handy mit großer Schrift stehen sie zu viert, die letzten zwei in der Mitte. Sechs Knöpfe stehen zu dritt, ab 26 rem zu sechst.
+- **Punktreihe (auch in Stufen und Grundton im Lied):** Die Beschriftungen unter den Punkten werden kleiner, wenn die Spalten für den längsten Text zu schmal sind (viele Töne, kleines Handy, große Schrift). Vorher liefen bei 320 px mit 150 % „gr2“ und „k3“ ineinander.
+
+**Bewusst nicht:**
+
+- Keine Richtung zum Antworten. Die Richtung hört und sieht man fast immer, gefragt ist die Größe. Die Lösung nennt die Richtung trotzdem.
+- Kein Tritonus und keine große Septime. Kein Lied des Liederbuchs hat sie als Schritt, und ausgedachte Stellen gehören nicht in ein Liederbuch.
+- Keine Prime. Ein wiederholter Ton ist kein Schritt, den man raten müsste.
+- Kein Klavier zum Antworten. Das Werkzeug ist für unterwegs, nachspielen lässt sich im Liederbuch selbst.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2220 Unit-Tests, davon 16 neu (15 für die Logik in vier Gruppen: welche Schritte gefragt werden, eine Runde, Klang, Auswertung; dazu einer für die Einstellungen), 71 Audio-Tests, Build.
+- `e2e/song-interval.spec.ts` mit 5 Tests an Handy und Mac: eine Runde von Üben aus mit knapp daneben, Tastatur, „bis Oktave“ mit Begleitung über einen Neustart, große Schrift am 320-px-Handy (nichts ragt aus Knöpfen oder Punktreihe), Barrierefreiheit mit axe. Dazu einer in `e2e/song-again.spec.ts`: Derselbe Schritt kommt in einer anderen Tonart wieder. Alle 300 E2E-Tests grün.
+- Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün (hoch und quer, hell und dunkel, leer und mit Daten).
+- Bildschirmfotos bei 320 px (100 und 150 % Schrift), 390 px (dunkel und hell) und 430 px sowie bei 1440 px: Start, Frage, falsch, richtig, Ergebnis, alle drei Stufen, lange und kurze Intervallnamen. Gesehen und behoben: Mit 150 % Schrift ragten Kürzel und Namen aus den Knöpfen, bei 320 px liefen die Beschriftungen unter den Punkten ineinander (siehe oben).

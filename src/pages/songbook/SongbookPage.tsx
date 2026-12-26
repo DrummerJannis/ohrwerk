@@ -1,4 +1,12 @@
-import { Anchor, Hand, History, ListOrdered, Music, ScanSearch } from 'lucide-react';
+import {
+  Anchor,
+  Hand,
+  History,
+  ListOrdered,
+  Music,
+  ScanSearch,
+  TrendingUpDown,
+} from 'lucide-react';
 import { useMemo } from 'react';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
@@ -17,6 +25,7 @@ import { PageHeader } from '@/ui/layout/PageHeader';
 import { dateOf, relativeDay } from '@/ui/stats/format';
 import {
   SONG_DEGREES_PATH,
+  SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   songPath,
@@ -58,6 +67,12 @@ export function SongbookPage() {
               icon={ScanSearch}
               title={t('songbook.wrongNote.title')}
               description={t('songbook.wrongNote.cardText')}
+            />
+            <LinkRow
+              to={SONG_INTERVAL_PATH}
+              icon={TrendingUpDown}
+              title={t('songbook.interval.title')}
+              description={t('songbook.interval.cardText')}
             />
             <LinkRow
               to={SONG_DEGREES_PATH}
