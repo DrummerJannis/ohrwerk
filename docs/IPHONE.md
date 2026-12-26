@@ -315,6 +315,21 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Nach Gehör spielen → „Grundtöne im Bass“ und „Begleiten mit I, IV, V“: je eine Reihe.
 - [ ] Quer gedreht: überall wieder die ganze Klaviatur.
 
+## 23. Klaviatur ohne Scrollen
+
+- [ ] Intervalle → „Intervalle spielen: aufwärts“, hochkant in Safari mit eingeblendeten Leisten:
+      Beim Start jeder Frage steht die ganze Klaviatur samt Tastennamen über „Prüfen“, ohne zu
+      scrollen. Die Klangplatte ist kleiner als bei Auswahlfragen.
+- [ ] Links neben „Prüfen“ liegt ein runder Abspielknopf. Er spielt die Frage noch einmal, wie
+      die Platte oben.
+- [ ] Nach Gehör spielen → „Begleiten mit I, IV, V“: Klaviatur und „Akkord übernehmen“ stehen
+      beim Start über „Prüfen“. Kein Satz über das MIDI-Keyboard.
+- [ ] Nach dem Prüfen schiebt das Rückmeldeblatt die Antwort sichtbar darüber; nichts
+      verschwindet unter dem Kopf.
+- [ ] Einstellungen → Schrift auf 150 %: Die Klaviatur ist so hoch wie vorher, nur ihre Namen
+      sind größer.
+- [ ] Quer gedreht: kein zweiter Abspielknopf, nichts rollt beim Start einer Frage.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

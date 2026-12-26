@@ -65,8 +65,13 @@ const MARK_LABEL: Record<KeyMark, string> = {
 
 const WHITE_MIN_WIDTH = 44;
 
-/** Höhe der Tasten je nach Zahl der Reihen (eine Reihe darf am größten sein). */
-const ROW_HEIGHT = ['h-40 sm:h-48', 'h-32', 'h-28', 'h-24'] as const;
+/**
+ * Höhe der Tasten je nach Zahl der Reihen (eine Reihe darf am größten sein). In Pixeln, nicht in
+ * rem: Die Klaviatur ist eine Spielfläche für die Hand und wächst mit großer Schrift nicht mit,
+ * nur ihre Beschriftung (D-161). Sonst würde sie bei 150 % ein Drittel höher und rutschte am
+ * Handy unter die „Prüfen“-Leiste.
+ */
+const ROW_HEIGHT = ['h-[160px] sm:h-[192px]', 'h-[128px]', 'h-[112px]', 'h-[96px]'] as const;
 
 /**
  * Bildschirmklaviatur: Maus, Touch und Multi-Touch (Akkorde, Glissando), per Tastatur mit

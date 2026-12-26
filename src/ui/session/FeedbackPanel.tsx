@@ -19,6 +19,7 @@ import type { DecisionResult } from '@/learning/certainty';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { intervalOfItem } from './labels';
+import { HEAD_GAP, revealBy, stickyHeadBottom } from './reveal';
 import { praiseFor, STREAK_MIN, streakPraise } from './streak';
 
 /** Ein Hörmerkmal in der Rückmeldung: Name des Klangs und woran man ihn erkennt. */
@@ -154,10 +155,6 @@ function TraitList({ traits }: { traits: readonly SoundTraitLine[] }) {
   );
 }
 
-/** Platz für das Blatt im Seitenfluss und Abstand zum Kopf beim Nachscrollen (px). */
-const REVEAL_GAP = 12;
-const HEADER_ROOM = 96;
-
 /**
  * Rückmeldung nach einer Antwort als Blatt, das von unten in die Daumenzone gleitet (D-134):
  * Lob oder „Leider falsch“ mit Icon, Lösung, Vergleich zum Anhören, Merkhilfe und „Weiter“ –
@@ -226,9 +223,13 @@ export function FeedbackPanel({
     const target = revealRef?.current;
     if (!target) return;
     const box = target.getBoundingClientRect();
-    const hidden = box.bottom - (window.innerHeight - height) + REVEAL_GAP;
-    const room = box.top - HEADER_ROOM;
-    const by = Math.min(hidden, room);
+    const by = revealBy({
+      bottom: box.bottom,
+      viewport: window.innerHeight,
+      cover: height,
+      keepTop: box.top,
+      margin: stickyHeadBottom() + HEAD_GAP,
+    });
     if (by > 0) window.scrollBy({ top: by, behavior });
   }, [height, revealRef]);
 

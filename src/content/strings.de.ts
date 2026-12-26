@@ -1134,11 +1134,12 @@ export const de = {
     keyHint: 'Tonart: {key}',
     handRight: 'Rechte Hand: Melodie',
     handLeft: 'Linke Hand: Grundtöne (Oktave egal)',
-    handsHint:
-      'Oben spielst du die Melodie, unten die Grundtöne der Akkorde – mit dem MIDI-Keyboard einfach mit beiden Händen (geteilt unter {note}).',
+    handsHint: 'Oben spielst du die Melodie, unten die Grundtöne der Akkorde.',
+    handsHintMidi:
+      'Mit dem MIDI-Keyboard spielst du einfach mit beiden Händen, geteilt unter {note}.',
     chordTake: 'Akkord übernehmen',
-    chordsHint:
-      'Tippe die Töne eines Akkords an und übernimm ihn. Am MIDI-Keyboard zählt jeder Anschlag als Akkord. Lage und Umkehrung sind egal.',
+    chordsHint: 'Tippe die Töne eines Akkords an und übernimm ihn. Lage und Umkehrung sind egal.',
+    chordsHintMidi: 'Am MIDI-Keyboard zählt jeder Anschlag als Akkord.',
     keyboardReadonly: 'Klaviatur mit markierten Tasten',
     selectedNote: 'Gewählt: {note}',
     keyboard: 'Klaviatur',

@@ -268,12 +268,23 @@ export function QuestionView({
   const pendingTimer = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+  // Antwort mit eigener Fläche und „Prüfen“-Leiste (Klaviatur, Bausteine, Noten …): Am Handy
+  // wird die Klangplatte kleiner. Dann muss die Seite beim Start weniger weit rollen, damit die
+  // Antwort ganz über der Leiste steht, und die Platte bleibt öfter im Bild (D-161).
+  const dock = mode !== 'choice' && mode !== 'tap' && mode !== 'sing';
 
   const answered = result !== null;
   const replaysUsed = helps.replays + helps.slower + helps.arpeggio;
   const canReplay = answered || maxReplays === null || replaysUsed < maxReplays;
   const replaysLeft =
     !answered && maxReplays !== null ? Math.max(0, maxReplays - replaysUsed) : null;
+  // Name des Abspielknopfs: auf der Klangplatte und am Handy auch in der Leiste unten.
+  const plateLabel =
+    replaysLeft !== null && played
+      ? t('session.replaysLeft', { count: replaysLeft })
+      : played
+        ? t('session.replay')
+        : t('session.play');
 
   const cancelPending = useCallback(() => {
     playGeneration.current += 1;
@@ -790,15 +801,12 @@ export function QuestionView({
               onClick={() => playMain(played ? 'replay' : 'first')}
               disabled={!canReplay}
               aria-keyshortcuts="Space"
-              aria-label={
-                replaysLeft !== null && played
-                  ? t('session.replaysLeft', { count: replaysLeft })
-                  : played
-                    ? t('session.replay')
-                    : t('session.play')
-              }
+              aria-label={plateLabel}
               data-plate=""
-              className="group relative flex size-48 items-center justify-center rounded-full disabled:cursor-not-allowed sm:size-56 short:size-24"
+              className={cx(
+                'group relative flex size-48 items-center justify-center rounded-full disabled:cursor-not-allowed sm:size-56 short:size-24',
+                dock && 'max-sm:size-32',
+              )}
             >
               <SoundPlate
                 figure={answered ? plateFigure : null}
@@ -813,15 +821,16 @@ export function QuestionView({
                 aria-hidden="true"
                 className={cx(
                   'relative flex size-16 items-center justify-center rounded-full transition-[filter,transform] duration-150 group-active:scale-95 sm:size-[4.5rem] short:size-12',
+                  dock && 'max-sm:size-12',
                   canReplay
                     ? 'medallion text-accent-fg group-hover:brightness-110'
                     : 'bg-surface-3 text-muted',
                 )}
               >
                 {player.playing ? (
-                  <AudioLines className="size-8 short:size-6" />
+                  <AudioLines className={cx('size-8 short:size-6', dock && 'max-sm:size-6')} />
                 ) : (
-                  <Play className="ml-1 size-8 short:size-6" />
+                  <Play className={cx('ml-1 size-8 short:size-6', dock && 'max-sm:size-6')} />
                 )}
               </span>
             </button>
@@ -1081,7 +1090,22 @@ export function QuestionView({
       </div>
 
       {!answered && mode !== 'choice' && mode !== 'tap' && mode !== 'sing' ? (
-        <CheckBar disabled={!readyToCheck} onCheck={check} />
+        <CheckBar
+          disabled={!readyToCheck}
+          onCheck={check}
+          revealRef={answerRef}
+          replay={
+            listening
+              ? {
+                  label: plateLabel,
+                  playing: player.playing,
+                  disabled: !canReplay,
+                  left: replaysLeft !== null && played ? replaysLeft : null,
+                  onReplay: () => playMain(played ? 'replay' : 'first'),
+                }
+              : null
+          }
+        />
       ) : null}
 
       <div aria-live="polite">

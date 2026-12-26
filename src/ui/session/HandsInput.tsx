@@ -4,6 +4,7 @@ import { t } from '@/content/i18n';
 import { chroma } from '@/exercises/by-ear/accompany';
 import { isHandsAnswer, type HandsAnswer, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { useMidiStore } from '@/ui/midi/midi-store';
 import { ChainAnswer } from './ChainAnswer';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import { handsViews } from './keyboard-view';
@@ -24,6 +25,7 @@ const EMPTY: HandsAnswer = { melody: [], bass: [] };
 /** Zwei Hände: Melodie auf der oberen, Grundtöne auf der unteren Klaviatur (MIDI: geteilt). */
 export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputProps) {
   const names = useNoteNames();
+  const midiReady = useMidiStore((s) => s.status === 'ready');
   const views = useMemo(() => handsViews(q), [q]);
   const melodyWant = q.notes.slice(1);
   const bassWant = (q.bass ?? []).slice(1);
@@ -49,7 +51,8 @@ export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputP
   return (
     <div className="flex flex-col gap-5">
       <p className="text-center text-sm text-muted">
-        {t('session.handsHint', { note: names.midi(split) })}
+        {t('session.handsHint')}
+        {midiReady ? ` ${t('session.handsHintMidi', { note: names.midi(split) })}` : null}
       </p>
       <section data-hand="right" className="flex flex-col gap-3">
         <ChainAnswer

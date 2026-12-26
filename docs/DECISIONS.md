@@ -2484,3 +2484,51 @@ Dabei fiel noch etwas auf: Bei „Grundtöne im Bass“ begann die Klaviatur dre
 - E2E in Musiklehre, Intervalle spielen, Begleiten und Grundtöne im Bass: am Handy der Kernbereich in einer Reihe, am Mac die ganze Klaviatur, nirgends Reihen. Die Testhilfe greift Akkordfolgen jetzt nach Tonnamen auf den sichtbaren Tasten.
 - Im Browser nachgemessen, 430 px dunkel und 390 px hell: „Intervalle spielen“ aufwärts und abwärts, „Dreiklänge nachspielen“, „Ton finden: ganze Oktave“, „Ganz- und Halbtonschritte“, „Die Durtonleiter“, „Grundtöne im Bass“ und „Begleiten mit I, IV, V“ stehen in einer Reihe. Die weißen Tasten sind 42 bis 48 px breit (390 px: 38 bis 43 px), jede gesuchte Taste liegt darauf, beim Begleiten jeder gesuchte Tonname. Keine Fehler in der Konsole.
 - `npm run check` grün: 2319 Unit-Tests, davon 5 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.
+
+### D-161 · 26.12.2026 · Klaviatur-Fragen am Handy ohne Scrollen
+
+**Anlass:** Seit D-160 steht jede Klaviatur-Frage am Handy in einer Reihe. Ganz zu sehen war sie beim Start trotzdem selten. Oben stehen Aufgabe, Klangplatte (192 px), Stand und Hilfen, darunter die Antwort, und unten liegt fest die „Prüfen“-Leiste (88 px). Die untere Hälfte der Tasten, wo man sie gut trifft und wo ihre Namen stehen, lag oft hinter der Leiste. Wer spielen wollte, musste erst nach unten rollen und zum nochmal Hören wieder nach oben zur Platte.
+
+Nachgemessen in vier Fensterhöhen, wie sie Safari am iPhone ungefähr hat: 430 × 740 und 390 × 664 mit eingeblendeten Leisten, 430 × 839 und 390 × 763 mit eingeklappten. Gezählt ist, wie viele Pixel der Klaviatur beim Start einer Frage unter der Leiste lagen (vorher → nachher):
+
+| Lektion | 430 × 839 | 430 × 740 | 390 × 763 | 390 × 664 |
+|---|---|---|---|---|
+| Intervalle spielen: aufwärts | 0 → 0 | 46 → 0 | 67 → 0 | 166 → 0 |
+| Ton finden: ganze Oktave | 0 → 0 | 74 → 0 | 95 → 0 | 194 → 0 |
+| Dreiklänge nachspielen | 19 → 0 | 118 → 0 | 95 → 0 | 194 → 0 |
+| Einen Ton nachspielen | 67 → 0 | 166 → 0 | 187 → 0 | 286 → 0 |
+| Melodien im Fünftonraum | 67 → 0 | 166 → 0 | 187 → 0 | 286 → 0 |
+| Grundtöne im Bass | 43 → 0 | 142 → 0 | 163 → 0 | 262 → 0 |
+| Begleiten mit I, IV, V | 139 → 0 | 238 → 0 | 259 → 0 | 358 → 0 |
+| Melodie und Akkorde (zwei Klaviaturen) | 497 → 85 | 596 → 184 | 641 → 185 | 740 → 284 |
+| Melodiediktat „Der Fünftonraum“ (drei Reihen) | 449 → 212 | 548 → 212 | 661 → 225 | 760 → 324 |
+
+**Entscheidung:**
+
+- **Die Frage rollt beim Start so weit, dass die Antwort ganz über der Leiste steht**, mit 12 px Luft. Das geschieht einmal, sobald die Leiste steht, noch vor dem ersten Bild, also ohne Ruck. Steht schon alles im Bild, rollt nichts. Die Seite rollt aber nie so weit, dass der Anfang der Antwort unter dem Kopf verschwindet, der oben stehen bleibt. Ist die Antwort höher als der Platz dazwischen, beginnt sie direkt unter dem Kopf. Das gilt nur am Handy hochkant, wo die Leiste fest unten liegt.
+- **Abspielen auch in der Daumenzone:** Links neben „Prüfen“ liegt am Handy ein runder Abspielknopf (56 px). Er tut dasselbe wie die Klangplatte und heißt wie sie, erst „Abspielen“, dann „Nochmal“. In der Prüfung zeigt er, wie oft man noch hören darf. Rollt die Platte aus dem Bild, muss niemand zum Hören nach oben.
+- **Kleinere Klangplatte bei Fragen mit „Prüfen“-Leiste:** am Handy 128 statt 192 px, das Medaillon 48 statt 64 px. Dann muss weniger weit gerollt werden, und die Platte bleibt öfter im Bild. Bei Auswahlfragen, beim Tippen und beim Singen gibt es keine Leiste; dort bleibt sie groß.
+- **Die Klaviatur wächst mit großer Schrift nicht mehr mit**, nur ihre Beschriftung. Sie ist eine Spielfläche für die Hand. Bei 150 % war sie 240 statt 160 px hoch. Selbst mit dem Einrollen lag dann bei „Einen Ton nachspielen“ am kleinsten iPhone fast ein Drittel der Tasten unter der Leiste.
+- **Das Rückmeldeblatt richtet sich nach dem gemessenen Kopf**, nicht mehr nach festen 96 px. Mit großer Schrift ist der Kopf bis zu 186 px hoch, und die Antwort konnte beim Nachrollen darunter rutschen. Leiste und Blatt rechnen mit derselben kleinen Funktion (`revealBy`).
+- **MIDI-Sätze nur mit MIDI-Keyboard:** „Begleiten“ und „Melodie und Akkorde“ erklärten jedem das MIDI-Keyboard, auch am iPhone, das kein Web MIDI kann. Diese Sätze erscheinen jetzt nur, wenn ein Keyboard bereit ist. Beim Begleiten spart das am Handy eine Zeile über der Klaviatur.
+
+**Ergebnis:** Jede Frage mit einer Klaviatur steht beim Start ganz über der Leiste, in allen vier Höhen. Beim Begleiten gilt das auch für „Akkord übernehmen“. Die Frage rollt dafür höchstens so weit, dass die Klangplatte teilweise unter den Kopf rückt, und der Abspielknopf unten übernimmt ihre Aufgabe. Mit 150 % Schrift stehen bei „Intervalle spielen“, „Einen Ton nachspielen“ und „Grundtöne im Bass“ ebenfalls alle Tasten über der Leiste. Zu hoch bleiben „Melodie und Akkorde“ mit zwei Klaviaturen und das Melodiediktat, dessen Klaviatur noch drei Reihen hat.
+
+**Bewusst nicht:**
+
+- Keine Änderung am Mac, am iPad und quer: Dort steht „Prüfen“ im Fluss unter der Antwort. Nichts rollt beim Start, und es gibt keinen zweiten Abspielknopf.
+- Antworten, die höher sind als der Platz zwischen Kopf und Leiste, werden nicht gestaucht. Kleinere Tasten wären schwerer zu treffen. Sie beginnen unter dem Kopf, der Rest liegt eine kurze Bewegung tiefer.
+- Die Hilfen (Langsamer, Nur Referenz, Hörtipp) bleiben, wo sie sind. Sie rollen höchstens unter den Kopf.
+- Kein Mitrollen während der Antwort: Die Seite rollt nur einmal beim Start einer Frage. Wer selbst scrollt, wird nicht zurückgeholt.
+- Die Klaviatur des Melodiediktats braucht einen eigenen Kernbereich, der nichts über die Melodie verrät. Das ist ein eigener Schritt.
+
+**Prüfung:**
+
+- `src/ui/session/reveal.test.ts` (4 neue Tests): Steht schon alles im Bild, rollt nichts; sonst genau so weit, dass die Antwort mit 12 px Luft über der Leiste steht; nie so weit, dass ihr Anfang unter den Kopf rückt; nie nach oben.
+- Neuer E2E-Test am Handy in der knappsten Höhe (390 × 664), „Grundtöne im Bass“:
+  - Beim Start stehen alle Tasten zwischen Kopf und Leiste, auch nach „Weiter“ bei drei weiteren Fragen.
+  - Der Abspielknopf unten ist da, heißt nach dem ersten Hören „Nochmal“ und spielt die Frage noch einmal. axe ohne Befund.
+  - Am Rechner gibt es ihn nicht.
+  - Ohne das Einrollen schlägt der Test fehl.
+- Im Browser nachgemessen (siehe Tabelle), dazu die zweite Frage und mit 150 % Schrift. Keine Fehler in der Konsole.
+- `npm run check` grün: 2323 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 366 E2E-Tests grün (358 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.

@@ -7,6 +7,7 @@ import { chordShapes, type ChordsQuestion } from '@/exercises/by-ear/chords';
 import { tokenChord } from '@/generators/progression';
 import { Button } from '@/ui/components';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { useMidiStore } from '@/ui/midi/midi-store';
 import { ChainAnswer } from './ChainAnswer';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import type { KeyboardView } from './keyboard-view';
@@ -32,6 +33,7 @@ function asChords(value: unknown): number[][] {
  */
 export function ChordsInput({ q, view, voice, result, onChange, onRevise }: ChordsInputProps) {
   const names = useNoteNames();
+  const midiReady = useMidiStore((s) => s.status === 'ready');
   const shapes = useMemo(() => chordShapes(q), [q]);
   const length = shapes.length;
   const [chords, setChords] = useState<number[][]>([]);
@@ -106,7 +108,13 @@ export function ChordsInput({ q, view, voice, result, onChange, onRevise }: Chor
         labelOf={noteList}
         unit="chord"
       />
-      {result ? null : <p className="text-center text-sm text-muted">{t('session.chordsHint')}</p>}
+      {result ? null : (
+        <p className="text-center text-sm text-muted">
+          {t('session.chordsHint')}
+          {/* Den MIDI-Satz nur, wenn ein Keyboard bereitsteht: am iPhone nie (kein Web MIDI). */}
+          {midiReady ? ` ${t('session.chordsHintMidi')}` : null}
+        </p>
+      )}
       <KeyboardAnswer
         view={view}
         voice={voice}

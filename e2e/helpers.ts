@@ -39,6 +39,71 @@ export async function expectAllKeysOnScreen(page: Page) {
   expect(pageScroll).toBeLessThanOrEqual(0);
 }
 
+/**
+ * Am Handy: Beim Start einer Frage stehen alle Tasten über der festen „Prüfen“-Leiste und unter
+ * dem Kopf, ohne dass jemand scrollen muss (D-161).
+ */
+export async function expectKeysAboveBar(page: Page) {
+  await expect(page.locator('[data-midi]').first()).toBeVisible();
+  const box = await page.evaluate(() => {
+    const keys = [...document.querySelectorAll<HTMLElement>('[data-midi]')].map((k) =>
+      k.getBoundingClientRect(),
+    );
+    const check = [...document.querySelectorAll('button')].find(
+      (b) => b.textContent.trim() === 'Prüfen',
+    );
+    let bar: HTMLElement | null = check ?? null;
+    while (bar && getComputedStyle(bar).position !== 'fixed') bar = bar.parentElement;
+    const head = document.querySelector('[data-focus-header]')?.getBoundingClientRect();
+    return {
+      top: Math.min(...keys.map((r) => r.top)),
+      bottom: Math.max(...keys.map((r) => r.bottom)),
+      bar: bar ? bar.getBoundingClientRect().top : null,
+      head: head ? head.bottom : 0,
+    };
+  });
+  expect(box.bar, 'feste Prüfen-Leiste').not.toBeNull();
+  expect(box.bottom, 'Tasten über der Leiste').toBeLessThanOrEqual(box.bar ?? 0);
+  expect(box.top, 'Tasten unter dem Kopf').toBeGreaterThanOrEqual(box.head);
+}
+
+/** Trägt abgeschlossene Einheiten direkt in die Datenbank ein (wie nach bestandenen Lektionen). */
+export async function completeUnits(page: Page, units: readonly string[]) {
+  await page.goto('./#/lernen');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.evaluate(
+    (ids) =>
+      new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('ohrwerk');
+        request.onerror = () => {
+          reject(new Error('Datenbank nicht geöffnet'));
+        };
+        request.onsuccess = () => {
+          const tx = request.result.transaction('unitProgress', 'readwrite');
+          const store = tx.objectStore('unitProgress');
+          const now = Date.now();
+          for (const id of ids) {
+            store.put({
+              unitId: id,
+              courseId: id.split('.')[0],
+              passed: ['meilenstein'],
+              completedAt: now,
+              skipped: true,
+              goldAt: null,
+              updatedAt: now,
+            });
+          }
+          tx.oncomplete = () => {
+            request.result.close();
+            resolve();
+          };
+        };
+      }),
+    [...units],
+  );
+  await page.reload();
+}
+
 export async function unlockAudio(page: Page) {
   const gate = page.getByRole('dialog', { name: 'Ton einschalten' });
   await expect(gate).toBeVisible();

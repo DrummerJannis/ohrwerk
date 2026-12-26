@@ -2,8 +2,10 @@ import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
 import {
   answerCurrent,
+  completeUnits,
   expectAllKeysOnScreen,
   expectKeyboardInOneRow,
+  expectKeysAboveBar,
   skipHearing,
   summaryHeading,
   unlockAudio,
@@ -24,43 +26,6 @@ const BY_EAR = [
   'moll-melodien',
   'melodie-und-akkorde',
 ];
-
-/** Trägt abgeschlossene Einheiten direkt in die Datenbank ein (wie nach bestandenen Lektionen). */
-async function completeUnits(page: Page, units: readonly string[]) {
-  await page.goto('./#/lernen');
-  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await page.evaluate(
-    (ids) =>
-      new Promise<void>((resolve, reject) => {
-        const request = indexedDB.open('ohrwerk');
-        request.onerror = () => {
-          reject(new Error('Datenbank nicht geöffnet'));
-        };
-        request.onsuccess = () => {
-          const tx = request.result.transaction('unitProgress', 'readwrite');
-          const store = tx.objectStore('unitProgress');
-          const now = Date.now();
-          for (const id of ids) {
-            store.put({
-              unitId: id,
-              courseId: id.split('.')[0],
-              passed: ['meilenstein'],
-              completedAt: now,
-              skipped: true,
-              goldAt: null,
-              updatedAt: now,
-            });
-          }
-          tx.oncomplete = () => {
-            request.result.close();
-            resolve();
-          };
-        };
-      }),
-    [...units],
-  );
-  await page.reload();
-}
 
 /**
  * Beantwortet die Lektion richtig und zählt, welche Antwortarten vorkamen. Mit `keysOnScreen`
@@ -122,6 +87,48 @@ test.describe('Nach Gehör spielen', () => {
     await expectKeyboardInOneRow(page);
     const kinds = await playLesson(page);
     expect(kinds.length).toBeGreaterThanOrEqual(8);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Am kleinen Handy: Klaviatur ohne Scrollen, Abspielen auch unten (D-161)', async ({
+    page,
+    consoleErrors,
+  }, testInfo) => {
+    test.setTimeout(150_000);
+    const mobile = testInfo.project.name === 'mobile';
+    // iPhone 12 bis 16 in Safari mit eingeblendeten Leisten: die knappste Höhe.
+    if (mobile) await page.setViewportSize({ width: 390, height: 664 });
+    await completeUnits(page, [
+      ...BY_EAR.slice(0, 5).map((s) => `by-ear.${s}`),
+      'harmony.basslinie-145',
+    ]);
+    await page.goto('./#/lernen/by-ear/grundtoene-bass/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+
+    const replay = page.locator('[data-bar-replay]');
+    if (!mobile) {
+      // Am Rechner reichen Klangplatte und Leertaste.
+      await expect(replay).toBeHidden();
+      expect(consoleErrors).toEqual([]);
+      return;
+    }
+    await expectKeysAboveBar(page);
+    // Abspielen in der Daumenzone, mit demselben Namen wie die Klangplatte.
+    await expect(replay).toBeVisible();
+    const listening = page.getByText('Hör genau hin …');
+    await expect(listening).toBeHidden({ timeout: 20_000 });
+    await expect(replay).toHaveAccessibleName('Nochmal');
+    await replay.click();
+    await expect(listening).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    // Auch jede weitere Frage steht gleich nach „Weiter“ über der Leiste.
+    for (let i = 0; i < 3; i++) {
+      await answerCurrent(page);
+      await expect(page.locator('[data-solution]')).toBeVisible();
+      await expectKeysAboveBar(page);
+    }
     expect(consoleErrors).toEqual([]);
   });
 
