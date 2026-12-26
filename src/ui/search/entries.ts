@@ -15,6 +15,7 @@ import {
   Headphones,
   House,
   Info,
+  KeyboardMusic,
   ListMusic,
   ListOrdered,
   ListPlus,
@@ -44,6 +45,7 @@ import {
   songPath,
   WRONG_NOTE_PATH,
 } from '@/pages/songbook/paths';
+import { IMPROVISE_PATH } from '@/pages/improvise/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { courseIcon } from '@/ui/learn/course-icons';
@@ -79,6 +81,7 @@ export const SEARCH_OVERVIEW: { title: StringKey; paths: string[] }[] = [
     paths: [
       '/ueben/lieder',
       '/ueben/heraushoeren',
+      '/ueben/improvisieren',
       '/ueben/intervalle',
       '/ueben/klaenge',
       '/ueben/nebenbei',
@@ -234,6 +237,14 @@ export function pageEntries(): SearchEntry[] {
         'heraushören raushören transkribieren transkription eigene aufnahme datei mp3 audio video lied song langsamer verlangsamen tempo schleife loop wiederholen abschnitt stelle nachspielen notizen',
       to: TRANSCRIBE_PATH,
       icon: AudioWaveform,
+    }),
+    page({
+      title: t('improvise.title'),
+      text: t('improvise.cardText'),
+      keywords:
+        'improvisieren improvisation impro jam jammen frei spielen solo begleitung band playalong play along mitspielen akkordfolge pop blues shuffle moll kadenz pentatonik tonleiter schlagzeug bass e-piano',
+      to: IMPROVISE_PATH,
+      icon: KeyboardMusic,
     }),
     page({
       title: t('library.title'),

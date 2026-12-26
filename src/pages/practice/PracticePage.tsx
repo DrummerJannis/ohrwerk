@@ -8,6 +8,7 @@ import {
   Gauge,
   Hand,
   Headphones,
+  KeyboardMusic,
   ListMusic,
   ListOrdered,
   Mic,
@@ -30,6 +31,7 @@ import {
   SONGBOOK_PATH,
   WRONG_NOTE_PATH,
 } from '@/pages/songbook/paths';
+import { IMPROVISE_PATH } from '@/pages/improvise/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
@@ -149,6 +151,12 @@ export function PracticePage() {
               icon={AudioWaveform}
               title={t('transcribe.title')}
               description={t('transcribe.cardText')}
+            />
+            <LinkRow
+              to={IMPROVISE_PATH}
+              icon={KeyboardMusic}
+              title={t('improvise.title')}
+              description={t('improvise.cardText')}
             />
             <LinkRow
               to="/ueben/intervalle"

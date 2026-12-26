@@ -355,4 +355,38 @@ describe('Einstellungen', () => {
       songWhichPlace: 'start',
     });
   });
+
+  it('Improvisieren: anfangs Pop in C, mittel, mit Akkordtönen und Schlagzeug, alte Daten ergänzt', () => {
+    const start = {
+      jamStyle: 'pop',
+      jamKey: 'C',
+      jamTempo: 'medium',
+      jamHelp: 'chord',
+      jamDrums: true,
+    };
+    expect(currentSettings()).toMatchObject(start);
+    const s = useSettings.getState();
+    s.setJamStyle('blues');
+    s.setJamKey('Bb');
+    s.setJamTempo('calm');
+    s.setJamHelp('none');
+    s.setJamDrums(false);
+    expect(currentSettings()).toMatchObject({
+      jamStyle: 'blues',
+      jamKey: 'Bb',
+      jamTempo: 'calm',
+      jamHelp: 'none',
+      jamDrums: false,
+    });
+    expect(
+      sanitizeSettings({
+        jamStyle: 'jazz',
+        jamKey: 'H',
+        jamTempo: 200,
+        jamHelp: 1,
+        jamDrums: 'ja',
+      }),
+    ).toMatchObject(start);
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject(start);
+  });
 });

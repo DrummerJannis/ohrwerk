@@ -251,6 +251,22 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite). Ein Lied, das danebenlag, kommt in
       der nächsten Runde wieder, in einer anderen Tonart.
 
+## 19. Improvisieren
+
+- [ ] Üben → „Frei üben“ → „Improvisieren“ mit eingeschaltetem Stummschalter: Nach „Band
+      starten“ spielen Schlagzeug, Bass und E-Piano sofort, und die Runde geht ohne Lücke in
+      die nächste über („Runde 2“ oben).
+- [ ] Die Punkte auf den Tasten springen kurz vor jedem Taktstrich zum nächsten Akkord, und im
+      Akkordblatt leuchten die Schläge des klingenden Takts mit.
+- [ ] Beim Spielen auf der Klaviatur klingt jeder Ton sofort, auch zwei Töne zugleich. Die Band
+      gerät dabei nicht ins Stocken.
+- [ ] Hilfe und Schlagzeug lassen sich im Spiel umschalten, das Schlagzeug ab dem nächsten Takt.
+      Begleitung, Tonart und Tempo erscheinen erst nach „Anhalten“.
+- [ ] Handy sperren oder in eine andere App wechseln: Die Band hört auf, und beim Zurückkommen
+      steht die Auswertung da.
+- [ ] Mit großer Schrift passen die Akkordnamen in ihre Takte, und die Werte der Auswertung
+      bleiben auf einer Zeile.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -267,5 +283,5 @@ einen Blick wert.
   ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).
 - **Große Textgröße**: Bei 150 % auf 320 und 390 px bricht in Klangbibliothek, Kursseiten,
   Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen,
-  Notenwerten, beim Singen im Lied und bei „Welches Lied?“ kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
+  Notenwerten, beim Singen im Lied, bei „Welches Lied?“ und beim Improvisieren kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
   einem Knopf, und Antwortnamen werden höchstens auf 85 % verkleinert (`e2e/large-text.spec.ts`).

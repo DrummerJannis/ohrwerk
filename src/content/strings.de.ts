@@ -2821,6 +2821,86 @@ export const de = {
       reviewAgain: 'kam wieder',
     },
   },
+  improvise: {
+    title: 'Improvisieren',
+    cardText:
+      'Eine kleine Band spielt im Kreis, du spielst frei dazu. Die Klaviatur zeigt, was passt.',
+    intro:
+      'Schlagzeug, Bass und E-Piano spielen eine Akkordfolge immer wieder. Du spielst darüber, was dir einfällt. Es gibt kein Richtig oder Falsch, nur Töne, die mehr oder weniger zur Band passen.',
+    close: 'Zurück zu Üben',
+    subtitle: '{style} in {key}',
+    round: 'Runde {count}',
+    chart: 'Akkordfolge',
+    bar: 'Takt {bar}: {chord}, Stufe {degree}',
+    start: 'Band starten',
+    stop: 'Anhalten',
+    again: 'Weiterspielen',
+    style: 'Begleitung',
+    styles: {
+      pop: 'Pop',
+      cadence: 'Kadenz',
+      minor: 'Moll',
+      blues: 'Blues',
+    },
+    styleText: {
+      pop: 'Vier Akkorde, wie sie in sehr vielen Popsongs stehen:',
+      cadence: 'Die Grundkadenz, auf der unzählige Volkslieder stehen:',
+      minor: 'Eine ruhige Folge in Moll:',
+      blues: 'Zwölf Takte Blues im Shuffle, alles Septakkorde:',
+    },
+    key: 'Tonart',
+    tempo: 'Tempo',
+    tempos: {
+      calm: 'Ruhig',
+      medium: 'Mittel',
+      lively: 'Flott',
+    },
+    tempoText: '{bpm} Schläge pro Minute.',
+    help: 'Hilfe auf der Klaviatur',
+    helps: {
+      chord: 'Akkordtöne',
+      scale: 'Tonleiter',
+      none: 'Ohne',
+    },
+    helpText: {
+      chord:
+        'Blau getönt ist die {scale}: Ihre Töne passen fast immer. Ein Punkt zeigt die Töne des Akkords, der gerade klingt.',
+      scale: 'Blau getönt ist die {scale}: Ihre Töne passen fast immer.',
+      none: 'Keine Markierung: Du hörst selbst, was passt.',
+    },
+    drums: 'Schlagzeug',
+    drumsText: 'Ohne Schlagzeug spielen nur Bass und E-Piano.',
+    settingsWhilePlaying:
+      'Begleitung, Tonart und Tempo lassen sich ändern, wenn die Band pausiert.',
+    keyboard: 'Klaviatur zum Improvisieren',
+    legendScale: 'passt fast immer',
+    legendChord: 'Ton des Akkords',
+    summary: {
+      title: 'Deine Runde',
+      notes: 'Gespielte Töne',
+      fitting: 'Passend zur Band',
+      fittingValue: '{count} ({percent}\u00a0%)',
+      landed: 'Takte mit Akkordton auf der Eins',
+      landedValue: '{count} von {total}',
+      none: '–',
+    },
+    tips: {
+      more: 'Spiel beim nächsten Mal einfach mit. Für den Anfang reicht ein Ton pro Takt, zum Beispiel der Grundton des Akkords.',
+      stay: 'Viele Töne lagen außerhalb der Tonart. Bleib eine Runde lang auf den blau getönten Tasten: Dort passt fast alles.',
+      stayNone:
+        'Viele Töne lagen außerhalb der Tonart. Schalt für eine Runde die Hilfe ein, dann siehst du, welche Tasten passen.',
+      land: 'Versuch, zur Eins jedes Taktes einen Ton des neuen Akkords zu spielen. Dann klingt dein Spiel, als gehöre es zur Band.',
+      landDots:
+        'Versuch, zur Eins jedes Taktes einen Ton des neuen Akkords zu spielen, also eine Taste mit Punkt. Dann klingt dein Spiel, als gehöre es zur Band.',
+      lessHelpChord:
+        'Das passte gut. Probier als Nächstes die Hilfe „Tonleiter“: Die Töne des Akkords findest du dann mit dem Ohr.',
+      lessHelpScale:
+        'Das passte gut. Probier als Nächstes ganz ohne Markierung: Dein Ohr sagt dir, was passt.',
+      other:
+        'Das passte gut, ganz ohne Hilfe. Probier eine andere Begleitung oder eine andere Tonart.',
+    },
+    lessHelp: 'Mit weniger Hilfe weiterspielen',
+  },
   transcribe: {
     title: 'Heraushören',
     intro:

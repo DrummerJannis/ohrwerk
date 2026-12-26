@@ -49,7 +49,9 @@ export type SessionType =
   | 'placement'
   | 'songbook'
   /** Heraushören (D-142): nur Übungszeit, ohne Fragen. */
-  | 'transcribe';
+  | 'transcribe'
+  /** Improvisieren (D-155): nur Übungszeit, ohne Fragen. */
+  | 'improvise';
 
 export interface SessionRecord {
   id?: number;

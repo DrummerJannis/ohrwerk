@@ -27,6 +27,16 @@ import {
   type SongWhichPlace,
   type SongWhichSound,
 } from '@/exercises/by-ear/song-which-options';
+import {
+  JAM_HELPS,
+  JAM_KEYS,
+  JAM_STYLES,
+  JAM_TEMPOS,
+  type JamHelp,
+  type JamKey,
+  type JamStyle,
+  type JamTempo,
+} from '@/exercises/by-ear/jam-options';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -130,6 +140,16 @@ export interface Settings {
   songWhichSound: SongWhichSound;
   /** Welches Lied?: Stellen vom Anfang des Liedes oder mittendrin. */
   songWhichPlace: SongWhichPlace;
+  /** Improvisieren (D-155): die Akkordfolge der Begleitung. */
+  jamStyle: JamStyle;
+  /** Improvisieren: Tonart als Dur-Grundton (Moll spielt in der Paralleltonart). */
+  jamKey: JamKey;
+  /** Improvisieren: ruhig, mittel oder flott. */
+  jamTempo: JamTempo;
+  /** Improvisieren: was die Klaviatur zeigt (Akkordtöne, Tonvorrat oder nichts). */
+  jamHelp: JamHelp;
+  /** Improvisieren: mit Schlagzeug. */
+  jamDrums: boolean;
   /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
   dailyHelpers: boolean;
   /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
@@ -153,7 +173,7 @@ export const LISTEN_MINUTES: readonly ListenMinutes[] = ['3', '5', '10'];
 export const VOICE_LIMITS = { low: 24, high: 96 } as const;
 
 export const SETTINGS_STORAGE_KEY = 'ohrwerk.settings';
-export const SETTINGS_VERSION = 12;
+export const SETTINGS_VERSION = 13;
 /** Standard: Notenwerte und Pausen kommen nicht ins Tagestraining (D-130). */
 export const DEFAULT_DAILY_EXCLUDED_TOPICS: readonly string[] = ['theory.rhythm'];
 
@@ -204,6 +224,11 @@ export const DEFAULT_SETTINGS: Settings = {
   songIntervalChords: false,
   songWhichSound: 'melody',
   songWhichPlace: 'start',
+  jamStyle: 'pop',
+  jamKey: 'C',
+  jamTempo: 'medium',
+  jamHelp: 'chord',
+  jamDrums: true,
   dailyHelpers: true,
   practiceTime: null,
   practiceDays: [0, 1, 2, 3, 4, 5, 6],
@@ -254,6 +279,11 @@ interface SettingsActions {
   setSongIntervalChords: (on: boolean) => void;
   setSongWhichSound: (sound: SongWhichSound) => void;
   setSongWhichPlace: (place: SongWhichPlace) => void;
+  setJamStyle: (style: JamStyle) => void;
+  setJamKey: (key: JamKey) => void;
+  setJamTempo: (tempo: JamTempo) => void;
+  setJamHelp: (help: JamHelp) => void;
+  setJamDrums: (drums: boolean) => void;
   setDailyHelpers: (on: boolean) => void;
   /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
   setPracticeTime: (time: string | null) => void;
@@ -439,6 +469,11 @@ export function sanitizeSettings(raw: unknown): Settings {
         : DEFAULT_SETTINGS.songIntervalChords,
     songWhichSound: oneOf(input.songWhichSound, SONG_WHICH_SOUNDS, DEFAULT_SETTINGS.songWhichSound),
     songWhichPlace: oneOf(input.songWhichPlace, SONG_WHICH_PLACES, DEFAULT_SETTINGS.songWhichPlace),
+    jamStyle: oneOf(input.jamStyle, JAM_STYLES, DEFAULT_SETTINGS.jamStyle),
+    jamKey: oneOf(input.jamKey, JAM_KEYS, DEFAULT_SETTINGS.jamKey),
+    jamTempo: oneOf(input.jamTempo, JAM_TEMPOS, DEFAULT_SETTINGS.jamTempo),
+    jamHelp: oneOf(input.jamHelp, JAM_HELPS, DEFAULT_SETTINGS.jamHelp),
+    jamDrums: typeof input.jamDrums === 'boolean' ? input.jamDrums : DEFAULT_SETTINGS.jamDrums,
     dailyHelpers:
       typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
     practiceTime: sanitizePracticeTime(input.practiceTime),
@@ -505,6 +540,11 @@ function persisted(state: Settings): Settings {
     songIntervalChords: state.songIntervalChords,
     songWhichSound: state.songWhichSound,
     songWhichPlace: state.songWhichPlace,
+    jamStyle: state.jamStyle,
+    jamKey: state.jamKey,
+    jamTempo: state.jamTempo,
+    jamHelp: state.jamHelp,
+    jamDrums: state.jamDrums,
     dailyHelpers: state.dailyHelpers,
     practiceTime: state.practiceTime,
     practiceDays: state.practiceDays,
@@ -576,6 +616,11 @@ export const useSettings = create<Settings & SettingsActions>()(
       setSongIntervalChords: (songIntervalChords) => set({ songIntervalChords }),
       setSongWhichSound: (songWhichSound) => set({ songWhichSound }),
       setSongWhichPlace: (songWhichPlace) => set({ songWhichPlace }),
+      setJamStyle: (jamStyle) => set({ jamStyle }),
+      setJamKey: (jamKey) => set({ jamKey }),
+      setJamTempo: (jamTempo) => set({ jamTempo }),
+      setJamHelp: (jamHelp) => set({ jamHelp }),
+      setJamDrums: (jamDrums) => set({ jamDrums }),
       setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
       setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
       setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),

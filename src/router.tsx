@@ -208,6 +208,13 @@ export const router = createHashRouter([
             }),
           },
           {
+            path: 'ueben/improvisieren',
+            handle: { focus: true } satisfies RouteHandle,
+            lazy: async () => ({
+              Component: (await import('./pages/improvise/ImprovisePage')).ImprovisePage,
+            }),
+          },
+          {
             path: 'ueben/klaenge',
             lazy: async () => ({
               Component: (await import('./pages/library/LibraryPage')).LibraryPage,

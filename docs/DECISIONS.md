@@ -2176,3 +2176,68 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - `npm run check` grün: 2270 Unit-Tests, 71 Audio-Tests, Build. Neue Unit-Tests braucht es nicht: Geändert hat sich nur, wie die Seiten den Titel zeigen.
 - In den E2E-Tests der fünf übrigen Werkzeuge prüft je eine neue Zeile, dass jede Stelle der Rückschau einen Link zu ihrem Lied hat. „Welches Lied?“ prüfte das schon. Alle 334 E2E-Tests grün (326 bestanden, 8 am Rechner übersprungen).
 - Tiefenprüfung aller Seiten: 16 von 16 grün.
+
+### D-155 · 26.12.2026 · Improvisieren: frei spielen mit einer kleinen Band
+
+**Anlass:** Weiterarbeit an der App. Alle Werkzeuge fragen etwas ab oder lassen etwas nachspielen, und immer gibt es eine richtige Antwort. Nach Gehör spielen heißt aber auch, über Akkorde frei zu spielen und dabei zu hören, was passt. Dafür gab es nichts. Allein am Klavier fehlt der Klang, an dem man hört, ob ein Ton passt.
+
+**Entscheidung:**
+
+- **Die Band:** Schlagzeug, Bass und E-Piano spielen eine Akkordfolge im Kreis, bis man anhält. Ein Akkord je Takt, alles im 4/4-Takt.
+  - „Pop“: I–V–vi–IV, die vier Akkorde vieler Popsongs.
+  - „Kadenz“: I–IV–V–I.
+  - „Moll“: i–VI–III–VII in der Paralleltonart der gewählten Dur-Tonart, bei C also in a-Moll.
+  - „Blues“: zwölf Takte mit Septakkorden im Shuffle.
+  - Gerade Folgen haben den Akkord auf 1 und 3, den Bass auf Grundton und Quinte und Achtel in der Hi-Hat. Der Blues hat den Akkord auf 2 und 4, einen Boogie-Bass (Grundton, Terz, Quinte, Sexte) und Triolen in der Hi-Hat. Die Akkorde haben eine glatte Stimmführung, jede Runde klingt gleich.
+  - Sechs Tonarten (C, G, F, D, B, Es, in Moll a, e, d, h, g, c) und drei Tempi: „Ruhig“ (72 Schläge pro Minute), „Mittel“ (92), „Flott“ (112).
+- **Lückenlos im Kreis:** Die Seite plant die Band Takt für Takt, 1,2 Sekunden im Voraus, und schaut fünfmal pro Sekunde nach. So geht eine Runde ohne Naht in die nächste über, und das Schlagzeug lässt sich auch im Spiel aus- und einschalten: Es gilt ab dem nächsten geplanten Takt. Ist es für einen Takt nach einem Ruckler schon zu spät, fällt er aus, statt verspätet nachzuklingen. Beim Verlassen der Seite verstummt die Band. Beim Wechsel in eine andere App oder beim Sperren des Handys hält sie an und zeigt die Auswertung.
+- **Akkordblatt:** die Folge mit Taktstrichen wie auf einem Leadsheet, vier Takte je Zeile und am Ende der Schlussstrich. Unter jedem Akkord steht seine Stufe, römisch oder als Funktion, wie in den Einstellungen gewählt.
+  - Während die Band spielt, leuchten im klingenden Takt die Schläge in Messing, und die anderen Takte treten zurück. Oben steht die Runde („Runde 2“).
+  - Die Akkordnamen werden in schmalen Takten kleiner, statt abgeschnitten zu werden. So passt „Mib7“ auch mit 150 % Schrift auf ein 320 px breites Handy.
+  - Die Ziffer in „I⁷“ ist echt hochgestellt. Die Hausschrift hat kein „⁷“, und der Browser setzte sonst die ganze Stufe in eine Ersatzschrift.
+- **Hilfe auf der Klaviatur,** in drei Stufen und auch im Spiel umschaltbar:
+  - „Akkordtöne“: Blau getönt sind die Töne, die fast immer passen: Dur- oder Moll-Pentatonik, beim Blues die Blues-Tonleiter. Ein Punkt zeigt die Töne des Akkords, der gerade klingt. Er springt einen Viertelschlag vor dem Taktstrich weiter, damit man rechtzeitig hinkommt.
+  - „Tonleiter“: nur die Tönung.
+  - „Ohne“: keine Markierung, man hört selbst, was passt.
+  - Die Farbe steht nie allein. Bildschirmleser hören zur Taste „passt fast immer“ oder „Ton des Akkords“, und unter der Klaviatur erklärt eine Legende Tönung und Punkt. Ohne Band klingt kein Akkord, dann zeigt die Klaviatur höchstens die Tönung.
+- **Spielen:** auf der Bildschirmklaviatur (zwei Oktaven ab c¹) oder mit einem MIDI-Keyboard. Ist „Töne über Ohrwerk abspielen“ aus, klingt der Ton nur am Keyboard und zählt trotzdem mit. Die gemessene Tipp-Latenz der Eingabeart wird abgezogen, damit ein Ton auf der Eins auch auf der Eins zählt.
+- **Auswertung nach dem Anhalten,** ruhig und ohne Note:
+  - „Gespielte Töne“.
+  - „Passend zur Band“, mit Anteil. Es passt jeder Akkordton, jeder Ton des getönten Tonvorrats und jeder übrige Ton der Tonart, etwa das F in C-Dur, das nicht getönt ist. Nur Töne außerhalb der Tonart passen nicht. Beim Blues gehören Moll- und Dur-Blues-Tonleiter zur Tonart.
+  - „Takte mit Akkordton auf der Eins“: In wie vielen Takten mit einem Ton auf der Eins war es ein Ton des neuen Akkords? Auf der Eins heißt: ab einem Viertelschlag davor bis einen halben Schlag danach.
+  - Darunter genau ein Vorschlag:
+    - Weniger als acht Töne: einfach mitspielen, ein Ton pro Takt reicht.
+    - Weniger als 70 % passend: eine Runde auf den getönten Tasten bleiben. Ohne Hilfe heißt der Vorschlag, die Hilfe einzuschalten.
+    - Ab vier Takten mit einem Ton auf der Eins, davon in weniger als der Hälfte ein Akkordton: genau darauf achten, mit Hilfe „Akkordtöne“ auf die Tasten mit Punkt.
+    - Sonst weniger Hilfe. „Mit weniger Hilfe weiterspielen“ stellt die nächste Stufe ein und startet die Band. Ohne Hilfe heißt der Vorschlag: eine andere Begleitung oder Tonart.
+- **Einstellungen:** Begleitung, Tonart und Tempo lassen sich nur ändern, solange die Band pausiert, damit eine Runde in sich stimmt. Hilfe und Schlagzeug gehen auch im Spiel. Alles bleibt gemerkt (Einstellungen Version 13). Anfangs Pop in C-Dur, „Mittel“, „Akkordtöne“, mit Schlagzeug.
+- **Übungszeit:** Sie zählt wie beim Heraushören, solange die Band spielt und bis 20 Sekunden nach jedem eigenen Ton, als eigene Sitzung ohne Fragen.
+- **Einträge:** unter Üben in „Frei üben“ nach Heraushören und in der Suche („improvisieren“, „jam“, „frei spielen“, „solo“, „Begleitung“, „Band“, „Blues“).
+
+**Bewusst nicht:**
+
+- Keine Note, keine Punkte, kein Richtig oder Falsch. Beim Improvisieren gibt es das nicht, und eine Wertung lenkt vom Hören ab.
+- Die Tönung zeigt nicht die ganze Tonart, nur die Pentatonik oder die Blues-Tonleiter. Mit diesen fünf oder sechs Tönen klingt fast alles, auch ohne zu wissen, welcher Akkord gerade klingt. Die übrigen Töne der Tonart zählen in der Auswertung trotzdem als passend.
+- Kein Mitschnitt zum Nachhören. Die Auswertung braucht nur Zeitpunkt und Höhe jedes Tons. Wer sich hören will, nimmt mit dem Handy auf und lädt die Datei ins Heraushören.
+- Keine eigenen Akkordfolgen. Vier Folgen decken die häufigsten Fälle ab, und Akkorde einzugeben wäre am Handy mühsam.
+- Kein frei wählbares Tempo. Drei Stufen genügen und lassen sich unterwegs mit einer Hand umstellen.
+- Keine Bewertung des Rhythmus außer der Eins. Wann ein Ton „im Groove“ liegt, ist beim freien Spiel Geschmack.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2287 Unit-Tests, davon 17 neu (16 für die Logik: Folgen und Tonarten, Begleitung in allen Stilen und Tonarten mit Lage von Bass und Akkorden, Stimmführung, Schlagzeug, Takte im Kreis, Hervorhebung, Bewertung, Auswertung und Vorschläge; einer für die Einstellungen), 71 Audio-Tests, Build.
+- `e2e/improvise.spec.ts` mit 7 Tests an Handy und Mac. Die Töne fallen dort genau auf Schläge der laufenden Band: Der Testmodus verrät, wann ein Schlag zu hören ist.
+  - Von Üben aus starten: Akkordblatt, Tönung, mitwandernde Punkte, gesperrte Einstellungen.
+  - Eine Runde mit Akkordtönen auf jeder Eins und einem H zu F-Dur: 8 von 8 passend, 4 von 4 Takten, Vorschlag „weniger Hilfe“, die Band startet mit „Tonleiter“ neu.
+  - Töne außerhalb der Tonart (Vorschlag „auf den getönten Tasten bleiben“) und eine stille Runde (Vorschlag „mitspielen“).
+  - Blues in F-Dur mit zwölf Takten und Blues-Tonleiter, Moll in d-Moll, Hilfe „Ohne“, Schlagzeug im Spiel.
+  - Die Band läuft in die zweite Runde, verstummt beim Verlassen, die Übungszeit ist gespeichert.
+  - axe in hellem und dunklem Design: bereit, spielend und nach der Runde.
+- Dazu je ein Eintrag in `e2e/large-text.spec.ts` (150 % bei 320 und 390 px) und in der Tiefenprüfung. Alle 348 E2E-Tests grün (340 bestanden, 8 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy). Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün.
+- Bildschirmfotos bei 430 px dunkel (Pop in C-Dur), 1440 px hell (Blues in F-Dur) und 320 px hell mit 150 % Schrift (Blues in Es-Dur, auch mit Solfège): bereit, spielend und Auswertung. Gesehen und behoben:
+  - Mit großer Schrift waren die Akkordnamen am schmalen Handy abgeschnitten („E…“). Jetzt werden sie in schmalen Takten kleiner.
+  - In der Auswertung brachen die Werte mitten im Wert um („4 (44“ / „%)“). Jetzt umbricht nur die Beschriftung.
+  - Die Stufe „I⁷“ stand in einer fremden Ersatzschrift. Jetzt ist die Ziffer echt hochgestellt.
+  - „Hell sind …“ war zweideutig, weil weiße Tasten immer hell sind. Jetzt heißt es „Blau getönt ist …“.
+  - Die Auswertung zählte das F zu C-Dur als „außerhalb der Tonart“, obwohl es dazugehört. Jetzt zählen alle Töne der Tonart als passend, und die Legende sagt „passt fast immer“ statt „passt zur Tonart“.

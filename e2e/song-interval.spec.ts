@@ -262,7 +262,7 @@ test.describe('Intervall im Lied (D-150)', () => {
         'ohrwerk.settings',
         JSON.stringify({
           state: { autoAdvance: false, fontScale: 1.5, songIntervalLevel: 'octave' },
-          version: 12,
+          version: 13,
         }),
       );
     });

@@ -14,7 +14,7 @@ import { onMidiNote } from '@/ui/midi/midi-store';
 import { cx } from '../cx';
 import { COMPACT_KEY_WIDTH, fitsInRow, keyboardRows, ROW_KEY_WIDTH } from './keyboard-rows';
 
-export type KeyMark = 'active' | 'correct' | 'wrong' | 'hint' | 'root';
+export type KeyMark = 'active' | 'correct' | 'wrong' | 'hint' | 'root' | 'scale' | 'chord';
 
 export interface PianoKeyboardProps {
   /** Tiefste und höchste Taste (MIDI, inklusive). Sollten weiße Tasten sein. */
@@ -46,6 +46,8 @@ const MARK_LABEL: Record<KeyMark, string> = {
   wrong: 'falsch',
   hint: 'Hinweis',
   root: 'Grundton',
+  scale: 'passt fast immer',
+  chord: 'Ton des Akkords',
 };
 
 const WHITE_MIN_WIDTH = 44;
@@ -336,6 +338,19 @@ export function PianoKeyboard({
         )}
         style={style}
       >
+        {mark === 'chord' ? (
+          // Ton des Akkords: hell wie der Tonvorrat, dazu ein Punkt, nicht nur eine Farbe.
+          <span
+            aria-hidden="true"
+            data-key-dot=""
+            className={cx(
+              'pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-full',
+              k.black
+                ? 'bottom-2.5 size-1.5 bg-white'
+                : 'bottom-8 size-2 bg-[oklch(0.38_0.09_228)]',
+            )}
+          />
+        ) : null}
         {visibleLabel}
       </button>
     );
@@ -432,6 +447,10 @@ function keyColor(black: boolean, mark: KeyMark | undefined, pressed: boolean): 
     // (gedrückt), Grün (richtig) und Orange (falsch).
     case 'root':
       return black ? 'bg-[oklch(0.4_0.08_228)]' : 'bg-[oklch(0.85_0.07_225)]';
+    // Improvisieren (D-155): Töne, die passen, leicht in Patina getönt; heller als der Grundton.
+    case 'scale':
+    case 'chord':
+      return black ? 'bg-[oklch(0.42_0.07_228)]' : 'bg-[oklch(0.9_0.05_225)]';
     default:
       return black ? 'bg-[oklch(0.2_0.01_280)]' : 'bg-[oklch(0.98_0.003_280)]';
   }

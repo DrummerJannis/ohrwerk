@@ -72,6 +72,7 @@ const ROUTES = [
   'ueben/lieder/gibt-es-nicht',
   'ueben/heraushoeren',
   'ueben/heraushoeren/999',
+  'ueben/improvisieren',
   'ueben/hoerschwelle',
   'ueben/stimmumfang',
   'ueben/eselsbruecken',
