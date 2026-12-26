@@ -2352,3 +2352,45 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 
   Nirgends läuft etwas seitlich über.
 - Bildschirmfotos: 430 px dunkel (Vorspielen, e¹ leuchtet), 390 px hell (Nachspielen), 320 px dunkel mit 150 % Schrift.
+
+### D-158 · 26.12.2026 · Melodien nachspielen am Handy: die Klaviatur in einer Reihe
+
+**Anlass:** Nach D-157 nachgerechnet, wie oft die Klaviatur in den Lektionen „Nach Gehör spielen“ am iPhone in zwei Reihen steht. Die Ansicht zeigt alle Töne der Melodie und die Oktave über dem Grundton. Dazu kommen drei Halbtöne Luft unten und zwei oben, insgesamt mindestens 17 Halbtöne. Das sind 11 bis 16 weiße Tasten, bei zwei Händen für die rechte Hand 9 bis 18. Am iPhone 14 Pro Max passen hochkant aber nur zehn in eine Reihe. Gezählt wurden 2670 Fragen: alle Karten der Übung, je 30 Würfe, Tonarten bis sechs Vorzeichen. 84 % standen in zwei Reihen, und bei 64 % sprang die Melodie zwischen den Reihen hin und her. Getrennt wird vor C oder F, also oft mitten in der Melodie.
+
+**Entscheidung:**
+
+- **Kernbereich für Melodien:** Jede Melodiefrage gibt der Klaviatur einen Kernbereich: alle Töne der Melodie und die Oktave über dem Grundton, ohne Luft. Bräuchte die ganze Ansicht Reihen, zeigt die Klaviatur nur ihn, wie bei Echo seit D-157 und mit denselben etwas schmaleren Tasten (gut 34 px).
+  - Bei zwei Händen gilt das für die rechte Hand.
+  - Die linke Hand mit den Grundtönen bleibt, wie sie ist; dort zählt nur der Tonname.
+- **Die Oktave gehört immer dazu:** Bleibt eine Melodie in der Oktave über dem Grundton, sind die Ränder genau diese Oktave und verraten nichts über die Töne. Geht sie darüber oder darunter hinaus, endet der Kernbereich genau am äußersten Ton. Das verrät etwas mehr als die bisherige Luft von zwei bis drei Halbtönen. Am Handy wiegt eine Reihe schwerer; quer, am iPad und am Mac bleibt die Luft.
+- **Eine Rundung für alle:** Die Rundung auf weiße Tasten steckt jetzt in einer gemeinsamen, getesteten Funktion (`keyboardSpan`).
+
+**Ergebnis am iPhone 14 Pro Max**, hochkant, gerechnet mit der gemessenen Breite der Klaviatur (380 px):
+
+| Karten | Fragen | zwei Reihen (vorher → jetzt) | Melodie über zwei Reihen (vorher → jetzt) |
+|---|---|---|---|
+| Fünf Töne | 150 | 150 → 0 | 78 → 0 |
+| Dur, Moll, Transponieren | 180 | 180 → 19 | 159 → 15 |
+| Liedanfänge | 660 | 660 → 137 | 454 → 66 |
+| Ganze Lieder | 600 | 600 → 138 | 566 → 129 |
+| Zwei Hände (rechte Hand) | 1050 | 624 → 60 | 449 → 60 |
+| Lead Sheet | 30 | 17 → 0 | 13 → 0 |
+| Zusammen | 2670 | 2231 → 354 | 1719 → 270 |
+
+Auf 390 px breiten Handys sinkt der Anteil der Melodien über zwei Reihen von 73 auf 23 %.
+
+**Bewusst nicht:**
+
+- Keine Trennung nach der Melodie, also keine Reihen, die so liegen, dass die Melodie in einer bleibt: Die Reihen wären sehr ungleich lang, und bei Liedern über mehr als zehn weiße Tasten hilft auch das nicht.
+- Andere Übungen mit Klaviatur behalten ihre Reihen (Intervalle spielen, Akkorde greifen, Tonleitern): Dort spielt man einzelne Töne oder Griffe, keine Melodie.
+- Grundtöne im Bass ebenso: Dort zählt nur der Tonname, die Reihen stören nicht.
+
+**Prüfung:**
+
+- `src/ui/session/keyboard-view.test.ts` (neu, 4 Tests):
+  - Kernbereich und Rundung auf weiße Tasten.
+  - In jeder Melodiefrage liegt der Kernbereich in der Klaviatur und enthält alle Töne, bei zwei Händen nie unter der Trennstelle.
+  - Am iPhone stehen alle Fragen mit fünf Tönen in einer Reihe, Liedanfänge sowie Dur, Moll und Transponieren zu über 70 %.
+- `e2e/keyboard.spec.ts`: In der Lektion „Einen Ton nachspielen“ zeigt die Klaviatur am Handy (390 px) den Kernbereich in einer Reihe. Er umfasst höchstens 14 Halbtöne und alle Töne der Melodie. Am Mac steht die ganze Klaviatur da.
+- Im Browser bei 430 px: Fünf Töne, Liedanfang, ganzes Lied und zwei Hände standen je in einer Reihe, die weißen Tasten 48 bis 63 px breit. Bei 390 px stand ein ganzes Lied über elf weiße Tasten in zwei Reihen, die anderen in einer.
+- `npm run check` grün: 2310 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.

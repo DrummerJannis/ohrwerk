@@ -288,6 +288,16 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Mit großer Schrift passen „Hören“ und „Du“ in ihre Takte, und „Melodie 2“ bricht unter
       „Zum Nachhören“ nicht mitten im Wort um.
 
+## 21. Melodien nachspielen in einer Reihe
+
+- [ ] Nach Gehör spielen → „Volkslied-Anfänge“, hochkant: Die Klaviatur steht in einer Reihe,
+      meist genau eine Oktave ab dem Grundton, und die Taste ganz links trägt ihren Namen. Jeder
+      Ton der Melodie liegt darauf, und ein höherer Ton liegt immer weiter rechts.
+- [ ] Dasselbe quer gedreht: Die Klaviatur zeigt wieder den ganzen Ausschnitt mit ein paar
+      Tasten Luft links und rechts.
+- [ ] „Melodie und Akkorde“: Die rechte Hand spielt oben in einer Reihe, die linke Hand darunter
+      ebenso.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

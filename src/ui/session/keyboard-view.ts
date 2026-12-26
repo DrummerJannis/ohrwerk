@@ -7,6 +7,7 @@ import type { PlayQuestion } from '@/exercises/intervals/play';
 import { parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
 import type { KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId } from '@/exercises/types';
+import { isBlackKey } from '@/theory/pitch';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
 
 /** Was die Klaviatur zu einer Frage zeigt. */
@@ -27,6 +28,11 @@ export interface KeyboardView {
   labels: 'none' | 'c';
   /** Nur diese Töne vom MIDI-Keyboard annehmen (zwei Hände: Bass links, Melodie rechts). */
   midiRange?: readonly [number, number];
+  /**
+   * Kernbereich (D-158): Bräuchte die Klaviatur am Handy mehrere Reihen, zeigt sie nur ihn,
+   * meist in einer Reihe. Dann liegt jeder höhere Ton einer Melodie rechts vom tieferen.
+   */
+  core?: readonly [number, number];
 }
 
 /** Ausschnitt, der alle Töne mit etwas Luft zeigt (mindestens eine None). */
@@ -34,6 +40,48 @@ function around(notes: readonly number[], padLow = 3, padHigh = 3, minSpan = 14)
   const low = Math.min(...notes) - padLow;
   const high = Math.max(Math.max(...notes) + padHigh, low + minSpan);
   return { low, high };
+}
+
+function whiteBelow(midi: number): number {
+  let m = midi;
+  while (isBlackKey(m)) m -= 1;
+  return m;
+}
+
+function whiteAbove(midi: number): number {
+  let m = midi;
+  while (isBlackKey(m)) m += 1;
+  return m;
+}
+
+/**
+ * Die Tasten der Klaviatur zu einer Ansicht: auf weiße Tasten gerundet, innerhalb der 88 Tasten
+ * (MIDI 21 bis 108), der Kernbereich ebenso gerundet und innerhalb der Klaviatur.
+ */
+export function keyboardSpan(view: KeyboardView): {
+  low: number;
+  high: number;
+  core: readonly [number, number] | null;
+} {
+  const low = whiteBelow(Math.max(21, view.low));
+  const high = whiteAbove(Math.min(108, view.high));
+  const core = view.core
+    ? ([Math.max(low, whiteBelow(view.core[0])), Math.min(high, whiteAbove(view.core[1]))] as const)
+    : null;
+  return { low, high, core };
+}
+
+/**
+ * Kernbereich einer Melodie: alle ihre Töne und die Oktave über dem Grundton, ohne Luft. Die
+ * Oktave gehört immer dazu, damit die Ränder bei Melodien darin nichts über die Töne verraten.
+ */
+export function melodyCore(
+  notes: readonly number[],
+  tonic: number,
+  floor = 21,
+): readonly [number, number] {
+  const all = [...notes, tonic, tonic + 12];
+  return [Math.max(floor, Math.min(...all)), Math.max(...all)];
 }
 
 /** Zwei Hände: Bass links (bis zur Quinte unter dem Grundton), Melodie rechts darüber. */
@@ -53,6 +101,7 @@ export function handsViews(q: MelodyQuestion): { melody: KeyboardView; bass: Key
       hint: null,
       labels: 'c',
       midiRange: [split, 127],
+      core: melodyCore(q.notes, q.tonic, split),
     },
     bass: {
       ...bass,
@@ -143,6 +192,7 @@ export function keyboardViewOf(
         // Der Startton steht schon im ersten Feld über der Klaviatur.
         hint: null,
         labels: 'c',
+        core: melodyCore(mq.notes, mq.tonic),
       };
     }
     case 'byEar.bass': {

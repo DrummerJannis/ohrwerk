@@ -52,6 +52,17 @@ test.describe('Klaviatur', () => {
     await expectAllKeysOnScreen(page);
     const raw = await page.locator('[data-solution]').getAttribute('data-solution');
     const melody = JSON.parse(raw ?? '[]') as number[];
+    // Am Handy hochkant zeigt die Klaviatur nur Melodie und Grundton-Oktave, in einer Reihe:
+    // Höher liegt dann immer rechts (D-158). Am Mac passt die ganze Klaviatur in eine Reihe.
+    const mobile = (page.viewportSize()?.width ?? 1000) < 600;
+    await expect(page.locator('[data-core]')).toHaveCount(mobile ? 1 : 0);
+    await expect(page.locator('[data-rows]')).toHaveCount(0);
+    const keys = await page
+      .locator('[data-midi]')
+      .evaluateAll((list) => list.map((k) => Number(k.getAttribute('data-midi'))));
+    for (const note of melody) expect(keys).toContain(note);
+    // Eine Oktave, auf weiße Tasten gerundet (bisher mindestens anderthalb Oktaven).
+    if (mobile) expect(Math.max(...keys) - Math.min(...keys)).toBeLessThanOrEqual(14);
     // Die Seite scrollt nie seitlich (oben geprüft): Klicks treffen die Tasten direkt.
     for (const note of melody) await page.locator(`[data-midi="${String(note)}"]`).click();
     await page.getByRole('button', { name: 'Prüfen' }).click();

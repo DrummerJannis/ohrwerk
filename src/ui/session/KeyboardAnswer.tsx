@@ -8,12 +8,11 @@ import {
 } from '@/audio/midi/messages';
 import type { PitchedVoice } from '@/audio/types';
 import { SEP, t } from '@/content/i18n';
-import { isBlackKey } from '@/theory/pitch';
 import { ensureEngine } from '@/ui/audio/use-audio';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { useSettings } from '@/state/settings-store';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
-import type { KeyboardView } from './keyboard-view';
+import { keyboardSpan, type KeyboardView } from './keyboard-view';
 
 export interface KeyboardAnswerProps {
   view: KeyboardView;
@@ -58,18 +57,6 @@ function resultMarks(
   }
 }
 
-function whiteBelow(midi: number): number {
-  let m = midi;
-  while (isBlackKey(m)) m -= 1;
-  return m;
-}
-
-function whiteAbove(midi: number): number {
-  let m = midi;
-  while (isBlackKey(m)) m += 1;
-  return m;
-}
-
 /** Bildschirmklaviatur in der Übung: Tippen spielt den Ton und wählt ihn aus. */
 export function KeyboardAnswer({
   view,
@@ -95,8 +82,7 @@ export function KeyboardAnswer({
       c.cancel();
     };
   }, []);
-  const low = whiteBelow(Math.max(21, view.low));
-  const high = whiteAbove(Math.min(108, view.high));
+  const { low, high, core } = keyboardSpan(view);
   const readOnly = !onSelect;
 
   const marks = useMemo(() => {
@@ -174,6 +160,7 @@ export function KeyboardAnswer({
         label={readOnly ? t('session.keyboardReadonly') : t('session.keyboard')}
         centerOn={view.root ?? view.marked[0] ?? low + 5}
         {...(view.midiRange ? { midiRange: view.midiRange } : {})}
+        {...(core ? { core } : {})}
       />
     </div>
   );
