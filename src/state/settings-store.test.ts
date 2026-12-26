@@ -340,4 +340,19 @@ describe('Einstellungen', () => {
       songIntervalChords: false,
     });
   });
+
+  it('Welches Lied?: anfangs die Melodie vom Anfang, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ songWhichSound: 'melody', songWhichPlace: 'start' });
+    useSettings.getState().setSongWhichSound('rhythm');
+    useSettings.getState().setSongWhichPlace('middle');
+    expect(currentSettings()).toMatchObject({ songWhichSound: 'rhythm', songWhichPlace: 'middle' });
+    expect(sanitizeSettings({ songWhichSound: 'laut', songWhichPlace: 3 })).toMatchObject({
+      songWhichSound: 'melody',
+      songWhichPlace: 'start',
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songWhichSound: 'melody',
+      songWhichPlace: 'start',
+    });
+  });
 });

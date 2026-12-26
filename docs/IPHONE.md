@@ -232,6 +232,23 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Am Ende lässt sich jede Zeile nachhören. Auf der Liedseite steht unter „Nachsingen“ das
       beste Ergebnis, und das Lied zählt fürs Tagesziel (Startseite).
 
+## 18. Welches Lied?
+
+- [ ] Üben → „Mit Liedern“ → „Welches Lied?“ mit eingeschaltetem Stummschalter: Die Stelle
+      klingt sofort, ohne Begleitung. Vor dem Prüfen stehen weder Titel noch Tonart da, und
+      die Punkte liegen auf einer Linie.
+- [ ] Die vier Titel lassen sich mit dem Daumen treffen, auch lange wie „Kuckuck, Kuckuck,
+      ruft’s aus dem Wald“. Mit großer Schrift brechen sie in ihren Knöpfen um, nichts ragt heraus.
+- [ ] Nach „Prüfen“ klingt die Stelle wie im Lied, mit Begleitung, und die Punkte gleiten in
+      ihre Höhen. „Ganzes Lied“ spielt das Lied von vorn; die Punkte leuchten erst, wenn die
+      Stelle kommt.
+- [ ] Nach einem Fehler: „Unterschied hören“ spielt erst den Anfang deiner Wahl, dann die
+      Stelle, und darüber steht, was gerade klingt.
+- [ ] „Nur Rhythmus“ und „Mittendrin“ bleiben nach dem Schließen der App eingestellt. Nach dem
+      Prüfen spielt „Wie gefragt“ die Stelle noch einmal so, wie sie gefragt war.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite). Ein Lied, das danebenlag, kommt in
+      der nächsten Runde wieder, in einer anderen Tonart.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -248,5 +265,5 @@ einen Blick wert.
   ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).
 - **Große Textgröße**: Bei 150 % auf 320 und 390 px bricht in Klangbibliothek, Kursseiten,
   Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen,
-  Notenwerten und beim Singen im Lied kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
+  Notenwerten, beim Singen im Lied und bei „Welches Lied?“ kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
   einem Knopf, und Antwortnamen werden höchstens auf 85 % verkleinert (`e2e/large-text.spec.ts`).

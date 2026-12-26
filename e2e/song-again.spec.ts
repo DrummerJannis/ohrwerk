@@ -324,4 +324,42 @@ test.describe('Daneben kommt wieder (D-148)', () => {
     await expect(page.locator('[data-song-again-done]')).toHaveAttribute('data-settled', '1');
     await expect.poll(() => readMisses(page)).toEqual({});
   });
+
+  test('Welches Lied?: der Anfang kommt in einer anderen Tonart wieder und sitzt', async ({
+    page,
+  }) => {
+    // Jingle Bells am Anfang, beim letzten Mal in D-Dur nicht erkannt.
+    await seedMiss(page, './#/ueben/lieder/welches-lied', 'jingle', {
+      tool: 'which',
+      section: 0,
+      key: 'D',
+    });
+    await expect(page.locator('[data-song-again-start]')).toHaveText(
+      'Eine Stelle, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',
+    );
+    await page.getByRole('button', { name: 'Los geht’s' }).click();
+    let seen = 0;
+    for (let i = 0; i < 8; i++) {
+      await expect(page.getByRole('button', { name: 'Prüfen' })).toBeDisabled();
+      // Vor dem Prüfen verrät auch der Hinweis nicht, welches Lied es ist.
+      await expect(marker(page)).toHaveCount(0);
+      const solution = String(
+        await page.locator('[data-song-which-answer]').getAttribute('data-song-which-answer'),
+      );
+      await page.locator(`[data-song-which-option="${solution}"]`).click();
+      await page.getByRole('button', { name: 'Prüfen' }).click();
+      await expect(page.locator('#feedback-title')).toBeVisible();
+      if ((await marker(page).count()) > 0) {
+        seen += 1;
+        expect(solution).toBe('jingle');
+        await expect(page.locator('[data-song-which-part]')).toContainText('Anfang');
+        expect(await keyOf(page)).not.toBe('D');
+        await expectNoA11yViolations(page);
+      }
+      await page.getByRole('button', { name: i === 7 ? 'Zum Ergebnis' : 'Weiter' }).click();
+    }
+    expect(seen).toBe(1);
+    await expect(page.locator('[data-song-again-done]')).toHaveAttribute('data-settled', '1');
+    await expect.poll(() => readMisses(page)).toEqual({});
+  });
 });

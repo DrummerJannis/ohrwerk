@@ -6,6 +6,7 @@ import {
   CalendarCheck,
   ChartColumn,
   Compass,
+  Disc3,
   Dumbbell,
   Gauge,
   GitCompareArrows,
@@ -38,6 +39,7 @@ import {
   SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
+  SONG_WHICH_PATH,
   SONGBOOK_PATH,
   songPath,
   WRONG_NOTE_PATH,
@@ -171,6 +173,15 @@ export function pageEntries(): SearchEntry[] {
         icon: Music,
       }),
     ),
+    page({
+      title: t('songbook.which.title'),
+      context: t('songbook.title'),
+      text: t('songbook.which.cardText'),
+      keywords:
+        'welches lied lied erkennen lieder erkennen wiedererkennen raten quiz ratespiel melodie erkennen rhythmus erkennen titel name anfang mittendrin töne rhythmus gedächtnis repertoire unterwegs ohne klavier kopfhörer',
+      to: SONG_WHICH_PATH,
+      icon: Disc3,
+    }),
     page({
       title: t('songbook.wrongNote.title'),
       context: t('songbook.title'),

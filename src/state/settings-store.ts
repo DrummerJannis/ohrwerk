@@ -21,6 +21,12 @@ import {
   type SongRhythmTempo,
 } from '@/exercises/by-ear/song-rhythm-options';
 import { SONG_TONIC_LEVELS, type SongTonicLevel } from '@/exercises/by-ear/song-tonic-level';
+import {
+  SONG_WHICH_PLACES,
+  SONG_WHICH_SOUNDS,
+  type SongWhichPlace,
+  type SongWhichSound,
+} from '@/exercises/by-ear/song-which-options';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -120,6 +126,10 @@ export interface Settings {
   songIntervalLevel: SongIntervalLevel;
   /** Intervall im Lied: Stellen mit Begleitung (wo das Lied eine hat). */
   songIntervalChords: boolean;
+  /** Welches Lied? (D-153): die Stelle als Melodie, nur mit ihren Tönen oder nur im Rhythmus. */
+  songWhichSound: SongWhichSound;
+  /** Welches Lied?: Stellen vom Anfang des Liedes oder mittendrin. */
+  songWhichPlace: SongWhichPlace;
   /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
   dailyHelpers: boolean;
   /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
@@ -192,6 +202,8 @@ export const DEFAULT_SETTINGS: Settings = {
   songRhythmTempo: 'song',
   songIntervalLevel: 'third',
   songIntervalChords: false,
+  songWhichSound: 'melody',
+  songWhichPlace: 'start',
   dailyHelpers: true,
   practiceTime: null,
   practiceDays: [0, 1, 2, 3, 4, 5, 6],
@@ -240,6 +252,8 @@ interface SettingsActions {
   setSongRhythmTempo: (tempo: SongRhythmTempo) => void;
   setSongIntervalLevel: (level: SongIntervalLevel) => void;
   setSongIntervalChords: (on: boolean) => void;
+  setSongWhichSound: (sound: SongWhichSound) => void;
+  setSongWhichPlace: (place: SongWhichPlace) => void;
   setDailyHelpers: (on: boolean) => void;
   /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
   setPracticeTime: (time: string | null) => void;
@@ -423,6 +437,8 @@ export function sanitizeSettings(raw: unknown): Settings {
       typeof input.songIntervalChords === 'boolean'
         ? input.songIntervalChords
         : DEFAULT_SETTINGS.songIntervalChords,
+    songWhichSound: oneOf(input.songWhichSound, SONG_WHICH_SOUNDS, DEFAULT_SETTINGS.songWhichSound),
+    songWhichPlace: oneOf(input.songWhichPlace, SONG_WHICH_PLACES, DEFAULT_SETTINGS.songWhichPlace),
     dailyHelpers:
       typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
     practiceTime: sanitizePracticeTime(input.practiceTime),
@@ -487,6 +503,8 @@ function persisted(state: Settings): Settings {
     songRhythmTempo: state.songRhythmTempo,
     songIntervalLevel: state.songIntervalLevel,
     songIntervalChords: state.songIntervalChords,
+    songWhichSound: state.songWhichSound,
+    songWhichPlace: state.songWhichPlace,
     dailyHelpers: state.dailyHelpers,
     practiceTime: state.practiceTime,
     practiceDays: state.practiceDays,
@@ -556,6 +574,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setSongRhythmTempo: (songRhythmTempo) => set({ songRhythmTempo }),
       setSongIntervalLevel: (songIntervalLevel) => set({ songIntervalLevel }),
       setSongIntervalChords: (songIntervalChords) => set({ songIntervalChords }),
+      setSongWhichSound: (songWhichSound) => set({ songWhichSound }),
+      setSongWhichPlace: (songWhichPlace) => set({ songWhichPlace }),
       setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
       setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
       setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),

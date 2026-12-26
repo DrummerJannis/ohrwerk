@@ -116,5 +116,9 @@ describe('Daneben kommt wieder (D-148)', () => {
         7,
       ]),
     ).toEqual([miss('tonic', 0, 3)]);
+    // „Welches Lied?“ (D-153) merkt sich seine Stellen genauso.
+    expect(cleanMisses([{ tool: 'which', section: 1, key: 'G', at: 4 }])).toEqual([
+      { ...miss('which', 1, 4), key: 'G' },
+    ]);
   });
 });

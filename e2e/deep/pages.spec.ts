@@ -55,6 +55,7 @@ const ROUTES = [
   'ueben/lieder/grundton',
   'ueben/lieder/rhythmus',
   'ueben/lieder/intervall',
+  'ueben/lieder/welches-lied',
   'ueben/lieder/entchen',
   'ueben/lieder/elise?tonart=Fs',
   'ueben/lieder/greensleeves/heraushoeren?tonart=C',

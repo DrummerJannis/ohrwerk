@@ -21,6 +21,9 @@ export const SONG_RHYTHM_PATH = `${SONGBOOK_PATH}/rhythmus`;
 /** Intervall im Lied (D-150): ebenso. */
 export const SONG_INTERVAL_PATH = `${SONGBOOK_PATH}/intervall`;
 
+/** Welches Lied? (D-153): ebenso. */
+export const SONG_WHICH_PATH = `${SONGBOOK_PATH}/welches-lied`;
+
 const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: 'am-stueck' };
 
 /** Liedseite, auf Wunsch mit gewählter Tonart (Kreuz als „s“: In der Adresse wäre # ein Sprung). */

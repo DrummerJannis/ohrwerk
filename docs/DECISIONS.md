@@ -2099,3 +2099,49 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - `e2e/song-sing.spec.ts` mit 3 Tests an Handy und Mac, mit dem Test-Mikrofon: Nachsingen von der Liedseite aus (gebunden, eine Quarte daneben, nochmal abgesetzt, Ergebnis, Tagesziel, bestes Ergebnis auf der Liedseite, Fokus, Barrierefreiheit mit axe), aus dem Kopf (Tonart-Vorschlag, Anfangston, vorgespielt, stille Aufnahme, „Noch einmal“) und unbekannte Adressen. Dazu einer in `e2e/large-text.spec.ts` bei 320 und 390 px mit 150 %: Liedseite, Vorgabe mit Tonart-Vorschlag, Rückmeldung mit zwei Knöpfen, Ergebnis. Alle 318 E2E-Tests grün (312 bestanden, 6 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy).
 - Tiefenprüfung aller Seiten mit drei neuen Adressen (Nachsingen, aus dem Kopf in G-Dur, unbekannte Art): 16 von 16 grün.
 - Bildschirmfotos bei 430 px dunkel, 1440 px hell und 320 px mit 150 % hell: Liedseite, Vorgabe, Tonart-Vorschlag, vorgespielt, richtig, falsch, ohne Ton, Ergebnis. Gesehen und behoben: Im Ergebnis zeigten alle Zeilen „Anhalten“, sobald eine klang; jetzt nur die klingende. Eine vorgespielte Zeile hieß „beim Wiederholen“; jetzt „nach dem Vorspielen“. Nach „Weiter“ lag der Fokus nirgends; jetzt liegt er auf der neuen Zeile.
+
+### D-153 · 26.12.2026 · Welches Lied? Lieder an ein paar Tönen erkennen
+
+**Anlass:** Weiterarbeit an der App. Nach Gehör spielen kann man nur, was man im Kopf hat. Alle Werkzeuge mit Liedern nennen das Lied vorher: Man weiß, was kommt, und sucht nur einen Ton, eine Stufe oder einen Rhythmus darin. Ob man ein Lied an ein paar Tönen wiedererkennt, auch in einer anderen Tonart oder mitten aus dem Lied, übt keines. Dazu hatte „Frei üben“ unter Üben acht feste Einträge, sechs davon mit Liedern, dazu die eigenen Übungen.
+
+**Entscheidung:**
+
+- **Die Aufgabe:** Eine Stelle aus einem Lied des Liederbuchs klingt, und man wählt aus vier Liedern, welches es ist. Eine Stelle sind zwei Abschnitte des Liedes, wie bei „Falscher Ton“.
+- **Was klingt,** einstellbar:
+  - „Melodie“: die Stelle wie im Lied, nur ohne Begleitung.
+  - „Nur Töne“: alle Töne gleich lang, ohne Pausen, gleichmäßig bei 132 Schlägen pro Minute. Das Lied verrät sich nur durch seine Tonfolge.
+  - „Nur Rhythmus“: alle Töne auf einer Höhe, dem mittleren Ton der Stelle, damit sie in ihrer Lage bleibt. Die Eins jedes Taktes klingt etwas lauter, sonst ginge der Takt verloren. Das ist am schwersten, denn an den Tönen erkennt man ein Lied viel eher als am Rhythmus.
+- **Welche Stelle,** einstellbar: „Anfang“ (die ersten zwei Abschnitte, dort erkennt man ein Lied am leichtesten) oder „Mittendrin“ (zwei Abschnitte aus der Mitte oder vom Ende). Alle 22 Lieder haben mindestens eine Stelle mittendrin.
+- **Die Lieder zur Wahl** gleichen dem richtigen in dem, was man hört. Sonst verriete schon der Takt oder Dur und Moll die Antwort.
+  - Bei „Melodie“ zuerst Lieder mit gleichem Takt und Tongeschlecht, dann gleichem Tongeschlecht, dann gleichem Takt. Bei „Nur Töne“ zählt das Tongeschlecht, bei „Nur Rhythmus“ der Takt.
+  - Das Liederbuch hat 13 Lieder im 4/4-Takt in Dur, 4 im 3/4-Takt in Dur, 2 im 6/8-Takt in Dur, 2 im 3/4-Takt in Moll und eines im 4/4-Takt in Moll. Nachgezählt über alle Lieder: Bei „Melodie“ passen in 77 % der Fragen alle drei anderen Lieder in Takt und Tongeschlecht, bei „Nur Töne“ in 86 % im Tongeschlecht, bei „Nur Rhythmus“ in 91 % im Takt. Die übrigen haben zu wenige Geschwister, etwa die drei Lieder in Moll.
+- **Eine Runde:** acht Stellen, jede aus einem anderen Lied. Die Tonarten des Liederbuchs wechseln reihum wie in den anderen Werkzeugen. Lieder, die man im Liederbuch übt, kommen öfter dran, als Stelle wie als Wahl: Was man übt, kennt man.
+- **Vor dem Prüfen** verrät nichts das Lied: Statt des Titels steht „Welches Lied ist das?“ da, keine Tonart, und die Punkte liegen auf einer Linie, nur so viele, wie die Stelle Töne hat. Darunter ein Satz zur Klangart („Nur der Rhythmus verrät das Lied.“).
+- **Antworten:** vier Knöpfe mit den Titeln, am Handy untereinander, ab 28 rem zu zweit. Auf der Tastatur wählen die Ziffern 1 bis 4, die Pfeile und Pos1/Ende wandern, Enter prüft. Die Leertaste spielt die Stelle noch einmal oder hält sie an, L spielt sie langsamer. Die Umentscheidungen vor dem Prüfen zählen wie überall (D-137).
+- **Nach dem Prüfen:**
+  - Titel, Stelle und Tonart stehen da, die Punkte gleiten in ihre Höhen. Die Knöpfe zeigen mit Haken und Kreuz, welches Lied richtig war und welches gewählt; Bildschirmleser hören „richtig“ und „deine Wahl“ dazu.
+  - Die Stelle klingt von selbst wie im Lied, mit Begleitung, wo das Lied eine hat.
+  - „Ganzes Lied“ spielt das ganze Lied in der Tonart der Stelle. Die Punkte leuchten, sobald die Stelle kommt: So hört man, wo sie im Lied steht, und lernt ein Lied kennen, das man noch nicht kannte.
+  - „Wie gefragt“ spielt die Stelle noch einmal so, wie sie gefragt war, aber nur bei „Nur Töne“ und „Nur Rhythmus“. Bei „Melodie“ wäre es fast dasselbe wie „Wie im Lied“.
+  - Die Lösung: „Das war „Hänschen klein“, Anfang in G-Dur.“ Nach einem Fehler steht darunter „Du hast „Alle meine Entchen“ gewählt.“, dazu „Anfang deiner Wahl“ (der Anfang des gewählten Liedes mit demselben Grundton) und „Unterschied hören“: erst dieser Anfang, dann nach einer kurzen Pause die Stelle, jedes in seinem eigenen Tempo. Darüber steht, was gerade klingt.
+- **Am Ende:** wie viele Lieder erkannt wurden, ein Satz dazu und, wenn höchstens eines danebenlag, der Vorschlag für die nächste Stufe: von „Melodie“ zu „Nur Töne“ zu „Nur Rhythmus“, danach „Mittendrin“. Darunter alle Stellen zum Nachhören, die Titel führen zur Liedseite, bei Fehlern mit der eigenen Antwort. Eine Runde zählt fürs Tagesziel wie ein Lied, mit Lerntag-Moment (D-134).
+- **Daneben kommt wieder (D-148):** Eine Stelle, die danebenlag, kommt in einer der nächsten Runden wieder, in einer anderen Tonart und mit neuen Liedern zur Wahl, sofern sie zum gewählten Ort passt (Anfang oder mittendrin). Der Hinweis „kommt wieder“ erscheint erst nach dem Prüfen, sonst verriete er das Lied.
+- **Einstellungen:** Klangart und Ort bleiben gemerkt. Anfangs „Melodie“ vom „Anfang“.
+- **Üben neu gegliedert:** Der neue Abschnitt „Mit Liedern“ folgt auf „Gezielt wiederholen“. Er sammelt das Liederbuch, „Welches Lied?“ und die fünf Werkzeuge ohne Klavier. Unter „Frei üben“ bleiben Heraushören, „Intervalle frei üben“ und die eigenen Übungen.
+- **Weitere Einträge:** im Liederbuch an erster Stelle unter „Ohne Klavier“ und in der Suche („Welches Lied“, „Lied erkennen“, „Quiz“, „raten“).
+- **Gemeinsam mit den anderen Werkzeugen:** Runde, Punktreihe, Mitlaufen der Punkte und „Daneben kommt wieder“ kommen aus denselben Bausteinen, ebenso Stellen, Tonarten und wie oft ein Lied drankommt.
+
+**Bewusst nicht:**
+
+- Keine Begleitung in der Frage. Bei „Nur Töne“ und „Nur Rhythmus“ verriete sie, was fehlen soll. Drei Lieder haben keine Begleitung und wären daran zu erkennen.
+- Kein Titel zum Eintippen. Vier zur Wahl gehen unterwegs mit einer Hand, und Tippfehler wären keine Hörfehler.
+- Keine neuen Lieder nur für dieses Werkzeug. Ein Volkslied kommt erst ins Liederbuch, wenn jede Note sicher stimmt.
+- Kein Klavier zum Antworten. Das Werkzeug ist für unterwegs.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2270 Unit-Tests, davon 18 neu (16 für die Logik in drei Gruppen: Stellen und Lieder zur Wahl, Runde mit „Daneben kommt wieder“, Klang; einer für die Einstellungen, einer für die Suche), 71 Audio-Tests, Build.
+- `e2e/song-which.spec.ts` mit 5 Tests an Handy und Mac: eine Runde von Üben aus mit einem Fehler („Unterschied hören“, „Ganzes Lied“, Ergebnis, Tagesziel, gemerkte Stelle), Tastatur, „Nur Rhythmus“ mittendrin über einen Neustart mit „Wie gefragt“, große Schrift am 320-px-Handy (nichts ragt aus den Knöpfen), Barrierefreiheit mit axe vom Liederbuch bis zum Ergebnis. Dazu einer in `e2e/song-again.spec.ts` (eine verpasste Stelle kommt in einer anderen Tonart wieder und sitzt) und einer in `e2e/large-text.spec.ts` bei 320 und 390 px mit 150 %. Alle 334 E2E-Tests grün (326 bestanden, 8 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy).
+- Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün.
+- Bildschirmfotos bei 430 px dunkel (Melodie vom Anfang), 1440 px hell (Nur Rhythmus, mittendrin) und 320 px mit 150 % (Nur Töne): Start, Frage, gewählt, falsch, richtig, Unterschied, ganzes Lied, Ergebnis, Üben mit „Mit Liedern“. Gesehen und behoben: „Wie im Lied“ stand oben und in der Rückmeldung; oben steht jetzt „Ganzes Lied“. In der Rückschau stand bei jedem Treffer „erkannt“; jetzt steht nur bei Fehlern etwas da, die eigene Antwort. Die Einleitung versprach eine andere Tonart als im Liederbuch, die Tonarten wechseln aber reihum; jetzt steht „in wechselnden Tonarten“ da.

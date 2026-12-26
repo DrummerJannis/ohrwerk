@@ -1,5 +1,6 @@
 import {
   Anchor,
+  Disc3,
   Hand,
   History,
   ListOrdered,
@@ -28,6 +29,7 @@ import {
   SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
+  SONG_WHICH_PATH,
   songPath,
   trainerPath,
   WRONG_NOTE_PATH,
@@ -62,6 +64,12 @@ export function SongbookPage() {
         {refresh ? <Refresh state={refresh} /> : null}
         <ListSection title={t('songbook.noPiano')} description={t('songbook.noPianoText')}>
           <LinkList>
+            <LinkRow
+              to={SONG_WHICH_PATH}
+              icon={Disc3}
+              title={t('songbook.which.title')}
+              description={t('songbook.which.cardText')}
+            />
             <LinkRow
               to={WRONG_NOTE_PATH}
               icon={ScanSearch}

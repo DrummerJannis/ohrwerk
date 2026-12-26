@@ -4,6 +4,7 @@ import {
   AudioWaveform,
   BookAudio,
   CalendarCheck,
+  Disc3,
   Gauge,
   Hand,
   Headphones,
@@ -25,6 +26,7 @@ import {
   SONG_INTERVAL_PATH,
   SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
+  SONG_WHICH_PATH,
   SONGBOOK_PATH,
   WRONG_NOTE_PATH,
 } from '@/pages/songbook/paths';
@@ -38,7 +40,8 @@ import { CustomExerciseRows } from './CustomExerciseRows';
 
 /**
  * Üben: alle Werkzeuge außerhalb der Kurse auf einen Blick, nach Zweck gruppiert (D-127).
- * „Anhören“ führt zur Klangbibliothek und ihren Bereichen (D-136). Die Einstellungen fürs freie
+ * „Mit Liedern“ sammelt das Liederbuch und die Werkzeuge mit seinen Liedern (D-153), „Anhören“
+ * führt zur Klangbibliothek und ihren Bereichen (D-136). Die Einstellungen fürs freie
  * Intervall-Üben liegen auf einer eigenen Seite.
  */
 export function PracticePage() {
@@ -64,30 +67,7 @@ export function PracticePage() {
           </LinkList>
         </ListSection>
 
-        <ListSection title={t('practice.hub.listen')} description={t('practice.hub.listenText')}>
-          <LinkList>
-            <LinkRow
-              to="/ueben/klaenge"
-              icon={BookAudio}
-              title={
-                <TitleWithCount
-                  title={t('library.title')}
-                  label={t('library.count', { count: sounds })}
-                />
-              }
-              description={t('library.cardText')}
-            />
-            <LinkRow
-              to="/ueben/nebenbei"
-              icon={Headphones}
-              title={t('listen.title')}
-              description={t('listen.cardText')}
-            />
-          </LinkList>
-          <AreaLinks />
-        </ListSection>
-
-        <ListSection title={t('practice.hub.free')} description={t('practice.hub.freeText')}>
+        <ListSection title={t('practice.hub.songs')} description={t('practice.hub.songsText')}>
           <LinkList>
             <LinkRow
               to={SONGBOOK_PATH}
@@ -99,6 +79,12 @@ export function PracticePage() {
                 />
               }
               description={t('songbook.cardText')}
+            />
+            <LinkRow
+              to={SONG_WHICH_PATH}
+              icon={Disc3}
+              title={t('songbook.which.title')}
+              description={t('songbook.which.cardText')}
             />
             <LinkRow
               to={WRONG_NOTE_PATH}
@@ -130,6 +116,34 @@ export function PracticePage() {
               title={t('songbook.rhythm.title')}
               description={t('songbook.rhythm.cardText')}
             />
+          </LinkList>
+        </ListSection>
+
+        <ListSection title={t('practice.hub.listen')} description={t('practice.hub.listenText')}>
+          <LinkList>
+            <LinkRow
+              to="/ueben/klaenge"
+              icon={BookAudio}
+              title={
+                <TitleWithCount
+                  title={t('library.title')}
+                  label={t('library.count', { count: sounds })}
+                />
+              }
+              description={t('library.cardText')}
+            />
+            <LinkRow
+              to="/ueben/nebenbei"
+              icon={Headphones}
+              title={t('listen.title')}
+              description={t('listen.cardText')}
+            />
+          </LinkList>
+          <AreaLinks />
+        </ListSection>
+
+        <ListSection title={t('practice.hub.free')} description={t('practice.hub.freeText')}>
+          <LinkList>
             <LinkRow
               to={TRANSCRIBE_PATH}
               icon={AudioWaveform}

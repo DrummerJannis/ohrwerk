@@ -272,6 +272,36 @@ for (const width of [320, 390]) {
       expect(problems).toEqual([]);
     });
 
+    test('Welches Lied?: Start, Frage, Rückmeldung und Ergebnis', async ({ page }) => {
+      test.setTimeout(120_000);
+      const problems: string[] = [];
+      const check = async (where: string) => {
+        problems.push(...(await textProblems(page)).map((p) => `${where}: ${p}`));
+      };
+      await page.goto('./#/ueben/lieder/welches-lied?seed=4');
+      await unlockAudio(page);
+      await check('Start');
+      await page.getByRole('button', { name: 'Los geht’s' }).click();
+      for (let i = 0; i < 8; i++) {
+        const solution = String(
+          await page.locator('[data-song-which-answer]').getAttribute('data-song-which-answer'),
+        );
+        const titles = await page
+          .locator('[data-song-which-option]')
+          .evaluateAll((els) => els.map((e) => e.getAttribute('data-song-which-option') ?? ''));
+        const choice = i === 0 ? String(titles.find((t) => t !== solution)) : solution;
+        await page.locator(`[data-song-which-option="${choice}"]`).click();
+        if (i === 0) await check('Frage');
+        await page.getByRole('button', { name: 'Prüfen' }).click();
+        await expect(page.locator('#feedback-title')).toBeVisible();
+        if (i === 0) await check('Rückmeldung');
+        await page.getByRole('button', { name: i === 7 ? 'Zum Ergebnis' : 'Weiter' }).click();
+      }
+      await expect(page.locator('[data-song-which-done]')).toBeVisible();
+      await check('Ergebnis');
+      expect(problems).toEqual([]);
+    });
+
     test('Lektionen: Hörphase, Antwortraster und Notenwerte', async ({ page }) => {
       test.setTimeout(120_000);
       await page.goto('./');

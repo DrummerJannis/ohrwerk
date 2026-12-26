@@ -1448,6 +1448,8 @@ export const de = {
     hub: {
       repeat: 'Gezielt wiederholen',
       repeatText: 'Für jeden Tag: was fällig ist und was du oft verwechselst.',
+      songs: 'Mit Liedern',
+      songsText: 'Lieder, die du kennst: am Klavier nachspielen oder unterwegs nur mit den Ohren.',
       listen: 'Anhören',
       listenText: 'Klänge in Ruhe hören, ohne Fragen und ohne Wertung.',
       free: 'Frei üben',
@@ -2679,6 +2681,73 @@ export const de = {
       again: 'Neue Runde',
       toSongbook: 'Zum Liederbuch',
     },
+    /** Welches Lied? (D-153): eine Stelle hören und erkennen, aus welchem Lied sie ist. */
+    which: {
+      title: 'Welches Lied?',
+      cardText:
+        'Eine Stelle klingt, als Melodie, nur mit ihren Tönen oder nur im Rhythmus: Welches Lied ist das?',
+      intro:
+        'Eine Stelle aus einem Lied klingt, in wechselnden Tonarten. Welches der vier Lieder ist es? Nach Gehör spielen kannst du nur, was du im Kopf hast, und ein Lied an ein paar Tönen zu erkennen ist der erste Schritt dazu. Kennst du ein Lied noch nicht, hörst du es danach und lernst es so kennen.',
+      round: '{count} Stellen aus verschiedenen Liedern, je vier Lieder zur Wahl.',
+      pool: 'Aus allen {count} Liedern des Liederbuchs. Lieder, die du dort übst, kommen öfter dran.',
+      sound: 'Was klingt',
+      sounds: { melody: 'Melodie', pitches: 'Nur Töne', rhythm: 'Nur Rhythmus' },
+      soundText: {
+        melody: 'Die Stelle wie im Lied, nur ohne Begleitung.',
+        pitches: 'Alle Töne gleich lang, ohne Pausen: Erkennst du das Lied an seiner Tonfolge?',
+        rhythm:
+          'Alle Töne auf einer Höhe, nur der Rhythmus bleibt. Das ist am schwersten: An den Tönen erkennt man ein Lied viel eher als am Rhythmus.',
+      },
+      place: 'Stelle',
+      places: { start: 'Anfang', middle: 'Mittendrin' },
+      placeText: {
+        start: 'Die ersten zwei Abschnitte. Am Anfang erkennt man ein Lied am leichtesten.',
+        middle: 'Zwei Abschnitte aus der Mitte oder vom Ende des Liedes.',
+      },
+      start: 'Los geht’s',
+      position: 'Stelle {number} von {total}',
+      progress: 'Fortschritt der Runde',
+      partStart: 'Anfang',
+      part: 'Abschnitt {from} und {to}',
+      listen: 'Anhören',
+      listenAgain: 'Noch einmal',
+      question: 'Welches Lied ist das?',
+      questionHint: {
+        melody: 'Jeder Punkt ist ein Ton der Stelle.',
+        pitches: 'Jeder Punkt ist ein Ton, alle gleich lang: Nur die Tonfolge verrät das Lied.',
+        rhythm: 'Jeder Punkt ist ein Ton, alle auf einer Höhe: Nur der Rhythmus verrät das Lied.',
+      },
+      choices: 'Vier Lieder zur Wahl',
+      rightMark: 'richtig',
+      yourMark: 'deine Wahl',
+      solution: 'Das war „{title}“, {part} in {key}.',
+      answer: 'Du hast „{title}“ gewählt.',
+      yours: 'Anfang deiner Wahl',
+      original: 'Wie im Lied',
+      nowYours: 'Jetzt: der Anfang deiner Wahl',
+      nowOriginal: 'Jetzt: die Stelle wie im Lied',
+      song: 'Ganzes Lied',
+      asked: 'Wie gefragt',
+      melodyShape: 'Verlauf der Stelle: {count} Töne, von {low} bis {high}.',
+      last: 'Zum Ergebnis',
+      done: '{correct} von {total} Liedern erkannt',
+      doneAll: 'Alle {total} Lieder erkannt',
+      doneText: {
+        great: 'Du erkennst die Lieder sicher, auch in anderen Tonarten.',
+        good: 'Gut gehört. Die Stellen unten kannst du dir noch einmal anhören.',
+        keepGoing:
+          'Das braucht noch etwas Übung. Hör dir die Lieder unten an: Was du kennst, erkennst du beim nächsten Mal.',
+      },
+      tryNext: {
+        pitches: 'Probier als Nächstes „Nur Töne“: Dann fehlt der Rhythmus.',
+        rhythm: 'Probier als Nächstes „Nur Rhythmus“: Dann fehlen die Töne.',
+        middle: 'Probier als Nächstes „Mittendrin“: Stellen aus der Mitte der Lieder.',
+      },
+      review: 'Die Stellen dieser Runde',
+      reviewWrong: 'deine Antwort: {answer}',
+      again: 'Neue Runde',
+      toSongbook: 'Zum Liederbuch',
+    },
     /** Singen im Lied (D-152): ein Lied Zeile für Zeile nachsingen oder aus dem Kopf singen. */
     sing: {
       echo: 'Nachsingen',
@@ -2732,7 +2801,7 @@ export const de = {
       toFind: 'Jetzt am Klavier heraushören',
       toPlay: 'Jetzt am Klavier spielen',
     },
-    /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton, Intervall) und Zeilen (Rhythmus). */
+    /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton, Intervall, Welches Lied?) und Zeilen (Rhythmus). */
     again: {
       start: {
         spotsOne: 'Eine Stelle, die beim letzten Mal danebenlag, kommt in dieser Runde wieder.',

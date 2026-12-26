@@ -5,8 +5,8 @@
  * Liederbuch zu laden.
  */
 
-/** Die Werkzeuge ohne Klavier, deren Stellen wiederkommen. */
-export type SongTool = 'wrongNote' | 'degrees' | 'tonic' | 'rhythm' | 'interval';
+/** Die Werkzeuge ohne Klavier, deren Stellen wiederkommen („Welches Lied?“ seit D-153). */
+export type SongTool = 'wrongNote' | 'degrees' | 'tonic' | 'rhythm' | 'interval' | 'which';
 
 export const SONG_TOOLS: readonly SongTool[] = [
   'wrongNote',
@@ -14,6 +14,7 @@ export const SONG_TOOLS: readonly SongTool[] = [
   'tonic',
   'rhythm',
   'interval',
+  'which',
 ];
 
 /** Höchstens so viele Stellen kommen in einer Runde wieder; die übrigen warten auf die nächste. */

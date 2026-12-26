@@ -49,6 +49,15 @@ describe('Suche', () => {
     expect(top('Für Elise')?.to).toBe('/ueben/lieder/elise');
   });
 
+  it('„Welches Lied?“ ist zu finden (D-153)', () => {
+    const which = '/ueben/lieder/welches-lied';
+    expect(top('Welches Lied')?.to).toBe(which);
+    expect(top('Lied erkennen')?.to).toBe(which);
+    expect(top('Quiz')?.to).toBe(which);
+    // „Nebenbei hören“ (mitraten) steht bei „raten“ zu Recht auch oben.
+    expect(search(index, 'raten').map((h) => h.entry.to)).toContain(which);
+  });
+
   it('Heraushören mit eigenen Aufnahmen ist zu finden (D-142)', () => {
     expect(top('Heraushören')?.to).toBe('/ueben/heraushoeren');
     expect(top('transkribieren')?.to).toBe('/ueben/heraushoeren');
