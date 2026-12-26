@@ -31,16 +31,8 @@ import { accompaniment } from './accompany';
 import { tonicChord } from './melody';
 import type { SongDegreesLevel } from './song-degrees-level';
 import type { SongProgress } from './song-progress';
-import { snippetRange, snippetStarts } from './song-snippet';
-import {
-  clipNotes,
-  hasAccompaniment,
-  songbookKeys,
-  songInKey,
-  songMusical,
-  songStage,
-  type SongSection,
-} from './songbook';
+import { keyRotation, snippetRange, snippetSongWeight, snippetStarts } from './song-snippet';
+import { clipNotes, hasAccompaniment, songInKey, songMusical, type SongSection } from './songbook';
 import { requireSong, SONGS, type SongDef } from './songs';
 
 export { SONG_DEGREES_LEVELS, type SongDegreesLevel } from './song-degrees-level';
@@ -126,21 +118,6 @@ export function songTargets(def: SongDef, level: SongDegreesLevel): DegreeTarget
   return out;
 }
 
-/** Wie oft ein Lied drankommt: Lieder, die man im Liederbuch übt, öfter; neue auch, aber seltener. */
-export function degreeSongWeight(progress: SongProgress | undefined): number {
-  switch (songStage(progress)) {
-    case 'keys':
-    case 'memorized':
-      return 4;
-    case 'found':
-      return 3;
-    case 'started':
-      return 2;
-    case 'new':
-      return 1;
-  }
-}
-
 export interface DegreeSnippet {
   songId: string;
   key: KeyRef;
@@ -186,21 +163,14 @@ export function planRound(
   rng: Rng,
   size = SONG_DEGREES_ROUND,
 ): DegreeSnippet[] {
-  const weight = new Map(SONGS.map((def) => [def.id, degreeSongWeight(progress.get(def.id))]));
+  const weight = new Map(SONGS.map((def) => [def.id, snippetSongWeight(progress.get(def.id))]));
   const targets = SONGS.filter((def) => (weight.get(def.id) ?? 0) > 0).flatMap((def) =>
     songTargets(def, level),
   );
   const steps = LEVEL_STEPS[level].filter((step) => targets.some((t) => t.step === step));
   if (steps.length === 0) return [];
   const used = new Set<string>();
-  const keyBags = new Map<Mode, KeyRef[]>();
-  const drawKey = (mode: Mode): KeyRef => {
-    let bag = keyBags.get(mode) ?? [];
-    if (bag.length === 0) bag = rng.shuffle(songbookKeys(mode));
-    const key = bag.shift() ?? songbookKeys(mode)[0] ?? { tonic: 'C', mode };
-    keyBags.set(mode, bag);
-    return key;
-  };
+  const drawKey = keyRotation(rng);
   const snippets: DegreeSnippet[] = [];
   let bag: number[] = [];
   let previous: number | null = null;

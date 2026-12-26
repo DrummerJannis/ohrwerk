@@ -7,7 +7,6 @@ import type { KeyRef } from '@/theory/keys';
 import {
   answerPitch,
   degreeOfStep,
-  degreeSongWeight,
   degreeTally,
   FIRST_TARGET,
   isRightAnswer,
@@ -28,6 +27,7 @@ import {
   type DegreeSnippet,
 } from './song-degrees';
 import type { SongProgress } from './song-progress';
+import { snippetSongWeight } from './song-snippet';
 import { songbookKeys, songInKey } from './songbook';
 import { requireSong, SONGS } from './songs';
 
@@ -164,11 +164,11 @@ describe('Stufen im Lied: eine Runde', () => {
 
   it('ist mit demselben Startwert gleich und bevorzugt Lieder, die man übt', () => {
     expect(planRound(NONE, 'five', createRng(7))).toEqual(planRound(NONE, 'five', createRng(7)));
-    expect(degreeSongWeight(undefined)).toBe(1);
+    expect(snippetSongWeight(undefined)).toBe(1);
     const practised = new Map<string, SongProgress>([
       ['jingle', { foundAt: 1, best: { C: 0, G: 1 }, resume: null }],
     ]);
-    expect(degreeSongWeight(practised.get('jingle'))).toBe(4);
+    expect(snippetSongWeight(practised.get('jingle'))).toBe(4);
     let jingle = 0;
     let fresh = 0;
     for (let seed = 1; seed <= 200; seed++) {

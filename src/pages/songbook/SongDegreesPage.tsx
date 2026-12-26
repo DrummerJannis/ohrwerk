@@ -65,7 +65,14 @@ import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/
 import { useLabeler } from '@/ui/session/labels';
 import { usePlayer } from '@/ui/session/use-player';
 import { SONGBOOK_PATH } from './paths';
-import { lineRows, useMelodyFollow, useRoundSession, type SoundingNote } from './song-round';
+import { MelodyLine } from './MelodyLine';
+import {
+  keyQuestion,
+  useDegreeWords,
+  useMelodyFollow,
+  useRoundSession,
+  type SoundingNote,
+} from './song-round';
 import { useSongProgress } from './song-refresh';
 import { TrainerHeader } from './TrainerHeader';
 
@@ -73,8 +80,6 @@ import { TrainerHeader } from './TrainerHeader';
 const DIFFERENCE_GAP = 1.5;
 /** Nach „Prüfen“ klingt die Auflösung nach einer kurzen Pause, wie im Kurs „Tonstufen“. */
 const RESOLVE_DELAY_MS = 450;
-/** Abstand der Punkte zum oberen und unteren Rand einer Melodiezeile (Prozent ihrer Höhe). */
-const LINE_PAD = 14;
 
 type ListenMode = 'question' | 'yours' | 'difference' | 'resolve' | 'whole';
 
@@ -87,24 +92,6 @@ interface Round {
   decisions: DecisionResult[];
   checked: boolean;
   done: boolean;
-}
-
-/** Tonart einer Stelle für die Namen der Stufen (Silben in Moll, Tonnamen in der Tonart). */
-function keyQuestion(snippet: DegreeSnippet) {
-  return { context: contextOf(snippet.key.mode), tonic: `${snippet.key.tonic}4` };
-}
-
-/** Stufe als Satzteil: immer die Zahl, mit Silben die Silbe dazu („5 (sol)“). */
-function useDegreeWords() {
-  const labeler = useLabeler();
-  const naming = useSettings((s) => s.degreeNames);
-  return useCallback(
-    (id: DegreeId, snippet: DegreeSnippet) =>
-      naming === 'solfege'
-        ? `${degreeNumber(id)} (${labeler.degree(id, keyQuestion(snippet))})`
-        : degreeNumber(id),
-    [labeler, naming],
-  );
 }
 
 /**
@@ -581,10 +568,10 @@ function Question({
     streak += 1;
   }
   const note = names.pitchClass(
-    pitchClassOf(spellDegree(keyQuestion(snippet).tonic, snippet.degree, targetPitch(snippet))),
+    pitchClassOf(spellDegree(keyQuestion(snippet.key).tonic, snippet.degree, targetPitch(snippet))),
   );
   const solution = t('songbook.degrees.solution', {
-    degree: words(snippet.degree, snippet),
+    degree: words(snippet.degree, snippet.key),
     note,
     key: names.key(snippet.key),
   });
@@ -592,7 +579,7 @@ function Question({
     answer === null
       ? ''
       : [
-          t('songbook.degrees.answer', { degree: words(answer, snippet) }),
+          t('songbook.degrees.answer', { degree: words(answer, snippet.key) }),
           !right && stepDistance(snippet, answer) === 1 ? t('songbook.degrees.near') : null,
         ]
           .filter(Boolean)
@@ -605,7 +592,7 @@ function Question({
       [answer, true],
     ] as const) {
       traits.push({
-        label: t('songbook.degrees.degree', { degree: words(id, snippet) }),
+        label: t('songbook.degrees.degree', { degree: words(id, snippet.key) }),
         text: degreeTrait(id, context),
         yours,
       });
@@ -761,118 +748,35 @@ function DegreeLine({
     [snippet],
   );
   const degrees = useMemo(() => snippetDegrees(snippet), [snippet]);
-  const q = keyQuestion(snippet);
-  const low = Math.min(...pitches);
-  const high = Math.max(...pitches);
-  const columns = Math.max(...snippet.lines);
-  const level = (pitch: number) => (high === low ? 0.5 : (pitch - low) / (high - low));
-  const y = (note: number) =>
-    checked ? LINE_PAD + (1 - level(pitches[note] ?? low)) * (100 - 2 * LINE_PAD) : 50;
-  const shown = (note: number) => checked || note <= snippet.target;
-  const rows = lineRows(snippet.lines).filter((row) => row.some(shown));
+  const q = keyQuestion(snippet.key);
+  const mark = right ? 'right' : 'wrong';
   return (
-    <div className="flex flex-col gap-1" data-song-degrees-line={checked ? 'melody' : 'flat'}>
-      {checked ? (
-        <p className="sr-only">
-          {t('songbook.degrees.melodyDegrees', {
-            degrees: degrees.map((d) => labeler.degree(d, q)).join(', '),
-          })}
-        </p>
-      ) : null}
-      {rows.map((row, r) => {
-        const visible = row.filter(shown);
-        return (
-          <div key={r} aria-hidden="true">
-            <div className="relative h-14 short:h-10 [@media(min-height:800px)]:h-16">
-              <svg
-                className={cx(
-                  'pointer-events-none absolute inset-0 size-full',
-                  checked ? 'text-border-strong' : 'text-border',
-                )}
-                viewBox={`0 0 ${String(columns)} 100`}
-                preserveAspectRatio="none"
-              >
-                <polyline
-                  key={checked ? 'melody' : 'flat'}
-                  className={checked ? 'ohrwerk-enter' : undefined}
-                  points={visible
-                    .map((note, i) => `${String(i + 0.5)},${String(y(note))}`)
-                    .join(' ')}
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.5}
-                  strokeLinejoin="round"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </svg>
-              <div
-                className="relative grid h-full"
-                style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
-              >
-                {row.map((note) => {
-                  if (!shown(note)) return <span key={note} />;
-                  const target = note === snippet.target;
-                  const now = sounding?.index === note;
-                  return (
-                    <span key={note} className="relative" data-song-degrees-note={String(note)}>
-                      <span
-                        className={cx(
-                          // Die Höhe entfaltet sich langsam, der klingende Ton folgt sofort.
-                          'absolute left-1/2 -translate-1/2 rounded-full [transition:top_500ms_ease-out,scale_150ms,background-color_150ms]',
-                          target
-                            ? cx(
-                                'size-4',
-                                checked
-                                  ? right
-                                    ? 'bg-success'
-                                    : 'bg-danger'
-                                  : 'bg-fg shadow-[0_0_0_3px_var(--color-canvas),0_0_0_5px_var(--color-fg)]',
-                              )
-                            : 'size-3 bg-muted',
-                          now && 'scale-150',
-                          now && !target && 'bg-fg',
-                        )}
-                        style={{ top: `${String(y(note))}%` }}
-                      />
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-            <div
-              className="grid h-5 text-center text-xs leading-5 tabular-nums short:h-4 short:leading-4"
-              style={{ gridTemplateColumns: `repeat(${String(columns)}, minmax(0, 1fr))` }}
-            >
-              {row.map((note) => {
-                const target = note === snippet.target;
-                if (!checked) {
-                  return (
-                    <span key={note} className="font-semibold">
-                      {target ? '?' : ''}
-                    </span>
-                  );
-                }
-                const degree = degrees[note];
-                return (
-                  <span
-                    key={note}
-                    className={cx(
-                      'overflow-visible whitespace-nowrap',
-                      target
-                        ? cx('font-semibold', right ? 'text-success' : 'text-danger')
-                        : 'text-muted',
-                    )}
-                    data-song-degrees-label={target ? 'target' : undefined}
-                  >
-                    {degree ? labeler.degree(degree, q) : ''}
-                  </span>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })}
-    </div>
+    <MelodyLine
+      pitches={pitches}
+      lines={snippet.lines}
+      contour={checked}
+      shown={(note) => checked || note <= snippet.target}
+      dot={(note) => (note === snippet.target ? (checked ? mark : 'ask') : 'plain')}
+      label={(note) => {
+        const target = note === snippet.target;
+        if (!checked) return target ? { text: '?', tone: 'strong' } : null;
+        const degree = degrees[note];
+        return {
+          text: degree ? labeler.degree(degree, q) : '',
+          tone: target ? mark : 'muted',
+          mark: target ? 'target' : undefined,
+        };
+      }}
+      sounding={sounding?.index ?? null}
+      testId="song-degrees"
+      srText={
+        checked
+          ? t('songbook.degrees.melodyDegrees', {
+              degrees: degrees.map((d) => labeler.degree(d, q)).join(', '),
+            })
+          : null
+      }
+    />
   );
 }
 
@@ -900,7 +804,7 @@ function DegreeChoices({
   const labeler = useLabeler();
   const naming = useSettings((s) => s.degreeNames);
   const options = levelDegrees(level, snippet.key.mode);
-  const q = keyQuestion(snippet);
+  const q = keyQuestion(snippet.key);
   const groupRef = useRef<HTMLDivElement>(null);
   const [focusKey, setFocusKey] = useState<DegreeId | null>(null);
   const tabStop = pick ?? focusKey ?? options[0];
@@ -1149,10 +1053,10 @@ function DoneView({
             const answer = round.answers[i];
             const status =
               right || answer === undefined
-                ? t('songbook.degrees.reviewRight', { degree: words(snippet.degree, snippet) })
+                ? t('songbook.degrees.reviewRight', { degree: words(snippet.degree, snippet.key) })
                 : t('songbook.degrees.reviewWrong', {
-                    degree: words(snippet.degree, snippet),
-                    answer: words(answer, snippet),
+                    degree: words(snippet.degree, snippet.key),
+                    answer: words(answer, snippet.key),
                   });
             const playingThis = listening?.snippet === i;
             return (

@@ -287,4 +287,19 @@ describe('Einstellungen', () => {
       songDegreesChords: true,
     });
   });
+
+  it('Grundton im Lied: anfangs drei Töne ohne Begleitung, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ songTonicLevel: 'three', songTonicChords: false });
+    useSettings.getState().setSongTonicLevel('five');
+    useSettings.getState().setSongTonicChords(true);
+    expect(currentSettings()).toMatchObject({ songTonicLevel: 'five', songTonicChords: true });
+    expect(sanitizeSettings({ songTonicLevel: 'fuenf', songTonicChords: 'ja' })).toMatchObject({
+      songTonicLevel: 'three',
+      songTonicChords: false,
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songTonicLevel: 'three',
+      songTonicChords: false,
+    });
+  });
 });

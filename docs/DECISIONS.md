@@ -1676,3 +1676,87 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Alle 254 End-to-End-Tests am Mac und am Handy grün.
 - Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
 - Bildschirmfotos einer ganzen Runde bei 320 px mit 150 % Schrift, 390 und 430 px hoch, 932 px quer und 1440 px, dunkel und hell, mit Zahlen, Silben und Tonnamen. Gesehen und behoben: Das Rückmeldeblatt verdeckte am kleinen Handy mit großer Schrift die ganze Aufgabe (siehe oben). Im Querformat lagen die Stufenknöpfe unter dem Rand; jetzt sind Titel und Zeilen dort kompakter und der Hinweis entfällt. Der klingende Punkt folgte der Musik zu träge, weil er die langsame Bewegung der Höhen mitmachte. Die Tonarten wiederholten sich in einer Runde manchmal; jetzt wechseln sie reihum.
+
+### D-146 · 26.12.2026 · Grundton im Lied: das Zuhause einer bekannten Melodie finden, ohne Kadenz
+
+**Anlass:** Weiterarbeit an der App. „Stufen im Lied“ (D-145) übt, wo eine Melodie in ihrer Tonart steht. Dort sagt eine Kadenz vorher, welche Tonart gilt. Im Alltag spielt niemand vorher eine Kadenz: Ein Lied im Radio oder jemand, der summt, fängt einfach an. Der erste Schritt beim Nachspielen nach Gehör ist deshalb, den Grundton selbst zu finden. Erst dann lassen sich die anderen Töne als Stufen hören. Auch das geht nur mit den Ohren, unterwegs mit Kopfhörern.
+
+**Entscheidung:**
+
+- **Eine Runde** hat 8 Stellen aus verschiedenen Liedern des Liederbuchs, alle 22 Lieder sind dabei. Eine Stelle sind wie bei D-144 und D-145 bis zu zwei aufeinanderfolgende Abschnitte.
+  - Die Stelle klingt ohne Kadenz und ohne Akkord vorweg.
+  - Darunter stehen die Töne zur Wahl. Welcher ist der Grundton?
+- **Der letzte Ton verrät es nicht:** Die Hälfte der Stellen einer Runde endet auf dem Grundton, die andere nicht, gemischt. Von den 86 möglichen Stellen enden 36 auf dem Grundton, die anderen meist auf der 5 oder der 3. Jedes Lied hat Stellen beider Art.
+- **Töne zur Wahl:**
+  - „3 Töne“ (Standard): der Grundton, die 5 und in Dur die 4 oder die 6, in Moll die ♭3.
+  - „5 Töne“: in Dur 1, 3, 4, 5 und 6, in Moll 1, ♭3, 4, 5 und ♭7.
+  - Neben dem Grundton stehen die Töne, die sich am ehesten wie ein Zuhause anfühlen: die 5 (viele Zeilen enden auf ihr), die 6 in Dur und die ♭3 in Moll (Grundton der parallelen Tonart, die alle Töne teilt), die 4 und die 3.
+- **Lage:**
+  - Die Töne liegen in einer Oktave um den letzten Ton der Stelle, höchstens eine kleine Sexte von ihm entfernt. So schließt jeder ausprobierte Ton glatt an.
+  - Das Fenster verschiebt sich zufällig um bis zu zwei Halbtöne: Der Grundton ist mal der tiefste, mal der höchste, mal einer dazwischen.
+- **Ausprobieren:**
+  - Ein Tipp auf einen Ton wählt ihn und spielt ihn als Schluss: das Ende der Stelle (die letzte Zeile, mindestens vier Töne), danach der Ton, zwei Schläge lang.
+  - Der Grundton klingt nach Ankommen, die anderen nach „es geht noch weiter“.
+  - Weil Wählen hier Ausprobieren heißt, zählen Umentscheidungen nicht als Unsicherheit (anders als D-137). Auch „Zwischendurch hattest du schon die richtige Antwort“ erscheint hier nicht.
+- **Anzeige:**
+  - Vor dem Prüfen stehen Titel und Abschnitt da, aber nicht die Tonart: Ihr Name verriete den Grundton.
+  - Die Stelle ist eine Reihe von Punkten auf einer waagerechten Linie, Zeile für Zeile wie im Lied, zum Mitlesen beim Hören. Der klingende Ton hebt sich hervor, auch beim Ausprobieren.
+  - Die Töne zur Wahl sind Knöpfe von tief nach hoch, jeder mit einem Punkt auf einem Stiel in seiner Höhe. Die Abstände sind wie gehört, innerhalb einer Oktave über dem tiefsten Ton.
+  - Die Knöpfe heißen „Ton 1“ bis „Ton 5“. Sind sie zu schmal (fünf Töne auf kleinen Handys, große Schrift), steht nur die Zahl darin.
+  - Nach dem Prüfen gleiten die Punkte in ihre Höhen, mit der Stufe unter jedem Ton. Die Grundtöne der Stelle sind hervorgehoben.
+  - Die Knöpfe zeigen dann Stufe und Tonnamen. Im Punkt des Grundtons steht ein Haken, bei der falschen Wahl ein Kreuz. Die Tonart erscheint unter dem Titel.
+- **Klang:**
+  - Ohne Begleitung (Standard) klingt nur die Melodie, als würde jemand das Lied summen.
+  - Mit Begleitung klingen die Akkorde des Liedes mit, das ist leichter. Unter dem ausprobierten Ton liegt kein Akkord, sonst wäre die Antwort sofort zu hören.
+  - „Noch einmal“, „Langsamer“, Leertaste und L wie in den Lektionen. Auswahl und Begleitung merkt sich die App.
+- **Nach dem Prüfen:**
+  - Von selbst klingt eine Kadenz in der Tonart, danach ihr Grundton in der Lage der Auswahl.
+  - Die Lösung nennt Grundton, Tonart und Schluss, etwa „Der Grundton ist D: Die Stelle steht in D-Dur. Sie endet aber auf Stufe 5.“
+  - Nach einem Fehler steht die Wahl mit Stufe und Ton da, dazu ein Satz, warum dieser Ton täuscht. Etwa für die 5: „Die 5 ist die häufigste Verwechslung: Viele Zeilen enden auf ihr wie auf einem Komma, den Punkt setzt erst der Grundton.“
+  - Nach einem Fehler gibt es außerdem „Mit deinem Ton“, „Mit dem Grundton“ und „Unterschied hören“ (erst dein Ton als Schluss, dann der Grundton). Dabei steht über der Melodie, was gerade klingt.
+  - „Kadenz und Grundton“ und „Ganze Stelle“ gibt es auch nach richtigen Antworten. Die ganze Stelle hat ohne Begleitung den Grundakkord vorweg.
+- **Ende der Runde:**
+  - Ganz oben steht das Ergebnis, etwa „7 von 8 Grundtönen gefunden“, mit ruhigem Lob.
+  - Bei höchstens einem Fehler kommt ein Hinweis auf den nächsten Schritt: erst „5 Töne“, dann ohne Begleitung.
+  - „Deine Runde“ trennt Stellen mit Grundton am Schluss von den anderen. Wer nur auf den letzten Ton hört, trifft fast nur die ersten.
+  - Dazu kommen die Stellen in Moll und mit welchen Stufen der Grundton verwechselt wurde, etwa „2-mal Stufe 5“.
+  - Darunter stehen alle Stellen der Runde zum Nachhören.
+- **Tagesziel:** wie bei D-144 und D-145. Eine Runde zählt als Lektion, mit der Übungszeit.
+- **Zu finden:** im Liederbuch unter „Ohne Klavier“, unter Üben direkt nach „Stufen im Lied“ und in der Suche. Dort auch unter „Grundton“, „Tonika“, „Tonart finden“, „Zuhause“, „Schlusston“ und „unterwegs“. Das Zeichen ist ein Anker: Das Haus steht schon für die Startseite.
+- **Ohne Maus:**
+  - Die Töne sind eine Auswahlgruppe: Pfeiltasten wandern (nach oben und rechts zum höheren Ton), Pos1 und Ende springen, Enter auf dem gewählten Ton prüft. Die Ziffern 1 bis 3 oder 1 bis 5 wählen den Ton direkt und spielen ihn.
+  - Für Bildschirmleser heißt jeder Knopf etwa „Ton 1 von 3, der tiefste“, nach dem Prüfen „Ton 2: Stufe 1, D, der Grundton“.
+- **Nebenbei:**
+  - Die Punktreihe der Stelle ist jetzt ein gemeinsamer Baustein von „Stufen im Lied“ und „Grundton im Lied“. „Stufen im Lied“ sieht genauso aus wie vorher.
+  - Wie oft ein Lied drankommt und wie die Tonarten wechseln, teilen sich jetzt alle drei Werkzeuge ohne Klavier.
+
+**Bewusst nicht:**
+
+- Keine Kadenz vor der Stelle: Genau die soll das Ohr ersetzen.
+- Keine Tonart und keine Tonnamen vor dem Prüfen.
+- Kein Akkord unter dem ausprobierten Ton.
+- Keine eigene Frage nach Dur oder Moll: Die Molllieder sind dabei, die Bilanz zeigt sie getrennt.
+- Kein Zeitdruck, keine Punkte, keine Serie über Runden. Die Runde frischt keine Lieder auf (D-143) und hat keinen Platz im Tagestraining.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2168 Unit-Tests grün. Neu sind 10:
+  - 9 für die Logik: neben dem Grundton die Töne, die sich am ehesten wie zu Hause anfühlen (je Auswahl, in Dur und Moll), Lage in einer Oktave um die Melodie mit dem Grundton mal tief, mal hoch (über viele Startwerte), Stelle, Schluss und Lösung, Runde aus acht verschiedenen Liedern mit je vier Stellen mit und ohne Grundton am Schluss und wechselnden Tonarten, gleicher Startwert gleiche Runde mit Vorrang für geübte Lieder, Klang ohne Kadenz und ohne Grundakkord (auf Wunsch begleitet), Ausprobieren ab der letzten Zeile mit mindestens vier Tönen, Kadenz mit Grundton und ganze Stelle, Bilanz nach Schluss der Stelle, in Moll und mit den Verwechslungen.
+  - 1 für die Einstellungen: drei Töne ohne Begleitung zu Beginn, umschaltbar, alte Daten ergänzt.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `song-tonic.spec.ts`, 4 neue Tests an Handy und Mac:
+  - Eine ganze Runde vom Üben aus: Auswahl umschalten, keine Tonart und flache Linie vor dem Prüfen, einen anderen Ton ausprobieren und umentscheiden, eine falsche Wahl mit Lösung, Satz zur Verwechslung, Markierung, Tonart und Melodie mit Stufen. Dann „7 von 8 Grundtönen gefunden“ mit Hinweis auf „5 Töne“ und der Bilanz (je „von 4“, „einmal Stufe …“). Sitzung und Tagesziel stehen in der Datenbank.
+  - Tastatur in einer festen Runde: Ziffern über der Zahl der Töne tun nichts, eine Ziffer wählt, Pfeile und Pos1/Ende wandern, Enter prüft und geht weiter.
+  - „5 Töne“ mit Begleitung: Beides bleibt nach dem Neuladen, fünf Knöpfe mit Namen für Bildschirmleser, vor und nach dem Prüfen.
+  - axe auf Liederbuch, Start, Frage, Auswahl, Rückmeldung und Ergebnis.
+- „Stufen im Lied“ nach dem Umbau der Punktreihe: alle 8 Tests grün, Bildschirmfotos unverändert.
+- Alle 262 End-to-End-Tests am Mac und am Handy grün.
+- Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos einer ganzen Runde bei 320 px mit 150 % Schrift, 390 und 430 px hoch, 932 px quer und 1440 px, dunkel und hell, mit Zahlen, Silben und Tonnamen, mit drei und fünf Tönen. Gesehen und behoben:
+  - Die Punkte der Töne schwebten ohne Halt im Knopf. Jetzt steht jeder auf einem Stiel, so liest sich die Höhe als Tonhöhe.
+  - „Ton 1“ brach bei fünf Tönen am kleinen Handy mit großer Schrift um. Jetzt steht dort nur die Zahl.
+  - Haken und Kreuz standen vor dem Namen und schoben ihn zur Seite. Jetzt sitzen sie im Punkt.
+  - Mit großer Schrift war ein Knopf höher als das Fenster über dem Rückmeldeblatt. Das Bild der Tonhöhen wächst jetzt nicht mehr mit der Schrift.
+  - „Verwechselt mit“ brach in der Bilanz Wort für Wort um. Jetzt rückt die Zeile bei wenig Platz unter ihre Überschrift.
+  - „Sie endet auch auf ihm“ war unklar, jetzt heißt es „Sie endet auch auf dem Grundton“.

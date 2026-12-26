@@ -126,6 +126,18 @@ ignoriert den Stummschalter.
 - [ ] Im Querformat sind Melodie und Stufenknöpfe zu sehen, ohne dass etwas abgeschnitten ist.
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
 
+## 11. Grundton im Lied (unterwegs)
+
+- [ ] Liederbuch → „Grundton im Lied“ mit Kopfhörern und eingeschaltetem Stummschalter: Die
+      Stelle klingt ohne Kadenz, nur die Melodie. Mit „Mit Begleitung“ klingen die Akkorde mit.
+- [ ] Ein Tipp auf einen Ton spielt das Ende der Stelle und danach diesen Ton, lange gehalten.
+      Der Punkt des klingenden Tons läuft mit, auch mit Bluetooth-Kopfhörern (AirPods).
+- [ ] Die Tonknöpfe lassen sich mit dem Daumen treffen, auch bei „5 Töne“. Mit großer Schrift
+      steht darin nur noch die Zahl, nichts bricht um.
+- [ ] Unter dem Titel steht vor dem Prüfen keine Tonart. Nach „Prüfen“ klingt von selbst eine
+      Kadenz mit dem Grundton, und die Tonart erscheint.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

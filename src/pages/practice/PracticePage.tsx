@@ -1,4 +1,5 @@
 import {
+  Anchor,
   AudioLines,
   AudioWaveform,
   BookAudio,
@@ -17,7 +18,12 @@ import { t } from '@/content/i18n';
 import { AreaLinks } from '@/pages/library/AreaLinks';
 import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
-import { SONG_DEGREES_PATH, SONGBOOK_PATH, WRONG_NOTE_PATH } from '@/pages/songbook/paths';
+import {
+  SONG_DEGREES_PATH,
+  SONG_TONIC_PATH,
+  SONGBOOK_PATH,
+  WRONG_NOTE_PATH,
+} from '@/pages/songbook/paths';
 import { TRANSCRIBE_PATH } from '@/pages/transcribe/paths';
 import { SONGS } from '@/exercises/by-ear/songs';
 import { LinkList, LinkRow, ListSection } from '@/ui/components';
@@ -101,6 +107,12 @@ export function PracticePage() {
               icon={ListOrdered}
               title={t('songbook.degrees.title')}
               description={t('songbook.degrees.cardText')}
+            />
+            <LinkRow
+              to={SONG_TONIC_PATH}
+              icon={Anchor}
+              title={t('songbook.tonic.title')}
+              description={t('songbook.tonic.cardText')}
             />
             <LinkRow
               to={TRANSCRIBE_PATH}

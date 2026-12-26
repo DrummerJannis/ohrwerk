@@ -10,6 +10,7 @@ import { DAILY_GOALS, type DailyGoal } from '@/learning/streak';
 import { TAP_INPUTS, TAP_LATENCY_RANGE, type TapInput } from '@/theory/timing';
 import { WRONG_NOTE_LEVELS, type WrongNoteLevel } from '@/exercises/by-ear/wrong-note-level';
 import { SONG_DEGREES_LEVELS, type SongDegreesLevel } from '@/exercises/by-ear/song-degrees-level';
+import { SONG_TONIC_LEVELS, type SongTonicLevel } from '@/exercises/by-ear/song-tonic-level';
 
 export type ThemePreference = 'dark' | 'light' | 'system';
 
@@ -97,6 +98,10 @@ export interface Settings {
   songDegreesLevel: SongDegreesLevel;
   /** Stufen im Lied: Stellen mit Begleitung (wo das Lied eine hat). */
   songDegreesChords: boolean;
+  /** Grundton im Lied (D-146): wie viele Töne zur Wahl stehen. */
+  songTonicLevel: SongTonicLevel;
+  /** Grundton im Lied: Stellen mit Begleitung (wo das Lied eine hat). */
+  songTonicChords: boolean;
   /** Startseite: „Heute fürs Ohr“ mit Ton des Tages, Alltagsaufgabe und Abendrunde. */
   dailyHelpers: boolean;
   /** Feste Übungszeit ('HH:MM') für Kalender-Erinnerung und Startseite; null = keine. */
@@ -163,6 +168,8 @@ export const DEFAULT_SETTINGS: Settings = {
   wrongNoteChords: true,
   songDegreesLevel: 'triad',
   songDegreesChords: true,
+  songTonicLevel: 'three',
+  songTonicChords: false,
   dailyHelpers: true,
   practiceTime: null,
   practiceDays: [0, 1, 2, 3, 4, 5, 6],
@@ -205,6 +212,8 @@ interface SettingsActions {
   setWrongNoteChords: (on: boolean) => void;
   setSongDegreesLevel: (level: SongDegreesLevel) => void;
   setSongDegreesChords: (on: boolean) => void;
+  setSongTonicLevel: (level: SongTonicLevel) => void;
+  setSongTonicChords: (on: boolean) => void;
   setDailyHelpers: (on: boolean) => void;
   /** Übungszeit setzen ('HH:MM') oder entfernen (null). */
   setPracticeTime: (time: string | null) => void;
@@ -364,6 +373,11 @@ export function sanitizeSettings(raw: unknown): Settings {
       typeof input.songDegreesChords === 'boolean'
         ? input.songDegreesChords
         : DEFAULT_SETTINGS.songDegreesChords,
+    songTonicLevel: oneOf(input.songTonicLevel, SONG_TONIC_LEVELS, DEFAULT_SETTINGS.songTonicLevel),
+    songTonicChords:
+      typeof input.songTonicChords === 'boolean'
+        ? input.songTonicChords
+        : DEFAULT_SETTINGS.songTonicChords,
     dailyHelpers:
       typeof input.dailyHelpers === 'boolean' ? input.dailyHelpers : DEFAULT_SETTINGS.dailyHelpers,
     practiceTime: sanitizePracticeTime(input.practiceTime),
@@ -422,6 +436,8 @@ function persisted(state: Settings): Settings {
     wrongNoteChords: state.wrongNoteChords,
     songDegreesLevel: state.songDegreesLevel,
     songDegreesChords: state.songDegreesChords,
+    songTonicLevel: state.songTonicLevel,
+    songTonicChords: state.songTonicChords,
     dailyHelpers: state.dailyHelpers,
     practiceTime: state.practiceTime,
     practiceDays: state.practiceDays,
@@ -485,6 +501,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setWrongNoteChords: (wrongNoteChords) => set({ wrongNoteChords }),
       setSongDegreesLevel: (songDegreesLevel) => set({ songDegreesLevel }),
       setSongDegreesChords: (songDegreesChords) => set({ songDegreesChords }),
+      setSongTonicLevel: (songTonicLevel) => set({ songTonicLevel }),
+      setSongTonicChords: (songTonicChords) => set({ songTonicChords }),
       setDailyHelpers: (dailyHelpers) => set({ dailyHelpers }),
       setPracticeTime: (time) => set({ practiceTime: sanitizePracticeTime(time) }),
       setPracticeDays: (days) => set({ practiceDays: sanitizePracticeDays(days) }),

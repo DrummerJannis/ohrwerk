@@ -1,9 +1,13 @@
 /**
- * Stellen aus Liedern des Liederbuchs, wie sie „Falscher Ton im Lied“ (D-144) und „Stufen im
- * Lied“ (D-145) vorspielen: zwei Abschnitte am Stück, meist zwei Textzeilen.
+ * Stellen aus Liedern des Liederbuchs, wie sie „Falscher Ton im Lied“ (D-144), „Stufen im Lied“
+ * (D-145) und „Grundton im Lied“ (D-146) vorspielen: zwei Abschnitte am Stück, meist zwei
+ * Textzeilen. Dazu, wie oft ein Lied drankommt und wie die Tonarten wechseln.
  */
 
-import { songSections, type SongSection } from './songbook';
+import type { Rng } from '@/generators/rng';
+import type { KeyRef, Mode } from '@/theory/keys';
+import type { SongProgress } from './song-progress';
+import { songbookKeys, songSections, songStage, type SongSection } from './songbook';
 import type { SongDef } from './songs';
 
 /** Abschnitte je Stelle (meist zwei Textzeilen). */
@@ -25,4 +29,34 @@ export function snippetRange(
   const last = parts.at(-1);
   if (!first || !last) throw new Error(`Kein Abschnitt ${String(section + 1)}`);
   return { range: { start: first.start, end: last.end }, lines: parts.map((p) => p.end - p.start) };
+}
+
+/** Wie oft ein Lied drankommt: Lieder, die man im Liederbuch übt, öfter; neue auch, aber seltener. */
+export function snippetSongWeight(progress: SongProgress | undefined): number {
+  switch (songStage(progress)) {
+    case 'keys':
+    case 'memorized':
+      return 4;
+    case 'found':
+      return 3;
+    case 'started':
+      return 2;
+    case 'new':
+      return 1;
+  }
+}
+
+/**
+ * Tonarten des Liederbuchs reihum (je Tongeschlecht gemischt, erst alle, dann von vorn): So
+ * bleibt in einer Runde die Stufe im Ohr und nicht ein bestimmter Ton.
+ */
+export function keyRotation(rng: Rng): (mode: Mode) => KeyRef {
+  const bags = new Map<Mode, KeyRef[]>();
+  return (mode) => {
+    let bag = bags.get(mode) ?? [];
+    if (bag.length === 0) bag = rng.shuffle(songbookKeys(mode));
+    const key = bag.shift() ?? songbookKeys(mode)[0] ?? { tonic: 'C', mode };
+    bags.set(mode, bag);
+    return key;
+  };
 }

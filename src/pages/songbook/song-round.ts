@@ -1,12 +1,18 @@
 /**
  * Gemeinsames der Runden mit Liedstellen („Falscher Ton im Lied“, D-144; „Stufen im Lied“,
- * D-145): die Sitzung im Liederbuch und der Mitlauf, welcher Ton der Stelle gerade klingt.
+ * D-145; „Grundton im Lied“, D-146): die Sitzung im Liederbuch, der Mitlauf, welcher Ton der
+ * Stelle gerade klingt, und die Namen der Stufen in der Tonart einer Stelle.
  */
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PlaybackHandle } from '@/audio/engine';
 import { finishSession, finishSongRound, startSession } from '@/data/repos';
+import { contextOf } from '@/exercises/by-ear/song-degrees';
+import { degreeNumber, type DegreeId } from '@/exercises/degrees/items';
 import { getEngine } from '@/state/audio-store';
+import { useSettings } from '@/state/settings-store';
+import type { KeyRef } from '@/theory/keys';
+import { useLabeler } from '@/ui/session/labels';
 
 const NO_OUTCOME = { questions: 0, correct: 0, accuracy: null, passed: null };
 
@@ -115,4 +121,22 @@ export function lineRows(lines: readonly number[]): number[][] {
     start += count;
   }
   return rows;
+}
+
+/** Tonart einer Stelle für die Namen der Stufen (Silben in Moll, Tonnamen in der Tonart). */
+export function keyQuestion(key: KeyRef) {
+  return { context: contextOf(key.mode), tonic: `${key.tonic}4` };
+}
+
+/** Stufe als Satzteil: immer die Zahl, mit Silben die Silbe dazu („5 (sol)“). */
+export function useDegreeWords() {
+  const labeler = useLabeler();
+  const naming = useSettings((s) => s.degreeNames);
+  return useCallback(
+    (id: DegreeId, key: KeyRef) =>
+      naming === 'solfege'
+        ? `${degreeNumber(id)} (${labeler.degree(id, keyQuestion(key))})`
+        : degreeNumber(id),
+    [labeler, naming],
+  );
 }

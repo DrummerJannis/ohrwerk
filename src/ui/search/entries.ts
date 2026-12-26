@@ -1,4 +1,5 @@
 import {
+  Anchor,
   AudioLines,
   AudioWaveform,
   BookAudio,
@@ -32,6 +33,7 @@ import {
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
 import {
   SONG_DEGREES_PATH,
+  SONG_TONIC_PATH,
   SONGBOOK_PATH,
   songPath,
   WRONG_NOTE_PATH,
@@ -181,6 +183,15 @@ export function pageEntries(): SearchEntry[] {
         'stufen stufe tonstufen tonstufe stufenhören funktionelles hören grundton terz quinte leitton solmisation do re mi relative melodie lied lieder tonart kadenz unterwegs ohne klavier kopfhörer',
       to: SONG_DEGREES_PATH,
       icon: ListOrdered,
+    }),
+    page({
+      title: t('songbook.tonic.title'),
+      context: t('songbook.title'),
+      text: t('songbook.tonic.cardText'),
+      keywords:
+        'grundton tonika tonart finden tonart bestimmen zuhause ankommen schluss schlusston dur moll parallel melodie lied lieder ohne kadenz nachspielen unterwegs ohne klavier kopfhörer',
+      to: SONG_TONIC_PATH,
+      icon: Anchor,
     }),
     page({
       title: t('transcribe.title'),
