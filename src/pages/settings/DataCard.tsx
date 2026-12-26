@@ -2,39 +2,22 @@ import { Download, FileSpreadsheet, Upload } from 'lucide-react';
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
-import {
-  BackupError,
-  backupFileName,
-  createBackup,
-  parseBackup,
-  restoreBackup,
-  type ParsedBackup,
-} from '@/data/backup';
+import { BackupError, parseBackup, restoreBackup, type ParsedBackup } from '@/data/backup';
 import { attemptsCsv, csvFileName } from '@/data/csv';
 import { db } from '@/data/db';
-import { readLastBackup, writeLastBackup } from '@/data/last-backup';
+import { noteRestoredBackup, readLastBackup } from '@/data/last-backup';
 import { mergeBackup } from '@/data/merge';
 import { requestPersistentStorage } from '@/data/repos';
-import { currentSettings, useSettings } from '@/state/settings-store';
+import { useSettings } from '@/state/settings-store';
 import { Button, Card, Dialog, Notice, SegmentedControl, toast } from '@/ui/components';
+import { downloadFile } from '@/ui/download';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { courseById } from '@/ui/learn/catalog';
+import { saveBackup } from '@/ui/save-backup';
 import { useLabeler } from '@/ui/session/labels';
 import { dateOf, relativeDay } from '@/ui/stats/format';
 
 type ImportMode = 'merge' | 'replace';
-
-function download(name: string, text: string, type: string) {
-  const blob = new Blob([text], { type });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 function reasonOf(error: unknown): string {
   return error instanceof BackupError || error instanceof Error ? error.message : String(error);
@@ -71,11 +54,7 @@ export function DataCard() {
   const exportBackup = async () => {
     setBusy(true);
     try {
-      const backup = await createBackup(currentSettings(), __APP_VERSION__);
-      download(backupFileName(new Date()), JSON.stringify(backup), 'application/json');
-      const at = Date.now();
-      writeLastBackup(at);
-      setLastBackup(at);
+      setLastBackup(await saveBackup());
       toast({ message: t('settings.exportDone'), tone: 'success' });
       const ok = await requestPersistentStorage();
       setPersisted(ok);
@@ -100,7 +79,7 @@ export function DataCard() {
         item: (item) => labeler.item(item),
         course: (id) => courseById(id)?.title ?? id,
       });
-      download(csvFileName(new Date()), csv, 'text/csv;charset=utf-8');
+      downloadFile(csvFileName(new Date()), csv, 'text/csv;charset=utf-8');
       toast({ message: t('settings.exportCsvDone'), tone: 'success' });
     } finally {
       setBusy(false);
@@ -138,6 +117,8 @@ export function DataCard() {
         if (pending.settings !== undefined && pending.settings !== null) {
           replaceAll(pending.settings);
         }
+        // Jetzt ist hier alles so gesichert wie im Backup (D-149).
+        setLastBackup(noteRestoredBackup(pending.exportedAt, Date.now()));
         toast({ message: t('settings.importDone'), tone: 'success' });
       }
       setPending(null);

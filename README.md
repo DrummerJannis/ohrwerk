@@ -36,7 +36,7 @@ Gehörbildungs-App für den Browser: vom ersten „Höher oder tiefer?“ bis zu
 - **Klangbibliothek:** alle 400 Klänge aus den Kursen zum Anhören, ohne Fragen und ohne Wertung – Intervalle, Akkorde, Tonleitern, Stufen, Harmonik, Tonhöhe, Rhythmus, Mehrstimmiges, Klangtechnik (mit A/B zum Selbstumschalten) und die Lieder. Jeder Klang mit einem Satz, woran man ihn erkennt; eine ganze Gruppe am Stück hören oder zwei Klänge direkt nacheinander vergleichen. Zu finden unter Üben › Anhören, auf der Lernen-Seite, auf jeder Kursseite („Klänge anhören“) und in der Suche
 - **Freies Üben, eigene Übungen und Eselsbrücken:** Übung, Intervalle, Richtungen, Stufen, Klangfarbe, Lage und Fragenanzahl frei wählbar; eigene Übungen aus beliebigen Kurs-Einheiten zusammenstellen und speichern; Eselsbrücken mit Songtiteln und gemeinfreien Melodien zum Anhören, beliebig erweiterbar
 - **Startseite und Statistik:** „Weiter lernen“ mit Empfehlung über alle Kurse, Tagesziel, Streak mit Pausentagen (alle sieben Lerntage einer, er hält die Serie an einem verpassten Tag) und Übungszeit; nach der ersten Lektion des Tages ein kurzer Serien-Moment, im Kurspfad zeigt „Hier geht’s weiter“ auf die nächste Lektion; die Statistik zeigt Wochenrückblick, Stärken und Schwächen, Erfolge, Fortschritt je Kurs, Verläufe über 12 Wochen, Verwechslungs-Heatmap, Reaktionszeiten, Hörschwelle, Timing-Präzision und jede Lernkarte mit Trefferquote und Fälligkeit
-- **Backup:** alle Lernstände als Datei sichern und wieder einlesen, wahlweise ersetzen oder mit dem Stand auf dem Gerät zusammenführen (zum Beispiel iPhone und Mac); alle Versuche als CSV für Tabellenprogramme
+- **Backup:** alle Lernstände als Datei sichern und wieder einlesen, wahlweise ersetzen oder mit dem Stand auf dem Gerät zusammenführen (zum Beispiel iPhone und Mac); alle Versuche als CSV für Tabellenprogramme. Nach fünf Übungstagen ohne Backup erinnert die Startseite leise daran und speichert es dort mit einem Tipp, danach frühestens nach einem Monat wieder; „Später“ hält die Erinnerung zwei Wochen zurück
 - **Sound-Check:** Klavier (echte Flügel-Samples) und fünf weitere Klangfarben, Intervalle, Akkorde (zusammen, arpeggiert, gestrummt), Kadenzen mit Funktionsanalyse, Metronom (auch ungerade Takte, Swing), Drone, Rauschen, Pegel- und Latenzanzeige
 - **Bildschirmklaviatur:** drei Oktaven, Multi-Touch und Glissando, per Tastatur spielbar; auf dem Handy hochkant in Reihen umgebrochen, damit jede Taste ohne Scrollen erreichbar ist
 - **MIDI-Keyboard** (Chrome, Edge, Firefox am Desktop): Antworten, Akkorde, Melodien mit zwei Händen und Rhythmus-Taps direkt am Keyboard, Geräteauswahl in den Einstellungen
@@ -96,7 +96,7 @@ Der Pfad (`/ohrwerk/`) wird automatisch aus dem Repository-Namen gesetzt (`BASE_
 2. Auf **Teilen** tippen, dann **Zum Home-Bildschirm**.
 3. Ohrwerk vom Home-Bildschirm starten. Ab jetzt läuft die App auch ohne Netz.
 
-Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung. Sichere zur Vorsicht ab und zu ein Backup (Einstellungen → Daten → Backup speichern).
+Wichtig: Nur als installierte App bleiben deine Übungsdaten in Safari dauerhaft erhalten. In einem normalen Safari-Tab löscht iOS Website-Daten nach einigen Tagen ohne Nutzung. Sichere zur Vorsicht ab und zu ein Backup (Einstellungen → Daten → Backup speichern). Hat sich seit dem letzten einiges angesammelt, erinnert die Startseite daran.
 
 ## Aufbau
 

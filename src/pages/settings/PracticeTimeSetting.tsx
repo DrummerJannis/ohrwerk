@@ -4,25 +4,13 @@ import { t } from '@/content/i18n';
 import { practiceCalendar } from '@/learning/calendar';
 import { useSettings } from '@/state/settings-store';
 import { Button, toast, ToggleChips } from '@/ui/components';
+import { downloadFile } from '@/ui/download';
 
 const DEFAULT_TIME = '19:00';
 
 /** Adresse der App (für den Kalendertermin). */
 function appUrl(): string {
   return new URL(import.meta.env.BASE_URL, window.location.origin).href;
-}
-
-/** Lädt die Kalenderdatei herunter; iPhone und Mac öffnen sie direkt im Kalender. */
-function download(name: string, text: string): void {
-  const blob = new Blob([text], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
 
 /**
@@ -55,7 +43,7 @@ export function PracticeTimeSetting() {
       url: appUrl(),
       now: new Date(),
     });
-    download('ohrwerk-uebungszeit.ics', ics);
+    downloadFile('ohrwerk-uebungszeit.ics', ics, 'text/calendar;charset=utf-8');
     toast({ message: t('settings.practiceTime.created'), tone: 'success' });
   };
 

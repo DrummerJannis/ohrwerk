@@ -1890,3 +1890,50 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Alle 280 End-to-End-Tests am Mac und am Handy grün. Die Testdaten von Statistik und Tiefenprüfung haben jetzt gemerkte Stellen, an Liedern mit Fortschritt.
 - Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
 - Bildschirmfotos von Start, Frage und Ende bei 430 px dunkel und hell und bei 1440 px.
+
+### D-149 · 26.12.2026 · Fortschritt sichern: Die Startseite erinnert leise an ein Backup
+
+**Anlass:** Weiterarbeit an der App. Ohrwerk hat keinen Server, alles liegt im Browser des Geräts. Geht das iPhone verloren, wird die App vom Home-Bildschirm gelöscht oder räumt Safari einen normalen Tab nach einigen Tagen ohne Nutzung auf, ist der Lernstand weg. Ein Backup gab es bisher nur unter Einstellungen → Daten, und dort stand seit D-138 nur, wie alt das letzte ist. Wer nicht von selbst daran dachte, sicherte nie.
+
+**Entscheidung:**
+
+- **Wann:** sobald seit dem letzten Backup an mindestens fünf Tagen geübt wurde.
+  - Ein Übungstag ist ein Tag mit Übungszeit, Fragen oder Lektionen.
+  - Ohne Backup zählen alle Übungstage. Nach einem Backup zählen nur die Tage danach, und die Erinnerung kommt frühestens nach 30 Tagen. Wer etwa einmal im Monat sichert, sieht sie nie.
+  - Gerechnet wird in Kalendertagen, auch bei „Später“. Zu welcher Uhrzeit gesichert wurde, spielt keine Rolle.
+- **Wo:** am Ende der Startseite, unter „Heute fürs Ohr“. Der Aufbau ist derselbe wie bei den Abschnitten darüber: Haarlinie, runde Platte, Überschrift, ein Satz, Knöpfe.
+  - Das Zeichen auf der Platte ist grau statt messingfarben, denn Sichern ist kein Lernfortschritt. Messing trägt nur der Pfeil auf dem Knopf: Speichern ist die Handlung.
+  - Der Satz sagt, worum es geht: „6 Übungstage liegen bisher nur in diesem Browser. Ein Backup als Datei bewahrt sie, auch wenn das Gerät verloren geht.“ Nach einem früheren Backup: „Letztes Backup vor 31 Tagen, seitdem 6 Übungstage. Ein neues Backup bewahrt auch sie.“
+- **Knöpfe:**
+  - „Backup speichern“ speichert direkt hier, genau wie in den Einstellungen; beide nutzen denselben Code. Danach steht an der Stelle der Knöpfe: „Gespeichert. Am sichersten liegt die Datei an einem zweiten Ort, etwa in iCloud Drive.“ Wie in den Einstellungen bittet Ohrwerk dabei um dauerhaften Speicher.
+  - „Später“ hält die Erinnerung zwei Wochen zurück: „In zwei Wochen erinnert Ohrwerk wieder. Sichern geht jederzeit unter Einstellungen → Daten.“
+  - Der gedrückte Knopf ist danach weg, deshalb geht der Fokus auf diese Zeile. Beim nächsten Besuch ist der Abschnitt verschwunden.
+- **„Ersetzen“ zählt als Backup:** Nach dem Laden mit „Ersetzen“ sind die Daten genau die der Datei.
+  - Ohrwerk merkt sich deren Zeitpunkt als letztes Backup. Sonst behauptete die Startseite nach dem Umzug auf ein neues Gerät, alles liege nur in diesem Browser.
+  - Eine Datei, die älter ist als das letzte Backup, ändert nichts. Eine aus der Zukunft (falsch gehende Uhr am anderen Gerät) zählt als jetzt.
+- **Speicher:** Wie lange „Später“ gilt, liegt in localStorage, wie das letzte Backup selbst (D-138). Beides gehört zum Gerät und kommt nicht mit ins Backup.
+- **Aufgeräumt:** Die beiden gleichen Hilfen zum Herunterladen (Backup und CSV, Kalenderdatei der Übungszeit) sind jetzt eine.
+
+**Bewusst nicht:**
+
+- Kein Fenster und kein Hinweis beim Öffnen der App. Die Erinnerung steht dort, wo man ohnehin vorbeikommt, und unterbricht keine Übung (D-029).
+- Kein „Nie wieder erinnern“. Sie kommt höchstens alle zwei Wochen und nur nach fünf Übungstagen, und ein verlorener Lernstand wiegt schwerer. Wer regelmäßig sichert, sieht sie gar nicht.
+- „Zusammenführen“ zählt nicht als Backup. Danach liegen hier Tage von zwei Geräten, und die eigenen sind weiter nirgends sonst gesichert.
+- Kein automatisches Backup. Ohne Server müsste die App selbst Dateien schreiben, und Browser erlauben das nur nach einem Tipp.
+- Kein Teilen-Menü statt des Downloads auf dem iPhone. Der Download ist derselbe wie in den Einstellungen und steht schon in der Checkliste fürs iPhone; ein zweiter Weg ließe sich hier nicht am echten Gerät prüfen.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2204 Unit-Tests grün. Neu sind 6:
+  - 5 für die Erinnerung: erst ab fünf Übungstagen (derselbe Tag zählt einmal), nach einem Backup erst nach einem Monat und nur mit den Tagen danach, in Kalendertagen unabhängig von der Uhrzeit, nur Tage mit Übung, „Später“ hält zwei Wochen zurück (kaputte Werte werden übergangen).
+  - 1 für „Ersetzen“: zählt mit dem Zeitpunkt der Datei, ein älteres ändert nichts, eine falsch gehende Uhr zählt als jetzt, ohne lesbaren Zeitpunkt bleibt es beim letzten.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `backup-reminder.spec.ts`, 4 neue Tests an Handy und Mac:
+  - Mit vier Übungstagen still, mit fünf da, axe ohne Befund. „Backup speichern“ lädt eine Datei mit allen fünf Tagen herunter, der Fokus steht auf „Gespeichert …“. Nach dem Neuladen still, in den Einstellungen „Letztes Backup: heute.“
+  - „Später“ mit der Tastatur: Fokus auf dem Hinweis, zwei Wochen gemerkt, nach dem Neuladen still, nach Ablauf wieder da.
+  - Backup vor 20 Tagen: still. Vor 31 Tagen: „Letztes Backup vor 31 Tagen, seitdem 8 Übungstage.“ Tage vor dem Backup zählen nicht.
+  - „Zusammenführen“ ändert nichts, „Ersetzen“ zählt mit dem Zeitpunkt der Datei, danach ist die Startseite still.
+- Alle 288 End-to-End-Tests am Mac und am Handy grün. Mit den Testdaten von Statistik und Tiefenprüfung steht die Erinnerung jetzt auf der Startseite und wird dort mitgeprüft.
+- Tiefenprüfung aller Seiten (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos bei 430 px dunkel und hell und bei 1440 px: fällig, gespeichert und später.

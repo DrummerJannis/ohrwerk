@@ -166,6 +166,18 @@ ignoriert den Stummschalter.
 - [ ] Zurück ins Liederbuch und wieder hinein: Der Satz am Start erscheint nur, wenn etwas
       wiederkommt. Auch nach dem Schließen der App bleibt gemerkt, was danebenlag.
 
+## 14. Fortschritt sichern
+
+- [ ] Wer in diesem Browser seit fünf Übungstagen kein Backup gespeichert hat, sieht am Ende der
+      Startseite „Fortschritt sichern“, mit „Backup speichern“ und „Später“.
+- [ ] „Backup speichern“ legt die Datei in „Dateien“ ab, auch in der installierten App vom
+      Home-Bildschirm. Danach steht dort „Gespeichert …“, beim nächsten Öffnen ist der Abschnitt
+      weg, und unter Einstellungen → Daten steht „Letztes Backup: heute.“
+- [ ] Wer stattdessen „Später“ tippt, liest „In zwei Wochen erinnert Ohrwerk wieder …“. Der
+      Abschnitt bleibt weg, auch nach dem Schließen der App.
+- [ ] Ein Backup vom Mac unter Einstellungen → Daten mit „Ersetzen“ laden: Danach erinnert die
+      Startseite nicht, obwohl auf dem iPhone selbst nie gesichert wurde.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

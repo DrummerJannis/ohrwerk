@@ -76,6 +76,20 @@ export const de = {
       eveningStart: 'Abendrunde starten',
       practiceToday: 'Deine Übungszeit heute: {time} Uhr',
     },
+    backup: {
+      title: 'Fortschritt sichern',
+      never:
+        '{count}\u00a0Übungstage liegen bisher nur in diesem Browser. Ein Backup als Datei bewahrt sie, auch wenn das Gerät verloren geht.',
+      since:
+        'Letztes Backup {when}, seitdem {count}\u00a0Übungstage. Ein neues Backup bewahrt auch sie.',
+      save: 'Backup speichern',
+      later: 'Später',
+      saved:
+        'Gespeichert. Am sichersten liegt die Datei an einem zweiten Ort, etwa in iCloud Drive.',
+      snoozed:
+        'In zwei Wochen erinnert Ohrwerk wieder. Sichern geht jederzeit unter Einstellungen → Daten.',
+      failed: 'Das Backup ließ sich nicht speichern. Versuch es unter Einstellungen → Daten.',
+    },
     installTitle: 'Als App installieren',
     installIntro: 'Installiert läuft Ohrwerk wie eine normale App, auch offline.',
     installIphone: 'iPhone: In Safari auf „Teilen“ tippen, dann „Zum Home-Bildschirm“ wählen.',

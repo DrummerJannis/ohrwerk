@@ -33,6 +33,7 @@ import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { BackupBlock } from '@/ui/learn/BackupBlock';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
 import { buildDailyTraining, loadDailySource } from '@/ui/learn/daily-data';
@@ -440,6 +441,7 @@ export function StartPage() {
       <TrainingBlock />
       <SongRefreshBlock />
       <EarDayBlock />
+      <BackupBlock />
 
       <nav aria-label={t('start.quickLinks')} className="mt-2 mb-10 border-t border-border pt-6">
         <ul className="flex flex-wrap gap-2">
