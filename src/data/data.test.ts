@@ -30,6 +30,7 @@ import {
   recordPracticeTime,
   recordLessonResult,
   recordSongRun,
+  recordSongSing,
   noteSongLine,
   restoreMnemonicSeeds,
   saveSongResume,
@@ -523,6 +524,36 @@ describe('Liederbuch', () => {
     expect((await db.daily.get(dayKey(new Date(NOW))))?.lessons).toBe(4);
   });
 
+  it('merkt sich das Singen je Art, für alle Tonarten zusammen (D-152)', async () => {
+    await recordSongSing({ songId: 'mary', mode: 'echo', missed: 2 }, NOW);
+    await recordSongSing({ songId: 'mary', mode: 'echo', missed: 3 }, NOW + 1);
+    await recordSongSing({ songId: 'mary', mode: 'memory', missed: 1 }, NOW + 2);
+    await recordSongSing({ songId: 'mary', mode: 'echo', missed: 0 }, NOW + 3);
+    expect(await db.songProgress.get('mary')).toEqual({
+      songId: 'mary',
+      foundAt: null,
+      best: {},
+      resume: null,
+      singBest: { echo: 0, memory: 1 },
+      updatedAt: NOW + 3,
+    });
+    // Jedes ganz gesungene Lied zählt wie eine Lektion.
+    expect((await db.daily.get(dayKey(new Date(NOW))))?.lessons).toBe(4);
+    // Am Klavier bleibt alles, wie es war: Singen ist kein Auffrischen.
+    await recordSongRun({ songId: 'mary', mode: 'play', key: 'C', mistakes: 0 }, NOW + 4);
+    await recordSongSing({ songId: 'mary', mode: 'memory', missed: 0 }, NOW + 5);
+    const record = await db.songProgress.get('mary');
+    expect(record).toMatchObject({ best: { C: 0 }, singBest: { echo: 0, memory: 0 } });
+    expect(record?.review?.reps).toBe(1);
+  });
+
+  it('ein Lied nur mit gesungenem Stand bleibt beim Lösen gemerkter Stellen stehen', async () => {
+    await recordSongSing({ songId: 'mary', mode: 'echo', missed: 1 }, NOW);
+    await noteSongLine('rhythm', { songId: 'mary', section: 2 }, false, NOW + 1);
+    await noteSongLine('rhythm', { songId: 'mary', section: 2 }, true, NOW + 2);
+    expect(await db.songProgress.get('mary')).toMatchObject({ singBest: { echo: 1 } });
+  });
+
   it('plant das Auffrischen nach dem Spielen am Stück (D-143)', async () => {
     const day = 24 * 3_600_000;
     const play = { songId: 'entchen', mode: 'play' } as const;
@@ -619,6 +650,13 @@ describe('Liederbuch', () => {
         { ...incoming, chordsTimedBest: { C: 2 } },
       ),
     ).toMatchObject({ chordsTimedBest: { C: 2, D: 1 } });
+    // Singen (D-152): je Art das bessere Ergebnis; ohne bleibt ohne.
+    expect(
+      mergeSongProgress(
+        { ...local, singBest: { echo: 2 } },
+        { ...incoming, singBest: { echo: 3, memory: 1 } },
+      ),
+    ).toMatchObject({ singBest: { echo: 2, memory: 1 } });
     // Auffrischen (D-143): der zuletzt wiederholte Stand gilt, ein fehlender bleibt fehlend.
     const memory = (lastReview: number, reps: number) => ({
       due: lastReview + 5,
@@ -644,6 +682,7 @@ describe('Liederbuch', () => {
     expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsTimedBest');
     expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsBest');
     expect(mergeSongProgress(local, incoming)).not.toHaveProperty('chordsFoundAt');
+    expect(mergeSongProgress(local, incoming)).not.toHaveProperty('singBest');
   });
 
   it('prüft Liederbuch-Zeilen im Backup', () => {
@@ -684,6 +723,7 @@ describe('Liederbuch', () => {
               chordsBest: { C: 0, G: -3 },
               chordsTimedBest: { C: 2, G: 0.5 },
               review: REVIEW,
+              singBest: { echo: 1, memory: -1, laut: 0 },
               updatedAt: NOW,
             },
             {
@@ -695,6 +735,7 @@ describe('Liederbuch', () => {
               chordsBest: 'alles',
               chordsTimedBest: [3],
               review: { ...REVIEW, state: 'vergessen' },
+              singBest: 'oft',
               updatedAt: NOW,
             },
           ],
@@ -712,6 +753,7 @@ describe('Liederbuch', () => {
         chordsBest: { C: 0 },
         chordsTimedBest: { C: 2 },
         review: REVIEW,
+        singBest: { echo: 1 },
         updatedAt: NOW,
       },
       { songId: 'auld', foundAt: null, best: {}, resume: null, updatedAt: NOW },

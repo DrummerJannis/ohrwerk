@@ -15,7 +15,7 @@ import {
   type SungNote,
 } from './analysis';
 import { createDetector, FRAME_SIZE, trackSamples } from './detector';
-import { matchFree, matchTimed } from './match';
+import { matchFree, matchFreeJoined, matchTimed, toneGroups } from './match';
 
 const SR = 44100;
 
@@ -223,6 +223,43 @@ describe('Tonhöhe: Bewertung', () => {
     const folded = matchFree([64, 67], sung(52.1, 55), { tolerance: 50, octave: true });
     expect(folded.correct).toBe(true);
     expect(folded.notes[0]?.cents).toBe(10);
+  });
+
+  it('Lieder (D-152): gleiche Töne hintereinander zählen als einer', () => {
+    expect(toneGroups([67, 67, 69, 69, 69, 67])).toEqual([
+      { midi: 67, count: 2 },
+      { midi: 69, count: 3 },
+      { midi: 67, count: 1 },
+    ]);
+    expect(toneGroups([])).toEqual([]);
+    const targets = [67, 67, 69, 69, 69, 67];
+    // In einem Atemzug: drei Töne für sechs Ziele.
+    expect(matchFree(targets, sung(67, 69, 67), tol50).correct).toBe(false);
+    const legato = matchFreeJoined(targets, sung(67.1, 68.8, 67), tol50);
+    expect(legato.correct).toBe(true);
+    expect(legato.notes).toHaveLength(6);
+    expect(legato.notes.map((n) => n.index)).toEqual([0, 0, 1, 1, 1, 2]);
+    expect(legato.notes.map((n) => n.cents)).toEqual([10, 10, -20, -20, -20, 0]);
+    // Abgesetzt: Die Wiederholungen sind zusätzliche Töne, das Ergebnis bleibt richtig.
+    const detached = matchFreeJoined(targets, sung(67, 67, 69, 69, 69, 67), tol50);
+    expect(detached.correct).toBe(true);
+    expect(detached.extra).toBe(3);
+    // Ein falscher Ton in einer Wiederholung trifft die ganze Gruppe.
+    const wrong = matchFreeJoined(targets, sung(67, 70, 67), tol50);
+    expect(wrong.correct).toBe(false);
+    expect(wrong.notes.map((n) => n.pitchOk)).toEqual([true, true, false, false, false, true]);
+    expect(wrong.score).toBeCloseTo(3 / 6, 6);
+    // Fehlt eine Gruppe, fehlen alle ihre Töne.
+    const missing = matchFreeJoined(targets, sung(67, 67), tol50);
+    expect(missing.notes.map((n) => n.sung === null)).toEqual([
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+    ]);
+    expect(matchFreeJoined([60, 62], [], tol50)).toMatchObject({ correct: false, score: 0 });
   });
 
   it('mit Metronom: Einsatz in ms, zu spät zählt halb', () => {

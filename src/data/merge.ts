@@ -82,6 +82,7 @@ function mergeBest(
  * bessere Ergebnis, „Weitermachen“ vom zuletzt genutzten Gerät. Für die Begleitung (D-140) und
  * das Begleiten im Takt (D-141) genauso; fehlt sie auf beiden Geräten, fehlt sie auch danach.
  * Gemerkte Stellen (D-148) kommen von beiden Geräten zusammen, jede mit dem späteren Zeitpunkt.
+ * Beim Singen (D-152) gilt je Art das bessere Ergebnis.
  */
 export function mergeSongProgress(
   local: SongProgressRecord,
@@ -97,6 +98,7 @@ export function mergeSongProgress(
       ? incoming.review
       : (local.review ?? incoming.review);
   const misses = mergeMisses(local.misses ?? [], incoming.misses ?? []);
+  const singBest = mergeBest(local.singBest ?? {}, incoming.singBest ?? {});
   return {
     songId: local.songId,
     foundAt: minOf(local.foundAt, incoming.foundAt),
@@ -107,6 +109,7 @@ export function mergeSongProgress(
     ...(Object.keys(chordsTimedBest).length > 0 ? { chordsTimedBest } : {}),
     ...(review ? { review } : {}),
     ...(misses.length > 0 ? { misses } : {}),
+    ...(Object.keys(singBest).length > 0 ? { singBest } : {}),
     updatedAt: Math.max(local.updatedAt, incoming.updatedAt || 0),
   };
 }

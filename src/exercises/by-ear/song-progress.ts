@@ -20,3 +20,8 @@ export function cleanKeys(progress: SongProgress | undefined): string[] {
     .filter(([, mistakes]) => mistakes <= CLEAN_MAX)
     .map(([key]) => key);
 }
+
+/** Singen im Lied (D-152): nachsingen (die Zeile klingt vorher) oder aus dem Kopf. */
+export type SongSingMode = 'echo' | 'memory';
+
+export const SONG_SING_MODES: readonly SongSingMode[] = ['echo', 'memory'];

@@ -2,7 +2,7 @@ import { dayKey } from '@/learning/streak';
 import type { UnitProgressData } from '@/learning/courses/types';
 import { newCard, reviewCard, type SrsRating } from '@/learning/srs/srs';
 import { reviewSongRun, songReviewOf } from '@/exercises/by-ear/song-review';
-import { CLEAN_MAX } from '@/exercises/by-ear/song-progress';
+import { CLEAN_MAX, type SongSingMode } from '@/exercises/by-ear/song-progress';
 import {
   MISS_MAX,
   sameLine,
@@ -434,6 +434,32 @@ export async function recordSongRun(
   });
 }
 
+/**
+ * Singen im Lied (D-152): ein Durchgang ist fertig. Gemerkt wird je Art die kleinste Zahl der
+ * Zeilen, die beim ersten Versuch nicht saßen; ein ganzes Lied zählt fürs Tagesziel wie eine
+ * Lektion, wie die übrigen Trainer im Liederbuch.
+ */
+export async function recordSongSing(
+  run: { songId: string; mode: SongSingMode; missed: number },
+  now = Date.now(),
+): Promise<SongProgressRecord> {
+  return db.transaction('rw', db.songProgress, db.daily, async () => {
+    await bumpDaily(dayKey(new Date(now)), { lessons: 1 });
+    const known = keepReview((await db.songProgress.get(run.songId)) ?? emptySong(run.songId, now));
+    const before = known.singBest?.[run.mode];
+    const next: SongProgressRecord = {
+      ...known,
+      singBest: {
+        ...known.singBest,
+        [run.mode]: before === undefined ? run.missed : Math.min(before, run.missed),
+      },
+      updatedAt: now,
+    };
+    await db.songProgress.put(next);
+    return next;
+  });
+}
+
 /** Unterbrochenes Heraushören merken (Tonart und Abschnitt) oder mit `null` vergessen. */
 export async function saveSongResume(
   songId: string,
@@ -470,6 +496,7 @@ function isBare(record: SongProgressRecord): boolean {
     Object.keys(record.chordsBest ?? {}).length === 0 &&
     Object.keys(record.chordsTimedBest ?? {}).length === 0 &&
     record.review === undefined &&
+    Object.keys(record.singBest ?? {}).length === 0 &&
     (record.misses ?? []).length === 0
   );
 }

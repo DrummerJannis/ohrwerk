@@ -142,6 +142,39 @@ export function matchFree(
   return result(notes, extra);
 }
 
+/** Gleiche Zieltöne hintereinander als eine Gruppe: `[67, 67, 69]` → G zweimal, A einmal. */
+export function toneGroups(targets: readonly number[]): { midi: number; count: number }[] {
+  const groups: { midi: number; count: number }[] = [];
+  for (const midi of targets) {
+    const last = groups.at(-1);
+    if (last?.midi === midi) last.count++;
+    else groups.push({ midi, count: 1 });
+  }
+  return groups;
+}
+
+/**
+ * Wie {@link matchFree}, nur zählen gleiche Zieltöne hintereinander als einer (Lieder, D-152):
+ * Wer „G G“ in einem Atemzug singt, hat beide getroffen, wer sie absetzt, auch (der zweite Ton
+ * ist dann ein zusätzlicher). Jeder Zielton bekommt das Ergebnis seiner Gruppe.
+ */
+export function matchFreeJoined(
+  targets: readonly number[],
+  sung: readonly SungNote[],
+  options: MatchOptions,
+): SingMatch {
+  const groups = toneGroups(targets);
+  const inner = matchFree(
+    groups.map((g) => g.midi),
+    sung,
+    options,
+  );
+  const notes = inner.notes.flatMap((note, i) =>
+    Array.from({ length: groups[i]?.count ?? 1 }, () => ({ ...note })),
+  );
+  return result(notes, inner.extra);
+}
+
 /**
  * Mit Metronom: jedem Zielton den gesungenen Ton zuordnen, der zeitlich am meisten überlappt.
  * Der Einsatz wird gemessen, wenn der gesungene Ton in der Nähe des Ziel-Beginns anfängt

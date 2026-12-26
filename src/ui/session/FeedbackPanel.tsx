@@ -63,8 +63,23 @@ export interface FeedbackPanelProps {
   traits?: readonly SoundTraitLine[];
   onNext: () => void;
   nextRef?: Ref<HTMLButtonElement>;
+  /**
+   * Noch einmal versuchen, neben „Weiter“ (Singen im Lied, D-152). Mit `first` ist es der
+   * Hauptknopf (Enter) und „Weiter“ steht daneben.
+   */
+  retry?: { label: string; onClick: () => void; first: boolean };
+  retryRef?: Ref<HTMLButtonElement>;
   /** Antwortbereich, der über dem Blatt sichtbar bleiben soll. */
   revealRef?: RefObject<HTMLElement | null>;
+}
+
+/** Enter als Tastenhinweis auf dem Hauptknopf (nur mit Maus und Tastatur sichtbar). */
+function EnterHint() {
+  return (
+    <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
+      <Kbd>⏎</Kbd>
+    </span>
+  );
 }
 
 function StreakBadge({ count }: { count: number }) {
@@ -171,6 +186,8 @@ export function FeedbackPanel({
   traits = [],
   onNext,
   nextRef,
+  retry,
+  retryRef,
   revealRef,
 }: FeedbackPanelProps) {
   const note = decision ? decisionNote(decision, correct) : null;
@@ -348,20 +365,53 @@ export function FeedbackPanel({
             ) : null}
           </div>
 
-          <div className="flex justify-end px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 sm:pb-6 short:pt-2 short:pb-[calc(env(safe-area-inset-bottom)+0.5rem)]">
+          {/* Mit „Noch einmal“: am Handy untereinander, der Hauptknopf unten am Daumen; am
+              Desktop nebeneinander, der Hauptknopf rechts. */}
+          <div
+            className={cx(
+              'flex px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] sm:px-6 sm:pb-6 short:pt-2 short:pb-[calc(env(safe-area-inset-bottom)+0.5rem)]',
+              retry ? 'flex-col gap-2 sm:flex-row sm:justify-end sm:gap-3' : 'justify-end',
+              retry && 'short:flex-row short:gap-3',
+            )}
+          >
+            {retry && !retry.first ? (
+              <Button
+                ref={retryRef}
+                size="lg"
+                icon={<RotateCcw />}
+                onClick={retry.onClick}
+                className="w-full sm:w-auto short:flex-1"
+                data-feedback-retry=""
+              >
+                {retry.label}
+              </Button>
+            ) : null}
             <Button
               ref={nextRef}
-              variant="primary"
+              variant={retry?.first ? 'secondary' : 'primary'}
               size="lg"
               onClick={onNext}
-              aria-keyshortcuts="Enter"
-              className="w-full sm:w-auto sm:min-w-44"
+              aria-keyshortcuts={retry?.first ? undefined : 'Enter'}
+              className={cx('w-full sm:w-auto sm:min-w-44', retry && 'short:flex-1')}
             >
               {nextLabel ?? t('session.next')}
-              <span aria-hidden="true" className="hidden [@media(pointer:fine)]:inline">
-                <Kbd>⏎</Kbd>
-              </span>
+              {retry?.first ? null : <EnterHint />}
             </Button>
+            {retry?.first ? (
+              <Button
+                ref={retryRef}
+                variant="primary"
+                size="lg"
+                icon={<RotateCcw />}
+                onClick={retry.onClick}
+                aria-keyshortcuts="Enter"
+                className="w-full sm:w-auto sm:min-w-44 short:flex-1"
+                data-feedback-retry=""
+              >
+                {retry.label}
+                <EnterHint />
+              </Button>
+            ) : null}
           </div>
         </div>
       </section>

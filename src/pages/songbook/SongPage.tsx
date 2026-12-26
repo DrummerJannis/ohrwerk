@@ -1,5 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Check, Ear, KeyboardMusic, Layers, Metronome, Piano, Play, Square } from 'lucide-react';
+import {
+  Brain,
+  Check,
+  Ear,
+  KeyboardMusic,
+  Layers,
+  Metronome,
+  MicVocal,
+  Piano,
+  Play,
+  Square,
+} from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
@@ -30,7 +41,7 @@ import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { usePlayer } from '@/ui/session/use-player';
 import { dateOf, relativeDay } from '@/ui/stats/format';
-import { chordTrainerPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
+import { chordTrainerPath, singPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
 import { cleanKeyNames, levelTitle, resultText, slipsText } from './stage';
 
 /**
@@ -140,6 +151,7 @@ function SongView({ def }: { def: SongDef }) {
         {record === undefined ? null : (
           <>
             <Steps def={def} slug={slug} record={record} />
+            <Sing def={def} slug={slug} record={record} />
             {accompanied ? <Accompany def={def} slug={slug} record={record} /> : null}
             <Milestones
               def={def}
@@ -229,6 +241,47 @@ function Steps({
             : t('songbook.song.restartIn', { key: keyName })}
         </Link>
       ) : null}
+    </ListSection>
+  );
+}
+
+/**
+ * Singen im Lied (D-152): erst singen, dann spielen. Das beste Ergebnis gilt für alle Tonarten,
+ * denn die Stimme singt in jeder Tonart dieselben Stufen.
+ */
+function Sing({
+  def,
+  slug,
+  record,
+}: {
+  def: SongDef;
+  slug: string;
+  record: SongProgressRecord | null;
+}) {
+  const key = keyFromSlug(slug, def.mode);
+  const total = songSections(def).length;
+  const describe = (best: number | undefined, fresh: string) =>
+    best === undefined
+      ? fresh
+      : best === 0
+        ? t('songbook.song.singClean')
+        : t('songbook.song.singBest', { count: total - best, total });
+  return (
+    <ListSection title={t('songbook.song.sing')} description={t('songbook.song.singText')}>
+      <LinkList>
+        <LinkRow
+          to={singPath(def.id, 'echo', key)}
+          icon={MicVocal}
+          title={t('songbook.song.singEcho')}
+          description={describe(record?.singBest?.echo, t('songbook.song.singEchoText'))}
+        />
+        <LinkRow
+          to={singPath(def.id, 'memory', key)}
+          icon={Brain}
+          title={t('songbook.song.singMemory')}
+          description={describe(record?.singBest?.memory, t('songbook.song.singMemoryText'))}
+        />
+      </LinkList>
     </ListSection>
   );
 }

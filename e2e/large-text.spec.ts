@@ -234,6 +234,44 @@ for (const width of [320, 390]) {
       expect(problems).toEqual([]);
     });
 
+    test('Singen im Lied: Liedseite, Vorgabe, Tonart-Vorschlag, Rückmeldung, Ergebnis', async ({
+      page,
+    }) => {
+      test.setTimeout(120_000);
+      await page.addInitScript(() => {
+        localStorage.setItem('ohrwerk.fakeMic', '1');
+      });
+      const problems: string[] = [];
+      const check = async (where: string) => {
+        problems.push(...(await textProblems(page)).map((p) => `${where}: ${p}`));
+      };
+      await page.goto('./#/ueben/lieder/entchen');
+      await page.getByRole('heading', { level: 1 }).first().waitFor();
+      await check('Liedseite');
+      await page.goto('./#/ueben/lieder/stille-nacht/singen/aus-dem-kopf?tonart=C');
+      await unlockAudio(page);
+      await page.getByRole('button', { name: 'Mikrofon einschalten' }).click();
+      await expect(page.locator('[data-sing-key-hint]')).toBeVisible();
+      await check('Vorgabe mit Tonart-Vorschlag');
+      // Eine stille Aufnahme: Die Rückmeldung hat dann zwei Knöpfe übereinander.
+      await page.getByRole('button', { name: 'Singen', exact: true }).click();
+      await expect(page.locator('[data-sing="recording"]')).toBeVisible();
+      await page.getByRole('button', { name: 'Fertig' }).click();
+      await page.getByRole('button', { name: 'Als falsch werten' }).click();
+      await expect(page.locator('[data-feedback-retry]')).toBeVisible();
+      await check('Rückmeldung');
+      for (let line = 2; line <= 6; line++) {
+        await page.getByRole('button', { name: 'Weiter' }).click();
+        await expect(page.locator('[data-sing-line]')).toHaveText(`Zeile ${String(line)} von 6`);
+        await page.getByRole('button', { name: 'Perfekt singen (Test)' }).click();
+        await expect(page.locator('#feedback-title')).toBeVisible();
+      }
+      await page.getByRole('button', { name: 'Zum Ergebnis' }).click();
+      await expect(page.locator('[data-sing-done]')).toBeVisible();
+      await check('Ergebnis');
+      expect(problems).toEqual([]);
+    });
+
     test('Lektionen: Hörphase, Antwortraster und Notenwerte', async ({ page }) => {
       test.setTimeout(120_000);
       await page.goto('./');

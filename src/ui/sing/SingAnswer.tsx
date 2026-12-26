@@ -6,7 +6,7 @@ import { segmentNotes, smoothTrack, type PitchFrame, type SungNote } from '@/aud
 import { recordTake, type Take } from '@/audio/pitch/mic';
 import type { PitchedVoice } from '@/audio/types';
 import { SEP, t } from '@/content/i18n';
-import { matchSing } from '@/exercises/sing/shared';
+import { matchSing, tonesNeeded, tonesSung } from '@/exercises/sing/shared';
 import type { SingAnswer as SingAnswerData, SingTask } from '@/exercises/types';
 import { useSettings } from '@/state/settings-store';
 import { Button, Kbd, Notice } from '@/ui/components';
@@ -29,9 +29,13 @@ export interface SingAnswerProps {
   onSubmit: (answer: SingAnswerData) => void;
   /** Aufnahme gestartet (das automatische Vorspielen entfällt dann). */
   onStart?: () => void;
+  /** Stand der Aufnahme, damit die Seite währenddessen nichts abspielt (Singen im Lied, D-152). */
+  onPhase?: (phase: SingPhase) => void;
   /** Testmodus: ideale Antwort zum direkten Abgeben. */
   debugSolution: SingAnswerData | null;
 }
+
+export type SingPhase = 'idle' | 'countIn' | 'recording';
 
 /** Freies Singen endet nach so viel Stille hinter dem letzten erwarteten Ton (Sekunden). */
 const END_SILENCE = 1;
@@ -109,6 +113,7 @@ function SingRecorder({
   stopPlayback,
   onSubmit,
   onStart,
+  onPhase,
   onTake,
 }: SingAnswerProps & {
   onTake: (frames: PitchFrame[], url: Promise<string | null>) => void;
@@ -116,7 +121,7 @@ function SingRecorder({
   const session = useMicStore((s) => s.session);
   const tolerance = useSettings((s) => s.singTolerance);
   const octave = useSettings((s) => s.singOctave);
-  const [phase, setPhase] = useState<'idle' | 'countIn' | 'recording'>('idle');
+  const [phase, setPhase] = useState<SingPhase>('idle');
   const [nothing, setNothing] = useState(false);
   const run = useRef<Run | null>(null);
   const finishRef = useRef<() => void>(() => undefined);
@@ -128,7 +133,7 @@ function SingRecorder({
       const last = frames.at(-1)?.t ?? 0;
       const notes = segmentNotes(smoothTrack(frames));
       const lastNote = notes.at(-1);
-      const enough = notes.length >= task.targets.length;
+      const enough = tonesSung(task, notes) >= tonesNeeded(task);
       if ((enough && lastNote && last - lastNote.end >= END_SILENCE) || last > maxFree) {
         finishRef.current();
       }
@@ -161,6 +166,12 @@ function SingRecorder({
   useEffect(() => {
     finishRef.current = finish;
   }, [finish]);
+
+  useEffect(() => {
+    onPhase?.(phase);
+  }, [phase, onPhase]);
+  // Ohne Aufnahme (Auswertung oder verlassen) ist wieder Ruhe.
+  useEffect(() => () => onPhase?.('idle'), [onPhase]);
 
   // Beim Verlassen: Uhren, Begleitung und Aufnahme beenden.
   useEffect(
@@ -306,6 +317,10 @@ function SingReview({
 }) {
   const names = useNoteNames();
   const match = useMemo(() => matchSing(task, given), [task, given]);
+  // Bei Liedern zählen gleiche Töne hintereinander als einer (D-152): einmal zeigen.
+  const shown = task.joinRepeats
+    ? match.notes.filter((note, i) => match.notes[i - 1]?.target !== note.target)
+    : match.notes;
 
   const targets: CurveTarget[] = task.timed
     ? task.targets.map((target, i) => {
@@ -318,7 +333,7 @@ function SingReview({
           mark: note?.pitchOk && note.timeOk ? 'right' : 'wrong',
         };
       })
-    : match.notes.flatMap((note): CurveTarget[] => {
+    : shown.flatMap((note): CurveTarget[] => {
         const sung = note.index === null ? undefined : given.notes[note.index];
         return sung
           ? [
@@ -359,7 +374,7 @@ function SingReview({
         label={t('sing.curve')}
       />
       <ul aria-label={t('sing.noteList')} className="flex flex-wrap justify-center gap-2">
-        {match.notes.map((note, i) => {
+        {shown.map((note, i) => {
           const ok = note.pitchOk && note.timeOk;
           const name = names.midi(note.target);
           const timing =

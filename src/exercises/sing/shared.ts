@@ -1,6 +1,12 @@
 import type { Musical, MusicalNote } from '@/audio/plan';
 import type { SungNote } from '@/audio/pitch/analysis';
-import { matchFree, matchTimed, type SingMatch } from '@/audio/pitch/match';
+import {
+  matchFree,
+  matchFreeJoined,
+  matchTimed,
+  toneGroups,
+  type SingMatch,
+} from '@/audio/pitch/match';
 import type { Rng } from '@/generators/rng';
 import type { KeyRef } from '@/theory/keys';
 import { melodySound, type Melody } from '@/theory/melody';
@@ -195,16 +201,33 @@ export function isSingAnswer(value: unknown): value is SingAnswer {
   );
 }
 
-/** Gesungenes mit den Zieltönen abgleichen (mit Metronom nach Zeit, sonst der Reihe nach). */
+/**
+ * Gesungenes mit den Zieltönen abgleichen (mit Metronom nach Zeit, sonst der Reihe nach, bei
+ * Liedern mit zusammengefassten Tonwiederholungen).
+ */
 export function matchSing(task: SingTask, answer: SingAnswer): SingMatch {
   const options = { tolerance: answer.tolerance, octave: answer.octave || task.anyOctave === true };
-  return task.timed
-    ? matchTimed(task.targets, answer.notes, options)
-    : matchFree(
-        task.targets.map((t) => t.midi),
-        answer.notes,
-        options,
-      );
+  if (task.timed) return matchTimed(task.targets, answer.notes, options);
+  const targets = task.targets.map((t) => t.midi);
+  return task.joinRepeats
+    ? matchFreeJoined(targets, answer.notes, options)
+    : matchFree(targets, answer.notes, options);
+}
+
+/** So viele Töne braucht freies Singen mindestens, bevor eine Pause es beendet. */
+export function tonesNeeded(task: SingTask): number {
+  return task.joinRepeats
+    ? toneGroups(task.targets.map((t) => t.midi)).length
+    : task.targets.length;
+}
+
+/**
+ * So viele Töne sind gesungen, gezählt wie bei `tonesNeeded`: Bei Liedern zählen gleiche Töne
+ * hintereinander als einer, auch abgesetzt gesungen („Ent-chen“ auf einem Ton). Sonst endete eine
+ * kurze Pause die Aufnahme, bevor die Zeile zu Ende ist.
+ */
+export function tonesSung(task: SingTask, notes: readonly { midi: number }[]): number {
+  return task.joinRepeats ? toneGroups(notes.map((n) => Math.round(n.midi))).length : notes.length;
 }
 
 export function evaluateSing(task: SingTask, answer: unknown): Evaluation {

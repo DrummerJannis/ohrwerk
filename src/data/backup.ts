@@ -1,4 +1,5 @@
 import { cleanMisses } from '@/exercises/by-ear/song-misses';
+import { SONG_SING_MODES } from '@/exercises/by-ear/song-progress';
 import {
   BACKUP_SCHEMA,
   cardsFromAttempts,
@@ -157,17 +158,28 @@ function isSongReview(value: unknown): boolean {
   );
 }
 
+/** Singen im Lied (D-152): nur die beiden Arten mit Zeilenzahlen ab 0. */
+function cleanSingBest(value: unknown): Record<string, number> {
+  if (!isRecord(value)) return {};
+  const best = cleanBest(value);
+  return Object.fromEntries(
+    Object.entries(best).filter(([mode]) => (SONG_SING_MODES as readonly string[]).includes(mode)),
+  );
+}
+
 /**
  * Liederbuch (D-139): Nur Fehlerzahlen ab 0 zählen als Bestwert, ein kaputtes „Weitermachen“
- * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141), der Auffrisch-Plan (D-143)
- * und die gemerkten Stellen (D-148) sind freiwillig: Was nicht passt, fällt weg.
+ * fällt weg. Das Lied selbst bleibt. Die Begleitung (D-140, D-141), der Auffrisch-Plan (D-143),
+ * die gemerkten Stellen (D-148) und das Singen (D-152) sind freiwillig: Was nicht passt, fällt
+ * weg.
  */
 function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown> {
-  const { chordsFoundAt, chordsBest, chordsTimedBest, review, misses, ...rest } = row;
+  const { chordsFoundAt, chordsBest, chordsTimedBest, review, misses, singBest, ...rest } = row;
   const again = cleanMisses(misses);
   const best = cleanBest(row.best as Record<string, unknown>);
   const chords = isRecord(chordsBest) ? cleanBest(chordsBest) : {};
   const timed = isRecord(chordsTimedBest) ? cleanBest(chordsTimedBest) : {};
+  const sing = cleanSingBest(singBest);
   const resume = row.resume;
   const validResume =
     isRecord(resume) &&
@@ -185,6 +197,7 @@ function cleanSongProgress(row: Record<string, unknown>): Record<string, unknown
     ...(Object.keys(timed).length > 0 ? { chordsTimedBest: timed } : {}),
     ...(isSongReview(review) ? { review } : {}),
     ...(again.length > 0 ? { misses: again } : {}),
+    ...(Object.keys(sing).length > 0 ? { singBest: sing } : {}),
   };
 }
 

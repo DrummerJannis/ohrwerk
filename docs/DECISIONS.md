@@ -2044,3 +2044,58 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - Tiefenprüfung aller Seiten: 16 von 16 grün (hoch und quer, hell und dunkel, leer und mit Daten).
 - Prüfsonde nach den Änderungen: In den Lektionen bei 320 px mit 150 % bricht kein Antwortname mehr (vorher 491), keine Hörphase ist abgeschnitten (vorher 19), bei 430 px bricht nichts. Auf allen Seiten bei 320 px mit 150 % bleiben zwei Meldungen, beide Umbrüche an einem weichen Trennstrich („Prüfungs-“ über „vorbereitung“), auf dem Bildschirmfoto richtig. In den Werkzeugen und Abläufen bricht kein Wort.
 - Bildschirmfotos bei 320 px mit 150 %, 390 px mit 100 % und 430 px mit 150 % von Lektionen, Kopf, Einstellungen, Statistik, Lizenzen, Kurspfad und Verwechslungen (diese auch bei 1440 px). Gesehen und behoben: „Kennenlerne“ über „n 2“ im Kurspfad und Zeilennamen der Verwechslungen, die beim Wischen verschwanden (siehe oben).
+
+### D-152 · 26.12.2026 · Singen im Lied: erst singen, dann spielen
+
+**Anlass:** Weiterarbeit an der App. Wer nach Gehör spielt, hört oft den Rat: Was du singen kannst, findest du am Klavier viel leichter. Das Liederbuch übt Heraushören, Spielen und Begleiten am Klavier und dazu die Werkzeuge ohne Klavier, singen kann man die Lieder dort aber nicht. Der Kurs „Singen“ übt Töne, Intervalle und Blattsingen, keine ganzen Lieder.
+
+**Entscheidung:**
+
+- **Zwei Arten auf jeder Liedseite,** im neuen Abschnitt „Singen“ zwischen „So lernst du das Lied“ und „Begleiten“:
+  - „Nachsingen“: Ohrwerk spielt jede Zeile vor, du singst sie nach.
+  - „Aus dem Kopf singen“: Nur der erste Ton jeder Zeile klingt, zwei Schläge lang. Den Rest singst du aus dem Gedächtnis.
+  - Vor der ersten Zeile klingt einmal der Grundakkord, damit die Tonart steht.
+  - Die Zeilen sind die Abschnitte des Liedes wie beim Heraushören, 3 bis 8 je Lied.
+- **Gewertet wird nur die Tonhöhe.** Gesungen wird frei, ohne Metronom, auf „la“ oder gesummt. Es zählt die Folge der Töne, nicht der Rhythmus.
+  - Gleiche Töne hintereinander zählen als einer. „Ent-chen“ auf einem Ton darf gebunden oder abgesetzt klingen. Die Zeile „a a a a g“ hat für die Wertung zwei Töne, die Rückmeldung zeigt sie ebenso („1 von 2 Tönen getroffen“).
+  - Die Aufnahme endet nach einer kurzen Pause, sobald genug Töne gesungen sind. Gezählt wird dabei wie in der Wertung, abgesetzte gleiche Töne beenden sie also nicht mitten in der Zeile.
+  - Toleranz und „Oktave egal“ folgen den Einstellungen der Gesangslektionen. Ein zusätzlicher Ton, etwa ein Schleifer, macht die Zeile nicht falsch, wie in den Gesangslektionen.
+- **Lage für die Stimme:** Das Lied klingt in der gewählten Tonart, um ganze Oktaven in den Stimmumfang gelegt. Die Lage gilt für das ganze Lied, sonst spränge es mitten drin um eine Oktave. Ohne gemessenen Stimmumfang gilt eine mittlere Stimme (f bis a¹).
+  - Ragt das Lied danach mehr als einen Halbton über den Umfang, schlägt Ohrwerk vor der ersten Zeile die Tonart des Liederbuchs vor, in der es am besten passt: „In F-Dur singen“. Ohne gemessenen Umfang steht „Stimmumfang messen“ dabei.
+  - Beispiel: „Stille Nacht“ ragt in C-Dur für eine mittlere Stimme fünf Halbtöne hinaus, in F-Dur einen.
+  - Ein Test prüft alle Lieder in allen Tonarten des Liederbuchs für drei Stimmlagen: Ein Vorschlag ist immer eine andere Tonart, in der das Lied besser liegt, und wo es schon passt, gibt es keinen. Ein zweiter prüft jede Zeile jedes Liedes: Die Vorgabe spielt genau die Zieltöne, und richtig gesungen gilt sie als getroffen.
+- **Je Zeile:**
+  - Die Vorgabe klingt von selbst, sobald Ton und Mikrofon bereit sind.
+  - Beim Nachsingen gibt es „Zeile anhören“ und „Langsamer“, aus dem Kopf „Anfangston“ und „Zeile vorspielen“. Vorgespielt zählt die Zeile nicht als auf Anhieb gesungen. Nach dem ersten Versuch lässt sich die ganze Zeile auch aus dem Kopf anhören.
+  - Während der Aufnahme spielt Ohrwerk nichts, die Knöpfe zum Anhören sind gesperrt.
+  - Die Rückmeldung ist die der Gesangslektionen: Kurve, Ton für Ton mit Abweichung in Cent, „Deine Aufnahme“, dazu „So klingt die Zeile“. Darüber steht „Zeile 2 sitzt auf Anhieb.“, „Jetzt sitzt Zeile 2.“ oder „3 von 4 Tönen getroffen“. Kam kein Ton an, steht „Diesmal ohne Ton“ da.
+  - Neben „Weiter“ steht „Nochmal singen“. Nach einem Fehler ist „Nochmal singen“ der Hauptknopf, nach einem Treffer „Weiter“; Enter löst den Hauptknopf aus. Am Handy steht der Hauptknopf unten am Daumen, am Rechner rechts. Das ist neu in der gemeinsamen Rückmeldung; Lektionen nutzen es nicht und bleiben, wie sie sind.
+  - Weiter geht es nach einem Versuch, auch nach einem Fehler. Eine Zeile, die nicht sitzt, hält den Durchgang nicht auf.
+- **Mikrofon:** Es bleibt für den ganzen Durchgang offen, auch während der Rückmeldung. „Mikrofon einschalten“ tippt man einmal je Lied, nicht vor jeder Zeile. Auf dem Ergebnis geht es nach zwei Sekunden aus (D-092).
+- **Am Ende:**
+  - „„Alle meine Entchen“ nachgesungen“, wie viele Zeilen auf Anhieb saßen, ein Satz dazu. Darunter die Zeilen zum Nachhören: auf Anhieb, beim Wiederholen, nach dem Vorspielen (aus dem Kopf) oder noch nicht getroffen. Nur die gerade klingende Zeile zeigt „Anhalten“.
+  - Der nächste Schritt: Nach dem Nachsingen kommt „Jetzt aus dem Kopf singen“. Danach geht es ans Klavier: „Jetzt am Klavier heraushören“, an der gemerkten Stelle, oder „Jetzt am Klavier spielen“, wenn das Lied schon gefunden ist.
+  - Saßen weniger als zwei Drittel der Zeilen auf Anhieb, ist „Noch einmal“ der Hauptknopf und der nächste Schritt rückt daneben.
+  - Ein Durchgang zählt fürs Tagesziel wie ein Lied, mit Lerntag-Moment (D-134), und die Zeit zählt als Übungszeit im Liederbuch.
+- **Gemerkt** wird je Lied und Art das beste Ergebnis: die wenigsten Zeilen, die nicht auf Anhieb saßen. Es gilt für alle Tonarten zusammen, denn die Stimme singt in jeder Tonart dieselben Stufen.
+  - Die Liedseite zeigt es unter beiden Einträgen: „Bestes Ergebnis: 4 von 5 Zeilen auf Anhieb“ oder „Sitzt: alle Zeilen auf Anhieb“.
+  - Neues Feld `singBest` in `songProgress`, mit Backup und Zusammenführen (der kleinere Wert gewinnt). Es ist nicht indiziert, eine neue Datenbankversion braucht es nicht.
+  - Singen ändert nichts am Auffrischen (D-143). Fällig wird ein Lied erst, wenn man es am Klavier spielen kann.
+- **Adressen:** `#/ueben/lieder/<lied>/singen/nachsingen?tonart=C` und `…/singen/aus-dem-kopf`. Eine unbekannte Art führt zur Liedseite, ein unbekanntes Lied ins Liederbuch.
+- **Suche:** „singen“, „nachsingen“, „summen“, „Stimme“ und „aus dem Kopf“ finden das Liederbuch und jedes Lied.
+
+**Bewusst nicht:**
+
+- Kein Rhythmus in der Wertung. Wer ein Lied singt, singt es in seinem Tempo; den Rhythmus übt „Rhythmus im Lied“ (D-147).
+- Keine Liedtexte. Das Liederbuch hat nur Melodien (D-107), gesungen wird auf „la“.
+- Keine eigene Lage je Zeile (siehe oben).
+- Kein „Daneben kommt wieder“ (D-148) für gesungene Zeilen. Ein Durchgang ist ein ganzes Lied, die Liste am Ende zeigt, welche Zeilen noch wackeln.
+- Kein eigener Eintrag unter Üben. Singen gehört zum Lied und beginnt auf der Liedseite.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2252 Unit-Tests, davon 15 neu (12 für die Logik in vier Gruppen: Lage für die Stimme, Vorgabe, Aufgabe und Wertung, Durchgang; einer für gleiche Töne beim freien Singen; zwei für das gemerkte Ergebnis mit Backup und Zusammenführen), 71 Audio-Tests, Build.
+- `e2e/song-sing.spec.ts` mit 3 Tests an Handy und Mac, mit dem Test-Mikrofon: Nachsingen von der Liedseite aus (gebunden, eine Quarte daneben, nochmal abgesetzt, Ergebnis, Tagesziel, bestes Ergebnis auf der Liedseite, Fokus, Barrierefreiheit mit axe), aus dem Kopf (Tonart-Vorschlag, Anfangston, vorgespielt, stille Aufnahme, „Noch einmal“) und unbekannte Adressen. Dazu einer in `e2e/large-text.spec.ts` bei 320 und 390 px mit 150 %: Liedseite, Vorgabe mit Tonart-Vorschlag, Rückmeldung mit zwei Knöpfen, Ergebnis. Alle 318 E2E-Tests grün (312 bestanden, 6 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy).
+- Tiefenprüfung aller Seiten mit drei neuen Adressen (Nachsingen, aus dem Kopf in G-Dur, unbekannte Art): 16 von 16 grün.
+- Bildschirmfotos bei 430 px dunkel, 1440 px hell und 320 px mit 150 % hell: Liedseite, Vorgabe, Tonart-Vorschlag, vorgespielt, richtig, falsch, ohne Ton, Ergebnis. Gesehen und behoben: Im Ergebnis zeigten alle Zeilen „Anhalten“, sobald eine klang; jetzt nur die klingende. Eine vorgespielte Zeile hieß „beim Wiederholen“; jetzt „nach dem Vorspielen“. Nach „Weiter“ lag der Fokus nirgends; jetzt liegt er auf der neuen Zeile.

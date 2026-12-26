@@ -3,6 +3,7 @@ import { MNEMONIC_SEEDS } from '@/content/mnemonics';
 import type { LoopGap, RecordingLoop, RecordingSection } from '@/audio/recording/loop';
 import type { PitchedVoice } from '@/audio/types';
 import type { SongMiss } from '@/exercises/by-ear/song-misses';
+import type { SongSingMode } from '@/exercises/by-ear/song-progress';
 import type { Evaluation, ExerciseId, ItemKey, ParamValue, Register } from '@/exercises/types';
 import type { Helps } from '@/exercises/runner/session';
 import type { Certainty, Confusion } from '@/learning/certainty';
@@ -199,6 +200,12 @@ export interface SongProgressRecord {
    * steht mit `updatedAt` 0 da; der Eintrag verschwindet, sobald nichts mehr wiederkommt.
    */
   misses?: SongMiss[];
+  /**
+   * Singen im Lied (D-152): wenigste Zeilen, die beim ersten Versuch nicht saßen, je Art
+   * (nachgesungen, aus dem Kopf). Gilt für alle Tonarten: Singen hängt nicht an der Tonart wie das
+   * Spielen am Klavier. Fehlt, solange nicht gesungen wurde.
+   */
+  singBest?: Partial<Record<SongSingMode, number>>;
   /** Zuletzt im Liederbuch geübt. Gemerkte Stellen (D-148) ändern es nicht. */
   updatedAt: number;
 }

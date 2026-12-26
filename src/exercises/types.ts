@@ -153,6 +153,11 @@ export interface SingTask {
   strongHeadphones: boolean;
   /** Jede Oktave zählt, unabhängig von der Einstellung „Oktave egal“ (absolutes Singen). */
   anyOctave?: boolean;
+  /**
+   * Frei gesungen: Gleiche Töne hintereinander zählen als einer, sie dürfen in einem Atemzug
+   * klingen (Lieder, D-152). Ohne Metronom ließe sich sonst nicht sagen, wo der eine aufhört.
+   */
+  joinRepeats?: boolean;
 }
 
 /** Antwort beim Singen: erkannte Töne und die Bewertungsregeln, die beim Singen galten. */

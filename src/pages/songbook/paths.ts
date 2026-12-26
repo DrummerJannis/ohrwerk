@@ -1,3 +1,4 @@
+import type { SongSingMode } from '@/exercises/by-ear/song-progress';
 import { keySlug, originalKey, type SongbookMode } from '@/exercises/by-ear/songbook';
 import type { SongDef } from '@/exercises/by-ear/songs';
 import type { KeyRef } from '@/theory/keys';
@@ -72,6 +73,22 @@ export function timedPath(
 export function chordModeFromSlug(slug: string | undefined): SongbookMode | null {
   const modes = Object.keys(CHORD_MODE_SLUGS) as SongbookMode[];
   return modes.find((m) => CHORD_MODE_SLUGS[m] === slug) ?? null;
+}
+
+/** Singen im Lied (D-152): nachsingen oder aus dem Kopf, in der Tonart der Liedseite. */
+const SING_MODE_SLUGS: Record<SongSingMode, string> = {
+  echo: 'nachsingen',
+  memory: 'aus-dem-kopf',
+};
+
+export function singPath(id: string, mode: SongSingMode, key: KeyRef): string {
+  const params = new URLSearchParams({ tonart: keySlug(key) });
+  return `${SONGBOOK_PATH}/${id}/singen/${SING_MODE_SLUGS[mode]}?${params.toString()}`;
+}
+
+export function singModeFromSlug(slug: string | undefined): SongSingMode | null {
+  const modes = Object.keys(SING_MODE_SLUGS) as SongSingMode[];
+  return modes.find((m) => SING_MODE_SLUGS[m] === slug) ?? null;
 }
 
 /** Abschnitt aus der Adresse (1-basiert) als Index, unbekannt: 0. */

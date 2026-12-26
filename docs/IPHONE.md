@@ -213,6 +213,25 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Statistik → Details → Verwechslungen: Die Zeilennamen stehen auf mehreren Zeilen und
       bleiben links stehen, wenn du das Raster zur Seite wischst.
 
+## 17. Singen im Lied
+
+- [ ] Liederbuch → „Alle meine Entchen“ → „Nachsingen“: Nach „Mikrofon einschalten“ klingt
+      einmal der Grundakkord, dann die erste Zeile, so laut und klar wie in den
+      Gesangslektionen.
+- [ ] „Singen“ tippen und die Zeile auf „la“ singen. Ohne Kopfhörer spielt Ohrwerk nichts,
+      solange du singst. Nach einer kurzen Pause hinter dem letzten Ton ist die Aufnahme
+      fertig, auch wenn du „Ent-chen“ auf einem Ton abgesetzt singst.
+- [ ] Zwischen den Zeilen und nach „Nochmal singen“ fragt niemand wieder nach dem Mikrofon.
+      Auf dem Ergebnis verschwindet nach etwa zwei Sekunden der orange Punkt oben am Rand:
+      Das Mikrofon ist aus.
+- [ ] Die Rückmeldung gleitet von unten hoch. Nach einem Treffer steht „Weiter“ unten am
+      Daumen, nach einem Fehler „Nochmal singen“.
+- [ ] „Stille Nacht“ in C-Dur → „Aus dem Kopf singen“: Ohne gemessenen Stimmumfang schlägt
+      Ohrwerk F-Dur vor. Nur der erste Ton jeder Zeile klingt; „Zeile vorspielen“ hilft, die
+      Zeile zählt dann aber nicht als auf Anhieb.
+- [ ] Am Ende lässt sich jede Zeile nachhören. Auf der Liedseite steht unter „Nachsingen“ das
+      beste Ergebnis, und das Lied zählt fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -228,6 +247,6 @@ einen Blick wert.
 - **Barrierefreiheit**: axe ohne Befund auf allen Hauptseiten in hellem und dunklem Design. Eine
   ganze Lektion lässt sich nur mit der Tastatur spielen (`e2e/a11y.spec.ts`).
 - **Große Textgröße**: Bei 150 % auf 320 und 390 px bricht in Klangbibliothek, Kursseiten,
-  Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen und
-  Notenwerten kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
+  Prüfungsliste, Liederbuch, Einstellungen, Statistik, Lizenzen, Hörphase, Antwortknöpfen,
+  Notenwerten und beim Singen im Lied kein Wort mitten im Wort; wo getrennt wird, steht ein Trennstrich. Nichts ragt aus
   einem Knopf, und Antwortnamen werden höchstens auf 85 % verkleinert (`e2e/large-text.spec.ts`).

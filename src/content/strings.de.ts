@@ -2149,6 +2149,16 @@ export const de = {
       milestoneTimed: 'Im Takt begleitet',
       whyTimed:
         'Beim echten Begleiten hält niemand an: Der Akkord muss kommen, wenn die Melodie ihn braucht. Das übt dein Timing wie beim Spielen in einer Band.',
+      sing: 'Singen',
+      singText:
+        'Erst singen, dann spielen: Was du singen kannst, findest du am Klavier viel leichter.',
+      singEcho: 'Nachsingen',
+      singEchoText: 'Zeile für Zeile: Ohrwerk spielt sie vor, du singst sie nach.',
+      singMemory: 'Aus dem Kopf singen',
+      singMemoryText:
+        'Nur der erste Ton jeder Zeile klingt, den Rest singst du aus dem Gedächtnis.',
+      singBest: 'Bestes Ergebnis: {count} von {total} Zeilen auf Anhieb',
+      singClean: 'Sitzt: alle Zeilen auf Anhieb',
     },
     trainer: {
       find: 'Heraushören',
@@ -2668,6 +2678,59 @@ export const de = {
       reviewWrong: '{interval} {direction}, deine Antwort: {answer}',
       again: 'Neue Runde',
       toSongbook: 'Zum Liederbuch',
+    },
+    /** Singen im Lied (D-152): ein Lied Zeile für Zeile nachsingen oder aus dem Kopf singen. */
+    sing: {
+      echo: 'Nachsingen',
+      memory: 'Aus dem Kopf singen',
+      line: 'Zeile {number} von {total}',
+      progress: 'Fortschritt im Lied',
+      startEcho: 'Hör dir die Zeile an und sing sie nach, auf „la“ oder gesummt, wie du magst.',
+      startMemory: 'Du hörst den ersten Ton. Sing die Zeile von dort aus dem Kopf weiter.',
+      startKey: 'Vorher klingt einmal der Grundakkord, damit du die Tonart im Ohr hast.',
+      listenLine: 'Zeile anhören',
+      listenStart: 'Anfangston',
+      slower: 'Langsamer',
+      reveal: 'Zeile vorspielen',
+      revealed:
+        'Die Zeile zählt diesmal nicht als auf Anhieb gesungen. Hör sie dir an und sing sie dann.',
+      rightFirst: 'Zeile {number} sitzt auf Anhieb.',
+      rightAgain: 'Jetzt sitzt Zeile {number}.',
+      tally: '{right} von {total} Tönen getroffen',
+      wrong: 'Die Kurve zeigt Ton für Ton, wo es gewackelt hat.',
+      nothingTitle: 'Diesmal ohne Ton',
+      nothing: 'Hör dir die Zeile an und versuch es dann noch einmal.',
+      again: 'Nochmal singen',
+      hear: 'So klingt die Zeile',
+      last: 'Zum Ergebnis',
+      keyHint: 'In {key} liegt das Lied besser für deine Stimme.',
+      keyHintDefault:
+        'Für eine mittlere Stimme liegt das Lied in {key} bequemer. Miss deinen Stimmumfang, dann passt die Lage genau zu dir.',
+      keyAction: 'In {key} singen',
+      measure: 'Stimmumfang messen',
+      doneEcho: '„{title}“ nachgesungen',
+      doneMemory: '„{title}“ aus dem Kopf gesungen',
+      done: '{count} von {total} Zeilen auf Anhieb',
+      doneAll: 'Alle {total} Zeilen auf Anhieb',
+      doneNone: 'Alle {total} Zeilen gesungen',
+      doneText: {
+        echo: 'Du kannst das Lied nachsingen. Als Nächstes aus dem Kopf: nur mit dem ersten Ton jeder Zeile.',
+        memory:
+          'Du hast das Lied im Ohr. Am Klavier suchst du jetzt nur noch Töne, die du schon singen kannst.',
+        good: 'Die meisten Zeilen sitzen. Was noch wackelt, sitzt nach einer weiteren Runde.',
+        keepGoing:
+          'Sing das Lied noch ein paar Mal. Mit jeder Runde prägt sich die Melodie tiefer ein.',
+      },
+      lines: 'Die Zeilen',
+      lineName: 'Zeile {number}',
+      lineFirst: 'auf Anhieb',
+      lineLater: 'beim Wiederholen',
+      lineShown: 'nach dem Vorspielen',
+      lineMissed: 'noch nicht getroffen',
+      listenNumber: 'Zeile {number} anhören',
+      toMemory: 'Jetzt aus dem Kopf singen',
+      toFind: 'Jetzt am Klavier heraushören',
+      toPlay: 'Jetzt am Klavier spielen',
     },
     /** Daneben kommt wieder (D-148): Stellen (Falscher Ton, Stufen, Grundton, Intervall) und Zeilen (Rhythmus). */
     again: {
