@@ -186,6 +186,10 @@ test.describe('Rhythmus im Lied (D-147)', () => {
     await expect(page.locator('[data-song-rhythm-score]')).toHaveText('5 von 6 Zeilen im Takt');
     await expect(page.locator('[data-song-rhythm-review="wrong"]')).toHaveCount(1);
     await expect(page.locator('[data-song-rhythm-review="right"]')).toHaveCount(5);
+    // Jeder Titel in der Rückschau führt zu seinem Lied (D-154).
+    await expect(page.locator('[data-song-rhythm-review] a[href*="#/ueben/lieder/"]')).toHaveCount(
+      6,
+    );
     await expect(page.locator('[data-song-rhythm-review="wrong"]')).toContainText(
       `${String(total - 2)} von ${String(total)} Tönen im Takt`,
     );

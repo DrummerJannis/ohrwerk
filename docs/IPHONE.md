@@ -165,6 +165,8 @@ ignoriert den Stummschalter.
       sitzt jetzt.“, in der Liste darunter „sitzt jetzt“.
 - [ ] Zurück ins Liederbuch und wieder hinein: Der Satz am Start erscheint nur, wenn etwas
       wiederkommt. Auch nach dem Schließen der App bleibt gemerkt, was danebenlag.
+- [ ] Am Ende einer Runde (in allen sechs Werkzeugen ohne Klavier) auf einen Liedtitel in der
+      Liste tippen: Die Liedseite öffnet sich, und das Lied lässt sich dort gleich heraushören.
 
 ## 14. Fortschritt sichern
 

@@ -59,6 +59,7 @@ import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/
 import { usePlayer } from '@/ui/session/use-player';
 import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { SONGBOOK_PATH } from './paths';
+import { ReviewSongTitle } from './ReviewSongTitle';
 import {
   againReviewText,
   lineRows,
@@ -1078,7 +1079,7 @@ function DoneView({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-pretty break-words hyphens-auto">
-                    {snippetSong(snippet).title}
+                    <ReviewSongTitle songId={snippet.songId} title={snippetSong(snippet).title} />
                   </p>
                   <p className="text-sm text-muted">
                     <span className="sr-only">

@@ -145,6 +145,10 @@ test.describe('Stufen im Lied (D-145)', () => {
     await expect(page.locator('[data-song-degrees-try-next]')).toContainText('1–5');
     await expect(page.locator('[data-song-degrees-review="wrong"]')).toHaveCount(1);
     await expect(page.locator('[data-song-degrees-review="right"]')).toHaveCount(7);
+    // Jeder Titel in der Rückschau führt zu seinem Lied (D-154).
+    await expect(page.locator('[data-song-degrees-review] a[href*="#/ueben/lieder/"]')).toHaveCount(
+      8,
+    );
     expect(await page.locator('[data-song-degrees-tally]').count()).toBeGreaterThan(0);
     // Eine Runde zählt wie ein Lied fürs Tagesziel; die Sitzung kennt Stellen und Treffer.
     await expect

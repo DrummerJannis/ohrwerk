@@ -2145,3 +2145,34 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 - `e2e/song-which.spec.ts` mit 5 Tests an Handy und Mac: eine Runde von Üben aus mit einem Fehler („Unterschied hören“, „Ganzes Lied“, Ergebnis, Tagesziel, gemerkte Stelle), Tastatur, „Nur Rhythmus“ mittendrin über einen Neustart mit „Wie gefragt“, große Schrift am 320-px-Handy (nichts ragt aus den Knöpfen), Barrierefreiheit mit axe vom Liederbuch bis zum Ergebnis. Dazu einer in `e2e/song-again.spec.ts` (eine verpasste Stelle kommt in einer anderen Tonart wieder und sitzt) und einer in `e2e/large-text.spec.ts` bei 320 und 390 px mit 150 %. Alle 334 E2E-Tests grün (326 bestanden, 8 am Rechner übersprungen: die Reihe für große Schrift gilt nur am Handy).
 - Tiefenprüfung aller Seiten mit der neuen Seite: 16 von 16 grün.
 - Bildschirmfotos bei 430 px dunkel (Melodie vom Anfang), 1440 px hell (Nur Rhythmus, mittendrin) und 320 px mit 150 % (Nur Töne): Start, Frage, gewählt, falsch, richtig, Unterschied, ganzes Lied, Ergebnis, Üben mit „Mit Liedern“. Gesehen und behoben: „Wie im Lied“ stand oben und in der Rückmeldung; oben steht jetzt „Ganzes Lied“. In der Rückschau stand bei jedem Treffer „erkannt“; jetzt steht nur bei Fehlern etwas da, die eigene Antwort. Die Einleitung versprach eine andere Tonart als im Liederbuch, die Tonarten wechseln aber reihum; jetzt steht „in wechselnden Tonarten“ da.
+
+### D-154 · 26.12.2026 · Liederbuch-Prüfung nach fünfzehn Ausbaustufen
+
+**Anlass:** Seit der letzten großen Prüfung (D-138) kamen im Liederbuch fünfzehn Stufen dazu (D-139 bis D-153): Trainer, Begleiten, Im Takt, Heraushören, Auffrischen, sechs Werkzeuge ohne Klavier, Daneben kommt wieder, Singen im Lied. Jede wurde für sich geprüft. Ob sie zusammen wie aus einem Guss wirken, prüft diese Runde.
+
+**Geprüft:**
+
+- **Bildschirmrundgang:** alle Seiten des Liederbuchs (Übersicht, Liedseite, Trainer, Begleiten, Im Takt, Singen, Heraushören, Üben) und jedes der fünf Werkzeuge mit Antwortknöpfen von Start über Frage, Wahl, Fehler und Treffer bis zum Ergebnis. Das in drei Größen: 430 px dunkel (iPhone 14 Pro Max), 1440 px hell (Mac) und 320 px hell mit 150 % Schrift. „Rhythmus im Lied“ wird getippt statt gewählt und lief nur in seinen Tests mit. Ohne Fehler in der Konsole, nirgends seitlicher Überlauf. Nach dem Prüfen liegt der Fokus in allen fünf auf „Weiter“. Rückmeldung, Ergebnis und Rückschau sind gleich aufgebaut.
+- **Code der gemeinsamen Bausteine** und der sechs Werkzeugseiten:
+  - Zeitgeber werden beim Verlassen gelöscht, der Klang hält an, und eine abgebrochene Runde zählt nur die Übungszeit.
+  - Gemerkte Stellen zu Liedern oder Abschnitten, die es nicht mehr gibt, etwa aus einem alten Backup, fallen in allen sechs Planern still weg.
+  - Die Ziffern wählen in allen vier Werkzeugen mit Knöpfen.
+  - Jedes Werkzeug hat einen Eintrag in der Suche.
+
+**Befund und Entscheidung:**
+
+- **Liedtitel in der Rückschau:** Nur bei „Welches Lied?“ führten sie zur Liedseite, in den anderen fünf Werkzeugen waren sie reiner Text. Jetzt führen sie überall dorthin, über einen gemeinsamen Baustein (`ReviewSongTitle`). Wer bei einer Stelle danebenlag, kann das Lied dort gleich Ton für Ton heraushören.
+
+**Bewusst nicht:**
+
+- Keine Ziffern bei „Falscher Ton“. Dort wählt man einen Punkt der Melodie, in zwei Zeilen und ohne Nummern. Ihn abzuzählen ginge langsamer als mit den Pfeilen.
+- Die Liedseite führt weiter zurück ins Liederbuch, nicht ins Werkzeug. Das Ergebnis ist schon gespeichert, und die Liedseite gehört ins Liederbuch.
+- Nach dem Prüfen rollt die Seite am Handy so, dass Antworten und Rückmeldung zu sehen sind. Der Titel darüber darf dabei unter den Kopf gleiten, wie beim Scrollen von Hand.
+- Unterschiedliche Rundenlängen bleiben: „Falscher Ton“ und „Rhythmus im Lied“ fragen sechs Stellen, die übrigen acht.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- `npm run check` grün: 2270 Unit-Tests, 71 Audio-Tests, Build. Neue Unit-Tests braucht es nicht: Geändert hat sich nur, wie die Seiten den Titel zeigen.
+- In den E2E-Tests der fünf übrigen Werkzeuge prüft je eine neue Zeile, dass jede Stelle der Rückschau einen Link zu ihrem Lied hat. „Welches Lied?“ prüfte das schon. Alle 334 E2E-Tests grün (326 bestanden, 8 am Rechner übersprungen).
+- Tiefenprüfung aller Seiten: 16 von 16 grün.

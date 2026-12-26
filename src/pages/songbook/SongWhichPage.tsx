@@ -53,7 +53,8 @@ import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/
 import { usePlayer } from '@/ui/session/use-player';
 import { AgainDone, AgainMarker, AgainStart } from './AgainNotes';
 import { MelodyLine } from './MelodyLine';
-import { songPath, SONGBOOK_PATH } from './paths';
+import { SONGBOOK_PATH } from './paths';
+import { ReviewSongTitle } from './ReviewSongTitle';
 import { againReviewText, useMelodyFollow, useNoteLine, useRoundSession } from './song-round';
 import { useSongProgress } from './song-refresh';
 import { TrainerHeader } from './TrainerHeader';
@@ -1016,13 +1017,7 @@ function DoneView({
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="font-medium text-pretty break-words hyphens-auto">
-                    <Link
-                      to={songPath(snippet.songId)}
-                      className="underline decoration-border-strong underline-offset-4 hover:decoration-current"
-                      data-song-which-review-link=""
-                    >
-                      {def.title}
-                    </Link>
+                    <ReviewSongTitle songId={snippet.songId} title={def.title} />
                   </p>
                   <p className="text-sm text-muted">
                     <span className="sr-only">

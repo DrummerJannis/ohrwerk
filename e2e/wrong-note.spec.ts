@@ -123,6 +123,10 @@ test.describe('Falscher Ton (D-144)', () => {
     await expect(page.locator('[data-wrong-note-try-fine]')).toBeVisible();
     await expect(page.locator('[data-wrong-note-review="wrong"]')).toHaveCount(1);
     await expect(page.locator('[data-wrong-note-review="right"]')).toHaveCount(5);
+    // Jeder Titel in der Rückschau führt zu seinem Lied (D-154).
+    await expect(page.locator('[data-wrong-note-review] a[href*="#/ueben/lieder/"]')).toHaveCount(
+      6,
+    );
     // Eine Runde zählt wie ein Lied fürs Tagesziel; die Sitzung kennt Stellen und Treffer.
     await expect
       .poll(async () => (await readStore(page)).sessions)

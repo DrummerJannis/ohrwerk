@@ -137,6 +137,10 @@ test.describe('Grundton im Lied (D-146)', () => {
     await expect(page.locator('[data-song-tonic-try-next="three"]')).toContainText('5 Töne');
     await expect(page.locator('[data-song-tonic-review="wrong"]')).toHaveCount(1);
     await expect(page.locator('[data-song-tonic-review="right"]')).toHaveCount(7);
+    // Jeder Titel in der Rückschau führt zu seinem Lied (D-154).
+    await expect(page.locator('[data-song-tonic-review] a[href*="#/ueben/lieder/"]')).toHaveCount(
+      8,
+    );
     // Die Hälfte endet auf dem Grundton, die andere nicht; die eine Verwechslung steht dabei.
     const home = page.locator('[data-song-tonic-tally="home"]');
     const away = page.locator('[data-song-tonic-tally="away"]');

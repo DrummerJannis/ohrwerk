@@ -146,6 +146,10 @@ test.describe('Intervall im Lied (D-150)', () => {
     await expect(page.locator('[data-song-interval-try-next]')).toContainText('bis Quinte');
     await expect(page.locator('[data-song-interval-review="wrong"]')).toHaveCount(1);
     await expect(page.locator('[data-song-interval-review="right"]')).toHaveCount(7);
+    // Jeder Titel in der Rückschau führt zu seinem Lied (D-154).
+    await expect(
+      page.locator('[data-song-interval-review] a[href*="#/ueben/lieder/"]'),
+    ).toHaveCount(8);
     // Jedes Intervall der Stufe kam zweimal dran.
     await expect(page.locator('[data-song-interval-tally]')).toHaveCount(4);
     // Eine Runde zählt wie ein Lied fürs Tagesziel; die Sitzung kennt Stellen und Treffer.
