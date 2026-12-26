@@ -45,6 +45,8 @@ export interface FeedbackPanelProps {
   hearAlways?: boolean;
   /** Beschriftung von „Weiter“, z. B. „Zum Ergebnis“ nach der letzten Frage. */
   nextLabel?: string;
+  /** Überschrift nach einem Fehler statt „Leider falsch“, z. B. „5 von 7 Tönen im Takt“. */
+  wrongHeadline?: string;
   /** Richtige Antworten in Folge einschließlich dieser. */
   streak?: number;
   /** Position der Frage in der Sitzung: wählt das Lob (wechselt von Frage zu Frage). */
@@ -157,6 +159,7 @@ export function FeedbackPanel({
   hearLabels,
   hearAlways = false,
   nextLabel,
+  wrongHeadline,
   streak = 0,
   position = 0,
   willRetry,
@@ -216,6 +219,7 @@ export function FeedbackPanel({
   const praise = correct ? praiseFor(position, streak) : null;
   const headline =
     praise ??
+    wrongHeadline ??
     (partly && partly.correct > 0
       ? t('session.partly', { correct: partly.correct, total: partly.total })
       : t('session.wrong'));

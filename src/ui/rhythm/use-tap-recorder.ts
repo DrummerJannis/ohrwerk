@@ -95,10 +95,11 @@ export function useTapRecorder(play: Play, voice: RenderOptions['voice']): TapRe
       setCountBeat(task.countIn > 0 ? 1 : 0);
       setBoth(task.countIn > 0 ? 'countIn' : 'recording');
 
-      // Einzähler mitzählen (nur beim Wechsel des Schlags neu zeichnen).
+      // Einzähler mitzählen (nur beim Wechsel der Zählzeit neu zeichnen; bei 6/8 punktierte Viertel).
+      const step = sec * (task.countStep ?? 1);
       let shown = -1;
       const tick = () => {
-        const beat = Math.floor((engine.now() - current.start) / sec);
+        const beat = Math.floor((engine.now() - current.start) / step);
         if (beat !== shown) {
           shown = beat;
           if (beat < task.countIn) setCountBeat(Math.max(1, beat + 1));

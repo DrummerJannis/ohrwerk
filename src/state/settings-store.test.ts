@@ -302,4 +302,22 @@ describe('Einstellungen', () => {
       songTonicChords: false,
     });
   });
+
+  it('Rhythmus im Lied: anfangs nur der Puls im Liedtempo, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ songRhythmSound: 'pulse', songRhythmTempo: 'song' });
+    useSettings.getState().setSongRhythmSound('melody');
+    useSettings.getState().setSongRhythmTempo('slower');
+    expect(currentSettings()).toMatchObject({
+      songRhythmSound: 'melody',
+      songRhythmTempo: 'slower',
+    });
+    expect(sanitizeSettings({ songRhythmSound: 'laut', songRhythmTempo: 3 })).toMatchObject({
+      songRhythmSound: 'pulse',
+      songRhythmTempo: 'song',
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songRhythmSound: 'pulse',
+      songRhythmTempo: 'song',
+    });
+  });
 });

@@ -7,6 +7,7 @@ import {
   CELLS,
   cellDef,
   cellMarks,
+  isCompound,
   meterDef,
   meterSlots,
   rhythmLength,
@@ -151,6 +152,7 @@ export function dictationTapTask(q: RhythmDictationQuestion): TapTask {
     until: length,
     hands: 1,
     countIn: notes.filter((n) => n.beat < offset / TPQ).length,
+    ...(isCompound(meter) ? { countStep: 1.5 } : {}),
   };
 }
 

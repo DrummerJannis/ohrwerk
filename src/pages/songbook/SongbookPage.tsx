@@ -1,4 +1,4 @@
-import { Anchor, History, ListOrdered, Music, ScanSearch } from 'lucide-react';
+import { Anchor, Hand, History, ListOrdered, Music, ScanSearch } from 'lucide-react';
 import { useMemo } from 'react';
 import { SEP, t } from '@/content/i18n';
 import type { SongProgressRecord } from '@/data/db';
@@ -17,6 +17,7 @@ import { PageHeader } from '@/ui/layout/PageHeader';
 import { dateOf, relativeDay } from '@/ui/stats/format';
 import {
   SONG_DEGREES_PATH,
+  SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   songPath,
   trainerPath,
@@ -69,6 +70,12 @@ export function SongbookPage() {
               icon={Anchor}
               title={t('songbook.tonic.title')}
               description={t('songbook.tonic.cardText')}
+            />
+            <LinkRow
+              to={SONG_RHYTHM_PATH}
+              icon={Hand}
+              title={t('songbook.rhythm.title')}
+              description={t('songbook.rhythm.cardText')}
             />
           </LinkList>
         </ListSection>

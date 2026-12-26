@@ -5,6 +5,7 @@ import {
   BookAudio,
   CalendarCheck,
   Gauge,
+  Hand,
   Headphones,
   ListMusic,
   ListOrdered,
@@ -20,6 +21,7 @@ import { TitleWithCount } from '@/pages/library/TitleWithCount';
 import { libraryTotal } from '@/pages/library/areas';
 import {
   SONG_DEGREES_PATH,
+  SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   SONGBOOK_PATH,
   WRONG_NOTE_PATH,
@@ -113,6 +115,12 @@ export function PracticePage() {
               icon={Anchor}
               title={t('songbook.tonic.title')}
               description={t('songbook.tonic.cardText')}
+            />
+            <LinkRow
+              to={SONG_RHYTHM_PATH}
+              icon={Hand}
+              title={t('songbook.rhythm.title')}
+              description={t('songbook.rhythm.cardText')}
             />
             <LinkRow
               to={TRANSCRIBE_PATH}

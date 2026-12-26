@@ -138,6 +138,23 @@ ignoriert den Stummschalter.
       Kadenz mit dem Grundton, und die Tonart erscheint.
 - [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
 
+## 12. Rhythmus im Lied (unterwegs)
+
+- [ ] Vorher einmal unter Einstellungen › Rhythmus die Latenz messen, mit denselben Kopfhörern
+      wie beim Üben (AirPods verzögern deutlich mehr als Kabel).
+- [ ] Liederbuch → „Rhythmus im Lied“ mit eingeschaltetem Stummschalter: Die Zeile klingt über
+      einem leisen Puls. „Jetzt klopfen“ zählt einen Takt ein (Zahlen über der Fläche), dann
+      zählt die Fläche jeden Tipp mit.
+- [ ] Schnelle Tipps auf die Fläche kommen alle an, ohne dass die Seite zoomt, scrollt oder
+      Text markiert. Wer gleichmäßig auf den Schlag tippt, sieht danach „auf dem Schlag“ und
+      nicht durchweg „zu spät“.
+- [ ] Im Rhythmusbild sind lange Töne als lange Balken zu sehen, deine Tipps als Striche
+      darüber. „Unterschied hören“ spielt erst deine Fassung, dann das Original, und darüber
+      steht, was gerade klingt.
+- [ ] Im Querformat rückt die Fläche beim Klopfen ganz ins Bild. Danach steht das
+      Rhythmusbild über dem Rückmeldeblatt.
+- [ ] Am Ende zählt die Runde fürs Tagesziel (Startseite).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

@@ -10,6 +10,7 @@ import {
   Gauge,
   GitCompareArrows,
   GraduationCap,
+  Hand,
   Headphones,
   House,
   Info,
@@ -33,6 +34,7 @@ import {
 import { SETTINGS_SECTIONS, settingsSectionPath } from '@/pages/settings/sections';
 import {
   SONG_DEGREES_PATH,
+  SONG_RHYTHM_PATH,
   SONG_TONIC_PATH,
   SONGBOOK_PATH,
   songPath,
@@ -192,6 +194,15 @@ export function pageEntries(): SearchEntry[] {
         'grundton tonika tonart finden tonart bestimmen zuhause ankommen schluss schlusston dur moll parallel melodie lied lieder ohne kadenz nachspielen unterwegs ohne klavier kopfhörer',
       to: SONG_TONIC_PATH,
       icon: Anchor,
+    }),
+    page({
+      title: t('songbook.rhythm.title'),
+      context: t('songbook.title'),
+      text: t('songbook.rhythm.cardText'),
+      keywords:
+        'rhythmus rhythmen klopfen tippen tappen mitklopfen nachklopfen takt im takt einzähler puls notenwerte lang kurz auftakt melodie lied lieder aus dem kopf gedächtnis timing unterwegs ohne klavier kopfhörer',
+      to: SONG_RHYTHM_PATH,
+      icon: Hand,
     }),
     page({
       title: t('transcribe.title'),

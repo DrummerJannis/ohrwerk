@@ -1760,3 +1760,76 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
   - Mit großer Schrift war ein Knopf höher als das Fenster über dem Rückmeldeblatt. Das Bild der Tonhöhen wächst jetzt nicht mehr mit der Schrift.
   - „Verwechselt mit“ brach in der Bilanz Wort für Wort um. Jetzt rückt die Zeile bei wenig Platz unter ihre Überschrift.
   - „Sie endet auch auf ihm“ war unklar, jetzt heißt es „Sie endet auch auf dem Grundton“.
+
+### D-147 · 26.12.2026 · Rhythmus im Lied: den Rhythmus einer bekannten Zeile aus dem Kopf klopfen
+
+**Anlass:** Weiterarbeit an der App. Die drei Werkzeuge ohne Klavier (D-144 bis D-146) üben Tonhöhen: falsche Töne, Stufen, Grundton. Wer eine Melodie nach Gehör nachspielt, scheitert aber genauso oft am Rhythmus: Die Töne stimmen, doch lange Töne werden zu kurz, und punktierte Stellen klingen gerade. Die Rhythmus-Lektionen arbeiten mit erfundenen Rhythmen. Hier geht es um die Lieder, die man spielen will. Klopfen geht überall, im Bus genauso wie abends am iPhone.
+
+**Entscheidung:**
+
+- **Eine Runde** hat 6 Zeilen aus verschiedenen Liedern des Liederbuchs, alle 22 Lieder sind dabei. Eine Zeile ist genau ein Abschnitt des Liedes, 4 bis 12 Töne. So passt sie ins Gedächtnis.
+  - Lieder, die du im Liederbuch übst, kommen öfter dran, wie bei D-144 bis D-146.
+  - Abschnitte mit abwechslungsreichem Rhythmus (verschiedene Notenwerte) werden öfter gewählt als solche aus lauter Vierteln.
+- **Ablauf:**
+  - Die Zeile klingt einmal von selbst, über einem leisen Puls. Vorher zählt ein Takt ein.
+  - Bis zum Klopfen stehen die Töne als gleichmäßige Punkte da: Wie lang sie sind, soll das Ohr hören, nicht das Auge.
+  - „Jetzt klopfen“ (oder Enter): ein Takt Einzähler, dann ein Tipp für jeden Ton. Es zählen die große Fläche, die Leertaste, F, D, J, K und das MIDI-Keyboard. Die Zeit des Anschlags zählt, abzüglich der gemessenen Latenz.
+  - Bei einem Auftakt läuft der Puls nach dem Einzähler weiter bis zum ersten Ton. Im 6/8-Takt zählt der Einzähler zwei punktierte Viertel.
+- **Beim Klopfen:**
+  - „Nur Puls“ (Standard): Der Rhythmus kommt aus dem Gedächtnis, nur der leise Puls hält den Takt.
+  - „Mit Melodie“: Die Melodie klingt mit. Das ist leichter und gut zum Einstieg.
+  - Tempo „Wie im Lied“ (Standard) oder „Langsamer“ (drei Viertel davon). Beides merkt sich die App.
+- **Bewertung:**
+  - Ein Ton gilt als im Takt, wenn der Tipp höchstens ein Drittel des kürzesten Abstands der Zeile danebenliegt, mindestens 60 und höchstens 120 ms. Bei lauter Vierteln sind das 120 ms, bei einer punktierten Stelle wie im Geburtstagslied 60 ms.
+  - Geschafft ist eine Zeile, wenn höchstens ein Ton danebenliegt: zu früh, zu spät, fehlt, oder ein Tipp zu viel. Ein fester Prozentwert hätte kurze Zeilen bestraft: Bei vier Tönen wäre schon ein Ausrutscher durchgefallen.
+  - Die Tipps werden den Tönen zugeordnet wie in den Rhythmus-Lektionen. Dort richtet sich das Fenster nach den zwei engsten Tönen. Liegt ein Ton weit von seinen Nachbarn, gehört ihm ein übrig gebliebener Tipp in seiner Nähe trotzdem: höchstens 250 ms entfernt und weniger als 45 % des Abstands zum näheren Nachbarn. So heißt ein Tipp, der 170 ms zu spät kam, „zu spät“ (ein Ausrutscher) und nicht „fehlt“ mit „ein Tipp zu viel“ (zwei).
+  - Ob jemand eilt oder schleppt, sagt der Median der Abweichungen: Ein einzelner Ausreißer macht noch kein Schleppen.
+- **Rhythmusbild nach dem Klopfen:**
+  - Jeder Ton steht an seinem Platz im Takt, als Punkt mit einem Balken bis zum nächsten Ton: Lange Töne sind lange Balken. Dazu Taktstriche und ein Lineal der Zählzeiten.
+  - Deine Tipps stehen als Striche darüber.
+  - Treffer sind grün, zu früh oder zu spät rot, ein fehlender Ton ist ein leerer roter Ring. Die Farben sind das farbenblind-sichere Paar der App. Unter jedem Ton daneben steht außerdem seine Nummer, und die Liste in der Rückmeldung sagt dasselbe in Worten.
+  - Für Bildschirmleser beschreibt ein Satz die Zeile Ton für Ton, etwa „Ton 2: fehlt“.
+- **Rückmeldung:**
+  - Geschafft: ein Lob, darunter etwa „Alle 7 Töne im Takt.“
+  - Sonst steht oben etwa „5 von 7 Tönen im Takt“ und darunter „Daneben: Ton 3 zu spät (+170 ms), Ton 5 fehlt.“ Dazu leiser, ob du im Mittel auf dem Schlag liegst, eilst oder schleppst.
+  - „So hast du geklopft“ spielt die Melodie an deinen Tipps, „Wie im Lied“ das Original. „Unterschied hören“ spielt erst deine Fassung und nach einer kurzen Pause das Original. Darüber steht, was gerade klingt, und der klingende Ton hebt sich im Rhythmusbild hervor.
+  - „Noch einmal klopfen“ ist ein Übungsversuch: Für die Runde zählt der erste.
+  - „Abweichung in Millisekunden“ klappt die Grafik der Rhythmus-Lektionen auf.
+- **Ende der Runde:** etwa „5 von 6 Zeilen im Takt“, mit ruhigem Lob. Bei höchstens einem Fehler ein Vorschlag für den nächsten Schritt: erst „Nur Puls“, dann das Liedtempo. „Deine Runde“ zählt die Töne im Takt und sagt, wo du im Mittel liegst. Darunter stehen alle Zeilen zum Nachhören.
+- **Tagesziel:** wie bei D-144 bis D-146. Eine Runde zählt als Lektion, mit der Übungszeit.
+- **Zu finden:** im Liederbuch unter „Ohne Klavier“, unter Üben direkt nach „Grundton im Lied“ und in der Suche. Dort auch unter „klopfen“, „nachklopfen“, „tappen“, „im Takt“, „Einzähler“, „Timing“ und „unterwegs“. Das Zeichen ist eine Hand.
+- **Am Handy:** Die Fläche liegt dort, wo vorher „Jetzt klopfen“ stand: Der Daumen ist schon da. Im Querformat rückt sie beim Klopfen ganz ins Bild, danach steht das Rhythmusbild über dem Rückmeldeblatt.
+- **Nebenbei:**
+  - Im 6/8-Takt zeigte der Einzähler eine Zählzeit zu früh „Jetzt!“: Er zählte in Vierteln, die Klicks kamen in punktierten Vierteln. Eine Aufgabe kann jetzt sagen, wie lang eine Zählzeit des Einzählers ist. Das betrifft auch das Rhythmusdiktat zum Tappen im 6/8-Takt.
+  - Die Rückmeldung kann statt „Leider falsch“ eine eigene Überschrift tragen. Hier steht dort, wie viele Töne im Takt waren.
+
+**Bewusst nicht:**
+
+- Keine Noten. Das Rhythmusbild zeigt Längen auch für alle, die Rhythmen nicht lesen. Noten lesen üben die Lektionen.
+- Keine Tonhöhen beim Klopfen: Ein Tipp für jeden Ton, egal wie hoch.
+- Keine eigene Toleranz je Ton. Eine Toleranz für die ganze Zeile hält Rhythmusbild, Liste und Grafik einig.
+- Kein Klatschen ins Mikrofon. Das bleibt eine Idee für später.
+- Bildschirmleser sagen beim Klopfen den Einzähler und den Start an, aber nicht jeden Tipp: Sprache über dem Klopfen stört beim Hören. Der Zähler der Tipps ist nur zu sehen.
+- Kein Zeitdruck, keine Punkte, keine Serie über Runden. Die Runde frischt keine Lieder auf (D-143) und hat keinen Platz im Tagestraining.
+
+**Prüfung:**
+
+- Typprüfung, Lint und Formatierung ohne Befund.
+- 2179 Unit-Tests grün. Neu sind 11:
+  - 9 für die Logik: Einzähler mit Auftakt (für alle Lieder und Abschnitte liegt der erste Ton im zweiten Takt), Klopfaufgabe mit Puls, Einzähler, Fenster und auf Wunsch Melodie, langsamer, 6/8 mit punktierten Vierteln; Frage, Spanne und Längen der Töne; Toleranz bei Vierteln, punktiert und Achteln; Bewertung mit Treffern, zu früh, zu spät, fehlenden und zusätzlichen Tipps, ein Ausrutscher geschafft, zwei nicht, auch bei vier Tönen; Zuordnung übrig gebliebener Tipps bei weiten Nachbarn, mit Grenze und Reihenfolge; deine Fassung an deinen Tipps; Runde aus sechs Liedern mit Vorrang für abwechslungsreiche Abschnitte und geübte Lieder; Bilanz.
+  - 1 für die Einstellungen: anfangs nur der Puls im Liedtempo, umschaltbar, alte Daten ergänzt.
+  - 1 für den Einzähler des Rhythmusdiktats im 6/8-Takt.
+  - Dazu 71 Audio-Tests im Browser.
+- E2E `song-rhythm.spec.ts`, 5 neue Tests an Handy und Mac:
+  - Eine ganze Runde vom Liederbuch aus: Standard-Einstellungen und Hinweis zur Latenz, gleichmäßige Punkte vor dem Klopfen, eine Zeile im Takt mit Lob, eine mit zwei fehlenden Tönen (Überschrift, Liste, leere Ringe, Satz für Bildschirmleser, Vergleich, aufklappbare Abweichungen), „Noch einmal klopfen“ mit Abbrechen und Übungsversuch. Dann „5 von 6 Zeilen im Takt“ mit Bilanz. Sitzung und Tagesziel stehen in der Datenbank.
+  - Echtes Klopfen mit der Leertaste, zeitlich genau geplant: Einzähler, Zähler der Tipps, jeder Tipp einem Ton zugeordnet, „Unterschied hören“ mit „Jetzt: dein Rhythmus“ und danach „Jetzt: wie im Lied“. Viermal wiederholt an Handy und Mac, immer grün.
+  - „Mit Melodie“ und „Langsamer“ bleiben nach dem Neuladen, eine ganze Runde mit dem Vorschlag „Nur Puls“, „Neue Runde“ nach der Tagesserie.
+  - Zu finden unter Üben und in der Suche („nachklopfen“).
+  - axe auf Start, Frage, beim Klopfen, Rückmeldung mit aufgeklappten Abweichungen und Ergebnis.
+- Alle 272 End-to-End-Tests am Mac und am Handy grün.
+- Tiefenprüfung aller Seiten, jetzt mit der neuen Seite (hoch und quer, hell und dunkel, leer und mit Daten, an Handy und Mac): 16 von 16 grün.
+- Bildschirmfotos einer ganzen Runde mit echtem Klopfen bei 320 px mit 150 % Schrift, 390 und 430 px hoch, 932 px quer und 1440 px, dunkel und hell, mit Puls und mit Melodie. Gesehen und behoben:
+  - Die Längen der Töne waren als dünne Linie kaum zu sehen. Jetzt hat jeder Ton einen Balken bis kurz vor den nächsten, die Zählzeiten stehen als Lineal am unteren Rand.
+  - Beim Klopfen hoben sich die schon getippten Punkte kaum ab. Jetzt treten die übrigen zurück.
+  - Im Querformat verschwand das Rhythmusbild nach dem Klopfen unter Kopf und Rückmeldeblatt. Jetzt rückt die Fläche beim Klopfen ganz ins Bild. Danach kommt das Rhythmusbild zurück. „Noch einmal klopfen“ und die Abweichungen stehen in einer Reihe, bei wenig Höhe ohne Legende.
+  - Ein 170 ms zu später Tipp hieß in manchen Zeilen „fehlt“ und „ein Tipp zu viel“, und die Zeile fiel durch. Jetzt heißt er „zu spät“ (siehe Bewertung).

@@ -14,6 +14,9 @@ export const SONG_DEGREES_PATH = `${SONGBOOK_PATH}/stufen`;
 /** Grundton im Lied (D-146): ebenso. */
 export const SONG_TONIC_PATH = `${SONGBOOK_PATH}/grundton`;
 
+/** Rhythmus im Lied (D-147): ebenso. */
+export const SONG_RHYTHM_PATH = `${SONGBOOK_PATH}/rhythmus`;
+
 const MODE_SLUGS: Record<SongbookMode, string> = { find: 'heraushoeren', play: 'am-stueck' };
 
 /** Liedseite, auf Wunsch mit gewählter Tonart (Kreuz als „s“: In der Adresse wäre # ein Sprung). */

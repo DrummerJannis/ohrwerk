@@ -175,6 +175,20 @@ describe('rhythm.dictation zum Tappen', () => {
     );
   });
 
+  it('zählt im 6/8-Takt in punktierten Vierteln ein, sonst in Vierteln', () => {
+    expect(dictationTapTask(q).countStep).toBeUndefined();
+    const compound = rhythmDictation.generate(
+      config([dictationItem('compound')], { input: 'tap', meters: ['6/8'] }),
+      createRng(3),
+    );
+    expect(compound.rhythm.meter).toBe('6/8');
+    const task = dictationTapTask(compound);
+    expect(task.countIn).toBe(2);
+    expect(task.countStep).toBe(1.5);
+    // Der Einzähler endet mit dem Takt: zwei Zählzeiten zu je anderthalb Schlägen.
+    expect(task.countIn * (task.countStep ?? 1)).toBe(dictationTargets(compound)[0]);
+  });
+
   it('genau: richtig; ein Tipp fehlt, zu viel oder zu weit daneben: falsch', () => {
     const solution = rhythmDictation.solution(q) as TapAnswer;
     expect(rhythmDictation.evaluate(q, solution)).toEqual({ correct: true, score: 1 });

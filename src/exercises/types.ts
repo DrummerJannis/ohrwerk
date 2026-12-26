@@ -95,8 +95,10 @@ export interface TapTask {
   until: number;
   /** Eine Taste oder zwei (links: F oder linke Hälfte, rechts: J oder rechte Hälfte). */
   hands: 1 | 2;
-  /** Schläge des Einzählers, zum Mitzählen angezeigt (0 = kein Einzähler). */
+  /** Zählzeiten des Einzählers, zum Mitzählen angezeigt (0 = kein Einzähler). */
   countIn: number;
+  /** Schläge je Zählzeit des Einzählers (Standard 1; 1,5 bei 6/8, gezählt in punktierten Vierteln). */
+  countStep?: number;
   /** Nach so vielen Tipps sofort auswerten (z. B. Tempo-Gedächtnis), sonst am Ende. */
   maxTaps?: number;
 }
