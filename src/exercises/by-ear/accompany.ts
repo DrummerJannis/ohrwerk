@@ -60,6 +60,12 @@ export function placeAtOrAbove(pc: number, low: number): number {
 }
 
 /**
+ * Basslage: Grundtöne im Bass liegen in der Oktave ab einer Duodezime (19 Halbtöne) unter dem
+ * Grundton der Melodie.
+ */
+export const BASS_DROP = 19;
+
+/**
  * Begleitung zu Liedakkorden: Grundton im Bass, Dreiklang in enger Lage darüber, zu jedem
  * Takt neu angeschlagen. `tonic` ist der Grundton der Melodie (nach dem Transponieren).
  */
@@ -71,7 +77,7 @@ export function accompaniment(
   bassVel = vel + 0.05,
 ): Musical {
   const notes: MusicalNote[] = [];
-  const bassLow = tonic - 19;
+  const bassLow = tonic - BASS_DROP;
   const chordLow = tonic - 8;
   for (const chord of song.chords) {
     if (chord.token === null) continue;
@@ -96,5 +102,7 @@ export function accompaniment(
 
 /** Grundtöne der Akkordwechsel in der Basslage (für „Linke Hand“). */
 export function rootsInBass(key: KeyRef, tokens: readonly string[], tonic: number): number[] {
-  return tokens.map((token) => placeAtOrAbove(chordShape(key, token).tones[0] ?? 0, tonic - 19));
+  return tokens.map((token) =>
+    placeAtOrAbove(chordShape(key, token).tones[0] ?? 0, tonic - BASS_DROP),
+  );
 }

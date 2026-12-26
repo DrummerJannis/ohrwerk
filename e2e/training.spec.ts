@@ -3,6 +3,7 @@ import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
   answerWrong,
+  expectKeyboardInOneRow,
   passDayMoment,
   scheduleSpaceTaps,
   skipHearing,
@@ -45,6 +46,7 @@ test.describe('Neue Kurse', () => {
     // Wissensfragen klingen erst nach der Antwort: kein großer Abspielknopf.
     await expect(page.getByRole('button', { name: 'Abspielen' })).toBeHidden();
     await expect(page.getByRole('group', { name: /Klaviatur/ })).toBeVisible();
+    await expectKeyboardInOneRow(page);
     await expectNoA11yViolations(page);
     await answerAllCorrectly(page);
     await expect(summaryHeading(page)).toHaveText('Bestanden');
@@ -206,6 +208,8 @@ test.describe('Neue Kurse', () => {
       page.getByText('Spiel den zweiten Ton nach. Der erste ist markiert.'),
     ).toBeVisible();
     await expect(page.getByText('Startton', { exact: true })).toBeVisible();
+    // Am Handy nur die Oktave in Spielrichtung, in einer Reihe (D-160).
+    await expectKeyboardInOneRow(page);
     await expectNoA11yViolations(page);
 
     // Erst daneben tippen, zurücknehmen, dann falsch abgeben.

@@ -157,6 +157,16 @@ function isHands(value: unknown): value is { melody: number[]; bass: number[] } 
 }
 
 /**
+ * Klaviatur-Frage: am Handy nur der Kernbereich, in einer Reihe; am Rechner die ganze Klaviatur,
+ * ebenfalls in einer Reihe (D-160).
+ */
+export async function expectKeyboardInOneRow(page: Page) {
+  const mobile = (page.viewportSize()?.width ?? 1000) < 600;
+  await expect(page.locator('[data-core]')).toHaveCount(mobile ? 1 : 0);
+  await expect(page.locator('[data-rows]')).toHaveCount(0);
+}
+
+/**
  * Beantwortet die aktuelle Frage richtig (Auswahl, Klaviatur, Akkord, Kette, Bausteine oder
  * Noteneingabe).
  */
@@ -186,9 +196,18 @@ export async function submitCurrent(page: Page): Promise<AnswerKind> {
     await page.getByRole('button', { name: 'Prüfen' }).click();
     kind = 'chord';
   } else if (Array.isArray(solution) && solution.length > 0 && solution.every(Array.isArray)) {
-    // Akkordfolge greifen: Töne eines Akkords antippen, dann „Akkord übernehmen“.
+    // Akkordfolge greifen: Töne eines Akkords antippen, dann „Akkord übernehmen“. Es zählt nur
+    // die Tonklasse, und am Handy steht nur eine Oktave da (D-160): also die sichtbare Taste
+    // derselben Tonklasse.
+    const keys = await page
+      .locator('[data-midi]')
+      .evaluateAll((list) => list.map((k) => Number(k.getAttribute('data-midi'))));
+    const shown = (midi: number) =>
+      keys.includes(midi) ? midi : (keys.find((k) => (k - midi) % 12 === 0) ?? midi);
     for (const chord of solution as number[][]) {
-      for (const midi of chord) await page.locator(`[data-midi="${String(midi)}"]`).click();
+      for (const midi of chord) {
+        await page.locator(`[data-midi="${String(shown(midi))}"]`).click();
+      }
       await page.getByRole('button', { name: 'Akkord übernehmen' }).click();
     }
     await page.getByRole('button', { name: 'Prüfen' }).click();

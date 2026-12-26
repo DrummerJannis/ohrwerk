@@ -301,6 +301,20 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       erste Taste heißt „c¹“. „Bruder Jakob“ in G-Dur passt mit schmaleren Tasten ebenfalls in eine
       Reihe. Nur Greensleeves, Für Elise und Stille Nacht in B- und Es-Dur bleiben zweireihig.
 
+## 22. Klaviatur-Fragen in einer Reihe
+
+- [ ] Intervalle → „Intervalle spielen: aufwärts“, hochkant: Die Klaviatur beginnt links beim
+      markierten Startton und reicht gut eine Oktave nach rechts, in einer Reihe. „Abwärts“
+      ebenso, nur steht der Startton rechts.
+- [ ] Akkorde → „Dreiklänge nachspielen“: Grundton bis Oktave in einer Reihe, jeder Griff liegt
+      beisammen.
+- [ ] Musiklehre → „Weiße Tasten“: eine Oktave von c¹ bis c². „Ganz- und Halbtonschritte“: Die
+      beiden markierten Tasten stehen nebeneinander in einer Reihe, auch h und c.
+- [ ] Tonhöhe → „Ton finden: ganze Oktave“: c¹ bis d² in einer Reihe. Nur „Ton finden von jedem
+      Ton aus“ bleibt zweireihig.
+- [ ] Nach Gehör spielen → „Grundtöne im Bass“ und „Begleiten mit I, IV, V“: je eine Reihe.
+- [ ] Quer gedreht: überall wieder die ganze Klaviatur.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

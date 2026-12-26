@@ -3,6 +3,7 @@ import { expect, expectNoA11yViolations, test } from './fixtures';
 import {
   answerCurrent,
   expectAllKeysOnScreen,
+  expectKeyboardInOneRow,
   skipHearing,
   summaryHeading,
   unlockAudio,
@@ -93,6 +94,7 @@ test.describe('Nach Gehör spielen', () => {
 
     // Erst ein falscher Griff, dann „Zurück“: Der Akkord verschwindet wieder.
     await expect(page.getByText('Deine Akkorde')).toBeVisible();
+    await expectKeyboardInOneRow(page);
     await expectNoA11yViolations(page);
     const take = page.getByRole('button', { name: 'Akkord übernehmen' });
     await expect(take).toBeDisabled();
@@ -117,6 +119,7 @@ test.describe('Nach Gehör spielen', () => {
     await page.goto('./#/lernen/by-ear/grundtoene-bass/1');
     await unlockAudio(page);
     await skipHearing(page);
+    await expectKeyboardInOneRow(page);
     const kinds = await playLesson(page);
     expect(kinds.length).toBeGreaterThanOrEqual(8);
     expect(consoleErrors).toEqual([]);

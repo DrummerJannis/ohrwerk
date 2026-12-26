@@ -1,4 +1,5 @@
 import { t } from '@/content/i18n';
+import { BASS_DROP } from '@/exercises/by-ear/accompany';
 import type { BassQuestion } from '@/exercises/by-ear/bass';
 import type { ChordsQuestion } from '@/exercises/by-ear/chords';
 import type { MelodyQuestion } from '@/exercises/by-ear/melody';
@@ -29,8 +30,8 @@ export interface KeyboardView {
   /** Nur diese Töne vom MIDI-Keyboard annehmen (zwei Hände: Bass links, Melodie rechts). */
   midiRange?: readonly [number, number];
   /**
-   * Kernbereich (D-158): Bräuchte die Klaviatur am Handy mehrere Reihen, zeigt sie nur ihn,
-   * meist in einer Reihe. Dann liegt jeder höhere Ton einer Melodie rechts vom tieferen.
+   * Kernbereich (D-158, D-160): Bräuchte die Klaviatur am Handy mehrere Reihen, zeigt sie nur
+   * ihn, meist in einer Reihe. Dann liegt jeder höhere Ton rechts vom tieferen.
    */
   core?: readonly [number, number];
 }
@@ -61,7 +62,8 @@ export function handsViews(q: MelodyQuestion): { melody: KeyboardView; bass: Key
   const split = q.tonic - 7;
   const melody = around([...q.notes, split + 1], 1, 2);
   const bassNotes = q.bass ?? [q.tonic - 12];
-  const bass = { low: Math.min(...bassNotes) - 2, high: split - 1 };
+  // Links die ganze Basslage, gleich für jede Basslinie: Der Rand verrät keinen Grundton (D-160).
+  const bass = { low: q.tonic - BASS_DROP, high: split - 1 };
   return {
     melody: {
       ...melody,
@@ -89,6 +91,35 @@ export function handsViews(q: MelodyQuestion): { melody: KeyboardView; bass: Key
 }
 
 const PLAY_SPAN = 14;
+/**
+ * Kernbereich beim Nachspielen und Tonfinden (D-160): die Oktave in Spielrichtung und ein
+ * Halbton mehr, damit die Oktave nicht am Rand liegt. Das sind immer neun weiße Tasten.
+ */
+const PLAY_CORE = 13;
+
+/**
+ * Eine Oktave um eine Taste (fünf Halbtöne darunter, sieben darüber), in die Klaviatur von
+ * `low` bis `high` geschoben statt abgeschnitten.
+ */
+function octaveAround(key: number, low: number, high: number): readonly [number, number] {
+  const from = key - 5;
+  const to = key + 7;
+  const shift = Math.max(0, low - from) + Math.min(0, high - to);
+  return [from + shift, to + shift];
+}
+
+/**
+ * Musiklehre am Handy in einer Reihe (D-160): Taste finden zwischen c¹ und c², Stufen und
+ * Bauplan vom Grundton bis zur Oktave, sonst eine Oktave um die markierte Taste.
+ */
+function keysCore(kq: KeysQuestion): readonly [number, number] {
+  if (kq.kind === 'find') return [kq.low, kq.low + 12];
+  if (kq.kind === 'degree' || kq.kind === 'plan') {
+    const tonic = kq.root ?? kq.low;
+    return [tonic, tonic + 12];
+  }
+  return octaveAround(kq.root ?? kq.marked[0] ?? kq.low, kq.low, kq.high);
+}
 
 /** Ausschnitt der Klaviatur für eine Frage. Gibt null zurück, wenn die Übung keine zeigt. */
 export function keyboardViewOf(
@@ -108,6 +139,11 @@ export function keyboardViewOf(
         matchBy: 'pitch',
         hint: t('session.startNote', { note: names.midi(pq.start) }),
         labels: 'c',
+        // Am Handy nur die gefragte Richtung: Start und Ziel stehen in einer Reihe (D-160).
+        core:
+          pq.direction === 'up'
+            ? [pq.start, pq.start + PLAY_CORE]
+            : [pq.start - PLAY_CORE, pq.start],
       };
     }
     case 'pitch.findNote': {
@@ -123,6 +159,8 @@ export function keyboardViewOf(
         matchBy: 'pitch',
         hint: t('session.referenceNote', { note: names.midi(fq.reference) }),
         labels: 'c',
+        // Sonst liegt das Ziel bis eine Oktave über dem C: am Handy in einer Reihe (D-160).
+        ...(free ? {} : { core: [fq.reference, fq.reference + PLAY_CORE] as const }),
       };
     }
     case 'theory.keys': {
@@ -136,6 +174,7 @@ export function keyboardViewOf(
         matchBy: 'pitch',
         hint: null,
         labels: 'none',
+        core: keysCore(kq),
       };
     }
     case 'chord.play': {
@@ -149,6 +188,8 @@ export function keyboardViewOf(
         matchBy: 'pitchClass',
         hint: t('session.rootNote', { note: names.midi(cq.root) }),
         labels: 'c',
+        // Am Handy Grundton bis Oktave in einer Reihe: Es zählt nur die Tonklasse (D-160).
+        core: [cq.root, cq.root + 12],
       };
     }
     case 'byEar.melody': {
@@ -169,14 +210,18 @@ export function keyboardViewOf(
     }
     case 'byEar.bass': {
       const bq = q as BassQuestion;
+      // Alle Grundtöne liegen in der Oktave ab der Basslage. Klaviatur und Kernbereich hängen
+      // nur von ihr ab, nicht von der Basslinie, und verraten so keinen Grundton (D-160).
+      const floor = bq.tonic - BASS_DROP;
       return {
-        ...around(bq.bass, 3, 4, 17),
+        ...around([floor, floor + 12], 3, 4, 17),
         root: bq.bass[0] ?? null,
         marked: [],
         targets: bq.bass.slice(1),
         matchBy: 'pitchClass',
         hint: null,
         labels: 'c',
+        core: [floor, floor + 12],
       };
     }
     case 'byEar.chords': {
@@ -190,6 +235,8 @@ export function keyboardViewOf(
         matchBy: 'pitchClass',
         hint: t('session.keyHint', { key: names.key(cq.key) }),
         labels: 'c',
+        // Am Handy eine Oktave in einer Reihe: Lage und Umkehrung sind egal (D-160).
+        core: [cq.tonic - 5, cq.tonic + 7],
       };
     }
     default:

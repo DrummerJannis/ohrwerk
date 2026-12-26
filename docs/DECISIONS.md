@@ -2435,3 +2435,52 @@ Auf 390 px breiten Handys sinkt der Anteil der Melodien über zwei Reihen von 73
   - Greensleeves in a-Moll in zwei Reihen (a bis f², 48 px).
   - Bei 390 px stand Entchen in einer Reihe, die drei anderen in zwei. Am Mac ist alles wie bisher.
 - `npm run check` grün: 2314 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.
+
+### D-160 · 26.12.2026 · Alle Klaviatur-Fragen am Handy in einer Reihe
+
+**Anlass:** D-158 hat Intervalle, Akkorde und Grundtöne im Bass bewusst zweireihig gelassen („einzelne Töne oder Griffe, keine Melodie“). Nachgezählt über alle übrigen Klaviatur-Fragen der Lektionen, jede Karte mit zehn Würfen: Am iPhone standen sie ausnahmslos in zwei Reihen. Oft lagen gerade die Tasten, auf die es ankommt, in verschiedenen Reihen: beim Intervall Startton und Ziel in 48 % der Fragen, beim Akkord der Griff in 79 %. Dann sieht man den Abstand nicht, den man lernen soll; eine Quinte aufwärts beginnt unten rechts und endet oben links.
+
+Dabei fiel noch etwas auf: Bei „Grundtöne im Bass“ begann die Klaviatur drei Halbtöne unter dem tiefsten Grundton der Basslinie, bei „Melodie und Akkorde“ die linke Hand zwei darunter. Wer auf den Rand achtete, erfuhr so etwas über die Lösung.
+
+**Entscheidung:**
+
+- **Ein Kernbereich für jede Klaviatur-Frage**, wie für Melodien seit D-158. Bräuchte die ganze Klaviatur Reihen, zeigt sie nur ihn. Er hängt nur von dem ab, was die Frage vorgibt:
+  - **Intervalle spielen:** die Oktave in Spielrichtung und ein Halbton mehr, damit die Oktave nicht am Rand liegt. Das sind immer neun weiße Tasten. Aufwärts steht der Startton links am Rand, abwärts rechts.
+  - **Ton finden:** vom Bezugston C bis zum D eine None darüber. Beim freien Bezugston liegt das Ziel bis eine Oktave darüber oder darunter, das sind 15 weiße Tasten; dort bleibt es bei zwei Reihen.
+  - **Musiklehre an der Klaviatur:** Taste finden zwischen c¹ und c², Stufe und Bauplan der Durtonleiter vom Grundton bis zur Oktave, sonst eine Oktave um die markierte Taste. Am Rand der Klaviatur wird diese Oktave hineingeschoben, nicht abgeschnitten.
+  - **Akkorde nachspielen:** Grundton bis Oktave. Es zählt nur der Tonname, also lässt sich jede Umkehrung greifen.
+  - **Grundtöne im Bass:** die Oktave der Basslage. Dort legt die App alle Grundtöne hin, ab einer Duodezime unter dem Grundton (`BASS_DROP`, jetzt eine gemeinsame Konstante für Begleitung, Bass und Klaviatur).
+  - **Akkorde nach Gehör:** eine Oktave ab der Quarte unter dem Grundton, wo auch die Lösungsgriffe beginnen.
+- **Bass und linke Hand verraten nichts mehr:** Ihre Klaviatur hängt nur noch von der Tonart ab, nicht von der Basslinie. Das gilt auch am Mac.
+
+**Ergebnis**, gerechnet mit der gemessenen Breite der Klaviatur (380 px bei 430 px Bildschirmbreite, 340 px bei 390 px). „Zerrissen“ heißt: Die Tasten, auf die es ankommt, liegen in verschiedenen Reihen.
+
+| Übung (worauf es ankommt) | Fragen | zwei Reihen, 430 px | zerrissen, 430 px | zwei Reihen, 390 px | zerrissen, 390 px |
+|---|---|---|---|---|---|
+| Intervalle spielen (Start und Ziel) | 240 | 240 → 0 | 116 → 0 | 240 → 0 | 137 → 0 |
+| Ton finden (Bezugston und Ziel) | 180 | 180 → 10 | 108 → 8 | 180 → 10 | 107 → 7 |
+| Musiklehre (markierte und gesuchte Tasten) | 410 | 410 → 0 | 86 → 0 | 410 → 0 | 86 → 0 |
+| Akkorde nachspielen (Griff) | 160 | 160 → 0 | 126 → 0 | 160 → 0 | 126 → 0 |
+| Grundtöne im Bass (Basslinie) | 60 | 60 → 0 | 51 → 0 | 60 → 0 | 51 → 0 |
+| Akkorde nach Gehör (Lösungsgriffe) | 280 | 280 → 0 | 262 → 0 | 280 → 0 | 278 → 0 |
+
+- Zweireihig bleiben nur die Fragen mit freiem Bezugston („Ton finden von jedem Ton aus“), in der Zählung 10 von 180.
+- Die weißen Tasten sind etwa so breit wie vorher in zwei Reihen: bei 430 px 42 bis 48 px, bei 390 px 38 bis 43 px. Nur beim Bass waren sie vorher breiter, bis 63 px.
+
+**Bewusst nicht:**
+
+- **Die Richtung beim Nachspielen bleibt am Mac verborgen**, am Handy verrät die Klaviatur sie jetzt. Die Lektionen trennen ohnehin „aufwärts“ und „abwärts“; nur im Tagestraining und beim freien Üben mit beiden Richtungen fällt am Handy dieses kleine Rätsel weg. Dafür steht das Intervall als Abstand in einer Reihe da, und den soll man finden. Eine Oktave nach beiden Seiten wären 15 weiße Tasten, am iPhone 14 Pro Max nur gut 25 px breit.
+- Keine Änderung am Mac, am iPad und quer: Dort passt die ganze Klaviatur in eine Reihe. Ausnahme sind Bass und linke Hand, deren Rand jetzt nichts mehr verrät.
+- „Ton finden von jedem Ton aus“ bleibt zweireihig (siehe oben).
+
+**Prüfung:**
+
+- `src/ui/session/keyboard-view.test.ts` (5 neue Tests), über alle Karten der sechs Übungen mit je zehn Würfen:
+  - Jede Frage hat einen Kernbereich mit allen vorgegebenen und gesuchten Tasten. Wo nur der Tonname zählt, steht jeder darauf.
+  - Am iPhone (380 und 340 px) bräuchte jede Frage zwei Reihen, ihr Kernbereich passt in eine.
+  - Nachspielen: Der Startton steht am Rand, und ein Halbton zu weit liegt noch auf der Klaviatur.
+  - Fragen mit denselben Vorgaben zeigen dieselben Tasten. Mit dem alten Ausschnitt beim Bass schlägt dieser Test fehl.
+  - Zwei Hände: links die ganze Basslage, gleich für jede Basslinie.
+- E2E in Musiklehre, Intervalle spielen, Begleiten und Grundtöne im Bass: am Handy der Kernbereich in einer Reihe, am Mac die ganze Klaviatur, nirgends Reihen. Die Testhilfe greift Akkordfolgen jetzt nach Tonnamen auf den sichtbaren Tasten.
+- Im Browser nachgemessen, 430 px dunkel und 390 px hell: „Intervalle spielen“ aufwärts und abwärts, „Dreiklänge nachspielen“, „Ton finden: ganze Oktave“, „Ganz- und Halbtonschritte“, „Die Durtonleiter“, „Grundtöne im Bass“ und „Begleiten mit I, IV, V“ stehen in einer Reihe. Die weißen Tasten sind 42 bis 48 px breit (390 px: 38 bis 43 px), jede gesuchte Taste liegt darauf, beim Begleiten jeder gesuchte Tonname. Keine Fehler in der Konsole.
+- `npm run check` grün: 2319 Unit-Tests, davon 5 neu, 71 Audio-Tests, Build. Alle 364 E2E-Tests grün (356 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.
