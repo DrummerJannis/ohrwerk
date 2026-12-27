@@ -112,6 +112,10 @@ ignoriert den Stummschalter.
       getönt, der Grundton kräftiger. Unter „Gespielt“ stehen die Stufen, ein gebauter Akkord
       zeigt „Stufe … in …“. App schließen und öffnen: Die Tonart ist noch gewählt und steht in
       der Liste der Aufnahmen.
+- [ ] Mit Tonart „Grundton halten“, dann die Aufnahme abspielen: Der Grundton klingt leise
+      darunter, beide sind über den iPhone-Lautsprecher gleichzeitig zu hören. „Grundton aus“
+      beendet ihn, ebenso „Noch offen“ in der Auswahl und das Verlassen der Seite. „Kadenz“
+      spielt vier Akkorde in der Tonart.
 
 ## 9. Falscher Ton im Lied (unterwegs)
 

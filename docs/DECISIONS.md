@@ -3156,3 +3156,29 @@ D-176 nennt passende Tonarten, aber jede Stelle fing wieder bei null an. Wer die
 - Browser-Test in Mac- und iPhone-Größe: Vorschläge in der Auswahl, Tonart wählen, Grundton, Tonleiter und Namen fremder Töne für Screenreader, Stufenzeile, Akkordstufe, axe ohne Befund. Nach dem Neuladen ist die Tonart noch gewählt und steht in der Liste. In a-Moll ist g getönt und gis nicht, „Noch offen“ nimmt die Tönung weg.
 - Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
 - `npm run check`: Typen, Lint, Format, 2823 Unit-Tests in 141 Dateien, 80 Audio-Tests im Browser und Build grün.
+
+### D-178 · 27.12.2026 · Heraushören: Grundton halten und Kadenz zur Tonart
+
+**Anlass:**
+Ob eine Tonart wirklich stimmt, entscheidet das Ohr (D-176). Bisher half dabei nur der Hinweis, den Grundton selbst dazuzuspielen. Mit zwei Händen am Spieler oder am iPhone unterwegs ist das umständlich. Und nach einer Pause hat man die Tonart oft nicht mehr im Ohr.
+
+**Entscheidung:**
+
+- Ist eine Tonart festgelegt (D-177), stehen neben der Auswahl zwei Knöpfe:
+  - „Grundton halten“ legt Grundton und Quinte als leise Fläche unter die Aufnahme. Der Grundton liegt tief zwischen G und Fis, damit er die Melodie nicht verdeckt. Die Quinte passt zu Dur und Moll. Der Knopf heißt dann „Grundton aus“. Der Halteton folgt einer neuen Tonart sofort. Er endet bei „Noch offen“, beim Verlassen der Seite und bei „Alles stoppen“.
+  - „Kadenz“ spielt einmal I – IV – V – I, in Moll i – iv – V – i mit Leitton. Die Lage wechselt wie in den Kursen.
+- Darunter steht, woran man es hört: Passt die Tonart, klingt der Grundton ruhig und nach Zuhause, sonst reibt er sich an der Musik. Der Hinweis bei den Tonart-Vorschlägen verweist jetzt auf diesen Weg.
+- Beide Knöpfe zählen als Übung (ehrliche Übungszeit), der Halteton selbst nicht.
+
+**Bewusst nicht:**
+
+- Kein eigener Lautstärkeregler für den Halteton. Er ist bewusst leise. Die Aufnahme regelt man am Gerät, mehr Regler machen die Karte voller.
+- Kein Halteton ohne festgelegte Tonart. Wer eine Tonart prüfen will, wählt sie kurz aus und stellt sie notfalls wieder zurück.
+- Die Kadenz hält die Aufnahme nicht an. Wer sie in Ruhe hören will, pausiert selbst. So bleibt die Kadenz auch bei laufender Schleife nutzbar.
+
+**Prüfung:**
+
+- Unit-Tests: Lage des Haltetons für alle 24 Tonarten und die Kadenz in allen 24 Tonarten (Bass auf 1, 4, 5, 1, Dominante mit Leitton, Tonika-Terz nach Geschlecht). In e-Moll bleibt die Kadenz bei 20 Würfen bis auf den Leitton in der Tonleiter.
+- Browser-Test in Mac- und iPhone-Größe: Kadenz, Halteton an und aus, „Noch offen“ beendet ihn, danach startet er nicht von selbst wieder.
+- Bildschirmfotos angesehen: iPhone (430 px) und Mac.
+- `npm run check`: Typen, Lint, Format, 2826 Unit-Tests in 142 Dateien, 80 Audio-Tests im Browser und Build grün.

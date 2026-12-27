@@ -1,9 +1,20 @@
-import { ChevronLeft, ChevronRight, ListMusic, NotebookPen, Play, X } from 'lucide-react';
+import {
+  AudioLines,
+  ChevronLeft,
+  ChevronRight,
+  ListMusic,
+  Music,
+  NotebookPen,
+  Play,
+  Square,
+  X,
+} from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { HeldNote, PlaybackHandle } from '@/audio/engine';
+import type { DroneHandle, HeldNote, PlaybackHandle } from '@/audio/engine';
 import { velocityGain } from '@/audio/midi/messages';
 import { chordMusical, render } from '@/audio/plan';
 import { t } from '@/content/i18n';
+import { createRng, randomSeed } from '@/generators/rng';
 import { useSettings } from '@/state/settings-store';
 import { chromaOf, type KeyRef } from '@/theory';
 import { identifyChord, keysForNotes } from '@/theory/identify';
@@ -21,6 +32,7 @@ import {
   readTrail,
   spellInKey,
 } from './finder-text';
+import { cadenceMusical, dronePitches } from './key-sound';
 
 /** Zwei Oktaven: Am Handy passen sie in zwei Reihen, am Mac in eine. */
 const SPAN = 24;
@@ -42,6 +54,8 @@ type Mode = 'notes' | 'chord';
  *
  * Tonart der Aufnahme (D-177): Ist sie festgelegt, zeigt die Klaviatur ihre Töne und den
  * Grundton, gespielte Töne stehen auch als Stufen da und Akkorde mit ihrer römischen Ziffer.
+ * Dazu spielt „Kadenz“ die Tonart vor, und „Grundton halten“ legt ihren Grundton leise unter
+ * die Aufnahme (D-178): Klingt er nach Zuhause, stimmt die Tonart.
  */
 export function TranscribeKeyboard({
   onPlayed,
@@ -71,6 +85,9 @@ export function TranscribeKeyboard({
   /** Gedrückte Tasten ohne Warten auf das nächste Rendern (MIDI-Akkorde kommen schnell). */
   const pressed = useRef(new Set<number>());
   const playback = useRef<PlaybackHandle | null>(null);
+  /** „Grundton halten“ (D-178): an, solange eine Tonart festgelegt ist. */
+  const [holding, setHolding] = useState(false);
+  const drone = useRef<DroneHandle | null>(null);
   const high = Math.min(HIGHEST, low + SPAN);
 
   useEffect(() => {
@@ -122,6 +139,23 @@ export function TranscribeKeyboard({
     [built, names, naming, songKey],
   );
 
+  // Der Halteton folgt der Tonart; ohne Tonart, beim Verlassen und bei „Alles stoppen“ endet er.
+  useEffect(() => {
+    if (!holding || !songKey) return;
+    const engine = ensureEngine();
+    if (!engine) return;
+    const handle = engine.startDrone(dronePitches(songKey), 'pad', 0.4);
+    drone.current = handle;
+    const off = engine.onStopAll(() => {
+      setHolding(false);
+    });
+    return () => {
+      off();
+      handle.stop(0.25);
+      if (drone.current === handle) drone.current = null;
+    };
+  }, [holding, songKey]);
+
   const release = (midi: number) => {
     held.current.get(midi)?.release();
     held.current.delete(midi);
@@ -144,6 +178,23 @@ export function TranscribeKeyboard({
     playback.current = engine.play(
       render(chordMusical(pitches, 2.5), { voice, tempo: 80, arpeggiate }),
     );
+  };
+
+  const playCadence = () => {
+    const engine = ensureEngine();
+    if (!engine || !songKey) return;
+    onPlayed();
+    playback.current?.cancel();
+    playback.current = engine.play(
+      render(cadenceMusical(createRng(randomSeed()), songKey), { voice, tempo: 92 }),
+    );
+  };
+
+  const toggleDrone = () => {
+    // Im Klick entsperren: Safari erlaubt Ton nur aus einer Berührung heraus.
+    if (!holding && !ensureEngine()) return;
+    onPlayed();
+    setHolding((h) => !h);
   };
 
   const clearTrail = () => {
@@ -356,15 +407,36 @@ export function TranscribeKeyboard({
         {copied ? t('transcribe.keys.copied') : ''}
       </p>
       <div className="mt-4 border-t border-border pt-4">
-        <Select
-          label={t('transcribe.keys.songKey')}
-          className="sm:max-w-xs"
-          options={options}
-          value={keyValue(songKey)}
-          onChange={(value) => {
-            onSongKey(keyFromValue(value));
-          }}
-        />
+        <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
+          <Select
+            label={t('transcribe.keys.songKey')}
+            className="w-full sm:w-64"
+            options={options}
+            value={keyValue(songKey)}
+            onChange={(value) => {
+              const next = keyFromValue(value);
+              if (!next) setHolding(false);
+              onSongKey(next);
+            }}
+          />
+          {songKey ? (
+            <div className="flex flex-wrap gap-2" data-key-tools="">
+              <Button variant="secondary" icon={<Music />} onClick={playCadence}>
+                {t('transcribe.keys.cadence')}
+              </Button>
+              <Button
+                variant="secondary"
+                icon={holding ? <Square /> : <AudioLines />}
+                onClick={toggleDrone}
+              >
+                {holding ? t('transcribe.keys.droneStop') : t('transcribe.keys.droneStart')}
+              </Button>
+            </div>
+          ) : null}
+        </div>
+        {songKey ? (
+          <p className="mt-2 text-sm text-muted">{t('transcribe.keys.droneHint')}</p>
+        ) : null}
       </div>
     </Card>
   );

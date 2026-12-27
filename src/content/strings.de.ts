@@ -3166,7 +3166,8 @@ export const de = {
       keyNone:
         'Keine Tonart enthält alle diese Töne. War ein Suchton daneben? Dann leere die Liste und spiel nur die Töne, die stimmen.',
       keyMore: 'und {count} weitere',
-      keyHint: 'Welcher Grundton klingt in der Aufnahme nach Zuhause? Spiel ihn dazu.',
+      keyHint:
+        'Welcher Grundton klingt in der Aufnahme nach Zuhause? Spiel ihn dazu oder leg unten die Tonart fest und halte ihren Grundton.',
       and: ' und ',
       grabbed: 'Gegriffen',
       chord: 'Akkord',
@@ -3188,6 +3189,11 @@ export const de = {
       songKeyMajor: 'Dur',
       songKeyMinor: 'Moll',
       markScale: 'in der Tonart',
+      cadence: 'Kadenz',
+      droneStart: 'Grundton halten',
+      droneStop: 'Grundton aus',
+      droneHint:
+        'Lass den Grundton zur Aufnahme klingen: Passt die Tonart, klingt er ruhig und nach Zuhause, sonst reibt er sich an der Musik.',
     },
     sections: {
       title: 'Abschnitte',

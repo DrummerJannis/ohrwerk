@@ -239,7 +239,7 @@ test('ein am MIDI-Keyboard gegriffener Akkord wird benannt (D-176)', async ({ pa
   await expect(grabbed).toContainText('C/E');
 });
 
-test('Tonart der Aufnahme festlegen: Tonleiter, Stufen und Akkordstufe (D-177)', async ({
+test('Tonart der Aufnahme festlegen: Tonleiter, Stufen, Akkordstufe, Kadenz und Grundton (D-177, D-178)', async ({
   page,
 }) => {
   await addRecording(page);
@@ -269,6 +269,14 @@ test('Tonart der Aufnahme festlegen: Tonleiter, Stufen und Akkordstufe (D-177)',
   await expect(page.locator('[data-chord-degree]')).toHaveText('Stufe V⁷ in C-Dur');
   await expectNoA11yViolations(page);
 
+  // Kadenz und Grundton halten: Der Halteton läuft, bis man ihn ausschaltet.
+  await expect(page.getByText(/Passt die Tonart, klingt er ruhig/)).toBeVisible();
+  await page.getByRole('button', { name: 'Kadenz' }).click();
+  await page.getByRole('button', { name: 'Grundton halten' }).click();
+  await expect(page.getByRole('button', { name: 'Grundton aus' })).toBeVisible();
+  await page.getByRole('button', { name: 'Grundton aus' }).click();
+  await expect(page.getByRole('button', { name: 'Grundton halten' })).toBeVisible();
+
   // Die Tonart bleibt gemerkt und steht in der Liste.
   await page.reload();
   await expect(wave(page)).not.toHaveAttribute('aria-disabled', 'true');
@@ -283,9 +291,13 @@ test('Tonart der Aufnahme festlegen: Tonleiter, Stufen und Akkordstufe (D-177)',
   await expect(page.locator('[data-midi="67"]').first()).toHaveAccessibleName('g¹, in der Tonart');
   await expect(page.locator('[data-midi="68"]').first()).toHaveAccessibleName('gis¹');
 
-  // Wieder offen: keine Tonleiter mehr.
+  // Wieder offen: keine Tonleiter mehr, und ein laufender Halteton endet.
+  await page.getByRole('button', { name: 'Grundton halten' }).click();
   await songKey.selectOption('');
   await expect(page.locator('[data-midi="60"]').first()).toHaveAccessibleName('c¹');
+  await expect(page.locator('[data-key-tools]')).toHaveCount(0);
+  await songKey.selectOption('C:major');
+  await expect(page.getByRole('button', { name: 'Grundton halten' })).toBeVisible();
 });
 
 test('Tastenkürzel, Umbenennen, Abschnitt zurückholen und Aufnahme löschen', async ({
