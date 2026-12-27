@@ -6,7 +6,14 @@ import { pitchClassOf } from '@/theory/pitch';
 import { TPQ } from '@/theory/rhythm';
 import type { ExerciseConfig } from '../types';
 import { leadSheet, scaleNames } from './lead-sheet';
-import { byEarMelody, LEAD_ITEM, melodyItem, scaleMelodyItem, songItem } from './melody';
+import {
+  byEarMelody,
+  LEAD_ITEM,
+  LEAD_MINOR_ITEM,
+  melodyItem,
+  scaleMelodyItem,
+  songItem,
+} from './melody';
 import { songSheet } from './song-sheet';
 import { songInKey } from './songbook';
 import { chordChanges, SONGS } from './songs';
@@ -61,6 +68,38 @@ describe('Lead Sheet nach dem Prüfen (D-170)', () => {
         melodyScore(sheet.melody, { clef: 'treble', signature: sheet.signature, texts }),
       ).not.toThrow();
     }
+  });
+
+  it('neue Stücke in Moll: harmonisch Moll mit Leitton, Akkorde i, iv, V und VI (D-172)', () => {
+    let leadingTones = 0;
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = byEarMelody.generate(config([LEAD_MINOR_ITEM], 4), createRng(seed));
+      expect(q.key.mode).toBe('minor');
+      const sheet = leadSheet(q);
+      if (!sheet) throw new Error(`Kein Lead Sheet für Wurf ${String(seed)}`);
+      const sound = sounding(sheet);
+      expect(sound.map((n) => n.midi)).toEqual(q.notes);
+
+      // Geschrieben in harmonisch Moll: der Leitton mit Kreuz oder Auflösungszeichen (gis in a-Moll,
+      // e in f-Moll), alles andere nach der Vorzeichnung.
+      const scale = keyScale(q.key, 'harmonic');
+      for (const n of sound) {
+        const name = pitchClassOf(n.pitch ?? '');
+        expect(scale).toContain(name);
+        if (name === scale[6]) leadingTones += 1;
+      }
+      expect(sheet.signature).toBe(keySignature(q.key));
+
+      const changes = chordChanges({ chords: q.chords ?? [] });
+      expect(sheet.chords.filter((c) => c !== null)).toEqual(changes.map((c) => c.token));
+      for (const c of changes) expect(['i', 'iv', 'V', 'VI']).toContain(c.token);
+      const texts = sheet.chords.map((c) => c);
+      expect(() =>
+        melodyScore(sheet.melody, { clef: 'treble', signature: sheet.signature, texts }),
+      ).not.toThrow();
+    }
+    // Der Leitton kommt oft vor: Er macht Moll zu Moll mit Dominante.
+    expect(leadingTones).toBeGreaterThan(100);
   });
 
   // Alle Liedkarten mit Akkorden, die es gibt (nicht jedes Lied gibt es in jeder Form).

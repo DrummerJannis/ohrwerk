@@ -420,6 +420,9 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Lektion 1 von „Lead Sheet nach Gehör“ ganz spielen: Die Akkordfolgen wechseln, auch mit vi
       (etwa Am in C-Dur). Jedes neue Stück endet mit V und dann I, und vor dem Schlusston klingt im
       letzten Takt noch die Dominante (D-171).
+- [ ] Lektion 5 „Neue Stücke in Moll“: Die Stücke klingen nach Moll und enden mit V – i, etwa
+      Am – Dm – E – Am. Im Lead Sheet steht der Leitton mit Vorzeichen (gis in a-Moll), und der
+      Lösungstext nennt ihn genauso, nicht „as“ (D-172).
 
 ## Schon automatisch geprüft
 

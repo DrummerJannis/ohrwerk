@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { harmonyCadenceType } from '@/exercises/harmony/cadence-type';
 import { byEarMelody } from '@/exercises/by-ear/melody';
+import { createRng } from '@/generators/rng';
 import { melodyDictation, type MelodyDictationQuestion } from '@/exercises/melody/dictation';
 import { harmonyChordDegree } from '@/exercises/harmony/chord-degree';
 import { harmonyChromatic } from '@/exercises/harmony/chromatic';
@@ -144,6 +145,56 @@ describe('Harmonik-Beschriftungen', () => {
     );
     expect(roman.solution('byEar.melody', q)).toMatch(/^Stufen \d – \d – \d in C-Dur: c¹ – /);
     expect(roman.answer('byEar.melody', q, [62, 64])).toBe('d¹ – e¹');
+  });
+
+  it('neue Stücke in Dur und Moll (D-172)', () => {
+    expect(roman.item('bymel:lead:4')).toBe('Neues Stück: Melodie und Grundtöne (4 Takte)');
+    expect(roman.item('bymel:leadminor:4')).toBe(
+      'Neues Stück in Moll: Melodie und Grundtöne (4 Takte)',
+    );
+    const major = byEarMelody.example('bymel:lead:4');
+    expect(roman.prompt('byEar.melody', major)).toBe(
+      'Neues Stück: Spiel die Melodie rechts und die Grundtöne links.',
+    );
+    expect(roman.solution('byEar.melody', major)).toMatch(/\(I – .* – V – I in C-Dur\)$/);
+    const minor = byEarMelody.example('bymel:leadminor:4');
+    expect(roman.prompt('byEar.melody', minor)).toBe(
+      'Neues Stück in Moll: Spiel die Melodie rechts und die Grundtöne links.',
+    );
+    expect(roman.solution('byEar.melody', minor)).toMatch(/\(i – .* – V – i in a-Moll\)$/);
+  });
+
+  it('Töne in der Schreibweise der Tonart: gis in a-Moll, dis in E-Dur, des in As-Dur (D-172)', () => {
+    const config = (item: string) => ({
+      items: [item],
+      voices: ['piano' as const],
+      register: 'normal' as const,
+      params: { keys: 4 },
+    });
+    // Je Tonart: Ton (Tonhöhenklasse) → so heißt er, so darf er nicht heißen.
+    const cases = [
+      { item: 'bymel:leadminor:4', key: 'a-Moll', chroma: 8, name: 'gis', wrong: 'as' },
+      { item: 'bymel:leadminor:4', key: 'cis-Moll', chroma: 0, name: 'his', wrong: 'c' },
+      { item: 'bymel:lead:4', key: 'E-Dur', chroma: 3, name: 'dis', wrong: 'es' },
+      { item: 'bymel:lead:4', key: 'As-Dur', chroma: 1, name: 'des', wrong: 'cis' },
+    ];
+    for (const c of cases) {
+      let found = false;
+      for (let seed = 1; seed <= 400 && !found; seed++) {
+        const q = byEarMelody.generate(config(c.item), createRng(seed));
+        if (!roman.solution('byEar.melody', q).includes(`in ${c.key})`)) continue;
+        if (!q.notes.some((n) => n % 12 === c.chroma)) continue;
+        found = true;
+        const text = roman.solution('byEar.melody', q);
+        const words = text.split(/[ –().:,]+/).map((w) => w.replace(/[¹²³⁴]/g, ''));
+        expect(words, text).toContain(c.name);
+        expect(words, text).not.toContain(c.wrong);
+        // Die eigene Antwort genauso: Wer richtig spielt, liest dieselben Namen.
+        const answer = roman.answer('byEar.melody', q, byEarMelody.solution(q));
+        expect(answer.split(/[ –·:]+/).map((w) => w.replace(/[¹²³⁴]/g, ''))).toContain(c.name);
+      }
+      expect(found, c.key).toBe(true);
+    }
   });
 
   it('Rhythmus, Notenwerte und Notenlesen', () => {

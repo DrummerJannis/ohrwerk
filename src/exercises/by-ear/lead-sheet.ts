@@ -49,10 +49,19 @@ export function leadSheet(q: MelodyQuestion): SongSheet | null {
 }
 
 /**
+ * Schreibweise der Töne einer Frage, wie im Lead Sheet: ein Lied wie im Liederbuch, sonst mit den
+ * Tönen der Tonleiter (in a-Moll also gis, nicht as). Für die Lösungstexte (D-172).
+ */
+export function melodyNames(q: Pick<MelodyQuestion, 'notes' | 'key' | 'song'>): NoteName[] {
+  const song = q.song ? songById(q.song) : null;
+  return (song ? songNames(q, song.def) : null) ?? scaleNames(q.notes, q.key);
+}
+
+/**
  * Schreibweise eines Lieds in der Tonart der Frage: Ton für Ton wie im Liederbuch. Passt die
  * Frage nicht zum Lied (andere Töne), null.
  */
-function songNames(q: MelodyQuestion, def: SongDef): NoteName[] | null {
+function songNames(q: Pick<MelodyQuestion, 'notes' | 'key'>, def: SongDef): NoteName[] | null {
   const tokens = melodyTokens(def).flatMap((t) => (t.name === null ? [] : [t.name]));
   const head = tokens[0];
   const start = q.notes[0];

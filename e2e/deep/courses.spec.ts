@@ -383,20 +383,34 @@ for (const { courseId, shard } of jobs) {
     await page.reload();
     await expect(page.getByText('Kurs abgeschlossen').first()).toBeVisible();
 
-    const mine = slugs.filter(
-      (slug, i) => (!UNITS || UNITS.includes(slug)) && i % SHARDS === shard,
+    // Titel und Lektionen aller Einheiten jetzt lesen, solange der Lernpfad sicher zu sehen ist.
+    // Später zurückzuspringen reicht nicht: Ein Sprung nur im Hash kehrt sofort zurück, und die
+    // alte Seite steht noch kurz da. So fehlte manchmal die erste Einheit, ohne dass es auffiel.
+    const units = await unitItems.evaluateAll(
+      (els, course) =>
+        els.map((e) => {
+          const slug = e.id.replace(/^einheit-/, '');
+          const hrefs = [...e.querySelectorAll(`a[href*="/lernen/${course}/${slug}/"]`)].map(
+            (a) => a.getAttribute('href') ?? '',
+          );
+          const title = e.querySelector('summary > span > span')?.textContent.trim() ?? '';
+          return { slug, title, hrefs };
+        }),
+      courseId,
     );
-    for (const slug of mine) {
+
+    const mine = units.filter(
+      ({ slug }, i) => (!UNITS || UNITS.includes(slug)) && i % SHARDS === shard,
+    );
+    for (const { slug, title, hrefs } of mine) {
       await page.goto(`./#/lernen/${courseId}/${slug}`);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      // Erst lesen, wenn wirklich das Lernheft dieser Einheit dasteht.
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
       const booklet = await page.locator('main').innerText();
       if (BAD_TEXT.test(booklet)) issues.push(`Lernheft ${courseId}/${slug}: verdächtiger Text`);
 
-      await page.goto(`./#/lernen/${courseId}#einheit-${slug}`);
-      const links = page.locator(`#einheit-${slug} a[href*="/lernen/${courseId}/${slug}/"]`);
-      await expect(links.first()).toBeAttached();
-      const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute('href') ?? ''));
       const lessons = [...new Set(hrefs)].filter((h) => !h.endsWith('/springen'));
+      if (lessons.length === 0) issues.push(`${courseId}/${slug}: keine Lektion im Lernpfad`);
       for (const href of pickLessons(lessons)) {
         const where = href.replace(/^#?\/?/, '');
         try {

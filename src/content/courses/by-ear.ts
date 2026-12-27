@@ -1,6 +1,12 @@
 import { bassItem } from '@/exercises/by-ear/bass';
 import { chordsProgItem, chordsSongItem } from '@/exercises/by-ear/chords';
-import { LEAD_ITEM, melodyItem, scaleMelodyItem, songItem } from '@/exercises/by-ear/melody';
+import {
+  LEAD_ITEM,
+  LEAD_MINOR_ITEM,
+  melodyItem,
+  scaleMelodyItem,
+  songItem,
+} from '@/exercises/by-ear/melody';
 import type { ItemKey, ParamValue } from '@/exercises/types';
 import type { CourseDef, StageDef, UnitDef } from '@/learning/courses/types';
 import { FINAL_PASS, MASTER_PASS } from './mastery';
@@ -499,7 +505,11 @@ const UNITS: UnitDef[] = [
     section: 5,
     exercise: 'byEar.melody',
     kind: 'custom',
-    newItems: [LEAD_ITEM, ...['ode', 'jingle', 'stille-nacht', 'morgen'].map(handsLong)],
+    newItems: [
+      LEAD_ITEM,
+      ...['ode', 'jingle', 'stille-nacht', 'morgen'].map(handsLong),
+      LEAD_MINOR_ITEM,
+    ],
     stages: [
       stage('intro', 'Neue Stücke', [LEAD_ITEM], 4),
       stage('practice', 'In vielen Tonarten', [LEAD_ITEM], 5, { keys: 3 }),
@@ -521,7 +531,10 @@ const UNITS: UnitDef[] = [
           keys: 3,
         },
       ),
-      stage('milestone', 'Meilenstein', [LEAD_ITEM], 5, { keys: 4 }),
+      // Moll kommt als letzte Lektion vor dem Meilenstein dazu, damit die Nummern der
+      // bisherigen Lektionen bleiben (D-172).
+      stage('intro', 'Neue Stücke in Moll', [LEAD_MINOR_ITEM], 4),
+      stage('milestone', 'Meilenstein', [LEAD_ITEM, LEAD_MINOR_ITEM], 5, { keys: 4 }),
     ],
     milestoneReplays: 4,
     booklet: {
@@ -529,8 +542,12 @@ const UNITS: UnitDef[] = [
         'Ein Lead Sheet ist das, womit Bands arbeiten: die Melodie und darüber die Akkorde. Hier hörst du ein Stück, das du noch nie gehört hast, und schreibst es mit beiden Händen „ab“ – rechts die Melodie, links die Grundtöne der Akkorde.',
         'Die Harmonien stammen aus I, IV, V und vi, also allem, was du bisher kennst. Neue Stücke beginnen mit I und enden mit V – I, dazwischen ist jedes anders. Wenn du das schaffst, kannst du einfache Songs nach Gehör spielen – das Ziel dieses Kurses.',
         'Nach dem Prüfen siehst du, wie das Stück als Lead Sheet aussieht: die Melodie in Noten, darüber die Akkorde. So lernst du nebenbei, Lead Sheets zu lesen.',
+        'Zum Schluss kommen neue Stücke in Moll. Die Akkorde heißen dort i, iv, V und VI: Tonika und Subdominante sind Moll, V und VI sind Dur. Die Dominante bringt den Leitton mit, einen Halbton unter dem Grundton, und der führt zurück nach Hause.',
       ],
-      examples: [{ item: LEAD_ITEM, note: 'vier Takte in C-Dur' }],
+      examples: [
+        { item: LEAD_ITEM, note: 'vier Takte in C-Dur' },
+        { item: LEAD_MINOR_ITEM, note: 'vier Takte in a-Moll' },
+      ],
       tip: 'Arbeite in drei Durchgängen: erst die Melodie, dann die Grundtöne, dann prüfen, ob beide zusammenpassen. Wo die Melodie lange auf einem Ton liegt, gehört er fast immer zum Akkord.',
     },
   },
@@ -758,15 +775,21 @@ UNITS.push(
     newItems: [],
     passAt: FINAL_PASS,
     stages: [
-      stage('practice', 'Neue Stücke, alle Tonarten', [LEAD_ITEM], 4, ALL_KEYS),
+      stage('practice', 'Neue Stücke, alle Tonarten', [LEAD_ITEM, LEAD_MINOR_ITEM], 4, ALL_KEYS),
       stage('mix', 'Lieder, alle Tonarten', [...SONGS_KNOWN, ...SONGS_MORE, minor4], 8, ALL_KEYS),
-      stage('mix', 'Beide Hände', [LEAD_ITEM, ...LONG_HANDS.slice(0, 3)], 4, ALL_KEYS),
+      stage(
+        'mix',
+        'Beide Hände',
+        [LEAD_ITEM, LEAD_MINOR_ITEM, ...LONG_HANDS.slice(0, 3)],
+        4,
+        ALL_KEYS,
+      ),
       stage('milestone', 'Meilenstein', [LEAD_ITEM, major4, minor4, transpose4], 6, ALL_KEYS),
     ],
     milestoneReplays: 4,
     booklet: {
       intro: [
-        'Die letzte Einheit des Kurses: neue Stücke mit beiden Händen, Lieder, Moll-Melodien und Transponieren, in allen Tonarten. Bestanden ist sie erst bei 95 %.',
+        'Die letzte Einheit des Kurses: neue Stücke mit beiden Händen in Dur und Moll, Lieder, Moll-Melodien und Transponieren, in allen Tonarten. Bestanden ist sie erst bei 95 %.',
         'Wer das schafft, spielt Songs nach Gehör. Such dir jetzt Lieder, die du magst, und spiel sie nach – genau dafür hast du geübt.',
       ],
       examples: [{ item: LEAD_ITEM }, { item: minor4 }],

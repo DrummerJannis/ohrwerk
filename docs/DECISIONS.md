@@ -2920,3 +2920,39 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - `npm run check` grün: 2761 Unit-Tests (2 neu, einer umgeschrieben), 80 Browser-Tests, Build.
 - E2E „Nach Gehör“ (Mac und Handy): 10 bestanden, darunter das Lead Sheet mit einer ganzen Lektion neuer Stücke.
 - Tiefenprüfung „Nach Gehör“ auf Mac und Handy: 42 Lektionen und 290 Fragen ohne Befund.
+
+### D-172 · 27.12.2026 · Neue Stücke in Moll
+
+**Anlass:**
+
+- Lieder in Moll lassen sich seit D-167 begleiten, und neue Stücke haben seit D-171 wechselnde Harmonik. Neue Stücke gab es aber nur in Dur. Wer ein Moll-Stück heraushören will, fand in „Lead Sheet nach Gehör“ nichts dazu.
+- Moll hat etwas, das Dur fehlt: Die Dominante ist ein Dur-Akkord und bringt den Leitton mit, einen Halbton unter dem Grundton. Man hört ihn, und man muss ihn auch so aufschreiben.
+- Beim Bildschirmrundgang fiel außerdem auf, dass die Lösungstexte von „Nach Gehör spielen“ Töne ohne Blick auf die Tonart nannten: „as¹“ statt „gis¹“ in a-Moll, „es“ statt „dis“ in E-Dur und „cis“ statt „des“ in As-Dur. Das Lead Sheet direkt darüber schrieb es richtig.
+
+**Entscheidung:**
+
+- Neue Karte „Neues Stück in Moll“: vier Takte in harmonisch Moll, rechts die Melodie, links die Grundtöne. Sie hat dieselben fünf Folgen wie in Dur, mit i, iv, V und VI statt I, IV, V und vi, und endet immer mit V – i.
+- Die Melodie benutzt wie die Dominante den Leitton und nie die kleine Septime. Im Lead Sheet steht er mit Kreuz oder Auflösungszeichen, also gis in a-Moll und e in f-Moll.
+- „Lead Sheet nach Gehör“ bekommt vor dem Meilenstein eine fünfte Lektion „Neue Stücke in Moll“, und der Meilenstein mischt Dur und Moll. Die bisherigen Lektionsnummern bleiben, so geht kein Fortschritt verloren. Auch die Meisterrunde übt neue Stücke in Dur und Moll.
+- Das Lernheft erklärt die Moll-Akkorde: Tonika und Subdominante sind Moll, V und VI sind Dur, und der Leitton führt zurück zum Grundton. Dazu kommt ein zweites Beispiel, vier Takte in a-Moll.
+- Lösungstexte und die eigene Antwort nennen die Töne jetzt in der Schreibweise der Tonart, wie das Lead Sheet. Lieder stehen wie im Liederbuch, alles andere mit den Tönen der Tonleiter, in Moll auch mit erhöhter sechster und siebter Stufe. Das gilt für alle Übungen in „Nach Gehör spielen“: Melodien, beide Hände, Bass und Akkorde.
+- Nebenbei behoben: Die Tiefenprüfung las die Lektionen jeder Einheit nach einem Sprung zurück zum Lernpfad. Ein Sprung nur im Hash kehrt aber sofort zurück, während die alte Seite noch kurz dasteht. So fehlte manchmal die erste Einheit, ohne dass es auffiel (40 statt 42 Lektionen). Jetzt liest sie alle Lektionen einmal, solange der Lernpfad sicher zu sehen ist, wartet auf das richtige Lernheft und meldet eine Einheit ohne Lektion als Befund.
+
+**Bewusst nicht:**
+
+- Kein natürliches Moll mit v und VII. Die Kadenz V – i mit Leitton macht ein Moll-Stück erkennbar, natürliches Moll üben die Kurse Tonleitern und Harmonik.
+- Keine eigenen Folgen für Moll, etwa i – VII – VI – V. Mit denselben fünf Folgen hört man den Unterschied zwischen Dur und Moll am deutlichsten.
+- Keine eigene Einheit: Neu ist nur das Tongeschlecht, dafür reicht eine Lektion.
+- Die Schreibweise in anderen Bereichen, etwa bei „Akkord spielen“ oder bei Tonleitern, gehört nicht zu dieser Änderung. Sie bekommt eine eigene Prüfung.
+
+**Prüfung:**
+
+- Unit-Tests:
+  - Neue Stücke in Moll (200 Würfe): immer Moll, die Akkorde folgen einer der fünf Folgen mit i, iv, V und VI, und am Schluss steht V – i, i ab dem Schlusston bis zum Taktende. Links stehen die Grundtöne der Wechsel. Nie kommt die kleine Septime vor, der Schlusston ist der Grundton, und die Lösung zählt als richtig. Alle fünf Folgen kommen vor. Die Karte gibt es nur mit vier Takten, und Dur und Moll gelten als verwandte Karten.
+  - Lead Sheet in Moll (200 Würfe): Töne aus harmonisch Moll, die Vorzeichnung der Tonart und die Akkorde an ihren Stellen. Das Notenbild lässt sich setzen, und der Leitton kommt über 100-mal vor.
+  - Beschriftungen: Karten- und Aufgabentexte in Dur und Moll. Lösung und eigene Antwort schreiben gis in a-Moll, his in cis-Moll, dis in E-Dur und des in As-Dur.
+- Probe über 1500 Würfe (Prüfskript, nicht in der App): Jede Folge kommt 294- bis 315-mal vor. Betonte Töne passen zu 85 bis 88 % zum Akkord. Der Leitton steht 2241-mal da, die kleine Septime nie. Alle Moll-Tonarten bis vier Vorzeichen kommen vor, von a-Moll bis cis- und f-Moll. Jede Lösung zählt als richtig, und jedes Stück hat ein Lead Sheet.
+- Bildschirmrundgang (Prüfskript): Lektion 5 auf Handy und Mac, richtig und erst falsch beantwortet. Zu sehen waren unter anderem Am – Dm – Am – E – Am im 3/4, Em – C – Am – H – Em, Am – F – Dm – E – Am und Dm – Gm – A – Dm mit B-Vorzeichen. Der Leitton steht mit Kreuz da. Dabei fiel „as¹“ im Lösungstext auf, siehe oben.
+- `npm run check` grün: 2765 Unit-Tests (4 neu), 80 Browser-Tests, Build.
+- E2E „Nach Gehör“ (Mac und Handy): 10 bestanden.
+- Tiefenprüfung „Nach Gehör“ auf Mac und Handy: 42 Lektionen und 290 Fragen ohne Befund. Vor der Korrektur des Prüfskripts waren es 40 Lektionen, weil die erste Einheit fehlte.

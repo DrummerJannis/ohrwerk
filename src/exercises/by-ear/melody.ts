@@ -50,13 +50,16 @@ export const HANDS_LONG_BARS = 8;
  * - `bymel:transpose:2` – in einer Tonart hören, in einer anderen spielen
  * - `bymel:song:entchen` – Anfang eines Volkslieds, `bymel:songfull:…` – ganzes Lied mit Begleitung
  * - `bymel:hands:…` – Melodie rechts und Grundtöne links (4 Takte), `bymel:handslong:…` (8 Takte)
- * - `bymel:lead:4` – neues Stück, beide Hände
+ * - `bymel:lead:4` – neues Stück, beide Hände; `bymel:leadminor:4` – dasselbe in Moll
  */
 export type ByEarItem =
   | { kind: 'penta'; length: MelodyLength }
   | { kind: 'major' | 'minor' | 'transpose'; bars: MelodyBars }
   | { kind: SongItemKind; song: string }
-  | { kind: 'lead'; bars: 4 };
+  | { kind: LeadKind; bars: 4 };
+
+/** Neue Stücke mit beiden Händen, in Dur oder in Moll (D-172). */
+export type LeadKind = 'lead' | 'leadminor';
 
 export function melodyItem(range: MelodyRange, length: MelodyLength): ItemKey {
   return `bymel:${range}:${String(length)}`;
@@ -73,6 +76,7 @@ export function songItem(kind: SongItemKind, song: string): ItemKey {
 }
 
 export const LEAD_ITEM: ItemKey = 'bymel:lead:4';
+export const LEAD_MINOR_ITEM: ItemKey = 'bymel:leadminor:4';
 
 function songAllowed(kind: SongItemKind, id: string): boolean {
   const song = songById(id);
@@ -108,6 +112,7 @@ export function parseMelodyItem(item: ItemKey): ByEarItem | null {
     case 'handslong':
       return songAllowed(kind, raw) ? { kind, song: raw } : null;
     case 'lead':
+    case 'leadminor':
       return raw === '4' ? { kind, bars: 4 } : null;
     default:
       return null;
@@ -246,12 +251,20 @@ function inventMelody(
   };
 }
 
-const FN_TOKENS: Record<HarmonyFn, string> = { T: 'I', S: 'IV', D: 'V', Tp: 'vi' };
+/**
+ * Akkorde der Funktionen. In Moll ist die Dominante ein Dur-Akkord mit Leitton (harmonisch Moll,
+ * wie die Melodie), die Tonikaparallele heißt hier VI (D-172).
+ */
+const FN_TOKENS: Record<Mode, Record<HarmonyFn, string>> = {
+  major: { T: 'I', S: 'IV', D: 'V', Tp: 'vi' },
+  minor: { T: 'i', S: 'iv', D: 'V', Tp: 'VI' },
+};
 
 /**
  * Harmoniefolgen der neuen Stücke, eine Funktion je Takt (D-171). Sie beginnen auf der Tonika und
  * enden mit der Dominante, unter dem Schlusston klingt dann I (D-170). Dazwischen wechseln IV, I,
- * vi und V: Die linke Hand muss hinhören, statt immer I – IV – V – I zu spielen.
+ * vi und V: Die linke Hand muss hinhören, statt immer I – IV – V – I zu spielen. In Moll gelten
+ * dieselben Folgen mit i, iv, V und VI (D-172).
  */
 export const LEAD_PLANS: readonly (readonly HarmonyFn[])[] = [
   ['T', 'S', 'D', 'D'],
@@ -265,9 +278,10 @@ export const LEAD_PLANS: readonly (readonly HarmonyFn[])[] = [
  * Akkorde zur erfundenen Melodie, je Takt einer. Der Schlusston ist der Grundton: Unter ihm klingt
  * die Tonika, nicht mehr die Dominante des letzten Takts, sonst endete das Stück offen (D-170).
  */
-function leadChords(g: Generated): SongChord[] {
+function leadChords(g: Generated, mode: Mode): SongChord[] {
+  const tokens = FN_TOKENS[mode];
   const chords: SongChord[] = g.harmony.map((h) => ({
-    token: FN_TOKENS[h.fn],
+    token: tokens[h.fn],
     beat: h.beat,
     beats: h.beats,
   }));
@@ -277,12 +291,12 @@ function leadChords(g: Generated): SongChord[] {
   if (!last || !final || pitch === undefined || last.token !== 'V') return chords;
   if (chroma(pitch - g.tonic) !== 0 || final.beat < last.beat - 1e-9) return chords;
   if (final.beat <= last.beat + 1e-9) {
-    last.token = 'I';
+    last.token = tokens.T;
     return chords;
   }
   const end = last.beat + last.beats;
   last.beats = final.beat - last.beat;
-  chords.push({ token: 'I', beat: final.beat, beats: end - final.beat });
+  chords.push({ token: tokens.T, beat: final.beat, beats: end - final.beat });
   return chords;
 }
 
@@ -341,10 +355,12 @@ function build(rng: Rng, item: ByEarItem, keys: number): Omit<MelodyQuestion, 'i
         bass: rootsInBass(key, changeTokens(song.chords), tonic),
       };
     }
-    case 'lead': {
-      const key = rng.pick(keysUpTo(keys, 'major'));
+    case 'lead':
+    case 'leadminor': {
+      const mode: Mode = item.kind === 'leadminor' ? 'minor' : 'major';
+      const key = rng.pick(keysUpTo(keys, mode));
       const g = inventMelody(rng, key, item.bars, true, rng.pick(LEAD_PLANS));
-      const chords = leadChords(g);
+      const chords = leadChords(g, mode);
       return {
         key,
         tonic: g.tonic,
@@ -461,6 +477,7 @@ export const byEarMelody: ExerciseLogic<MelodyQuestion, MelodyAnswer> = {
     ...SONGS.map((s) => songItem('hands', s.id)).filter((i) => parseMelodyItem(i) !== null),
     ...accompaniedSongs().map((s) => songItem('handslong', s.id)),
     LEAD_ITEM,
+    LEAD_MINOR_ITEM,
   ],
   isItem: (item) => parseMelodyItem(item) !== null,
 
@@ -547,7 +564,7 @@ export const byEarMelody: ExerciseLogic<MelodyQuestion, MelodyAnswer> = {
     const family = (i: ByEarItem) =>
       i.kind === 'song' || i.kind === 'songfull'
         ? 'song'
-        : i.kind === 'lead' || i.kind === 'handslong'
+        : i.kind === 'lead' || i.kind === 'leadminor' || i.kind === 'handslong'
           ? 'hands'
           : i.kind;
     return family(x) === family(y) ? 0.5 : 0.1;

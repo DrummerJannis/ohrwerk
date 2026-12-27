@@ -5,6 +5,7 @@ import type { ExerciseConfig } from '../types';
 import { chroma } from './accompany';
 import {
   LEAD_ITEM,
+  LEAD_MINOR_ITEM,
   LEAD_PLANS,
   MELODY_LENGTHS,
   byEarMelody,
@@ -148,5 +149,36 @@ describe('byEar.melody', () => {
     }
     // Alle fünf Folgen kommen vor, nicht mehr nur I – IV – V – I.
     expect(seen.size).toBe(LEAD_PLANS.length);
+  });
+
+  it('neue Stücke in Moll: i, iv, V und VI, Schluss V – i, Leitton statt kleiner Septime (D-172)', () => {
+    const TOKEN = { T: 'i', S: 'iv', D: 'V', Tp: 'VI' } as const;
+    const ROOT: Record<string, number> = { i: 0, iv: 5, V: 7, VI: 8 };
+    const seen = new Set<string>();
+    expect(parseMelodyItem(LEAD_MINOR_ITEM)).toEqual({ kind: 'leadminor', bars: 4 });
+    expect(parseMelodyItem('bymel:leadminor:8')).toBeNull();
+    expect(byEarMelody.allItems()).toContain(LEAD_MINOR_ITEM);
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = byEarMelody.generate(config([LEAD_MINOR_ITEM], 4), createRng(seed));
+      expect(q.key.mode).toBe('minor');
+      const bar = q.bar ?? 4;
+      const tokens = (q.chords ?? []).map((c) => c.token ?? '');
+      const plan = LEAD_PLANS.find((p) => p.every((fn, i) => TOKEN[fn] === tokens[i]));
+      expect(plan, tokens.join(' ')).toBeDefined();
+      seen.add(tokens.slice(0, 4).join(' '));
+      expect(tokens.slice(3)).toEqual(['V', 'i']);
+      expect(q.chords?.[4]?.beat).toBeCloseTo(q.timing?.at(-1)?.beat ?? -1);
+      expect((q.chords?.[4]?.beat ?? 0) + (q.chords?.[4]?.beats ?? 0)).toBeCloseTo(4 * bar);
+      // Harmonisch Moll wie die Dominante: der Leitton, nie die kleine Septime.
+      const rel = q.notes.map((n) => chroma(n - q.tonic));
+      expect(rel).not.toContain(10);
+      expect(rel.at(-1)).toBe(0);
+      const changes = tokens.filter((t, i) => t !== tokens[i - 1]);
+      expect(q.bass?.map((n) => chroma(n - q.tonic))).toEqual(changes.map((t) => ROOT[t]));
+      expect(byEarMelody.evaluate(q, byEarMelody.solution(q)).correct).toBe(true);
+    }
+    expect(seen.size).toBe(LEAD_PLANS.length);
+    // Dur und Moll sind verwandt, aber nicht dieselbe Karte.
+    expect(byEarMelody.similarity(LEAD_ITEM, LEAD_MINOR_ITEM)).toBe(0.5);
   });
 });
