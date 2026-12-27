@@ -241,7 +241,7 @@ type PlaybackPlan = {
 ### 4.5 Lautheit, Clipping, Knackser
 
 - Pro Instrument ein fester Trim-Wert, einmalig per Offline-Rendering gemessen, damit alle Klangfarben gleich laut wirken.
-- Akkorde: Anschlagstärke pro Ton skaliert mit 1/√n. Dazu Limiter bei −1 dBFS. Ein Test rendert 6- bis 8-stimmige Akkorde auf jedem Instrument und prüft den Spitzenpegel.
+- Akkorde: Jeder Ton behält seinen Anschlag (Klangfarbe wie ein Einzelton), der Pegel pro Ton sinkt mit 1/√n (D-166). Dazu Limiter bei −1 dBFS. Ein Test rendert 6- bis 8-stimmige Akkorde auf jedem Instrument und prüft den Spitzenpegel.
 - Gegen Knackser: Attack mindestens 3–5 ms, Release mindestens 30 ms, kein `disconnect()` während ein Ton klingt, Stopps nur über Rampen. Ein Test sucht im gerenderten Signal nach Sprüngen (Klick-Detektor).
 
 ### 4.6 Stimmung
@@ -726,7 +726,7 @@ Für jede Phase:
 |---|---|
 | iOS-Audio (Entsperren, Stummschalter, Unterbrechungen) | nativer Kontext im Tipp-Handler, `audioSession`, Zustandsüberwachung, Testanleitung für dein iPhone |
 | Safari löscht Daten nach 7 Tagen ohne Nutzung | Installation als Home-Bildschirm-App empfehlen, `storage.persist()`, Backup ab Phase 3 |
-| Knacksen bei vielen Stimmen | 1/√n-Skalierung, Limiter, Rampen, automatischer Klick-Detektor |
+| Knacksen bei vielen Stimmen | Pegel 1/√n je Akkordton, Limiter, Rampen, automatischer Klick-Detektor |
 | Mikrofon-Latenz und Bluetooth-Kopfhörer | Kalibrierung, Hinweis auf kabelgebundene Kopfhörer |
 | Web MIDI fehlt in Safari | Feature-Erkennung, Ausblenden, Klaviatur als vollwertige Alternative |
 | Bundle-Größe (VexFlow, Recharts) | Code-Splitting, lazy Imports, Budget im CI |

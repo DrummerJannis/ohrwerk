@@ -37,13 +37,21 @@ import {
   onsets,
   peak,
   powerAt,
+  rms,
   toDb,
 } from '@/test/audio-analysis';
 import { AudioEngine, CEILING, LIMITER_DELAY } from './engine';
 import { PIANO_SAMPLE_NAMES } from './instruments/piano';
 import { SINE_PARTIALS } from './instruments/synths';
 import { metronomeBar } from './metronome-pattern';
-import { chordMusical, progressionMusical, render, toneMusical, type PlaybackPlan } from './plan';
+import {
+  chordMusical,
+  progressionMusical,
+  render,
+  toneMusical,
+  type Musical,
+  type PlaybackPlan,
+} from './plan';
 import { PITCHED_VOICES, type PitchedVoice } from './types';
 
 const SR = 44100;
@@ -365,6 +373,95 @@ describe('Sinus in der Tiefe (D-165)', () => {
     expect(Math.abs(1200 * Math.log2(fundamentalNear(buffer, 0.2, hz, 0.8) / hz))).toBeLessThan(2);
     const sustained = maxSlope(buffer, 0.4, 0.6);
     expect(maxSlope(buffer, 0, 0.03)).toBeLessThanOrEqual(sustained * 1.5 + 1e-4);
+  });
+});
+
+describe('Akkorde mit vollem Anschlag (D-166)', () => {
+  /** Pegel über 6 kHz (steiler Hochpass) relativ zum Gesamtpegel, in dB: je höher, desto offener. */
+  async function brightness(buffer: AudioBuffer, from: number, to: number): Promise<number> {
+    const ctx = new OfflineAudioContext(1, buffer.length, buffer.sampleRate);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    let node: AudioNode = src;
+    for (let i = 0; i < 4; i++) {
+      const hp = ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 6000;
+      node.connect(hp);
+      node = hp;
+    }
+    node.connect(ctx.destination);
+    src.start(0);
+    const high = await ctx.startRendering();
+    const level = (b: AudioBuffer) => toDb(rms(b.getChannelData(0), from, to, b.sampleRate));
+    return level(high) - level(buffer);
+  }
+
+  const chord = [60, 64, 67, 72];
+  // Leiser Anschlag, damit der Akkord unter dem Begrenzer bleibt (−4 dBFS) und nichts verzerrt.
+  const VEL = 0.35;
+
+  it('ein Klavierakkord klingt so offen und so laut wie ein Einzelton', async () => {
+    const renderPiano = (musical: Musical) =>
+      renderOffline(1.6, playPlan(render(musical, { velocity: VEL, tempo: 60 }), 0), {
+        piano: true,
+      });
+    const single = await renderPiano(toneMusical(64, 1.2));
+    const full = await renderPiano(chordMusical(chord, 1.2));
+    // Zum Vergleich wie bisher: leiser Anschlag (Anschlag/√n), kein eigener Pegel.
+    const softPlan: PlaybackPlan = {
+      duration: 1.2,
+      events: chord.map((pitch) => ({ at: 0, dur: 1.14, pitch, vel: VEL / 2, voice: 'piano' })),
+    };
+    const soft = await renderOffline(1.6, playPlan(softPlan, 0), { piano: true });
+    expect(peak(full)).toBeLessThan(0.55);
+
+    const lSingle = await kWeightedLevel(single, 0, 0.8);
+    const lFull = await kWeightedLevel(full, 0, 0.8);
+    expect(
+      Math.abs(lFull - lSingle),
+      `Akkord ${lFull.toFixed(1)}, Ton ${lSingle.toFixed(1)}`,
+    ).toBeLessThan(1.5);
+
+    const bSingle = await brightness(single, 0, 0.8);
+    const bFull = await brightness(full, 0, 0.8);
+    const bSoft = await brightness(soft, 0, 0.8);
+    expect(bFull - bSoft, 'offener als mit leisem Anschlag').toBeGreaterThan(6);
+    expect(Math.abs(bFull - bSingle), 'so offen wie ein Einzelton').toBeLessThan(4);
+  });
+
+  it('gleich laut, egal wie viele Töne erklingen', async () => {
+    const chords = [
+      [60, 64],
+      [60, 64, 67],
+      [60, 64, 67, 70],
+      [60, 62, 64, 65, 67, 69],
+    ];
+    for (const voice of ['organ', 'piano'] as const) {
+      const levels: number[] = [];
+      for (const pitches of chords) {
+        const plan = render(chordMusical(pitches, 1.2), { voice, velocity: 0.8, tempo: 60 });
+        const buffer = await renderOffline(1.6, playPlan(plan, 0), { piano: voice === 'piano' });
+        levels.push(await kWeightedLevel(buffer, 0, 0.8));
+      }
+      const spread = Math.max(...levels) - Math.min(...levels);
+      expect(spread, `${voice}: ${levels.map((l) => l.toFixed(1)).join(', ')}`).toBeLessThan(
+        voice === 'organ' ? 1 : 1.5,
+      );
+    }
+  });
+
+  it('ein liegender Zweiklang ist so laut wie ein liegender Ton', async () => {
+    const level = async (pitches: number[]) => {
+      const buffer = await renderOffline(2, (engine) => {
+        engine.startDrone(pitches, 'organ');
+      });
+      expect(hasNaN(buffer)).toBe(false);
+      return kWeightedLevel(buffer, 0.6, 1.8);
+    };
+    const one = await level([48]);
+    const two = await level([48, 55]);
+    expect(Math.abs(two - one), `${one.toFixed(1)} / ${two.toFixed(1)}`).toBeLessThan(1);
   });
 });
 

@@ -123,7 +123,7 @@ export function createSampledPiano(
       const midi = 69 + 12 * Math.log2(req.freq / 440);
       const sample = nearestSample(samples, midi);
       if (!sample) throw new Error('Keine Klavier-Samples geladen');
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const src = v.bufferSource(ctx.createBufferSource(), sample.offset);
       src.buffer = sample.buffer;
       // Sample-Grundton (gemessen) → Zielton (gleichstufig, außen leicht gestreckt).

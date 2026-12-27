@@ -29,11 +29,23 @@ describe('render', () => {
     expect(() => render(toneMusical(60), { tempo: 0 })).toThrow();
   });
 
-  it('skaliert Akkorde mit 1/√n', () => {
+  it('Akkorde: jeder Ton mit vollem Anschlag, Pegel 1/√n (D-166)', () => {
     const plan = render(chordMusical([60, 64, 67, 72]), { velocity: 0.8 });
     expect(plan.events).toHaveLength(4);
-    for (const e of plan.events) expect(e.vel).toBeCloseTo(0.4, 6);
+    for (const e of plan.events) {
+      expect(e.vel).toBeCloseTo(0.8, 6);
+      expect(e.gain).toBeCloseTo(0.5, 6);
+    }
     expect(new Set(plan.events.map((e) => e.at)).size).toBe(1);
+    // Einzeltöne und Folgen bleiben ohne Ausgleich.
+    expect(render(toneMusical(60, 1)).events[0]?.gain).toBeUndefined();
+    const sequence = render({
+      notes: [
+        { beat: 0, beats: 1, pitch: 60 },
+        { beat: 1, beats: 1, pitch: 64 },
+      ],
+    });
+    for (const e of sequence.events) expect(e.gain).toBeUndefined();
   });
 
   it('arpeggiert von unten nach oben und verschiebt Folgendes', () => {

@@ -9,6 +9,8 @@ export interface NoteRequest {
   vel: number;
   /** Optional längerer Einschwingvorgang (z. B. für Drones). */
   attack?: number;
+  /** Pegel ohne Einfluss auf die Klangfarbe (z. B. Ausgleich bei Akkorden), Standard 1. */
+  gain?: number;
 }
 
 export interface VoiceHandle {
@@ -45,12 +47,16 @@ export class VoiceBuilder {
   private cancelled = false;
 
   private readonly ctx: BaseAudioContext;
+  private readonly level: number;
 
-  constructor(ctx: BaseAudioContext, out: AudioNode) {
+  /** `level`: fester Pegel der Stimme, unabhängig von Anschlag und Hüllkurve. */
+  constructor(ctx: BaseAudioContext, out: AudioNode, level = 1) {
     this.ctx = ctx;
+    this.level = level;
     this.env = ctx.createGain();
     this.env.gain.value = 0;
     this.cancelGain = ctx.createGain();
+    this.cancelGain.gain.value = level;
     this.env.connect(this.cancelGain);
     this.cancelGain.connect(out);
     this.nodes.push(this.env, this.cancelGain);
@@ -115,7 +121,7 @@ export class VoiceBuilder {
         if (this.cancelled || at >= this.stopAt) return;
         this.cancelled = true;
         const g = this.cancelGain.gain;
-        g.setValueAtTime(1, at);
+        g.setValueAtTime(this.level, at);
         g.linearRampToValueAtTime(0, at + fade);
         const stop = at + fade + 0.01;
         for (const s of this.sources) s.node.stop(stop);

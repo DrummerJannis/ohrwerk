@@ -367,6 +367,14 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Statistik → Übungszeit: Auch eine nie fortgesetzte Lektion zählt mit ihrer Zeit bis zur
       letzten Antwort (spätestens beim nächsten Öffnen nach einer halben Stunde).
 
+## 26. Akkorde so laut wie Töne
+
+- [ ] Mit Kopfhörern Akkorde → „Dur oder Moll?“, danach Intervalle → erste Lektion: Die Akkorde
+      klingen so laut wie die Intervalle, nicht gedämpft (D-166).
+- [ ] Mehrstimmiges Hören → „Wie viele Töne? (4–6)“: Vier-, Fünf- und Sechsklänge klingen gleich
+      laut. Am Klang allein lässt sich die Zahl nicht erraten (D-166).
+- [ ] Klangprüfung → Drone: Mit „Quinte dazu“ klingt der liegende Klang so laut wie ohne (D-166).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

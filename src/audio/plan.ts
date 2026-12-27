@@ -9,6 +9,8 @@ export interface PlanEvent {
   pitch: number;
   /** Anschlagstärke 0–1. */
   vel: number;
+  /** Pegel ohne Einfluss auf die Klangfarbe (Ausgleich bei Akkorden), Standard 1. */
+  gain?: number;
   voice: VoiceId;
   bus?: BusId;
   tag?: string;
@@ -109,7 +111,9 @@ export function render(musical: Musical, options: RenderOptions = {}): PlaybackP
     const beat = group[0]?.beat ?? 0;
     const sorted = [...group].sort((a, b) => a.pitch - b.pitch);
     const n = sorted.length;
-    const scale = n > 1 ? 1 / Math.sqrt(n) : 1;
+    // Akkorde: jeder Ton mit seinem Anschlag (Klangfarbe wie ein Einzelton), zusammen so laut
+    // wie einer (D-166).
+    const gain = n > 1 ? 1 / Math.sqrt(n) : 1;
     const start = beat * spb + shiftBefore(beat);
     const spread = n > 1 && options.arpeggiate ? arpGap : n > 1 && options.strum ? strumGap : 0;
 
@@ -121,9 +125,10 @@ export function render(musical: Musical, options: RenderOptions = {}): PlaybackP
         at: start + i * spread,
         dur: Math.max(0.03, dur),
         pitch: note.pitch,
-        vel: Math.min(1, Math.max(0, (note.vel ?? defaultVel) * scale)),
+        vel: Math.min(1, Math.max(0, note.vel ?? defaultVel)),
         voice: note.voice ?? defaultVoice,
       };
+      if (gain !== 1) event.gain = gain;
       if (note.bus !== undefined) event.bus = note.bus;
       if (note.tag !== undefined) event.tag = note.tag;
       events.push(event);

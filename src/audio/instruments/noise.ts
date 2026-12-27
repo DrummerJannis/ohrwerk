@@ -67,7 +67,7 @@ export function noiseBuffer(ctx: BaseAudioContext, color: NoiseColor): AudioBuff
 export function createNoise(ctx: BaseAudioContext, color: NoiseColor, trim: number): Instrument {
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const src = v.bufferSource(ctx.createBufferSource(), 0);
       src.buffer = noiseBuffer(ctx, color);
       src.loop = true;

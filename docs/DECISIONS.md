@@ -2685,3 +2685,32 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Die bestehenden Klangtests bleiben grün: Einsatz ohne Sprung, Lautheit aller Klangfarben innerhalb von 3 dB, Stimmung.
 - `npm run check` grün: 2364 Unit-Tests (2 neu), 75 Browser-Tests (3 neu), Build.
 - E2E für Klangprüfung, eigene Übungen, Üben mit Hörschwelle und Statistik grün (65 bestanden, 1 am Rechner übersprungen).
+
+### D-166 · 27.12.2026 · Akkorde mit vollem Anschlag: so offen und so laut wie ein Einzelton
+
+**Anlass:** Eine Lautheitssonde (nur zum Prüfen, nicht in der App) hat aus jeder Einheit bis zu vier Fragen im Browser abgespielt, mit Vorspann und Auflösung, zusammen 1721 Klangstücke. Gemessen wurde K-gewichtet: über die ganze Dauer, im lautesten Moment (0,4 s) und kurzzeitig (1,5 s).
+
+- Über die ganze Dauer wirkten Akkord-Fragen gut 8 dB leiser als Tonleitern. Das liegt aber vor allem an den vielen Anschlägen einer Tonleiter. Im lautesten Moment sind es noch 3 dB, gegenüber Intervallen knapp 1 dB.
+- Dieser Abstand hat eine echte Ursache: Damit ein Akkord nicht lauter als ein Ton ist, bekam jeder Akkordton nur den Anschlag 0,8/√n, bei vier Tönen also 0,4. Leiser Anschlag senkt den Pegel aber stärker als im selben Verhältnis, deshalb war ein Akkord rund 1 dB leiser als ein Ton.
+- Beim Klavier, E-Piano und Bass steuert der Anschlag außerdem die Klangfarbe. Je mehr Töne ein Akkord hatte, desto weniger Glanz hatte er ganz oben. Einem Klavier-Vierklang fehlten um 8 kHz rund 10 dB. Das ist leise, aber ein Sechsklang klang dadurch etwas dumpfer als ein Zweiklang, beim Töne-Zählen ein ungewollter Hinweis.
+
+**Entscheidung:**
+
+- Jeder Akkordton behält seinen Anschlag und damit die Klangfarbe eines Einzeltons. Ein eigener Pegel von 1/√n je Ton, unabhängig vom Anschlag, macht den Akkord zusammen so laut wie einen Ton. Das gilt für alles, was zusammen angeschlagen wird: Akkorde (auch gebrochen), Zweiklänge, Kadenzen, Akkordfolgen und den liegenden Klang mit Quinte auf der Klangprüfungsseite.
+- Lautstärke und Klangfarbe hängen damit nicht mehr von der Zahl der Töne ab.
+- Einzeltöne, Melodien und Tonleitern klingen genau wie bisher.
+
+**Bewusst nicht:**
+
+- Kein Ausgleich zwischen den Übungsarten. Rhythmus-Fragen mit Bass, Melodie und Bassdrum liegen im lautesten Moment etwa 4 dB über der Mitte. Das ist gewollt, die Betonungen sollen deutlich sein. Dass eine Tonleiter über die ganze Dauer voller klingt als ein einzelner Akkord, liegt an der Musik selbst und bleibt.
+- Metronom und Klopf-Begleitung bleiben auf ihrem eigenen Regler und wurden nicht mitgezählt.
+- Akkorde, die man selbst spielt (Akkordknöpfe beim Begleiten, Klaviatur, MIDI), bleiben, wie sie sind. Dort darf ein Akkord lauter sein als ein Ton, wie am echten Klavier.
+- Der Klangfilter des Klaviers bleibt, wie er ist. Web Audio liest die Güte Q beim Tiefpass in dB, 0,3 dB ergibt eine Kurve, die bis zur Grenzfrequenz flach bleibt. Leiser Anschlag nimmt deshalb nur ganz oben Glanz weg. Ein steilerer Filter würde das ganze Klavier dumpfer machen, auch jeden Einzelton.
+
+**Prüfung:**
+
+- Lautheitssonde vorher und nachher, dieselben 1721 Klangstücke: Akkord-, Harmonik- und Mehrstimmigkeits-Fragen sind genau 1 dB lauter und liegen im lautesten Moment jetzt gleichauf mit Intervallen. Tonleitern, Melodien und Einzeltöne bleiben gleich. Die Spanne der Übungsarten (10. bis 90. Perzentil) schrumpft von 3,8 auf 2,9 dB. Kein Klangstück kommt über −1,5 dBFS.
+- Unit-Test: Akkordtöne behalten den Anschlag und bekommen den Pegel 1/√n, Einzeltöne und Folgen keinen.
+- 3 neue Browser-Klangtests: Ein Klavier-Vierklang mit Anschlag 0,35 ist so laut wie ein Einzelton (unter 1,5 dB Unterschied). Er ist über 6 kHz um mehr als 6 dB offener als mit dem alten Anschlag und so offen wie der Einzelton. Zwei- bis Sechsklänge sind gleich laut (Orgel unter 1 dB, Klavier unter 1,5 dB). Ein liegender Zweiklang ist so laut wie ein liegender Ton.
+- `npm run check` grün: 2364 Unit-Tests (1 geändert), 78 Browser-Tests (3 neu), Build.
+- E2E für Klangprüfung, Klangbibliothek, Hören, Lernen, Training, Begleiten und Grundfunktionen grün (119 bestanden, 1 am Rechner übersprungen).

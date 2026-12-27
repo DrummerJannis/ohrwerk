@@ -34,7 +34,7 @@ export function sineSupport(freq: number): number {
 export function createSine(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req: NoteRequest, out: AudioNode): VoiceHandle {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const osc = v.source(ctx.createOscillator());
       osc.type = 'sine';
       osc.frequency.setValueAtTime(req.freq, req.time);
@@ -67,7 +67,7 @@ export function createSine(ctx: BaseAudioContext, trim: number): Instrument {
 export function createEPiano(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const carrier = v.source(ctx.createOscillator());
       const modulator = v.source(ctx.createOscillator());
       const tine = v.source(ctx.createOscillator());
@@ -111,7 +111,7 @@ export function createOrgan(ctx: BaseAudioContext, trim: number): Instrument {
   const wave = ctx.createPeriodicWave(real, imag);
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const osc = v.source(ctx.createOscillator());
       osc.setPeriodicWave(wave);
       osc.frequency.setValueAtTime(req.freq, req.time);
@@ -132,7 +132,7 @@ export function createOrgan(ctx: BaseAudioContext, trim: number): Instrument {
 export function createPad(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const filter = v.track(ctx.createBiquadFilter());
       filter.type = 'lowpass';
       filter.Q.value = 0.5;
@@ -164,7 +164,7 @@ export function createPad(ctx: BaseAudioContext, trim: number): Instrument {
 export function createBass(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const osc = v.source(ctx.createOscillator());
       osc.type = 'sawtooth';
       osc.frequency.setValueAtTime(req.freq, req.time);
@@ -192,7 +192,7 @@ export function createBass(ctx: BaseAudioContext, trim: number): Instrument {
 export function createSynthPiano(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req, out) {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const filter = v.track(ctx.createBiquadFilter());
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(Math.min(9000, req.freq * (4 + 8 * req.vel)), req.time);

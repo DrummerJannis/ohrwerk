@@ -66,7 +66,7 @@ export function cueHold(voice: CueVoice): number {
 export function createDrum(ctx: BaseAudioContext, voice: DrumVoice, trim: number): Instrument {
   return {
     play(req: NoteRequest, out: AudioNode): VoiceHandle {
-      const v = new VoiceBuilder(ctx, out);
+      const v = new VoiceBuilder(ctx, out, req.gain);
       const peak = Math.min(1, Math.max(0, req.vel)) * trim;
       const t = req.time;
 

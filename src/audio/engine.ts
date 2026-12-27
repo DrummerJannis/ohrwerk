@@ -14,7 +14,12 @@ import {
   type EffectSpec,
 } from './effects';
 import { connectEffects, kWeighting } from './effects-graph';
-import { CANCEL_FADE, type Instrument, type VoiceHandle } from './instruments/common';
+import {
+  CANCEL_FADE,
+  type Instrument,
+  type NoteRequest,
+  type VoiceHandle,
+} from './instruments/common';
 import { createDrum } from './instruments/drums';
 import { createNoise, noiseData } from './instruments/noise';
 import {
@@ -305,12 +310,14 @@ export class AudioEngine {
     for (const event of plan.events) {
       const time = startTime + event.at;
       const bus = this.buses[event.bus ?? defaultBus(event.voice)];
-      voices.push(
-        this.instrument(event.voice).play(
-          { time, dur: event.dur, freq: this.frequency(event.pitch), vel: event.vel },
-          bus,
-        ),
-      );
+      const req: NoteRequest = {
+        time,
+        dur: event.dur,
+        freq: this.frequency(event.pitch),
+        vel: event.vel,
+      };
+      if (event.gain !== undefined) req.gain = event.gain;
+      voices.push(this.instrument(event.voice).play(req, bus));
       const note: { time: number; dur: number; pitch: number; tag?: string } = {
         time,
         dur: event.dur,
@@ -623,7 +630,7 @@ export class AudioEngine {
     const inst = this.instrument(voice);
     const voices = pitches.map((pitch) =>
       inst.play(
-        { time: t, dur: 3600, freq: this.frequency(pitch), vel: vel * scale, attack: 0.25 },
+        { time: t, dur: 3600, freq: this.frequency(pitch), vel, attack: 0.25, gain: scale },
         this.buses.music,
       ),
     );
