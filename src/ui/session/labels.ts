@@ -14,7 +14,7 @@ import { parseCompareItem, type CompareQuestion } from '@/exercises/intervals/co
 import { firstPitch, type IntervalQuestion } from '@/exercises/intervals/identify';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { parsePlayItem, type PlayQuestion } from '@/exercises/intervals/play';
-import { parseAbsolute, type AbsoluteQuestion } from '@/exercises/pitch/absolute';
+import { absoluteKey, parseAbsolute, type AbsoluteQuestion } from '@/exercises/pitch/absolute';
 import { parsePitchCompareItem, type PitchCompareQuestion } from '@/exercises/pitch/compare';
 import { parseContourItem, type ContourQuestion } from '@/exercises/pitch/contour';
 import { cOfOctave, parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
@@ -73,6 +73,7 @@ import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { chordType, inversionName, isChordTypeId, type ChordTypeId } from '@/theory/chords';
 import { isIntervalId, type IntervalId } from '@/theory/intervals';
 import { pitchClassOf } from '@/theory/pitch';
+import { chordSpelling } from '@/theory/spelling';
 import { isScaleId, scaleDef, type ScaleId } from '@/theory/scales';
 import { useSettings, type DegreeNaming } from '@/state/settings-store';
 import type { MinorSolfege } from '@/theory/solfege';
@@ -84,6 +85,7 @@ import { createPolyLabels } from './labels-poly';
 import { createSingLabels } from './labels-sing';
 import { createRhythmLabels } from './labels-rhythm';
 import { createTheoryLabels } from './labels-theory';
+import { PITCH_CLASS_NAMES, questionSpeller } from './spelling';
 
 /** Benennt Karten, Antworten und Lösungen für die Anzeige (nach den Einstellungen). */
 export interface Labeler {
@@ -104,7 +106,7 @@ export interface Labeler {
 const ARROW = { up: '↑', down: '↓', harmonic: '‖' } as const;
 
 /** Eine feste Schreibweise je Tonklasse (wie im Kurs „Absolutes Gehör“: Cis, Es, Fis, Gis, B). */
-const CANONICAL = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+const CANONICAL = PITCH_CLASS_NAMES;
 const SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const FLAT = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
 const SHAPES = ['up', 'down', 'arch', 'valley', 'wave'] as const;
@@ -184,7 +186,11 @@ export function createLabeler(
     t(`session.chordDegrees.${String(degree) as `${ChordDegree}`}`);
   const scaleDegree = (degree: ScaleFixDegree) =>
     t(`session.scaleDegrees.${String(degree) as `${ScaleFixDegree}`}`);
-  const noteList = (pitches: readonly number[]) => pitches.map((p) => names.midi(p)).join(' ');
+  /** Töne in der Schreibweise der Frage (Tonart, Akkord, Tonleiter; D-173). */
+  const spelledMidi = (exercise: ExerciseId, q: BaseQuestion) => {
+    const spell = questionSpeller(exercise, q);
+    return (midi: number) => names.note(spell(midi));
+  };
   const contextName = (context: DegreeContext) => t(`session.degreeContexts.${context}`);
   /** Tonart einer Stufenfrage, z. B. „G-Dur“ oder „D dorisch“. */
   const keyContextLabel = (q: KeyContext) =>
@@ -550,7 +556,8 @@ export function createLabeler(
       case 'pitch.absolute': {
         const aq = q as AbsoluteQuestion;
         if ((aq.mode === 'chord' || aq.mode === 'key') && aq.quality) {
-          const key = names.key({ tonic: CANONICAL[aq.pc] ?? 'C', mode: aq.quality });
+          // Die Tonart so, wie sie erklingt und man sie schreibt: As-Dur statt Gis-Dur (D-173).
+          const key = names.key(absoluteKey(aq.pc, aq.quality));
           return aq.mode === 'chord'
             ? `${pcName(aq.pc)} (${key}-Akkord)`
             : `${pcName(aq.pc)} (${key})`;
@@ -562,14 +569,14 @@ export function createLabeler(
             dir: t(aq.cents > 0 ? 'session.items.absoluteSharp' : 'session.items.absoluteFlat'),
           });
         }
-        return `${pcName(aq.pc)} (${names.midi(aq.pitch)})`;
+        return `${pcName(aq.pc)} (${spelledMidi(exercise, q)(aq.pitch)})`;
       }
       case 'theory.keys': {
         const kq = q as KeysQuestion;
         if (kq.target !== null) {
           return kq.kind === 'find' && kq.spelling
             ? names.pitchClass(kq.spelling)
-            : names.midi(kq.target);
+            : spelledMidi(exercise, q)(kq.target);
         }
         return choice(exercise, kq.answer ?? '');
       }
@@ -604,9 +611,11 @@ export function createLabeler(
       }
       case 'chord.play': {
         const pq = q as ChordPlayQuestion;
+        // Grundton so geschrieben, dass der Akkord mit wenigen Vorzeichen auskommt (D-173).
+        const root = chordSpelling(pq.root, pq.type)[0] ?? pitchClassOf(pq.rootName);
         return t('session.chordPlaySolution', {
-          chord: names.chord(pitchClassOf(pq.rootName), pq.type),
-          notes: noteList(pq.pitches),
+          chord: names.chord(root, pq.type),
+          notes: pq.pitches.map(spelledMidi(exercise, q)).join(' '),
         });
       }
       case 'scale.identify': {
@@ -627,10 +636,11 @@ export function createLabeler(
       case 'scale.wrongNote': {
         const fq = q as ScaleFixQuestion;
         const index = fq.degree - 1;
+        const name = spelledMidi(exercise, q);
         const params = {
           degree: scaleDegree(fq.degree),
-          correct: names.midi(fq.correct[index] ?? 60),
-          played: names.midi(fq.pitches[index] ?? 60),
+          correct: name(fq.correct[index] ?? 60),
+          played: name(fq.pitches[index] ?? 60),
           scale: scaleLabel(fq.scale),
           tonic: names.pitchClass(pitchClassOf(fq.tonic)),
         };
@@ -729,11 +739,11 @@ export function createLabeler(
       singLabels.answer(exercise, q, a) ??
       byEar.answer(exercise, q, a);
     if (rhythmAnswer !== null) return rhythmAnswer;
-    if (typeof a === 'number') return names.midi(a);
+    if (typeof a === 'number') return spelledMidi(exercise, q)(a);
     if (exercise === 'chord.play' && Array.isArray(a)) {
       const root = (q as ChordPlayQuestion).root;
       const keys = [...new Set([root, ...(a as number[])])].sort((x, y) => x - y);
-      return noteList(keys);
+      return keys.map(spelledMidi(exercise, q)).join(' ');
     }
     if (exercise === 'interval.chain') {
       const ch = q as ChainQuestion;

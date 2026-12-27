@@ -7,6 +7,7 @@ import { SEP, t } from '@/content/i18n';
 import { recordSongRun, saveSongResume } from '@/data/repos';
 import { tonicChord } from '@/exercises/by-ear/melody';
 import { isSongDue, type SongReview } from '@/exercises/by-ear/song-review';
+import { songSpeller } from '@/exercises/by-ear/song-sheet';
 import { SONGS, type SongDef } from '@/exercises/by-ear/songs';
 import { appendMusical } from '@/audio/plan';
 import {
@@ -130,6 +131,11 @@ function Trainer({
   const player = usePlayer();
   const slug = keySlug(tonality);
   const sk = useMemo(() => songInKey(def.id, tonality), [def.id, tonality]);
+  // Meldungen in der Schreibweise des Lieds: gis¹ in a-Moll, wie im Notenbild (D-173).
+  const noteName = useMemo(() => {
+    const spell = songSpeller(sk);
+    return (midi: number) => names.note(spell(midi));
+  }, [sk, names]);
   const sections = useMemo(() => songSections(def), [def]);
   const range = useMemo(() => songKeyboard(sk), [sk]);
   const accompanied = hasAccompaniment(sk);
@@ -213,7 +219,7 @@ function Trainer({
   const onOutcome = useCallback(
     (next: TrainerState, outcome: PressOutcome, midi: number) => {
       if (outcome.kind === 'right') {
-        setMessage({ kind: 'right', note: names.midi(midi) });
+        setMessage({ kind: 'right', note: noteName(midi) });
         setWrongKey(null);
         if (next.phase === 'section-done') {
           const range = sections[next.section];
@@ -237,7 +243,7 @@ function Trainer({
           : { kind: 'wrong', direction: outcome.showDirection ? outcome.direction : null },
       );
     },
-    [names, sections, def.id, def.tempo, slug, player, sk, accompanied, voice, finish],
+    [noteName, sections, def.id, def.tempo, slug, player, sk, accompanied, voice, finish],
   );
 
   // Tasten: Ton spielen (bei MIDI nur, wenn eingestellt) und auswerten.
@@ -257,14 +263,14 @@ function Trainer({
       if (outcome.kind === 'ignored') return;
       // Der bekannte Ton davor: nur Orientierung, kein Fehler, das Anhören läuft weiter.
       if (outcome.kind === 'anchor') {
-        setMessage({ kind: 'anchor', note: names.midi(midi) });
+        setMessage({ kind: 'anchor', note: noteName(midi) });
         return;
       }
       if (player.playing) player.stop();
       commit(next);
       onOutcome(next, outcome, midi);
     },
-    [midiSound, voice, names, player, commit, onOutcome],
+    [midiSound, voice, noteName, player, commit, onOutcome],
   );
   const noteOff = useCallback((midi: number) => {
     held.current.get(midi)?.release();
@@ -359,8 +365,8 @@ function Trainer({
     mode === 'play'
       ? t('songbook.trainer.startPlay')
       : anchor === undefined
-        ? t('songbook.trainer.startFind', { note: names.midi(sk.notes[0] ?? sk.tonic) })
-        : t('songbook.trainer.startSection', { note: names.midi(anchor) });
+        ? t('songbook.trainer.startFind', { note: noteName(sk.notes[0] ?? sk.tonic) })
+        : t('songbook.trainer.startSection', { note: noteName(anchor) });
 
   return (
     <div className="flex flex-col gap-5 short:gap-3" data-songbook-trainer={mode}>
@@ -412,7 +418,7 @@ function Trainer({
                 start={section.start}
                 end={section.end}
                 pos={state.pos}
-                name={names.midi}
+                name={noteName}
               />
             ) : null}
             <MessageLine message={message} startText={startText} />

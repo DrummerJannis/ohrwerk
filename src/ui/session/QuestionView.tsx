@@ -51,6 +51,7 @@ import { KeyboardAnswer } from './KeyboardAnswer';
 import { LeadSheetReview } from './LeadSheetReview';
 import { MelodyInput } from './MelodyInput';
 import { useLabeler } from './labels';
+import { questionSpeller } from './spelling';
 import { usePlayer } from './use-player';
 import { RhythmBuilder } from './RhythmBuilder';
 import { TapAnswer } from './TapAnswer';
@@ -187,6 +188,11 @@ export function QuestionView({
   // Wissensfragen (z. B. Tasten benennen) klingen erst nach der Antwort.
   const listening = playback.autoPlay !== false;
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
+  // Gewählte Töne heißen wie in der Lösung: gis in a-Moll, eis in Cis-Dur (D-173).
+  const noteOf = useMemo(() => {
+    const spell = questionSpeller(exercise, q);
+    return (midi: number) => names.note(spell(midi));
+  }, [exercise, q, names]);
   // Fragen mit Akkorden zeigen nach dem Prüfen, wie man sie aufschreibt (D-170).
   const lead = useMemo(
     () =>
@@ -965,11 +971,9 @@ export function QuestionView({
             onAdd={() => undefined}
             onUndo={undoKey}
             expected={result ? answerKeys(solution).map(String) : null}
-            labelOf={(value) => names.midi(Number(value))}
+            labelOf={(value) => noteOf(Number(value))}
             unit="tone"
-            first={
-              keyboardView && keyboardView.root !== null ? names.midi(keyboardView.root) : null
-            }
+            first={keyboardView && keyboardView.root !== null ? noteOf(keyboardView.root) : null}
           />
         ) : null}
 
@@ -979,6 +983,7 @@ export function QuestionView({
             voice={q.voice}
             selected={selectedKeys}
             showSelection={mode !== 'melody'}
+            nameOf={noteOf}
             onSelect={selectKey}
             {...(mode === 'chord' ? { onChord: selectChord } : {})}
             result={
@@ -1062,6 +1067,7 @@ export function QuestionView({
             onSubmit={submit}
             onStart={markPlayed}
             debugSolution={debug && isSingAnswer(solution) ? solution : null}
+            nameOf={noteOf}
           />
         ) : null}
 

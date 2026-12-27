@@ -17,6 +17,7 @@ import type { Mode } from '@/theory/keys';
 import { melodyBars, type Melody } from '@/theory/melody';
 import type { NoteName } from '@/theory/pitch';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
+import { PITCH_CLASS_NAMES, questionSpeller } from './spelling';
 
 const SING_EXERCISES = new Set([
   'sing.match',
@@ -30,7 +31,6 @@ const SING_EXERCISES = new Set([
 ]);
 
 /** Tonklasse 0–11 als Schreibweise für die Anzeige. */
-const CANONICAL_PC = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
 
 export function isSingExercise(exercise: ExerciseId): boolean {
   return SING_EXERCISES.has(exercise);
@@ -57,9 +57,13 @@ export function createSingLabels(names: NoteNames, degreeName: DegreeNamer) {
           .join(' '),
       )
       .join(' | ');
-  const midiList = (pitches: readonly number[]) => pitches.map((p) => names.midi(p)).join(' – ');
+  /** Zieltöne in der Schreibweise der Aufgabe: e – gis – h im E-Dur-Akkord (D-173). */
+  const midiList = (exercise: ExerciseId, q: BaseQuestion, pitches: readonly number[]) => {
+    const spell = questionSpeller(exercise, q);
+    return pitches.map((p) => names.note(spell(p))).join(' – ');
+  };
 
-  const pcName = (pc: number) => names.pitchClass(CANONICAL_PC[pc] ?? 'C');
+  const pcName = (pc: number) => names.pitchClass(PITCH_CLASS_NAMES[pc] ?? 'C');
 
   const item = (key: ItemKey): string | null => {
     const abs = parseSingAbsoluteItem(key);
@@ -164,7 +168,13 @@ export function createSingLabels(names: NoteNames, degreeName: DegreeNamer) {
       default: {
         if (!isSingExercise(exercise)) return null;
         const task = exerciseLogic(exercise).singTask?.(q);
-        return task ? midiList(task.targets.map((target) => target.midi)) : '';
+        return task
+          ? midiList(
+              exercise,
+              q,
+              task.targets.map((target) => target.midi),
+            )
+          : '';
       }
     }
   };

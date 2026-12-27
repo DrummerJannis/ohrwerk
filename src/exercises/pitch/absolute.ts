@@ -104,7 +104,8 @@ function interferenceMusical(pitches: readonly number[]): Musical {
 const MAJOR_TONICS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
 const MINOR_TONICS = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
 
-function keyOf(pc: number, quality: Mode): KeyRef {
+/** Tonart zu Tonklasse und Tongeschlecht, wie man sie schreibt: Des-Dur, aber cis-Moll. */
+export function absoluteKey(pc: number, quality: Mode): KeyRef {
   const tonics = quality === 'major' ? MAJOR_TONICS : MINOR_TONICS;
   return { tonic: tonics[pc] ?? 'C', mode: quality };
 }
@@ -181,7 +182,11 @@ function build(
       const quality: Mode = live && rng.chance(0.4) ? 'minor' : 'major';
       // Grundton zwischen F3 und E4, damit die Kadenz in der Mitte liegt.
       const tonic = 53 + ((pc - 5 + 12) % 12);
-      const chords = cadenceChords(live ? rng : createRng(1100 + pc), keyOf(pc, quality), tonic);
+      const chords = cadenceChords(
+        live ? rng : createRng(1100 + pc),
+        absoluteKey(pc, quality),
+        tonic,
+      );
       return make(tonic, chords, { quality });
     }
     case 'melody': {

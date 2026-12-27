@@ -8,6 +8,7 @@ import { useMidiStore } from '@/ui/midi/midi-store';
 import { ChainAnswer } from './ChainAnswer';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import { handsViews } from './keyboard-view';
+import { questionSpeller } from './spelling';
 
 export interface HandsInputProps {
   q: MelodyQuestion;
@@ -45,7 +46,12 @@ export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputP
     if (hands[hand].length > 0) onRevise?.(1);
     setHands((h) => ({ ...h, [hand]: h[hand].slice(0, -1) }));
   };
-  const label = (value: string) => names.midi(Number(value));
+  // Töne in der Schreibweise der Tonart, wie in der Lösung: gis in a-Moll (D-173).
+  const noteOf = useMemo(() => {
+    const spell = questionSpeller('byEar.melody', q);
+    return (midi: number) => names.note(spell(midi));
+  }, [q, names]);
+  const label = (value: string) => noteOf(Number(value));
   const split = views.melody.midiRange?.[0] ?? q.tonic - 7;
 
   return (
@@ -65,7 +71,7 @@ export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputP
           labelOf={label}
           unit="tone"
           heading={t('session.handRight')}
-          first={names.midi(q.notes[0] ?? q.tonic)}
+          first={noteOf(q.notes[0] ?? q.tonic)}
         />
         <KeyboardAnswer
           view={views.melody}
@@ -94,14 +100,14 @@ export function HandsInput({ q, voice, result, onChange, onRevise }: HandsInputP
                       given !== undefined && want !== undefined && chroma(given) === chroma(want)
                     );
                   },
-                  want: (i) => names.midi(bassWant[i] ?? 0),
+                  want: (i) => noteOf(bassWant[i] ?? 0),
                 }
               : null
           }
           labelOf={label}
           unit="tone"
           heading={t('session.handLeft')}
-          first={names.midi(q.bass?.[0] ?? q.tonic - 12)}
+          first={noteOf(q.bass?.[0] ?? q.tonic - 12)}
         />
         <KeyboardAnswer
           view={views.bass}

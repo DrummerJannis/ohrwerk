@@ -33,6 +33,8 @@ export interface SingAnswerProps {
   onPhase?: (phase: SingPhase) => void;
   /** Testmodus: ideale Antwort zum direkten Abgeben. */
   debugSolution: SingAnswerData | null;
+  /** Name eines Zieltons in der Schreibweise der Aufgabe, etwa gis im E-Dur-Akkord (D-173). */
+  nameOf?: (midi: number) => string;
 }
 
 export type SingPhase = 'idle' | 'countIn' | 'recording';
@@ -56,7 +58,7 @@ interface TakeResult {
 
 /** Antwortart „Singen“: aufnehmen, live anzeigen, auswerten, eigene Aufnahme anhören. */
 export function SingAnswer(props: SingAnswerProps) {
-  const { task, answered, given, debugSolution, onSubmit } = props;
+  const { task, answered, given, debugSolution, onSubmit, nameOf } = props;
   const [take, setTake] = useState<TakeResult | null>(null);
 
   // Blob-URL der eigenen Aufnahme freigeben, wenn sie nicht mehr gebraucht wird.
@@ -75,7 +77,7 @@ export function SingAnswer(props: SingAnswerProps) {
   }, []);
 
   if (answered && given) {
-    return <SingReview task={task} given={given} take={take} />;
+    return <SingReview task={task} given={given} take={take} nameOf={nameOf} />;
   }
 
   return (
@@ -310,10 +312,12 @@ function SingReview({
   task,
   given,
   take,
+  nameOf,
 }: {
   task: SingTask;
   given: SingAnswerData;
   take: TakeResult | null;
+  nameOf: ((midi: number) => string) | undefined;
 }) {
   const names = useNoteNames();
   const match = useMemo(() => matchSing(task, given), [task, given]);
@@ -376,7 +380,7 @@ function SingReview({
       <ul aria-label={t('sing.noteList')} className="flex flex-wrap justify-center gap-2">
         {shown.map((note, i) => {
           const ok = note.pitchOk && note.timeOk;
-          const name = names.midi(note.target);
+          const name = (nameOf ?? names.midi)(note.target);
           const timing =
             note.onsetMs !== null && !note.timeOk
               ? note.onsetMs > 0

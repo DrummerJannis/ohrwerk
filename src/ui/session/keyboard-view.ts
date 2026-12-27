@@ -13,6 +13,7 @@ import { melodySpans } from '@/generators/melody';
 import { midiOf } from '@/theory/pitch';
 import { fitCore, melodyCore, whiteAbove, whiteBelow } from '@/ui/components/keyboard-core';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
+import { questionSpeller } from './spelling';
 
 /** Was die Klaviatur zu einer Frage zeigt. */
 export interface KeyboardView {
@@ -165,7 +166,7 @@ export function keyboardViewOf(
         marked: [],
         targets: [pq.target],
         matchBy: 'pitch',
-        hint: t('session.startNote', { note: names.midi(pq.start) }),
+        hint: t('session.startNote', { note: names.note(pq.startName) }),
         labels: 'c',
         // Am Handy nur die gefragte Richtung: Start und Ziel stehen in einer Reihe (D-160).
         core:
@@ -214,7 +215,8 @@ export function keyboardViewOf(
         marked: [],
         targets: cq.pitches,
         matchBy: 'pitchClass',
-        hint: t('session.rootNote', { note: names.midi(cq.root) }),
+        // Grundton wie in der Lösung: des¹ für Des-Dur (D-173).
+        hint: t('session.rootNote', { note: names.note(questionSpeller(exercise, q)(cq.root)) }),
         labels: 'c',
         // Am Handy Grundton bis Oktave in einer Reihe: Es zählt nur die Tonklasse (D-160).
         core: [cq.root, cq.root + 12],

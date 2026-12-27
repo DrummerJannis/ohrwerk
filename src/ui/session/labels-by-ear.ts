@@ -1,14 +1,15 @@
 import { t } from '@/content/i18n';
 import { parseBassItem, type BassQuestion, type BassSetId } from '@/exercises/by-ear/bass';
 import { parseChordsItem, type ChordsQuestion, type PlayTemplate } from '@/exercises/by-ear/chords';
-import { melodyNames, scaleNames } from '@/exercises/by-ear/lead-sheet';
+import { melodyNames } from '@/exercises/by-ear/lead-sheet';
 import { isHandsAnswer, parseMelodyItem, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { chordChanges, requireSong } from '@/exercises/by-ear/songs';
 import type { BaseQuestion, ExerciseId, ItemKey } from '@/exercises/types';
 import { tokenChord } from '@/generators/progression';
-import type { KeyRef, Mode } from '@/theory/keys';
+import type { Mode } from '@/theory/keys';
 import type { NoteName } from '@/theory/pitch';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
+import { questionSpeller } from './spelling';
 
 export interface ByEarHelpers {
   /** Stufen nach Einstellung, z. B. „I – IV – V“. */
@@ -23,9 +24,12 @@ const songTitle = (id: string) => requireSong(id).def.title;
 export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
   const spelled = (list: readonly NoteName[], sep = ' – ') =>
     list.map((n) => names.note(n)).join(sep);
-  /** Töne in der Schreibweise der Tonart: gis in a-Moll, dis in E-Dur, des in As-Dur (D-172). */
-  const inKey = (pitches: readonly number[], key: KeyRef, sep = ' – ') =>
-    spelled(scaleNames(pitches, key), sep);
+  /**
+   * Töne in der Schreibweise der Frage: gis in a-Moll, dis in E-Dur, des in As-Dur (D-172), dazu
+   * Liedtöne und leiterfremde Akkordtöne wie fis bei D-Dur als V/V in C-Dur (D-173).
+   */
+  const inKey = (exercise: ExerciseId, q: BaseQuestion, pitches: readonly number[], sep = ' – ') =>
+    spelled(pitches.map(questionSpeller(exercise, q)), sep);
 
   const item = (key: ItemKey): string | null => {
     const melody = parseMelodyItem(key);
@@ -92,7 +96,7 @@ export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
         const tokens = chordChanges({ chords: mq.chords }).map((c) => c.token ?? 'I');
         return t('byEarQ.solutions.hands', {
           notes,
-          bass: inKey(mq.bass, mq.key),
+          bass: inKey(exercise, q, mq.bass),
           chords: helpers.chordList(mq.key.mode, tokens),
           key: names.key(mq.key),
         });
@@ -118,7 +122,7 @@ export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
       return t('byEarQ.solutions.bass', {
         chords: helpers.chordList('major', bq.tokens),
         key: names.key(bq.key),
-        notes: inKey(bq.bass, bq.key),
+        notes: inKey(exercise, q, bq.bass),
       });
     }
     if (exercise === 'byEar.chords') {
@@ -141,23 +145,21 @@ export function createByEarLabels(names: NoteNames, helpers: ByEarHelpers) {
   // Auch die eigene Antwort in der Schreibweise der Tonart: Daneben steht ja die richtige.
   const answer = (exercise: ExerciseId, q: BaseQuestion, a: unknown): string | null => {
     if (exercise === 'byEar.melody') {
-      const { key } = q as MelodyQuestion;
       if (isHandsAnswer(a)) {
         return t('byEarQ.answers.hands', {
-          melody: inKey(a.melody, key),
-          bass: inKey(a.bass, key),
+          melody: inKey(exercise, q, a.melody),
+          bass: inKey(exercise, q, a.bass),
         });
       }
-      return Array.isArray(a) ? inKey(a as number[], key) : '';
+      return Array.isArray(a) ? inKey(exercise, q, a as number[]) : '';
     }
     if (exercise === 'byEar.bass') {
-      return Array.isArray(a) ? inKey(a as number[], (q as BassQuestion).key) : '';
+      return Array.isArray(a) ? inKey(exercise, q, a as number[]) : '';
     }
     if (exercise === 'byEar.chords') {
       if (!Array.isArray(a)) return '';
-      const { key } = q as ChordsQuestion;
       return (a as unknown[])
-        .map((c) => (Array.isArray(c) ? inKey(c as number[], key, ' ') : ''))
+        .map((c) => (Array.isArray(c) ? inKey(exercise, q, c as number[], ' ') : ''))
         .join(' | ');
     }
     return null;

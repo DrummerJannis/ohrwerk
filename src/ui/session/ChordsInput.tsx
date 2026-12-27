@@ -11,6 +11,7 @@ import { useMidiStore } from '@/ui/midi/midi-store';
 import { ChainAnswer } from './ChainAnswer';
 import { KeyboardAnswer } from './KeyboardAnswer';
 import type { KeyboardView } from './keyboard-view';
+import { questionSpeller } from './spelling';
 
 export interface ChordsInputProps {
   q: ChordsQuestion;
@@ -71,10 +72,12 @@ export function ChordsInput({ q, view, voice, result, onChange, onRevise }: Chor
     const chord = tokenChord(q.key, token);
     return names.chord(chord.root, chord.type);
   };
+  // Akkordtöne wie in der Lösung: in der Tonart, leiterfremde wie im Akkord (D-173).
+  const spell = useMemo(() => questionSpeller('byEar.chords', q), [q]);
   const noteList = (value: string) =>
     value
       .split('.')
-      .map((m) => names.midi(Number(m)))
+      .map((m) => names.note(spell(Number(m))))
       .join(' ');
 
   return (

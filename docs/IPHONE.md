@@ -424,6 +424,16 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       Am – Dm – E – Am. Im Lead Sheet steht der Leitton mit Vorzeichen (gis in a-Moll), und der
       Lösungstext nennt ihn genauso, nicht „as“ (D-172).
 
+## 31. Tonnamen passend zur Musik
+
+- [ ] Akkorde → „Dreiklänge nachspielen“, ein paar Fragen erst falsch beantworten: E-Dur heißt
+      „e gis h“, Des-Dur „des f as“, nie gemischt wie „cis f as“. Die gewählten Tasten unter der
+      Klaviatur heißen genauso wie in der Lösung (D-173).
+- [ ] Absolutes Gehör mit gis: Die Lösung heißt „Gis (gis¹)“ und bei Akkorden „As-Dur-Akkord“
+      oder „gis-Moll-Akkord“ (D-173).
+- [ ] Die Tasten selbst sind beschriftet wie immer, auch wenn die Lösung gis statt as sagt
+      (D-173).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

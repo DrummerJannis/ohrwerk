@@ -50,6 +50,8 @@ import { IMPROVISE_PATH } from '@/pages/improvise/paths';
 import { useBand } from '@/pages/improvise/use-band';
 import { useActiveTime } from '@/pages/transcribe/use-active-time';
 import { useSettings } from '@/state/settings-store';
+import { scalePitchClasses } from '@/theory/scales';
+import { keySpeller } from '@/theory/spelling';
 import type { TapInput } from '@/theory/timing';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { ensureEngine } from '@/ui/audio/use-audio';
@@ -672,6 +674,12 @@ function MissedPhrases({
   onReplay: (index: number) => void;
 }) {
   const titleId = useId();
+  // Töne in der Tonart der Begleitung, Blue Notes wie im Tonvorrat (D-173).
+  const { key, scaleId } = take.plan;
+  const spell = useMemo(
+    () => keySpeller(key, scalePitchClasses(key.tonic, scaleId)),
+    [key, scaleId],
+  );
   const byPhrase = new Map<number, EchoVerdict[]>();
   for (const verdict of take.verdicts) {
     byPhrase.set(verdict.phrase, [...(byPhrase.get(verdict.phrase) ?? []), verdict]);
@@ -704,7 +712,7 @@ function MissedPhrases({
                   <Figures>{t('echo.missed.phrase', { count: index + 1 })}</Figures>
                 </p>
                 <p className="text-sm text-muted" data-echo-missed-notes="">
-                  {notes.map((n) => names.midi(n.pitch)).join('\u00a0– ')}
+                  {notes.map((n) => names.note(spell(n.pitch))).join('\u00a0– ')}
                 </p>
                 <ul className="flex items-center gap-2 [&_svg]:size-4">
                   {tries.map((v) => (

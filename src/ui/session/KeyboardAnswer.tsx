@@ -30,6 +30,11 @@ export interface KeyboardAnswerProps {
   result?: { answer: readonly number[]; correct: boolean } | null;
   /** „Gewählt: …“ über der Klaviatur zeigen (bei Melodien stehen die Töne in Feldern). */
   showSelection?: boolean;
+  /**
+   * Name eines gewählten Tons in der Schreibweise der Frage, etwa gis in a-Moll (D-173). Die
+   * Tasten selbst behalten ihre festen Namen: Sie benennen Tasten, keine Töne einer Tonart.
+   */
+  nameOf?: (midi: number) => string;
 }
 
 const NONE: readonly number[] = [];
@@ -66,8 +71,10 @@ export function KeyboardAnswer({
   onChord,
   result = null,
   showSelection = true,
+  nameOf,
 }: KeyboardAnswerProps) {
   const names = useNoteNames();
+  const chosenName = nameOf ?? names.midi;
   const midiSound = useSettings((s) => s.midiSound);
   const held = useRef(new Map<number, HeldNote>());
   const chordRef = useRef(onChord);
@@ -138,11 +145,11 @@ export function KeyboardAnswer({
           {showSelected ? (
             <span className="font-medium text-fg">
               {chosen.length === 1
-                ? t('session.selectedNote', { note: names.midi(chosen[0] ?? 60) })
+                ? t('session.selectedNote', { note: chosenName(chosen[0] ?? 60) })
                 : t('session.selectedNotes', {
                     notes: [...chosen]
                       .sort((a, b) => a - b)
-                      .map((m) => names.midi(m))
+                      .map((m) => chosenName(m))
                       .join(' '),
                   })}
             </span>

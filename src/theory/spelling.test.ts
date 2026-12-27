@@ -1,6 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { keySignature } from './keys';
-import { accidentalMarks, letterSteps, signatureAlterations, signatureKeyName } from './spelling';
+import { midiOf } from './pitch';
+import {
+  accidentalMarks,
+  chordSpelling,
+  keyFallback,
+  keyPitchClasses,
+  keySpeller,
+  letterSteps,
+  signatureAlterations,
+  signatureKeyName,
+  spellingOf,
+  spellMidi,
+} from './spelling';
 
 describe('Vorzeichnung', () => {
   it('kennt Kreuze und Bs in der richtigen Reihenfolge', () => {
@@ -50,5 +62,76 @@ describe('Stammton-Abstand', () => {
     expect(letterSteps('B3', 'C4')).toBe(1);
     expect(letterSteps('C4', 'C5')).toBe(7);
     expect(letterSteps('E4', 'D#4')).toBe(-1);
+  });
+});
+
+describe('Töne nach Tonart und Akkord benennen (D-173)', () => {
+  it('nimmt die passende Tonklasse, die Oktave folgt dem Buchstaben', () => {
+    expect(spellMidi(68, ['G#'])).toBe('G#4');
+    expect(spellMidi(68, ['Ab'])).toBe('Ab4');
+    // His klingt wie c, Ces wie h: Die Oktavzahl richtet sich nach dem Buchstaben.
+    expect(spellMidi(60, ['B#'])).toBe('B#3');
+    expect(spellMidi(59, ['Cb'])).toBe('Cb4');
+    expect(midiOf(spellMidi(60, ['B#']))).toBe(60);
+    // Passt nichts, gilt die Ersatzschreibweise.
+    expect(spellMidi(61, ['C', 'D'])).toBe('C#4');
+    expect(spellMidi(61, ['C', 'D'], 'flats')).toBe('Db4');
+    expect(spellMidi(70, [])).toBe('Bb4');
+    expect(spellMidi(70, [], 'sharps')).toBe('A#4');
+  });
+
+  it('Tonarten: in Moll mit Leitton, leiterfremde Töne wie die Vorzeichen', () => {
+    expect(keyPitchClasses({ tonic: 'A', mode: 'minor' })).toEqual(
+      expect.arrayContaining(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'F#', 'G#']),
+    );
+    expect(keyFallback({ tonic: 'E', mode: 'major' })).toBe('sharps');
+    expect(keyFallback({ tonic: 'Ab', mode: 'major' })).toBe('flats');
+    expect(keyFallback({ tonic: 'C', mode: 'major' })).toBe('common');
+    const aMinor = keySpeller({ tonic: 'A', mode: 'minor' });
+    expect(aMinor(68)).toBe('G#4');
+    expect(aMinor(67)).toBe('G4');
+    expect(aMinor(70)).toBe('Bb4');
+    const eMajor = keySpeller({ tonic: 'E', mode: 'major' });
+    expect([63, 68].map(eMajor)).toEqual(['D#4', 'G#4']);
+    expect(keySpeller({ tonic: 'Ab', mode: 'major' })(61)).toBe('Db4');
+    expect(keySpeller({ tonic: 'C#', mode: 'minor' })(60)).toBe('B#3');
+    expect(keySpeller({ tonic: 'F', mode: 'minor' })(64)).toBe('E4');
+    // Was ausdrücklich vorgegeben ist (etwa Liedtöne), geht vor.
+    expect(keySpeller({ tonic: 'C', mode: 'major' }, ['Ab'])(68)).toBe('Ab4');
+    expect(keySpeller({ tonic: 'C', mode: 'major' }, ['G#'])(68)).toBe('G#4');
+  });
+
+  it('jeder Ton jeder Tonart bis sieben Vorzeichen behält seine Tonhöhe', () => {
+    for (let s = -7; s <= 7; s++) {
+      for (const mode of ['major', 'minor'] as const) {
+        const major = signatureKeyName(s);
+        const key = { tonic: major, mode };
+        const spell = keySpeller(key);
+        for (let midi = 36; midi <= 96; midi++) expect(midiOf(spell(midi))).toBe(midi);
+      }
+    }
+  });
+
+  it('Akkorde ohne Tonart: so wenige Vorzeichen wie möglich', () => {
+    expect(chordSpelling(64, 'dur')).toEqual(['E', 'G#', 'B']);
+    expect(chordSpelling(61, 'dur')).toEqual(['Db', 'F', 'Ab']);
+    expect(chordSpelling(61, 'moll')).toEqual(['C#', 'E', 'G#']);
+    expect(chordSpelling(68, 'dur')).toEqual(['Ab', 'C', 'Eb']);
+    expect(chordSpelling(68, 'moll')).toEqual(['G#', 'B', 'D#']);
+    expect(chordSpelling(70, 'moll')).toEqual(['Bb', 'Db', 'F']);
+    expect(chordSpelling(59, 'dom7')).toEqual(['B', 'D#', 'F#', 'A']);
+    // Gleichstand (Fis-Dur und Ges-Dur je drei Vorzeichen): die übliche Schreibweise.
+    expect(chordSpelling(66, 'dur')).toEqual(['F#', 'A#', 'C#']);
+  });
+
+  it('Fremde Töne heißen in der Richtung der Tonmenge', () => {
+    expect(spellingOf(['C#', 'E', 'G'])).toBe('sharps');
+    expect(spellingOf(['Bb', 'Db', 'F'])).toBe('flats');
+    expect(spellingOf(['C', 'E', 'G'])).toBe('common');
+    expect(spellingOf(['D', 'F', 'A', 'Bb', 'C#'])).toBe('common');
+    // gis neben cis – e – g, ges neben des – f – as, es neben c – e – g.
+    expect(spellMidi(68, ['C#', 'E', 'G'], spellingOf(['C#', 'E', 'G']))).toBe('G#4');
+    expect(spellMidi(66, ['Db', 'F', 'Ab'], spellingOf(['Db', 'F', 'Ab']))).toBe('Gb4');
+    expect(spellMidi(63, ['C', 'E', 'G'], spellingOf(['C', 'E', 'G']))).toBe('Eb4');
   });
 });

@@ -8,6 +8,7 @@ import { degreePitchClass, keySignature, type KeyRef, type Mode } from '@/theory
 import { splitDuration, type Melody, type MelodyEvent } from '@/theory/melody';
 import { midiOf, parseNote, withOctave, type Letter, type NoteName } from '@/theory/pitch';
 import { TPQ } from '@/theory/rhythm';
+import { keySpeller } from '@/theory/spelling';
 import type { SongInKey } from './songbook';
 import { chordChanges, melodyTokens, type SongChord } from './songs';
 
@@ -35,6 +36,19 @@ export function spellInKey(name: NoteName, mode: Mode, key: KeyRef, shift: numbe
     if (midiOf(spelled) === target) return spelled;
   }
   throw new Error(`Keine Schreibweise für ${name} in ${key.tonic}`);
+}
+
+/**
+ * Benennt MIDI-Töne eines Lieds in seiner Tonart (D-173): Liedtöne wie im Notenbild (Gis in
+ * a-Moll), alles andere nach der Tonart. Für Meldungen wie „Richtig: gis¹“ im Liederbuch.
+ */
+export function songSpeller(sk: SongInKey): (midi: number) => NoteName {
+  const pcs = melodyTokens(sk.song.def).flatMap((token) =>
+    token.name === null
+      ? []
+      : [parseNote(spellInKey(token.name, sk.song.def.mode, sk.key, sk.shift)).pc],
+  );
+  return keySpeller(sk.key, pcs);
 }
 
 export interface SheetBar {

@@ -4,8 +4,9 @@
  * die Akkorde. Derselbe Notensatz wie beim Mitlesen im Liederbuch (D-169).
  */
 
-import { keyScale, keySignature, type KeyRef } from '@/theory/keys';
-import { chromaOf, midiOf, midiToNote, withOctave, type NoteName } from '@/theory/pitch';
+import type { KeyRef } from '@/theory/keys';
+import { midiOf, type NoteName } from '@/theory/pitch';
+import { keySpeller } from '@/theory/spelling';
 import type { MelodyQuestion } from './melody';
 import { sheetOf, spellInKey, type SheetSpan, type SongSheet } from './song-sheet';
 import { melodyTokens, songById, type SongDef } from './songs';
@@ -78,25 +79,9 @@ function songNames(q: Pick<MelodyQuestion, 'notes' | 'key'>, def: SongDef): Note
 
 /**
  * Schreibweise mit den Tönen der Tonleiter (in Moll auch die erhöhte sechste und siebte Stufe);
- * was nicht hineinpasst, mit Kreuzen oder Bs wie die Vorzeichen.
+ * was nicht hineinpasst, mit Kreuzen oder Bs wie die Vorzeichen (D-173: ohne Vorzeichen wie
+ * üblich, also es und as statt dis und gis).
  */
 export function scaleNames(notes: readonly number[], key: KeyRef): NoteName[] {
-  const scale =
-    key.mode === 'minor' ? [...keyScale(key), ...keyScale(key, 'melodic')] : keyScale(key);
-  const spelling = keySignature(key) < 0 ? 'flats' : 'sharps';
-  return notes.map((midi) => {
-    const chroma = ((midi % 12) + 12) % 12;
-    const pc = scale.find((p) => chromaOf(p) === chroma);
-    if (!pc) return midiToNote(midi, spelling);
-    // Die Oktave folgt dem Buchstaben: His klingt wie c, Ces wie h.
-    for (const oct of [
-      Math.floor(midi / 12) - 1,
-      Math.floor(midi / 12),
-      Math.floor(midi / 12) - 2,
-    ]) {
-      const name = withOctave(pc, oct);
-      if (midiOf(name) === midi) return name;
-    }
-    return midiToNote(midi, spelling);
-  });
+  return notes.map(keySpeller(key));
 }

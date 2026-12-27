@@ -2956,3 +2956,52 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - `npm run check` grün: 2765 Unit-Tests (4 neu), 80 Browser-Tests, Build.
 - E2E „Nach Gehör“ (Mac und Handy): 10 bestanden.
 - Tiefenprüfung „Nach Gehör“ auf Mac und Handy: 42 Lektionen und 290 Fragen ohne Befund. Vor der Korrektur des Prüfskripts waren es 40 Lektionen, weil die erste Einheit fehlte.
+
+### D-173 · 27.12.2026 · Tonnamen passend zu Tonart, Akkord und Intervall
+
+**Anlass:**
+
+- D-172 hat die Schreibweise nur in „Nach Gehör spielen“ korrigiert und den Rest ausdrücklich einer eigenen Prüfung überlassen. Das ist diese Prüfung.
+- Überall sonst hießen Töne nach einer festen Liste (c, cis, d, es, e, f, fis, g, as, a, b, h), egal in welchem Zusammenhang. Dabei kam musikalisch Falsches heraus:
+  - „Akkord nachspielen“: E-Dur als „e¹ as¹ h¹“, Des-Dur als „Cis: cis¹ f¹ as¹“ und H-Dur als „h¹ es² fis²“.
+  - „Absolutes Gehör“: „Gis (as¹)“, also zwei Namen für einen Ton, und „Gis-Dur-Akkord“, eine Tonart mit acht Kreuzen.
+  - „Falscher Ton“ in der Tonleiter: In E-Dur hieß der richtige Ton „as“ statt „gis“.
+  - Klaviatur-Stufen: Die siebte Stufe von A-Dur hieß „as“.
+  - „Intervall nachspielen“: Der Hinweis nannte den Startton anders als die Lösung, etwa „as¹“ und dann „gis¹“.
+  - Singen, die gewählten Tasten unter der Klaviatur, die Auswertung von Echo und die Meldungen im Liederbuch-Trainer, obwohl die Noten darüber (D-169) richtig geschrieben waren.
+
+**Entscheidung:**
+
+- Eine Stelle entscheidet, wie ein Ton in einer Frage heißt (`questionSpeller` in `src/ui/session/spelling.ts`). Lösung, eigene Antwort, der Hinweis über der Klaviatur und die gewählten Tasten benutzen sie gemeinsam. Echo und der Liederbuch-Trainer benennen nach Tonart und Lied genauso.
+- Mit Tonart (Nach Gehör, Tonleiter und Dreiklang singen, Klaviatur-Stufen, Echo, Liederbuch): die Töne der Tonleiter, in Moll auch die erhöhte sechste und siebte Stufe. Vorrang haben die Akkordtöne der Folge, etwa fis in G-Dur beim D-Dur als V/V, und die Töne des Lieds, wie sie im Notenbild stehen.
+- Ohne Tonart (Akkord nachspielen, Akkordtöne singen): Der Grundton heißt so, dass der Akkord mit möglichst wenigen Vorzeichen auskommt, also Des-Dur statt Cis-Dur, aber cis-Moll statt des-Moll. Bei Gleichstand gilt die übliche Schreibweise, Fis-Dur und Es-Dur.
+- „Falscher Ton“ in der Tonleiter: Der falsche Ton behält den Buchstaben des Tons, den er ersetzt (dis statt d). Nur wo daraus eis, his, ces, fes oder ein doppeltes Vorzeichen würde, heißt er einfach, also f statt eis und a statt gisis.
+- Intervalle stehen so, wie die Frage sie schreibt: Die große Terz über h ist dis.
+- Absolutes Gehör: Der Ton heißt wie bisher (Gis), die Oktave dahinter passt dazu (gis¹). Akkord und Tonart heißen so, wie man sie schreibt: As-Dur, aber gis-Moll.
+- Ein Ton, der nicht dazugehört, etwa eine falsch gespielte Taste, heißt in der Richtung der übrigen Töne: gis neben cis – e – g, ges neben des – f – as. Mit einer Tonart gelten deren Vorzeichen, ohne Vorzeichen die übliche Liste.
+
+**Bewusst nicht:**
+
+- Die Beschriftung der Tasten bleibt fest. Eine Taste soll nicht von Frage zu Frage anders heißen. Die Schreibweise der Frage steht in den Texten und bei den gewählten Tasten.
+- Seltene Namen werden nicht vereinfacht: his in cis-Moll, eis in Fis-Dur und fisis im übermäßigen H-Dur-Akkord sind richtig. Wie man sie auf der Klaviatur findet, ist eine eigene Frage.
+- Melodiediktat, Notenbild-Übungen und „Finde den Ton“ bleiben, wie sie sind: Dort steht die Schreibweise schon in der Frage oder im Notenbild.
+- Keine Einstellung „immer mit Kreuz“: Die Schreibweise folgt der Musik.
+
+**Prüfung:**
+
+- Unit-Tests, Theorie (5 neu):
+  - Ein MIDI-Ton nach einer Tonmenge: gis oder as, his ist c, ces ist h, die Oktave folgt dem Buchstaben.
+  - Tonarten: a-Moll, E-Dur, As-Dur, cis-Moll (his) und f-Moll (e), Zusatztöne gehen vor. Jede Tonart von sieben Bs bis sieben Kreuzen, Dur und Moll, behält für MIDI 36 bis 96 die Tonhöhe.
+  - Akkorde ohne Tonart wie oben, und fremde Töne in der Richtung der Tonmenge.
+- Unit-Tests, Fragen (9 neu):
+  - Akkord nachspielen mit E, Des, Cism und H: Lösung, eigene Antwort und Hinweis, dazu ein fremder Ton (dis neben E, ges neben Des).
+  - Falscher Ton in 400 Würfen: Der richtige Ton stammt aus der Tonleiter, der falsche behält in über 300 Fällen den Buchstaben.
+  - Absolutes Gehör: „Gis (gis…)“, „Gis (As-Dur-Akkord)“ und „Gis (gis-Moll-Akkord)“, nie „Gis-Dur“.
+  - Klaviatur: Die siebte Stufe von A-Dur ist gis.
+  - Singen: Die Terz von H-Dur ist dis. Eine große Terz liegt in 300 Würfen immer zwei Buchstaben höher.
+  - Intervall nachspielen: Der Startton im Hinweis heißt wie in der Frage, das Ziel wie in der Lösung.
+  - Akkorde und Bass nach Gehör (300 und 200 Würfe): Jeder Ton heißt wie im Akkord seiner Stufe.
+  - Liederbuch: Jedes Lied in C-, E-, As- und Fis-Dur bzw. -Moll, jede Meldung heißt wie das Notenbild.
+- Bildschirmrundgang (Prüfskript): „Dreiklänge nachspielen“ auf Handy und Mac, jeweils erst falsch beantwortet. Zu sehen waren unter anderem „Ais°: ais cis¹ e¹“, „Bm: b¹ des² f²“, „Des: des¹ f¹ as¹“, „G+: g h dis¹“ und „H+: h¹ dis² fisis²“, darüber „Grundton: ais.“
+- `npm run check` grün: 2779 Unit-Tests (14 neu), 80 Browser-Tests, Build.
+- E2E auf Mac und Handy (Nach Gehör, Echo, Singen, Training, Klaviatur, Liederbuch, MIDI): 111 bestanden, einer übersprungen wie bisher.
