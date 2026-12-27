@@ -376,7 +376,7 @@ Einstellungen liegen nicht in Dexie, sondern in `localStorage` (Schlüssel `ohrw
 
 ## 9. Kurse
 
-Für jeden Bereich gibt es einen eigenen Kurs, aufgebaut nach dem bekannten Prinzip kleiner Lektionen auf einem Lernpfad (D-028). **Der vollständige Katalog mit allen 264 Einheiten steht in [`KURSE.md`](./KURSE.md).**
+Für jeden Bereich gibt es einen eigenen Kurs, aufgebaut nach dem bekannten Prinzip kleiner Lektionen auf einem Lernpfad (D-028). **Der vollständige Katalog mit allen 361 Einheiten steht in [`KURSE.md`](./KURSE.md).**
 
 ```
 Kurs → Abschnitt (1 Erste Schritte … 5 Prüfungsreife) → Einheit (ein Thema, mit Lernheft) → Lektion (3–5 min) + Meilenstein
@@ -393,7 +393,7 @@ Kurs → Abschnitt (1 Erste Schritte … 5 Prüfungsreife) → Einheit (ein Them
 | Tonstufen | 21 | 6 | | Prüfungsvorbereitung | 10 | 12 |
 | Harmonik und Akkordfolgen | 27 | 6 | | | | |
 
-- **Einheit:** Lernheft (ein Bildschirm, Hörbeispiele, Merkhilfe) + standardmäßig 5 Lektionen (Kennenlernen mit Hörphase, Üben, Variieren, Mischen, Tempo) + Meilenstein. Große Einheiten haben 2 Übungslektionen mehr. Zusammen rund 1.300 Lektionen.
+- **Einheit:** Lernheft (ein Bildschirm, Hörbeispiele, Merkhilfe) + standardmäßig 5 Lektionen (Kennenlernen mit Hörphase, Üben, Variieren, Mischen, Tempo) + Meilenstein. Große Einheiten haben 2 Übungslektionen mehr. Zusammen rund 1.700 Lektionen.
 - **Bestehen:** Lektion ≥ 80 %, Meilenstein ≥ 85 %, sonst einfach wiederholen. Keine Herzen, keine Ranglisten, keine Punkte (D-029). Gold erst nach verteilten Wiederholungen (D-030).
 - **Freischaltung:** innerhalb eines Kurses der Reihe nach, dazu wenige Voraussetzungen über Kursgrenzen hinweg (z. B. Melodiediktat braucht Notenlesen). Springen-Tests für Einheiten und Abschnitte.
 - **Weiter lernen:** Die Startseite empfiehlt die nächste Lektion und holt Kernkurse nach vorn, die mehr als einen Abschnitt zurückliegen. So entsteht der früher geplante gemischte Lernpfad automatisch aus den Kursen.

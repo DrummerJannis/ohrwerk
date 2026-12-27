@@ -3,7 +3,7 @@
 > Für jeden Bereich gibt es einen eigenen Kurs: kleine Schritte, viele Lektionen, von null bis zur Aufnahmeprüfung.
 > Dieses Dokument ist der verbindliche Kurskatalog. Technik und Phasen stehen in [`PLAN.md`](./PLAN.md), die Begründungen in [`DECISIONS.md`](./DECISIONS.md) (D-028 bis D-031).
 
-**Umfang:** 15 Kurse, 264 Einheiten, rund 1.300 Lektionen plus ein Meilenstein-Test pro Einheit.
+**Umfang:** 15 Kurse, 361 Einheiten, rund 1.700 Lektionen plus ein Meilenstein-Test pro Einheit.
 
 ---
 
@@ -89,7 +89,7 @@ Die Zeiten sind Richtwerte bei etwa 20 Minuten am Tag.
 | 6 | Tonleitern und Modi | Kern | 24 | 5 |
 | 7 | Tonstufen | Kern | 27 | 6 |
 | 8 | Harmonik und Akkordfolgen | Kern | 36 | 6 |
-| 9 | Nach Gehör spielen | Kern | 20 | 6 |
+| 9 | Nach Gehör spielen | Kern | 21 | 6 |
 | 10 | Rhythmus | Kern | 33 | 7 |
 | 11 | Melodiediktat | Kern | 21 | 8 |
 | 12 | Singen | Kern | 22 | 9 |
@@ -400,11 +400,12 @@ Dein Hauptziel: Songs nach Gehör auf dem Klavier spielen. Gespielt wird auf der
 | 15 | 6 | Melodien in allen Tonarten | Lieder und neue Melodien in Dur und Moll, in jeder Tonart. | `byEar.melody` | – | M |
 | 16 | 6 | Pop-Bass | Grundtöne zu I, IV, V und vi, vier und acht Akkorde. | `byEar.bass` | – | M |
 | 17 | 6 | Ganze Lieder begleiten | Die Akkorde zu Ode an die Freude, Stille Nacht und Row, Row, Row Your Boat. | `byEar.chords` | – | M |
-| 18 | 6 | Beide Hände: lange Lieder | Acht Takte Melodie rechts und Grundtöne links. | `byEar.melody` | – | M |
-| 19 | 6 | Transponieren in jede Tonart | Gehörte Melodien in jeder Tonart nachspielen. | `byEar.melody` | – | M |
-| 20 | 6 | Meisterrunde | Neue Stücke und Lieder mit beiden Händen in vielen Tonarten, bestanden ab 95 %. | `byEar.melody` | – | M |
+| 18 | 6 | Lieder in Moll begleiten | Die Akkorde zu Drunken Sailor, Für Elise und Greensleeves: i, III, VI, VII, v und V (D-167). | `byEar.chords` | – | M |
+| 19 | 6 | Beide Hände: lange Lieder | Acht Takte Melodie rechts und Grundtöne links. | `byEar.melody` | – | M |
+| 20 | 6 | Transponieren in jede Tonart | Gehörte Melodien in jeder Tonart nachspielen. | `byEar.melody` | – | M |
+| 21 | 6 | Meisterrunde | Neue Stücke und Lieder mit beiden Händen in vielen Tonarten, bestanden ab 95 %. | `byEar.melody` | – | M |
 
-**Dazu das Liederbuch** (Üben › Liederbuch, D-139): Hier spielst du 22 gemeinfreie Lieder ganz nach, nicht nur einen Ausschnitt. Es gibt drei Stufen: *Leicht* bleibt in der Dur-Tonleiter mit kleinen Schritten, *Mittel* bringt Sprünge und Auftakte, *Anspruchsvoll* große Sprünge, Halbtöne und lange Bögen. Für jedes Lied gibt es zwei Wege. Beim *Heraushören* gehst du Abschnitt für Abschnitt vor: Falsche Tasten zeigen die Richtung, „Nächster Ton“ markiert die gesuchte Taste. *Am Stück* spielst du das Lied aus dem Kopf bis zum Ende; auswendig sitzt es mit höchstens einem Fehler oder einer Hilfe. Danach folgen weitere Tonarten bis drei Vorzeichen. Das Liederbuch zählt fürs Tagesziel, aber nicht für die Kurse. Bei 19 Liedern kommt das *Begleiten* dazu (D-140): Erst hörst du Zeile für Zeile heraus, welcher Akkord gerade klingt. Zur Wahl stehen I, IV und V und die Akkorde, die das Lied sonst noch braucht. Danach setzt du die Akkorde zur Melodie aus dem Kopf. Das ist der Schritt von Einheit 17 „Ganze Lieder begleiten“ hin zum Begleiten ohne Vorlage. Zuletzt kommt das *Begleiten im Takt* (D-141): Ohrwerk zählt ein und spielt die Melodie, und du setzt jeden Akkord genau auf den Wechsel. Im Takt heißt höchstens 120 ms daneben. Am Ende siehst du jeden Wechsel als im Takt, zu früh, zu spät oder verpasst und ob du eher eilst oder schleppst. Mit höchstens einem Wackler sitzt die Begleitung im Takt. Für eigene Stücke gibt es *Heraushören* (Üben › Heraushören, D-142): Du lädst eine Aufnahme, spielst eine Stelle langsamer und in Schleife, auf Wunsch mit einer Pause zum Nachspielen nach jedem Durchgang, und suchst die Töne auf der Klaviatur.
+**Dazu das Liederbuch** (Üben › Liederbuch, D-139): Hier spielst du 22 gemeinfreie Lieder ganz nach, nicht nur einen Ausschnitt. Es gibt drei Stufen: *Leicht* bleibt in der Dur-Tonleiter mit kleinen Schritten, *Mittel* bringt Sprünge und Auftakte, *Anspruchsvoll* große Sprünge, Halbtöne und lange Bögen. Für jedes Lied gibt es zwei Wege. Beim *Heraushören* gehst du Abschnitt für Abschnitt vor: Falsche Tasten zeigen die Richtung, „Nächster Ton“ markiert die gesuchte Taste. *Am Stück* spielst du das Lied aus dem Kopf bis zum Ende; auswendig sitzt es mit höchstens einem Fehler oder einer Hilfe. Danach folgen weitere Tonarten bis drei Vorzeichen. Das Liederbuch zählt fürs Tagesziel, aber nicht für die Kurse. Bei 21 Liedern kommt das *Begleiten* dazu (D-140), seit D-167 auch bei den Moll-Liedern: Erst hörst du Zeile für Zeile heraus, welcher Akkord gerade klingt. Zur Wahl stehen I, IV und V (in Moll i, iv und V) und die Akkorde, die das Lied sonst noch braucht. Danach setzt du die Akkorde zur Melodie aus dem Kopf. Das ist der Schritt von Einheit 17 „Ganze Lieder begleiten“ hin zum Begleiten ohne Vorlage. Zuletzt kommt das *Begleiten im Takt* (D-141): Ohrwerk zählt ein und spielt die Melodie, und du setzt jeden Akkord genau auf den Wechsel. Im Takt heißt höchstens 120 ms daneben. Am Ende siehst du jeden Wechsel als im Takt, zu früh, zu spät oder verpasst und ob du eher eilst oder schleppst. Mit höchstens einem Wackler sitzt die Begleitung im Takt. Für eigene Stücke gibt es *Heraushören* (Üben › Heraushören, D-142): Du lädst eine Aufnahme, spielst eine Stelle langsamer und in Schleife, auf Wunsch mit einer Pause zum Nachspielen nach jedem Durchgang, und suchst die Töne auf der Klaviatur.
 
 ### 3.10 Rhythmus
 

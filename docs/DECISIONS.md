@@ -1311,7 +1311,7 @@ Eine neue Prüfung meldet zusätzlich Text, der aus seinem Kasten läuft, und W�
 
 - Keine Rhythmusbewertung: Es zählt, welcher Akkord kommt, nicht wann.
 - Keine Lage als Aufgabe: Jede Umkehrung zählt, Lagen übt der Kurs „Akkorde“.
-- Keine neuen Begleitungen für „Greensleeves“ und „Drunken Sailor“: Sie bräuchten Akkorde wie VII und III. Damit würden sich auch die Kurs-Übungen mit diesen Liedern ändern.
+- Keine neuen Begleitungen für „Greensleeves“ und „Drunken Sailor“: Sie bräuchten Akkorde wie VII und III. Damit würden sich auch die Kurs-Übungen mit diesen Liedern ändern. (Seit D-167 haben beide eine Begleitung, die Kurs-Übungen mit dem Liedanfang bleiben gleich.)
 - Keine Karten im Tagestraining, wie beim Liederbuch.
 
 **Prüfung:**
@@ -2714,3 +2714,33 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - 3 neue Browser-Klangtests: Ein Klavier-Vierklang mit Anschlag 0,35 ist so laut wie ein Einzelton (unter 1,5 dB Unterschied). Er ist über 6 kHz um mehr als 6 dB offener als mit dem alten Anschlag und so offen wie der Einzelton. Zwei- bis Sechsklänge sind gleich laut (Orgel unter 1 dB, Klavier unter 1,5 dB). Ein liegender Zweiklang ist so laut wie ein liegender Ton.
 - `npm run check` grün: 2364 Unit-Tests (1 geändert), 78 Browser-Tests (3 neu), Build.
 - E2E für Klangprüfung, Klangbibliothek, Hören, Lernen, Training, Begleiten und Grundfunktionen grün (119 bestanden, 1 am Rechner übersprungen).
+
+### D-167 · 27.12.2026 · Begleiten in Moll: Greensleeves und Drunken Sailor mit Akkorden
+
+**Anlass:** Im Liederbuch ließen sich 19 von 22 Liedern begleiten. Ohne Akkorde blieben der Kanon „Bruder Jakob“ und zwei der drei Moll-Lieder, „Greensleeves“ und „Drunken Sailor“. D-140 hatte das bewusst so gelassen: Die beiden bräuchten Akkorde wie III und VII, und damit würden sich auch die Kurs-Übungen mit diesen Liedern ändern. Beim Nachsehen zeigte sich:
+
+- Die Akkord-Werkzeuge kennen alle Stufen in Moll schon (zur Wahl stehen i, ii°, III, iv, v, V, VI und VII). Es fehlten nur die Akkorde der beiden Lieder.
+- Die Kurs-Übungen mit den beiden Liedern („Moll-Melodien“) spielen nur den Liedanfang als Melodie, ohne Begleitung. Sie bleiben gleich.
+- Gerade das Begleiten in Moll ist beim Klavierspielen nach Gehör ein eigener Schritt: Moll-Lieder brauchen die Dur-Akkorde auf III, VI und VII, und v und V klingen ähnlich.
+
+**Entscheidung:**
+
+- „Drunken Sailor“ bekommt die übliche Begleitung: drei Takte i, drei Takte VII, drei Takte i, dann VII und i (in a-Moll a-Moll und G-Dur).
+- „Greensleeves“ bekommt die verbreitete Begleitung, der Auftakt bleibt ohne Akkord: i – III – VII – v | i – VI – V – V | i – III – VII – v | i – V – i. Unter dem g der Melodie steht v (e-Moll), unter dem gis V (E-Dur), wie in der alten Melodie, die zwischen natürlichem und harmonischem Moll wechselt.
+- Damit lassen sich 21 Lieder begleiten: Akkorde heraushören, aus dem Kopf begleiten und im Takt begleiten. Bei Greensleeves stehen sieben Akkorde zur Wahl (Tasten 1–7). Auf der Liedseite gibt es beim Anhören jetzt den Schalter „Mit Begleitung“. Beim Heraushören klingt jeder Abschnitt danach mit Begleitung, und in den Lied-Werkzeugen klingen die Stellen mit Begleitung, wo das bei den übrigen Liedern auch so ist.
+- **Neue Einheit 18 „Lieder in Moll begleiten“** im Kurs „Nach Gehör spielen“, in der Meisterschaft nach „Ganze Lieder begleiten“. Erst Drunken Sailor (i und VII), dann Für Elise (i und V), dann Greensleeves. Danach mehr Tonarten, Dur- und Moll-Lieder gemischt in allen Tonarten und ein Meilenstein in allen Tonarten. Das Lernheft erklärt III, VI und VII, den Weg des Basses abwärts (i, VII, VI, V) und den Unterschied zwischen v und V. Der Kurs hat damit 21 Einheiten.
+- **Nebenbei berichtigt:** KURSE.md und PLAN.md nannten noch 264 Einheiten und rund 1.300 Lektionen, Zahlen aus der Zeit vor der Meisterschaft (D-128). Richtig sind jetzt 361 Einheiten und rund 1.700 Lektionen (1673 ohne die Meilensteine).
+
+**Bewusst nicht:**
+
+- Keine Begleitung für „Bruder Jakob“: Als Kanon steht das ganze Lied auf einem Akkord, heraushören ließe sich nichts.
+- Drunken Sailor bleibt als a-Moll notiert, obwohl die Melodie mit ihrem fis eigentlich dorisch ist. Das fis ist ein Durchgang, und i und VII sind in Dorisch und Moll dieselben Akkorde.
+- Die übrigen Kurs-Einheiten mit Begleitung bleiben, wie sie sind. Die Moll-Lieder kommen nur in der neuen Einheit dazu, dort gemischt mit Ode an die Freude, Stille Nacht und Row, Row, Row Your Boat.
+
+**Prüfung:**
+
+- Unit-Tests: Beide Lieder sind sauber notiert (Akkorde so lang wie die Melodie, Schluss auf i), und ihre betonten Melodietöne gehören meist zum Akkord (Schwelle 75 %). 21 Lieder lassen sich begleiten, nur der Kanon nicht. Kurs: 21 Einheiten in der Reihenfolge aus KURSE.md, die neue Einheit liefert 200 gültige Fragen, und jede Lösung zählt als richtig. Vier Tests, die noch mit den Moll-Liedern ohne Begleitung rechneten, und die Liste der Kurs-Einheiten sind angepasst.
+- Im Browser am Handy und am Mac: Bei Greensleeves die Akkorde mit sieben Knöpfen bis zum Ende herausgehört, bei Drunken Sailor fünf Wechsel. „Im Takt begleiten“ zeigt das gehaltene E-Dur über zwei Takte. Kein seitliches Scrollen. Neue Einheit mit Lernheft (axe ohne Befund) und erster Lektion bestanden, keine Fehler in der Konsole.
+- Tiefenprüfung: alle Lektionen von „Ganze Lieder begleiten“ und „Lieder in Moll begleiten“ richtig beantwortet (11 je Gerät), dazu alle Lektionen der vier Akkord-Einheiten (auch „Begleiten mit I, IV, V“ und „Pop-Folgen“) mit absichtlich falscher erster Antwort (21 je Gerät). Alle bestanden, keine Befunde. Dabei fiel ein Fehler in der Prüfung selbst auf: Die falsche Antwort griff am Handy Tasten außerhalb der sichtbaren Oktave. Sie nimmt jetzt wie die richtige die sichtbare Taste derselben Tonklasse.
+- `npm run check` grün: 2365 Unit-Tests (1 neu, 5 angepasst), 78 Browser-Tests, Build.
+- E2E für Liederbuch, alle Lied-Werkzeuge, Nach Gehör spielen, Lernen, Einstufungstest, eigene Übungen, Klangbibliothek, Suche, Barrierefreiheit und Grundfunktionen grün (178 bestanden).

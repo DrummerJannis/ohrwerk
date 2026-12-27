@@ -179,14 +179,20 @@ async function submitWrong(page: Page, solution: unknown): Promise<boolean> {
     return true;
   }
   if (Array.isArray(solution) && solution.length > 0 && solution.every(isMidiList)) {
-    // Akkordfolge: im ersten Akkord liegt ein Ton daneben.
-    const chords = solution;
-    for (const [i, chord] of chords.entries()) {
-      let tones = chord;
+    // Akkordfolge: im ersten Akkord liegt ein Ton daneben. Es zählt nur die Tonklasse, und am
+    // Handy steht nur eine Oktave da (D-160): also wie beim richtigen Antworten die sichtbare
+    // Taste derselben Tonklasse.
+    const keys = await page
+      .locator('[data-midi]')
+      .evaluateAll((list) => list.map((k) => Number(k.getAttribute('data-midi'))));
+    const shown = (midi: number) =>
+      keys.includes(midi) ? midi : (keys.find((k) => (k - midi) % 12 === 0) ?? midi);
+    for (const [i, chord] of solution.entries()) {
+      let tones = chord.map(shown);
       if (i === 0) {
-        const wrong = await neighbour(page, chord.at(-1) ?? 60, chord);
+        const wrong = await neighbour(page, tones.at(-1) ?? 60, tones);
         if (wrong === null) return false;
-        tones = [...chord.slice(0, -1), wrong];
+        tones = [...tones.slice(0, -1), wrong];
       }
       for (const midi of tones) await key(midi).click();
       await page.getByRole('button', { name: 'Akkord übernehmen' }).click();

@@ -548,7 +548,7 @@ describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
   const byEar = COURSES.find((c) => c.id === 'by-ear');
   const units = byEar?.units ?? [];
 
-  it('alle 20 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
+  it('alle 21 Einheiten in der Reihenfolge und den Abschnitten aus KURSE.md', () => {
     expect(byEar?.core).toBe(true);
     expect(units.map((u) => `${String(u.section)} ${u.title} ${u.exercise}`)).toEqual([
       '1 Einen Ton nachspielen byEar.melody',
@@ -568,6 +568,7 @@ describe('Kurs Nach Gehör spielen (Phase 6c und 10)', () => {
       '6 Melodien in allen Tonarten byEar.melody',
       '6 Pop-Bass byEar.bass',
       '6 Ganze Lieder begleiten byEar.chords',
+      '6 Lieder in Moll begleiten byEar.chords',
       '6 Beide Hände: lange Lieder byEar.melody',
       '6 Transponieren in jede Tonart byEar.melody',
       '6 Meisterrunde byEar.melody',

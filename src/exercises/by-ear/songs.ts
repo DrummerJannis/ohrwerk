@@ -271,6 +271,8 @@ export const SONGS: readonly SongDef[] = [
       'R:2 A4:1 C5:2 D5:1 E5:1.5 F5:0.5 E5:1 D5:2 B4:1 G4:1.5 A4:0.5 B4:1 C5:2 A4:1 ' +
       'A4:1.5 G#4:0.5 A4:1 B4:2 G#4:1 E4:2 A4:1 C5:2 D5:1 E5:1.5 F5:0.5 E5:1 D5:2 B4:1 ' +
       'G4:1.5 A4:0.5 B4:1 C5:1.5 B4:0.5 A4:1 G#4:1.5 F#4:0.5 G#4:1 A4:3',
+    // Natürliches und harmonisches Moll im Wechsel: v (e-Moll) zum g, V (E-Dur) zum gis.
+    chords: 'N:3 i:3 III:3 VII:3 v:3 i:3 VI:3 V:6 i:3 III:3 VII:3 v:3 i:3 V:3 i:3',
     phrase: 13,
     sections: [8, 5, 6, 8, 10],
     level: 3,
@@ -286,6 +288,7 @@ export const SONGS: readonly SongDef[] = [
       'E4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:1 A3:1 C4:1 E4:1 ' +
       'D4:2 D4:1 D4:1 D4:2 D4:1 D4:1 D4:1 G3:1 B3:1 D4:1 ' +
       'E4:2 E4:1 E4:1 E4:2 E4:1 E4:1 E4:1 F#4:1 G4:1 A4:1 G4:1 E4:1 D4:1 B3:1 A3:2 A3:2',
+    chords: 'i:12 VII:12 i:12 VII:4 i:4',
     phrase: 10,
     sections: [10, 10, 10, 6],
     level: 2,

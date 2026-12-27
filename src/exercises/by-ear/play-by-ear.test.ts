@@ -125,7 +125,9 @@ describe('Liedsammlung', () => {
     const ids = accompaniedSongs().map((s) => s.id);
     expect(ids).toContain('haenschen');
     expect(ids).not.toContain('jakob');
-    expect(ids).not.toContain('greensleeves');
+    // Auch die Moll-Lieder haben Begleitung, mit III, VI, VII und v (D-167).
+    expect(ids).toContain('greensleeves');
+    expect(ids).toContain('sailor');
   });
 });
 
@@ -165,7 +167,11 @@ describe('byEar.melody: Lieder, Dur und Moll, Transponieren, zwei Hände', () =>
     expect(parseMelodyItem(songItem('song', 'entchen'))).toEqual({ kind: 'song', song: 'entchen' });
     expect(parseMelodyItem('bymel:song:gibtsnicht')).toBeNull();
     expect(parseMelodyItem('bymel:hands:jakob')).toBeNull();
-    expect(parseMelodyItem('bymel:songfull:greensleeves')).toBeNull();
+    expect(parseMelodyItem('bymel:songfull:greensleeves')).toEqual({
+      kind: 'songfull',
+      song: 'greensleeves',
+    });
+    expect(parseMelodyItem('bymel:handslong:jakob')).toBeNull();
     expect(parseMelodyItem('bymel:lead:8')).toBeNull();
   });
 

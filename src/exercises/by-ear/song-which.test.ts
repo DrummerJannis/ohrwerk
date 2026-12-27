@@ -256,9 +256,11 @@ describe('Welches Lied?: Klang', () => {
     expect(melodyOf(whole).map((n) => n.pitch)).toEqual(
       melodyOf(questionMusical(snippet, 'melody')).map((n) => n.pitch),
     );
-    // Greensleeves hat keine Begleitung im Liederbuch.
+    // Bruder Jakob bleibt ein Kanon ohne Begleitung, Greensleeves hat seit D-167 eine.
+    const jakob = makeSnippet('jakob', 0, { tonic: 'F', mode: 'major' }, []);
+    expect(passageMusical(jakob).notes.every((n) => n.tag === 'melody')).toBe(true);
     const sleeves = makeSnippet('greensleeves', 0, { tonic: 'E', mode: 'minor' }, []);
-    expect(passageMusical(sleeves).notes.every((n) => n.tag === 'melody')).toBe(true);
+    expect(passageMusical(sleeves).notes.some((n) => n.tag !== 'melody')).toBe(true);
   });
 
   it('spielt zum Vergleich den Anfang des gewählten Liedes mit demselben Grundton', () => {

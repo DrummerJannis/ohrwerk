@@ -375,6 +375,16 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       laut. Am Klang allein lässt sich die Zahl nicht erraten (D-166).
 - [ ] Klangprüfung → Drone: Mit „Quinte dazu“ klingt der liegende Klang so laut wie ohne (D-166).
 
+## 27. Begleiten in Moll
+
+- [ ] Liederbuch → Greensleeves → „Akkorde heraushören“: Sieben Akkordknöpfe (Am, C, Dm, Em, E, F,
+      G) passen ohne seitliches Scrollen, die Begleitung klingt mit (D-167).
+- [ ] Liederbuch → Drunken Sailor → „Im Takt begleiten“: Am und G wechseln an den richtigen
+      Stellen, das Akkordblatt passt auf den Bildschirm (D-167).
+- [ ] Lernen → Nach Gehör spielen → Einheit 18 „Lieder in Moll begleiten“: Lernheft mit
+      Hörbeispielen, erste Lektion mit Drunken Sailor. Die Klaviatur steht beim Start über
+      „Prüfen“ (D-167).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

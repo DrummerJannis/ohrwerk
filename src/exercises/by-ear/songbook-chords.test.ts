@@ -38,10 +38,10 @@ function pick(state: ChordTrainerState, token: string) {
 }
 
 describe('Liederbuch: Begleiten (D-140)', () => {
-  it('19 Lieder lassen sich begleiten, nur Melodien (Kanon, Moll-Lieder ohne Akkorde) nicht', () => {
-    expect(ACCOMPANIED).toHaveLength(19);
+  it('21 Lieder lassen sich begleiten, nur der Kanon auf einem Akkord nicht (D-167)', () => {
+    expect(ACCOMPANIED).toHaveLength(21);
     const without = SONGS.filter((def) => !ACCOMPANIED.includes(def)).map((def) => def.id);
-    expect(without.sort()).toEqual(['greensleeves', 'jakob', 'sailor']);
+    expect(without).toEqual(['jakob']);
   });
 
   it('Zeilen decken alle Wechsel lückenlos, jede mit mindestens zwei Akkorden', () => {

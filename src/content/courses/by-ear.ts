@@ -536,14 +536,16 @@ const UNITS: UnitDef[] = [
 ];
 
 // ── Abschnitt 6: Meisterschaft (D-128) ─────────────────────────────────────
-// Alles in allen Tonarten (bis sechs Vorzeichen), Pop-Bass, ganze Lieder begleiten, lange
-// Lieder mit beiden Händen und am Ende neue Stücke mit 95 %.
+// Alles in allen Tonarten (bis sechs Vorzeichen), Pop-Bass, ganze Lieder begleiten (auch in
+// Moll), lange Lieder mit beiden Händen und am Ende neue Stücke mit 95 %.
 
 /** Alle Tonarten: bis sechs Vorzeichen, also jeder der zwölf Grundtöne. */
 const ALL_KEYS = { keys: 6 };
 const LONG_HANDS = ['entchen', 'haenschen', 'mary', 'london', 'macdonald', 'yankee', 'row'].map(
   handsLong,
 );
+/** Moll-Lieder mit Begleitung (D-167): i und VII, i und V, dann alle Stufen. */
+const MINOR_SONGS = ['sailor', 'elise', 'greensleeves'].map(chordsSongItem);
 
 UNITS.push(
   {
@@ -652,6 +654,44 @@ UNITS.push(
       tip: 'Achte auf die Melodietöne an betonten Stellen: Sie gehören fast immer zum Akkord. Passt der Ton nicht, wechselt der Akkord.',
       confusion:
         'IV und V folgen oft direkt aufeinander. Die V zieht zurück zur I, die IV klingt eher wie ein Ausatmen.',
+    },
+  },
+  {
+    slug: 'moll-lieder-begleiten',
+    title: 'Lieder in Moll begleiten',
+    summary: 'Die Akkorde zu Drunken Sailor, Für Elise und Greensleeves.',
+    section: 6,
+    exercise: 'byEar.chords',
+    kind: 'custom',
+    newItems: MINOR_SONGS,
+    passAt: MASTER_PASS,
+    stages: [
+      stage('intro', 'Drunken Sailor: i und VII', [chordsSongItem('sailor')], 3),
+      stage('intro', 'Für Elise: i und V', [chordsSongItem('elise')], 3),
+      stage('intro', 'Greensleeves', [chordsSongItem('greensleeves')], 3),
+      stage('practice', 'Mehr Tonarten', MINOR_SONGS, 4, { keys: 3 }),
+      stage(
+        'mix',
+        'Dur und Moll, alle Tonarten',
+        ['ode', 'stille-nacht', 'row', 'sailor', 'elise', 'greensleeves'].map(chordsSongItem),
+        6,
+        ALL_KEYS,
+      ),
+      stage('milestone', 'Meilenstein', MINOR_SONGS, 4, ALL_KEYS),
+    ],
+    milestoneReplays: 4,
+    booklet: {
+      intro: [
+        'Moll-Lieder brauchen eigene Akkorde. Zu i, iv und V kommen drei Dur-Akkorde aus der Moll-Tonleiter: in a-Moll C (III), F (VI) und G (VII).',
+        '„Drunken Sailor“ pendelt zwischen i und VII, „Für Elise“ kommt mit i und V aus. „Greensleeves“ braucht fast alle: Unter dem g der Melodie steht v (e-Moll), unter dem gis V (E-Dur).',
+      ],
+      examples: [
+        { item: chordsSongItem('sailor'), note: 'Drunken Sailor: i und VII' },
+        { item: chordsSongItem('greensleeves'), note: 'Greensleeves: i, III, VII, v, VI und V' },
+      ],
+      tip: 'Hör auf den Bass: Von der i geht es abwärts zur VII (ein Ganzton), zur VI (noch ein Ganzton) und zur V (ein Halbton). Die III klingt hell, wie die Dur-Tonart mit denselben Tönen (a-Moll und C-Dur).',
+      confusion:
+        'v oder V? Beide stehen auf demselben Grundton, in a-Moll auf e. Die V hat den Leitton gis und zieht stark zurück zur i. Die v hat das g und klingt weich und alt, wie in vielen Volksliedern.',
     },
   },
   {
