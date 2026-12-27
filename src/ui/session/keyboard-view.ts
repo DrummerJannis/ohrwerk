@@ -5,9 +5,12 @@ import type { ChordsQuestion } from '@/exercises/by-ear/chords';
 import type { MelodyQuestion } from '@/exercises/by-ear/melody';
 import type { ChordPlayQuestion } from '@/exercises/chords/play';
 import type { PlayQuestion } from '@/exercises/intervals/play';
+import { dictationLevel, type MelodyDictationQuestion } from '@/exercises/melody/dictation';
 import { parseFindItem, type FindNoteQuestion } from '@/exercises/pitch/find-note';
 import type { KeysQuestion } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseId } from '@/exercises/types';
+import { melodySpans } from '@/generators/melody';
+import { midiOf } from '@/theory/pitch';
 import { fitCore, melodyCore, whiteAbove, whiteBelow } from '@/ui/components/keyboard-core';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
 
@@ -119,6 +122,31 @@ function keysCore(kq: KeysQuestion): readonly [number, number] {
     return [tonic, tonic + 12];
   }
   return octaveAround(kq.root ?? kq.marked[0] ?? kq.low, kq.low, kq.high);
+}
+
+/**
+ * Kernbereich beim Melodiediktat (D-162), nur aus dem, was die Frage vorgibt: Tonart, Umfang der
+ * Stufe, Schlüssel und Anfangston. Er umfasst jede Lage, in die der Erzeuger eine solche Melodie
+ * legen kann und in der der Anfangston liegt, mindestens eine Oktave. Erhöhte Töne (Wechselnoten,
+ * Leitton nach einer Modulation) liegen stets unter dem nächsthöheren Ton der Lage, also darin.
+ * Die gehörte Melodie spielt keine Rolle, also verrät die Klaviatur nichts über sie.
+ * Nur für die Oberstimme: Die Unterstimme richtet sich nach ihr und behält die ganze Klaviatur.
+ */
+export function dictationCore(
+  q: MelodyDictationQuestion,
+  voice: number,
+): readonly [number, number] | undefined {
+  const level = dictationLevel(q.level);
+  const start = q.starts[voice];
+  if (voice !== 0 || !level || start === undefined) return undefined;
+  const first = midiOf(start);
+  const spans = melodySpans(q.key, level.range, level.register ?? 'treble').filter(
+    (span) => span.low <= first && first <= span.high,
+  );
+  if (spans.length === 0) return undefined;
+  const low = Math.min(...spans.map((span) => span.low));
+  const high = Math.max(...spans.map((span) => span.high));
+  return [low, Math.max(high, low + 12)];
 }
 
 /** Ausschnitt der Klaviatur für eine Frage. Gibt null zurück, wenn die Übung keine zeigt. */

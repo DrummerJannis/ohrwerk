@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { rhythmScore } from '@/theory/notation';
+import { noteScore, rhythmScore } from '@/theory/notation';
+import { scoreFrame } from './layout';
 import { renderScore, whenFontsReady } from './vexflow-renderer';
 
 const COLORS = { fg: 'currentColor', right: 'green', wrong: 'red' };
@@ -37,5 +38,38 @@ describe('Notenbild: Bindebögen', () => {
     const element = await render('4/4', [['q~', 'q', '88~', 'q']]);
     expect(element.querySelectorAll('.vf-stavetie').length).toBe(2);
     element.remove();
+  });
+});
+
+describe('Notenbild: freigehaltener Platz (D-162)', () => {
+  it('das gezeichnete Bild ist genau so hoch wie vorher freigehalten', async () => {
+    await whenFontsReady();
+    const scores = [
+      rhythmScore({ meter: '4/4', bars: [['q', 'q', 'h'], ['w']] }),
+      rhythmScore({
+        meter: '3/4',
+        bars: Array.from({ length: 6 }, () => ['88', '88', '88']),
+      }),
+      noteScore('treble', 64),
+      noteScore('bass', 43, 2),
+    ];
+    for (const score of scores) {
+      for (const [width, scale] of [
+        [360, 1],
+        [200, 1],
+        [120, 0.72],
+      ] as const) {
+        const element = document.createElement('div');
+        document.body.append(element);
+        renderScore(element, score, width, COLORS, scale);
+        const svg = element.querySelector('svg');
+        const label = `${score.clef} ${String(width)} px`;
+        expect(svg, label).not.toBeNull();
+        expect(Number(svg?.getAttribute('height')), label).toBeCloseTo(
+          scoreFrame(score, width, scale).height,
+        );
+        element.remove();
+      }
+    }
   });
 });

@@ -16,7 +16,7 @@ import {
 import type { Score, ScoreBar, ScoreNote } from '@/theory/notation';
 import { parseNote } from '@/theory/pitch';
 import { accidentalMarks, signatureKeyName, type AccidentalMark } from '@/theory/spelling';
-import { barMinWidth, layoutLines } from './layout';
+import { barMinWidth, scoreFrame } from './layout';
 
 /** Wird lazy geladen: VexFlow mit eingebetteter Bravura-Schrift (SIL OFL) ist groß. */
 
@@ -128,27 +128,13 @@ export function renderScore(
   element.replaceChildren();
   const renderer = new Renderer(element as HTMLDivElement, Renderer.Backends.SVG);
   const context = renderer.getContext();
-  const width = physicalWidth / scale;
   const rhythm = score.clef === 'rhythm';
-  const lineHeight = rhythm ? 84 : 120;
   const signature = score.signature ?? 0;
-  const signatureWidth = signature === 0 ? 0 : Math.abs(signature) * 10 + 8;
-  const lineStart = (rhythm ? 0 : 40) + signatureWidth;
-  const firstExtra = lineStart + (score.time ? 34 : 0) + 12;
-  const usable = Math.max(120, width - 2);
-
-  // Takte auf Zeilen verteilen (möglichst ganze Phrasen je Zeile).
-  const lines: ScoreBar[][] = layoutLines(score.bars.map(barMinWidth), {
-    usable,
-    firstExtra,
-    lineStart,
-    ...(score.phrase ? { phrase: score.phrase } : {}),
-    ...(score.lead ? { lead: score.lead } : {}),
-  }).map((line) => line.flatMap((i) => score.bars[i] ?? []));
-
-  const top = rhythm ? 0 : 10;
-  const height = top + lines.length * lineHeight + (rhythm ? 0 : 10);
-  renderer.resize(physicalWidth, height * scale);
+  // Dieselbe Aufteilung, mit der Notation.tsx den Platz freihält.
+  const frame = scoreFrame(score, physicalWidth, scale);
+  const { lineHeight, lineStart, firstExtra, usable, top } = frame;
+  const lines: ScoreBar[][] = frame.lines.map((line) => line.flatMap((i) => score.bars[i] ?? []));
+  renderer.resize(physicalWidth, frame.height);
   if (scale !== 1) context.scale(scale, scale);
   context.setFillStyle(colors.fg);
   context.setStrokeStyle(colors.fg);

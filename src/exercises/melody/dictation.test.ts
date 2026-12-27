@@ -4,14 +4,16 @@ import { melodyTicks, type MelodyEvent } from '@/theory/melody';
 import { midiOf } from '@/theory/pitch';
 import { barTicks, meterDef, TPQ } from '@/theory/rhythm';
 import type { ExerciseConfig } from '../types';
+import { spellInKey } from './notation-input';
 import {
   DICTATION_KEYBOARD,
   DICTATION_LEVELS,
   dictationReview,
   melodyDictation,
   melodyDictationItem,
-  parseMelodyDictationItem,
   type MelodyDictationQuestion,
+  parseMelodyDictationItem,
+  spellingMatters,
 } from './dictation';
 
 function config(items: string[], params: ExerciseConfig['params'] = {}): ExerciseConfig {
@@ -125,5 +127,57 @@ describe('melody.dictation', () => {
     expect(melodyDictation.evaluate(q, { voices: [q.voices[0]!.melody.events] }).correct).toBe(
       false,
     );
+  });
+});
+
+describe('Umdeuten nur, wo die Schreibweise offen ist (D-162)', () => {
+  function questions(): MelodyDictationQuestion[] {
+    const out: MelodyDictationQuestion[] = [];
+    for (const level of DICTATION_LEVELS) {
+      if (level.mode === 'rhythm') continue;
+      for (let seed = 1; seed <= 40; seed++) {
+        out.push(
+          melodyDictation.generate(
+            {
+              items: [melodyDictationItem(level.id)],
+              voices: ['piano'],
+              register: 'normal',
+              params: {},
+            },
+            createRng(seed * 104729),
+          ),
+        );
+      }
+    }
+    return out;
+  }
+  const all = questions();
+
+  it('offen mit Wechselnoten, Modulation oder in Moll', () => {
+    const levels = new Set(all.filter((q) => spellingMatters(q)).map((q) => q.level));
+    for (const id of ['chromatic', 'modulating', 'minorChromatic', 'master', 'minor']) {
+      expect(levels.has(id), id).toBe(true);
+    }
+    for (const id of ['three', 'penta', 'triad', 'scale', 'both', 'keys']) {
+      expect(levels.has(id), id).toBe(false);
+    }
+    expect(all.filter((q) => q.key.mode === 'minor').every((q) => spellingMatters(q))).toBe(true);
+  });
+
+  it('sonst schreibt die Klaviatur jeden richtigen Ton schon richtig', () => {
+    let notes = 0;
+    for (const q of all) {
+      if (spellingMatters(q)) continue;
+      for (const voice of q.voices) {
+        for (const event of voice.melody.events) {
+          if (event.pitch === null) continue;
+          notes += 1;
+          expect(spellInKey(midiOf(event.pitch), q.signature), `${q.level} ${event.pitch}`).toBe(
+            event.pitch,
+          );
+        }
+      }
+    }
+    expect(notes).toBeGreaterThan(1000);
   });
 });

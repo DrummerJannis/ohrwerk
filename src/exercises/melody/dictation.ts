@@ -355,6 +355,17 @@ export function dictationLevel(id: string): DictationLevelDef | null {
   return DICTATION_LEVELS.find((l) => l.id === id) ?? null;
 }
 
+/**
+ * Ob die Schreibweise eines Tons offen sein kann (D-162): mit chromatischen Wechselnoten, einer
+ * Modulation oder in Moll (Leitton, in fis-Moll etwa Eis statt F). Sonst steht jeder richtige Ton
+ * in der Tonart, die Vorzeichnung legt seine Schreibweise fest, und „Umdeuten“ machte aus einem
+ * richtigen C höchstens ein His.
+ */
+export function spellingMatters(q: Pick<MelodyDictationQuestion, 'level' | 'key'>): boolean {
+  const level = dictationLevel(q.level);
+  return level?.chromatic === true || level?.modulate === true || q.key.mode === 'minor';
+}
+
 export function melodyDictationItem(level: string): ItemKey {
   return `mdict:${level}`;
 }

@@ -330,6 +330,21 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       sind größer.
 - [ ] Quer gedreht: kein zweiter Abspielknopf, nichts rollt beim Start einer Frage.
 
+## 24. Melodiediktat in einer Reihe
+
+- [ ] Melodiediktat → „Drei Töne“, hochkant in Safari mit eingeblendeten Leisten: Die Klaviatur
+      steht in einer Reihe (eine Oktave) ganz über „Prüfen“, das Notenblatt darüber ganz im Bild,
+      ohne zu scrollen.
+- [ ] Beim Laden der Frage springt nichts nach unten, auch nicht, wenn die Notenbilder einen
+      Moment später erscheinen.
+- [ ] Alle Töne eintippen: Die Tasten bleiben, wo sie sind, und „Prüfen“ zeigt „Richtig“.
+- [ ] In den ersten vier Lektionen (C-Dur) gibt es keinen Knopf „Umdeuten“, in „Moll“ und
+      „Chromatische Wechselnoten“ schon.
+- [ ] „Dreiklangssprünge“: Die Klaviatur zeigt eine oder zwei Reihen, und jeder Ton der Melodie
+      liegt darauf.
+- [ ] Musiklehre → „Violinschlüssel“ und Rhythmus → „Viertel und Halbe“: Auch hier rutscht nach
+      dem Laden einer Frage nichts nach.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
 import type { Score } from '@/theory/notation';
 import { cx } from '@/ui/cx';
+import { scoreFrame } from './layout';
 
 export interface NotationProps {
   score: Score;
@@ -25,7 +26,8 @@ export function Notation({ score, label, scale = 1, width: fixedWidth, className
   const [failed, setFailed] = useState(false);
   const width = fixedWidth ?? measured;
 
-  useEffect(() => {
+  // Vor dem ersten Bild messen: Dann steht der freigehaltene Platz schon, wenn die Frage einrollt.
+  useLayoutEffect(() => {
     if (fixedWidth !== undefined) return;
     const element = box.current;
     if (!element) return;
@@ -68,6 +70,13 @@ export function Notation({ score, label, scale = 1, width: fixedWidth, className
     };
   }, [score, width, scale]);
 
+  // Platz für das Bild, bis VexFlow geladen ist und gezeichnet hat (D-162): genau so hoch wie das
+  // Bild, damit danach nichts mehr verrutscht.
+  const reserved = useMemo(
+    () => (width > 0 ? scoreFrame(score, width, scale).height : 0),
+    [score, width, scale],
+  );
+
   return (
     <div
       ref={box}
@@ -78,7 +87,12 @@ export function Notation({ score, label, scale = 1, width: fixedWidth, className
       {failed ? (
         <p className="text-sm text-muted">{t('notation.failed')}</p>
       ) : (
-        <div ref={target} aria-hidden="true" className="flex justify-center" />
+        <div
+          ref={target}
+          aria-hidden="true"
+          className="flex justify-center"
+          style={reserved > 0 ? { minHeight: reserved } : undefined}
+        />
       )}
     </div>
   );

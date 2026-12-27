@@ -62,11 +62,14 @@ export function CheckBar({ disabled, onCheck, revealRef, replay }: CheckBarProps
     const target = revealRef?.current;
     if (!target) return;
     const box = target.getBoundingClientRect();
+    // Eine Antwort kann festlegen, ab wo sie im Bild bleiben muss (`data-reveal-keep`, beim
+    // Melodiediktat das Notenblatt): Was darüber steht, darf unter den Kopf rollen.
+    const keep = target.querySelector('[data-reveal-keep]') ?? target;
     const by = revealBy({
       bottom: box.bottom,
       viewport: window.innerHeight,
       cover: height,
-      keepTop: box.top,
+      keepTop: keep.getBoundingClientRect().top,
       margin: stickyHeadBottom() + HEAD_GAP,
     });
     if (by > 0) window.scrollBy({ top: by, behavior: 'instant' });

@@ -319,19 +319,28 @@ const RANGE_WINDOWS: Record<MelodyRange, readonly [number, number][]> = {
   ],
 };
 
+/** Eine mögliche Lage: Grundton, Umfang in Stufen und dieselben Grenzen als MIDI. */
+interface RangePlacement {
+  tonic: NoteName;
+  lo: number;
+  hi: number;
+  low: number;
+  high: number;
+  distance: number;
+}
+
 /**
- * Umfang und Grundton so, dass die Melodie bequem im System liegt (Violinschlüssel: h bis a²,
- * Bassschlüssel: E bis d¹). Lagen nahe der Mitte werden bevorzugt.
+ * Alle Lagen, in denen die Melodie bequem im System liegt (Violinschlüssel: h bis a²,
+ * Bassschlüssel: E bis d¹), in fester Reihenfolge; `distance` ist der Abstand zur Mitte.
  */
-function placeRange(
-  rng: Rng,
+function rangePlacements(
   key: KeyRef,
   range: MelodyRange,
   register: 'treble' | 'bass',
-): { tonic: NoteName; lo: number; hi: number } {
+): RangePlacement[] {
   const [min, max, center] = register === 'bass' ? [40, 62, 50] : [59, 81, 69];
   const pc = parsePitchClass(key.tonic).pc;
-  const options: { tonic: NoteName; lo: number; hi: number; distance: number }[] = [];
+  const options: RangePlacement[] = [];
   for (const [lo, hi] of RANGE_WINDOWS[range]) {
     for (let octave = 1; octave <= 6; octave++) {
       const tonic = `${pc}${String(octave)}`;
@@ -339,18 +348,64 @@ function placeRange(
       const low = speller.midi(lo, false);
       const high = speller.midi(hi, false);
       if (low < min || high > max) continue;
-      options.push({ tonic, lo, hi, distance: Math.abs((low + high) / 2 - center) });
+      options.push({ tonic, lo, hi, low, high, distance: Math.abs((low + high) / 2 - center) });
     }
   }
+  return options;
+}
+
+/** Notlage, wenn keine Lage ins System passt: die erste Spanne um c¹ (Bass: c). */
+function fallbackPlacement(
+  key: KeyRef,
+  range: MelodyRange,
+  register: 'treble' | 'bass',
+): RangePlacement {
+  const pc = parsePitchClass(key.tonic).pc;
+  const [lo, hi] = RANGE_WINDOWS[range][0] ?? [0, 4];
+  const tonic = `${pc}${register === 'bass' ? '3' : '4'}`;
+  const speller = createSpeller(key, tonic);
+  return {
+    tonic,
+    lo,
+    hi,
+    low: speller.midi(lo, false),
+    high: speller.midi(hi, false),
+    distance: 0,
+  };
+}
+
+/** Umfang und Grundton der Melodie: eine der Lagen, die nahe der Mitte bevorzugt. */
+function placeRange(
+  rng: Rng,
+  key: KeyRef,
+  range: MelodyRange,
+  register: 'treble' | 'bass',
+): { tonic: NoteName; lo: number; hi: number } {
+  const options = rangePlacements(key, range, register);
   if (options.length === 0) {
-    const [lo, hi] = RANGE_WINDOWS[range][0] ?? [0, 4];
-    return { tonic: `${pc}${register === 'bass' ? '3' : '4'}`, lo, hi };
+    const { tonic, lo, hi } = fallbackPlacement(key, range, register);
+    return { tonic, lo, hi };
   }
   const pick = rng.weighted(
     options,
     options.map((o) => 1 / (1 + o.distance / 3)),
   );
   return { tonic: pick.tonic, lo: pick.lo, hi: pick.hi };
+}
+
+/**
+ * Alle Spannen (MIDI, ohne Erhöhungen), in die `generateMelody` eine Melodie mit diesem Umfang
+ * legen kann. Die Klaviatur beim Melodiediktat leitet ihren Ausschnitt daraus ab (D-162): So
+ * hängt er nur von Tonart, Umfang und Schlüssel ab, nie von der Melodie selbst.
+ */
+export function melodySpans(
+  key: KeyRef,
+  range: MelodyRange,
+  register: 'treble' | 'bass' = 'treble',
+): { low: number; high: number }[] {
+  const options = rangePlacements(key, range, register);
+  const all = options.length > 0 ? options : [fallbackPlacement(key, range, register)];
+  return all.map(({ low, high }) => ({ low, high }));
 }
 
 interface NoteSlot {

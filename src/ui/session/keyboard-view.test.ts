@@ -5,13 +5,27 @@ import { byEarChords } from '@/exercises/by-ear/chords';
 import { byEarMelody, parseMelodyItem, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { chordPlay } from '@/exercises/chords/play';
 import { intervalPlay, type PlayQuestion } from '@/exercises/intervals/play';
+import {
+  DICTATION_KEYBOARD,
+  DICTATION_LEVELS,
+  melodyDictation,
+  melodyDictationItem,
+  type MelodyDictationQuestion,
+} from '@/exercises/melody/dictation';
 import { parseFindItem, pitchFindNote } from '@/exercises/pitch/find-note';
 import { theoryKeys } from '@/exercises/theory/keys';
 import type { BaseQuestion, ExerciseConfig, ExerciseId, ExerciseLogic } from '@/exercises/types';
 import { createRng } from '@/generators/rng';
+import { midiOf } from '@/theory/pitch';
 import { CORE_KEY_WIDTH, keyboardRows, ROW_KEY_WIDTH } from '@/ui/components/keyboard-rows';
 import type { NoteNames } from '@/ui/hooks/useNoteNames';
-import { handsViews, keyboardSpan, keyboardViewOf, type KeyboardView } from './keyboard-view';
+import {
+  dictationCore,
+  handsViews,
+  keyboardSpan,
+  keyboardViewOf,
+  type KeyboardView,
+} from './keyboard-view';
 
 /** Die Ansicht braucht Namen nur für Hinweistexte. */
 const names: NoteNames = {
@@ -265,5 +279,100 @@ describe('Klaviatur-Fragen am Handy in einer Reihe (D-160)', () => {
         expect(n, q.item).toBeLessThanOrEqual(bass.high);
       }
     }
+  });
+});
+
+describe('Melodiediktat am Handy: Klaviatur nur, wo die Melodie liegen kann (D-162)', () => {
+  /** Jede Stufe mit Tonhöhen, je 60 Würfe: so oft, wie es Tonarten und Lagen braucht. */
+  function dictations(): { level: string; q: MelodyDictationQuestion }[] {
+    const out: { level: string; q: MelodyDictationQuestion }[] = [];
+    for (const level of DICTATION_LEVELS) {
+      if (level.mode === 'rhythm') continue;
+      for (let seed = 1; seed <= 60; seed++) {
+        const q = melodyDictation.generate(
+          {
+            items: [melodyDictationItem(level.id)],
+            voices: ['piano'],
+            register: 'normal',
+            params: {},
+          },
+          createRng(seed * 7919),
+        );
+        out.push({ level: level.id, q });
+      }
+    }
+    return out;
+  }
+  const cases = dictations();
+
+  function spanOf(q: MelodyDictationQuestion, voice: number) {
+    const clef = q.voices[voice]?.clef ?? 'treble';
+    const core = dictationCore(q, voice);
+    return keyboardSpan({
+      ...DICTATION_KEYBOARD[clef],
+      root: null,
+      marked: [],
+      targets: [],
+      matchBy: 'pitch',
+      hint: null,
+      labels: 'c',
+      ...(core ? { core } : {}),
+    });
+  }
+
+  it('jeder Ton der Oberstimme liegt im Kernbereich, auch Wechselnoten und Leittöne', () => {
+    let chromatic = 0;
+    for (const { level, q } of cases) {
+      const { low, high, core } = spanOf(q, 0);
+      const label = `${level} ${q.key.tonic} ${q.starts[0] ?? ''}`;
+      expect(core, label).not.toBeNull();
+      if (!core) continue;
+      expect(core[0], label).toBeGreaterThanOrEqual(low);
+      expect(core[1], label).toBeLessThanOrEqual(high);
+      expect(core[1] - core[0], label).toBeGreaterThanOrEqual(12);
+      for (const event of q.voices[0]?.melody.events ?? []) {
+        if (event.pitch === null) continue;
+        const midi = midiOf(event.pitch);
+        if (/#|b/.test(event.pitch.slice(1))) chromatic += 1;
+        expect(midi, `${label} ${event.pitch}`).toBeGreaterThanOrEqual(core[0]);
+        expect(midi, `${label} ${event.pitch}`).toBeLessThanOrEqual(core[1]);
+      }
+    }
+    // Es kamen Töne mit Versetzungszeichen vor, sonst prüfte der Test die Ränder nicht.
+    expect(chromatic).toBeGreaterThan(0);
+  });
+
+  it('die Unterstimme behält die ganze Klaviatur', () => {
+    const two = cases.filter(({ q }) => q.voices.length > 1);
+    expect(two.length).toBeGreaterThan(0);
+    for (const { q } of two) expect(dictationCore(q, 1)).toBeUndefined();
+  });
+
+  it('drei und fünf Töne: eine Reihe an beiden iPhones, vorher zwei oder drei', () => {
+    for (const { level, q } of cases) {
+      if (level !== 'three' && level !== 'penta') continue;
+      const { low, high, core } = spanOf(q, 0);
+      if (!core) throw new Error('kein Kernbereich');
+      for (const inner of [IPHONE_INNER, SMALL_INNER]) {
+        expect(keyboardRows(low, high, inner, ROW_KEY_WIDTH).length, level).toBeGreaterThan(1);
+        expect(keyboardRows(core[0], core[1], inner, CORE_KEY_WIDTH), level).toHaveLength(1);
+      }
+    }
+  });
+
+  it('gleiche Vorgaben, gleiche Tasten: Die Klaviatur verrät nichts über die Melodie', () => {
+    const shown = new Map<string, string>();
+    const melodies = new Map<string, Set<string>>();
+    for (const { level, q } of cases) {
+      const given = `${level} ${q.key.tonic} ${q.key.mode} ${q.starts[0] ?? ''}`;
+      const span = JSON.stringify(spanOf(q, 0));
+      const before = shown.get(given);
+      if (before === undefined) shown.set(given, span);
+      else expect(span, given).toBe(before);
+      const melody = JSON.stringify(q.voices[0]?.melody.events.map((e) => e.pitch));
+      melodies.set(given, (melodies.get(given) ?? new Set<string>()).add(melody));
+    }
+    // Viele Gruppen haben verschiedene Melodien, sonst prüfte der Test nichts.
+    expect([...melodies.values()].filter((set) => set.size > 1).length).toBeGreaterThan(20);
   });
 });

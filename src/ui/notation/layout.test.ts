@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { noteScore, rhythmScore } from '@/theory/notation';
 import type { NoteName } from '@/theory/pitch';
-import { barMinWidth, layoutLines } from './layout';
+import { barMinWidth, layoutLines, scoreFrame } from './layout';
 
 const base = { usable: 500, firstExtra: 100, lineStart: 50 };
 
@@ -61,5 +62,40 @@ describe('layoutLines', () => {
     expect(barMinWidth({ notes: [note(4, ['C4'], 1), note(8), note(2)] })).toBe(
       27 + 6 + 21 + 27 + 24,
     );
+  });
+});
+
+describe('scoreFrame: Platz eines Notenbilds ohne VexFlow (D-162)', () => {
+  const twoBars = rhythmScore({
+    meter: '4/4',
+    bars: [
+      ['q', 'q', 'q', 'q'],
+      ['h', 'h'],
+    ],
+  });
+
+  it('Rhythmus: 84 px je Zeile, Noten: 120 px je Zeile und 10 px Rand oben und unten', () => {
+    expect(scoreFrame(twoBars, 360).lines).toHaveLength(1);
+    expect(scoreFrame(twoBars, 360).height).toBe(84);
+    const treble = noteScore('treble', 60);
+    expect(scoreFrame(treble, 360).height).toBe(140);
+  });
+
+  it('bricht schmal um und wächst je Zeile', () => {
+    const eight = rhythmScore({
+      meter: '4/4',
+      bars: Array.from({ length: 8 }, () => ['88', '88', '88', '88']),
+    });
+    const frame = scoreFrame(eight, 360);
+    expect(frame.lines.length).toBeGreaterThan(1);
+    expect(frame.height).toBe(frame.lines.length * 84);
+    expect(frame.lines.flat()).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+  });
+
+  it('verkleinert: Höhe mal Faktor, Zeilen wie bei voller Breite', () => {
+    const block = rhythmScore({ meter: '4/4', bars: [['w']] });
+    expect(scoreFrame(block, 120, 0.72).height).toBeCloseTo(84 * 0.72);
+    expect(scoreFrame(twoBars, 120, 0.72).height).toBeCloseTo(2 * 84 * 0.72);
+    expect(scoreFrame(twoBars, 120, 0.72).lines).toEqual(scoreFrame(twoBars, 120 / 0.72).lines);
   });
 });

@@ -3,7 +3,9 @@ import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
   answerWrong,
+  completeUnits,
   expectKeyboardInOneRow,
+  expectKeysAboveBar,
   passDayMoment,
   scheduleSpaceTaps,
   skipHearing,
@@ -493,6 +495,45 @@ test.describe('Neue Kurse', () => {
     await expect(page.getByText('Lösung', { exact: true })).toBeVisible();
     await expect(page.getByText('Deine Eingabe', { exact: true })).toBeVisible();
     await expectNoA11yViolations(page);
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test('Melodiediktat am kleinen Handy: Notenbild und Klaviatur ohne Scrollen (D-162)', async ({
+    page,
+    consoleErrors,
+  }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'Nur am Handy liegt „Prüfen“ fest unten.');
+    await page.setViewportSize({ width: 390, height: 664 });
+    await completeUnits(page, ['theory.violinschluessel', 'degrees.fuenftonraum']);
+    await page.goto('./#/lernen/melody/drei-toene/1');
+    await unlockAudio(page);
+    await skipHearing(page);
+    await expect(page.locator('[data-notation-mode="pitch"]')).toBeVisible();
+    // Nur die Lagen, in denen die Melodie liegen kann: eine Reihe statt drei.
+    await expectKeyboardInOneRow(page);
+    await expectKeysAboveBar(page);
+    // Das Notenbild, in das die Töne wandern, steht ganz unter dem Kopf; nur der vorgegebene
+    // Rhythmus darüber darf unter den Kopf rollen.
+    const staff = page.getByRole('img', { name: 'Deine Eingabe im Notenbild' });
+    const head = await page
+      .locator('[data-focus-header]')
+      .evaluate((el) => el.getBoundingClientRect().bottom);
+    expect(await staff.evaluate((el) => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(
+      head,
+    );
+    // In C-Dur ohne Wechselnoten legt die Vorzeichnung jede Schreibweise fest.
+    await expect(page.getByRole('button', { name: /enharmonisch umdeuten/ })).toHaveCount(0);
+    await expectNoA11yViolations(page);
+
+    // Eingeben verschiebt nichts: Die Tasten bleiben über der Leiste.
+    const raw = await page.locator('[data-solution]').getAttribute('data-solution');
+    const solution = JSON.parse(raw ?? 'null') as {
+      voices: { pitch: string | null; value: number; dots: number; tie: boolean }[][];
+    };
+    await writeDictation(page, solution);
+    await expectKeysAboveBar(page);
+    await page.getByRole('button', { name: 'Prüfen' }).click();
+    await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 

@@ -2532,3 +2532,57 @@ Nachgemessen in vier Fensterhöhen, wie sie Safari am iPhone ungefähr hat: 430 
   - Ohne das Einrollen schlägt der Test fehl.
 - Im Browser nachgemessen (siehe Tabelle), dazu die zweite Frage und mit 150 % Schrift. Keine Fehler in der Konsole.
 - `npm run check` grün: 2323 Unit-Tests, davon 4 neu, 71 Audio-Tests, Build. Alle 366 E2E-Tests grün (358 bestanden, 8 am Rechner übersprungen), Tiefenprüfung aller Seiten: 16 von 16 grün.
+
+### D-162 · 27.12.2026 · Melodiediktat am Handy: Klaviatur in einer Reihe, nichts rutscht nach
+
+**Anlass:** Seit D-161 rollt jede Klaviatur-Frage am Handy beim Start so weit, dass die Antwort über „Prüfen“ steht. Beim Melodiediktat klappte das nicht. Die Klaviatur lag in jeder Lektion 144 bis 324 px unter der Leiste, bei den ersten Lektionen fast ganz. Das hatte zwei Ursachen:
+
+- Die Notenbilder (vorgegebener Rhythmus und eigene Eingabe) erscheinen erst, wenn VexFlow geladen ist, also nach dem ersten Bild. Bis dahin waren sie 0 px hoch. Die Frage rollte für dieses kurze Bild, dann schoben die Notenbilder alles darunter um 144 bis 212 px nach unten.
+- Die Diktat-Klaviatur zeigte am Handy immer den ganzen Bereich des Schlüssels (im Violinschlüssel g bis c³, 18 weiße Tasten). Das waren zwei Reihen am großen iPhone und drei am kleinen.
+
+Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der Frage (vorher → nachher). Wo zwei Werte stehen, entscheidet der Anfangston über eine oder zwei Reihen (siehe unten):
+
+| Lektion | 430 × 839 | 430 × 740 | 390 × 763 | 390 × 664 |
+|---|---|---|---|---|
+| Drei Töne | 212 → 0 | 212 → 0 | 225 → 0 | 324 → 0 |
+| Der Fünftonraum | 212 → 0 | 212 → 0 | 225 → 0 | 324 → 0 |
+| Dreiklangssprünge | 212 → 0 | 212 → 0 | 225 → 0 | 324 → 56 |
+| Die ganze Tonleiter | 212 → 0 | 212 → 0 | 225 → 0 | 324 → 56 |
+| Tonhöhe und Rhythmus | 144 → 0 | 144 → 0–101 | 271 → 27 | 370 → 126–235 |
+| Große Sprünge | 144 → 1–46 | 144 → 144 | 271 → 135 | 370 → 234–279 |
+| Basslinien | 144 → 0 | 144 → 0 | 247 → 112–155 | 346 → 210–255 |
+| Zweistimmig | 327 → 175 | 426 → 274 | 529 → 286–393 | 628 → 384 |
+
+**Entscheidung:**
+
+- **Notenbilder halten ihren Platz frei.** Zeilen und Höhe eines Notenbilds hängen nur von Takten, Breite und Schlüssel ab. Die Rechnung (`scoreFrame`) steht jetzt ohne VexFlow in `layout.ts`, Notenbild und Zeichner teilen sie. Das Notenbild misst seine Breite vor dem ersten Bild und hält genau die Höhe frei, die das fertige Bild bekommt. Das gilt in der ganzen App (Musiklehre, Rhythmusdiktat, Blattsingen, Notenwert-Knöpfe): Nach dem Laden rutscht nichts mehr nach.
+- **Die Diktat-Klaviatur zeigt am Handy nur, wo die Melodie liegen kann.** Der Erzeuger legt eine Melodie in eine von wenigen Lagen, abhängig von Umfang der Stufe, Tonart und Schlüssel. Die Klaviatur zeigt alle Lagen, die den vorgegebenen Anfangston enthalten, mindestens eine Oktave. Sie hängt nur von dem ab, was die Frage ohnehin zeigt, und verrät nichts über die Melodie.
+  - Bei drei und fünf Tönen ist das eine Oktave in einer Reihe.
+  - Bei einer Oktave Umfang ist es eine Reihe, wenn der Anfangston nur in einer Lage liegt. Sonst sind es zwei Reihen mit größeren Tasten als vorher.
+  - Erhöhte Töne (Wechselnoten, Leittöne) liegen immer darauf.
+  - Die Unterstimme beim zweistimmigen Diktat behält die ganze Klaviatur.
+- **Einrollen bis zum Notenblatt:** Beim Diktat darf der vorgegebene Rhythmus beim Start unter den Kopf rollen. Das Notenblatt, in das die Töne wandern, bleibt ganz im Bild (`data-reveal-keep`).
+- **„Umdeuten“ nur, wo die Schreibweise offen sein kann:** mit chromatischen Wechselnoten, einer Modulation oder in Moll (Leitton, etwa Eis in fis-Moll). In C-Dur ohne Wechselnoten macht der Knopf aus einem richtigen C höchstens ein His. Dort fällt er weg, und am Handy damit eine ganze Zeile. Der Tastaturhinweis am Rechner nennt „U“ nur dort, wo es den Knopf gibt.
+
+**Ergebnis:** In den vier Lektionen nur mit Tonhöhen (von „Drei Töne“ bis „Die ganze Tonleiter“) stehen Notenblatt und Klaviatur beim Start ganz über „Prüfen“. Ausnahme: Bei einer Oktave Umfang mit zwei Reihen liegen am kleinsten iPhone mit eingeblendeten Leisten 56 px darunter. Wo man auch den Rhythmus eingibt, stehen fünf Notenwert-Knöpfe und eine Werkzeugzeile zwischen Notenblatt und Klaviatur. Dort liegt am großen iPhone mit eingeklappten Leisten meist alles im Bild, sonst ein Teil der unteren Reihe unter der Leiste. Zweistimmig bleibt deutlich zu hoch.
+
+**Bewusst nicht:**
+
+- Keine schmaleren Tasten, nur damit eine Oktave und eine Quinte (12 weiße Tasten) in eine Reihe passen: Mit 31 px lägen sie unter der Mindestbreite aus D-157.
+- Die Klaviatur zeigt nicht nur die Lage der gehörten Melodie. Das verriete, ob die Melodie über oder unter dem Anfangston bleibt.
+- Die Notenwert-Knöpfe und die Werkzeugzeile bleiben, wie sie sind.
+- Nebenbei gefunden, nicht behoben: Eine Basslinie mit sechs Vorzeichen bricht beim Setzen der Kadenz ab („Ungültiger Ton“). In keiner Lektion möglich, im Bass gibt es höchstens vier Vorzeichen.
+
+**Prüfung:**
+
+- 9 neue Unit-Tests:
+  - `scoreFrame`: Höhe je Zeile, Umbruch, Verkleinerung.
+  - Diktat-Klaviatur über alle Stufen mit je 60 Würfen: Jeder Ton der Oberstimme liegt im Kernbereich; die Unterstimme behält die ganze Klaviatur; drei und fünf Töne passen an beiden iPhones in eine Reihe (vorher zwei oder drei); gleiche Vorgaben ergeben gleiche Tasten.
+  - Umdeuten: Es gibt den Knopf genau bei Wechselnoten, Modulation und Moll. Sonst schreibt die Klaviatur jeden richtigen Ton schon richtig (über 1000 Töne).
+- Neuer Browser-Test: Jedes gezeichnete Notenbild ist genau so hoch wie freigehalten (vier Notenbilder, drei Breiten).
+- Der Erzeuger liefert mit denselben Würfen dieselben Melodien wie vorher, verglichen über alle Melodie- und Diktatstufen (1649 Fragen).
+- Neuer E2E-Test am Handy (390 × 664), „Drei Töne“:
+  - Die Klaviatur steht in einer Reihe zwischen Kopf und Leiste, das Notenblatt unter dem Kopf. Es gibt kein „Umdeuten“, axe ohne Befund.
+  - Nach dem Eingeben aller Töne bleiben die Tasten über der Leiste, „Prüfen“ zeigt „Richtig“.
+  - Ohne freigehaltenen Platz schlägt der Test fehl (Tasten 203 px unter der Leiste).
+- `npm run check` grün: 2332 Unit-Tests (9 neu), 72 Browser-Tests (1 neu), Build. Alle 368 E2E-Tests grün (359 bestanden, 9 am Rechner übersprungen). Nach der letzten kleinen Änderung (genaue statt aufgerundeter Höhe) noch einmal die betroffenen Gruppen (103 bestanden) und die Tiefenprüfung aller Seiten (16 von 16 grün).

@@ -1,4 +1,4 @@
-import type { ScoreBar } from '@/theory/notation';
+import type { Score, ScoreBar } from '@/theory/notation';
 import { parseNote } from '@/theory/pitch';
 
 /** Mindestbreite eines Takts (px), grob nach Notenwerten, Punkten und Vorzeichen. */
@@ -82,4 +82,45 @@ export function layoutLines(widths: readonly number[], layout: LineLayout): numb
   } else for (const i of indices) place([i]);
   if (current.length > 0) lines.push(current);
   return lines;
+}
+
+/** Aufteilung und Maße eines Notenbilds, alles in Einheiten vor der Verkleinerung. */
+export interface ScoreFrame {
+  /** Takt-Indizes je Zeile. */
+  lines: number[][];
+  lineHeight: number;
+  /** Abstand der ersten Zeile von oben. */
+  top: number;
+  lineStart: number;
+  firstExtra: number;
+  usable: number;
+  /** Höhe des fertigen Bilds in Pixeln (mit Verkleinerung). */
+  height: number;
+}
+
+/**
+ * Zeilen und Höhe eines Notenbilds, ohne VexFlow. Die Seite hält damit den Platz frei, bis das
+ * Bild gezeichnet ist (D-162): Sonst rutscht alles darunter nach dem ersten Bild nach unten,
+ * beim Melodiediktat die Klaviatur unter die „Prüfen“-Leiste.
+ */
+export function scoreFrame(score: Score, physicalWidth: number, scale = 1): ScoreFrame {
+  const width = physicalWidth / scale;
+  const rhythm = score.clef === 'rhythm';
+  const lineHeight = rhythm ? 84 : 120;
+  const signature = score.signature ?? 0;
+  const signatureWidth = signature === 0 ? 0 : Math.abs(signature) * 10 + 8;
+  const lineStart = (rhythm ? 0 : 40) + signatureWidth;
+  const firstExtra = lineStart + (score.time ? 34 : 0) + 12;
+  const usable = Math.max(120, width - 2);
+  // Takte auf Zeilen verteilen (möglichst ganze Phrasen je Zeile).
+  const lines = layoutLines(score.bars.map(barMinWidth), {
+    usable,
+    firstExtra,
+    lineStart,
+    ...(score.phrase ? { phrase: score.phrase } : {}),
+    ...(score.lead ? { lead: score.lead } : {}),
+  });
+  const top = rhythm ? 0 : 10;
+  const height = (top + lines.length * lineHeight + (rhythm ? 0 : 10)) * scale;
+  return { lines, lineHeight, top, lineStart, firstExtra, usable, height };
 }

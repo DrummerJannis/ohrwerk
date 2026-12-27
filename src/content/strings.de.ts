@@ -1340,6 +1340,10 @@ export const de = {
       pitch:
         'Tastatur: C–H setzen Töne, ↑/↓ verschieben (mit Umschalt eine Oktave), U umdeuten, Rücktaste löscht.',
       rhythm: 'Tastatur: 1–5 Notenwerte, Punkt-Taste punktiert, P Pause, Rücktaste löscht.',
+      bothInKey:
+        'Tastatur: C–H setzen Töne, ↑/↓ verschieben (mit Umschalt eine Oktave), 1–5 Notenwerte, Punkt-Taste punktiert, P Pause, Rücktaste löscht.',
+      pitchInKey:
+        'Tastatur: C–H setzen Töne, ↑/↓ verschieben (mit Umschalt eine Oktave), Rücktaste löscht.',
     },
     staff: 'Deine Eingabe im Notenbild',
     solution: 'Lösung',

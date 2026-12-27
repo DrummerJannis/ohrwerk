@@ -4,6 +4,7 @@ import type { PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
 import {
   DICTATION_KEYBOARD,
+  spellingMatters,
   voiceScore,
   voiceTicks,
   type MelodyAnswer,
@@ -37,7 +38,7 @@ import { Button, SegmentedControl } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { Notation } from '@/ui/notation/Notation';
 import { KeyboardAnswer } from './KeyboardAnswer';
-import type { KeyboardView } from './keyboard-view';
+import { dictationCore, type KeyboardView } from './keyboard-view';
 import { isShortcutEvent } from './keys';
 
 export interface MelodyInputProps {
@@ -96,6 +97,8 @@ function preview(name: NoteName, voice: PitchedVoice): void {
 export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: MelodyInputProps) {
   const { mode, voices } = q;
   const total = voiceTicks(q);
+  // Umdeuten nur, wo die Schreibweise offen sein kann (D-162).
+  const respellable = spellingMatters(q);
   const [active, setActive] = useState(0);
   const [drafts, setDrafts] = useState<MelodyEvent[][]>(() => voices.map(() => []));
   const [pitches, setPitches] = useState<NoteName[][]>(() => voices.map(() => []));
@@ -283,7 +286,7 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
         return;
       }
       if (mode === 'rhythm') return;
-      if (event.code === 'KeyU') {
+      if (event.code === 'KeyU' && respellable) {
         event.preventDefault();
         changeLast(respell);
         return;
@@ -317,6 +320,7 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
     start,
     q.signature,
     voice,
+    respellable,
   ]);
 
   const staffFor = useCallback(
@@ -334,8 +338,10 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
     () => new Map(INPUT_VALUES.map((v) => [v, valueScore(v, dots, restNext)])),
     [dots, restNext],
   );
-  const keyboardView = useMemo(
-    (): KeyboardView => ({
+  const keyboardView = useMemo((): KeyboardView => {
+    // Am Handy nur die Lagen, in denen die Melodie liegen kann, meist in einer Reihe (D-162).
+    const core = dictationCore(q, active);
+    return {
       ...DICTATION_KEYBOARD[clef],
       root: midiOf(start),
       marked: [],
@@ -343,9 +349,9 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
       matchBy: 'pitch',
       hint: null,
       labels: 'c',
-    }),
-    [clef, start],
-  );
+      ...(core ? { core } : {}),
+    };
+  }, [q, active, clef, start]);
 
   if (review) {
     return (
@@ -435,7 +441,10 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
         </figure>
       ) : null}
 
-      <div className="flex flex-col gap-2">
+      {/* Am Handy rollt die Frage beim Start höchstens bis hierher (D-162): Das Notenblatt und
+          die Klaviatur darunter stehen im Bild, der vorgegebene Rhythmus darf unter den Kopf.
+          Bei zwei Stimmen bleibt die Stimmenwahl oben stehen. */}
+      <div className="flex flex-col gap-2" data-reveal-keep={voices.length === 1 ? '' : undefined}>
         {voices.map((_, i) =>
           voices.length > 1 || i === active ? (
             <div
@@ -590,20 +599,22 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
                 >
                   {t('notationInput.extend')}
                 </Button>
-                <Button
-                  size="sm"
-                  onClick={() => changeLast(respell)}
-                  disabled={lastPitch === null}
-                  aria-keyshortcuts="U"
-                  aria-label={t('notationInput.respellLong')}
-                >
-                  {t('notationInput.respell')}
-                </Button>
+                {respellable ? (
+                  <Button
+                    size="sm"
+                    onClick={() => changeLast(respell)}
+                    disabled={lastPitch === null}
+                    aria-keyshortcuts="U"
+                    aria-label={t('notationInput.respellLong')}
+                  >
+                    {t('notationInput.respell')}
+                  </Button>
+                ) : null}
               </>
             )}
           </div>
         </div>
-      ) : (
+      ) : respellable ? (
         <div className="flex justify-center">
           <Button
             size="sm"
@@ -615,7 +626,7 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
             {t('notationInput.respell')}
           </Button>
         </div>
-      )}
+      ) : null}
 
       {mode !== 'rhythm' ? (
         <div className={cx(complete && 'opacity-60')}>
@@ -630,7 +641,11 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
       ) : null}
 
       <p className="hidden text-center text-xs text-muted [@media(pointer:fine)]:block">
-        {t(`notationInput.keysHint.${mode}`)}
+        {t(
+          mode === 'rhythm' || respellable
+            ? `notationInput.keysHint.${mode}`
+            : `notationInput.keysHint.${mode}InKey`,
+        )}
       </p>
     </div>
   );
