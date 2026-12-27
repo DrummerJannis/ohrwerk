@@ -50,13 +50,13 @@ describe.each(exerciseIds())('Vertrag %s', (id) => {
         expect(e.pitch).toBeLessThanOrEqual(108);
         expect(e.dur).toBeGreaterThan(0);
       }
-      if (playback.reference) {
-        expect(render(playback.reference).events.length).toBeGreaterThan(0);
-      }
-      if (playback.prelude) {
-        expect(render(playback.prelude).events.length).toBeGreaterThan(0);
-      }
-      for (const extra of [playback.solution, playback.afterAnswer]) {
+      // Kadenz, Bezugston, Lösung und Auflösung: hörbar und ebenfalls im Klavierumfang (D-164).
+      for (const extra of [
+        playback.reference,
+        playback.prelude,
+        playback.solution,
+        playback.afterAnswer,
+      ]) {
         if (!extra) continue;
         const rendered = render(extra);
         expect(rendered.events.length).toBeGreaterThan(0);

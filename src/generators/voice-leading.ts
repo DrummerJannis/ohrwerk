@@ -1,6 +1,7 @@
 import {
   chordPitchClasses,
   midiOf,
+  midiOrNull,
   parsePitchClass,
   type ChordRef,
   type ChordTypeId,
@@ -20,14 +21,14 @@ export interface VoicedChord {
   beats: number;
 }
 
-/** Alle Lagen einer Tonklasse zwischen low und high. */
+/** Alle Lagen einer Tonklasse zwischen low und high (Lagen außerhalb von MIDI 0–127 fallen weg). */
 export function placements(pc: PitchClass, low: number, high: number): NoteName[] {
   const clean = parsePitchClass(pc).pc;
   const result: NoteName[] = [];
   for (let oct = Math.floor(low / 12) - 2; oct <= Math.floor(high / 12) + 1; oct++) {
     const note = `${clean}${String(oct)}`;
-    const m = midiOf(note);
-    if (m >= low && m <= high) result.push(note);
+    const m = midiOrNull(note);
+    if (m !== null && m >= low && m <= high) result.push(note);
   }
   return result;
 }

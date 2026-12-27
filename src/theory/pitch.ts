@@ -44,6 +44,15 @@ export function midiOf(note: NoteName): number {
   return parseNote(note).midi;
 }
 
+/**
+ * MIDI-Wert oder null, wenn der Ton ungültig ist oder außerhalb von 0–127 läge (etwa Ces-1).
+ * Für Schleifen über Oktaven, die am Rand des Bereichs auf solche Töne stoßen können.
+ */
+export function midiOrNull(note: NoteName): number | null {
+  const n = Note.get(note);
+  return n.empty || n.oct === undefined ? null : n.midi;
+}
+
 export function pitchClassOf(note: NoteName): PitchClass {
   return parseNote(note).pc;
 }
@@ -86,7 +95,9 @@ export function nearestNote(pc: PitchClass, target: number): NoteName {
   let bestDist = Number.POSITIVE_INFINITY;
   for (let oct = approxOct - 1; oct <= approxOct + 1; oct++) {
     const candidate = `${clean}${oct}`;
-    const dist = Math.abs(midiOf(candidate) - target);
+    const midi = midiOrNull(candidate);
+    if (midi === null) continue;
+    const dist = Math.abs(midi - target);
     if (dist < bestDist) {
       best = candidate;
       bestDist = dist;
@@ -100,7 +111,8 @@ export function noteAtOrAbove(pc: PitchClass, minMidi: number): NoteName {
   const { pc: clean } = parsePitchClass(pc);
   for (let oct = Math.floor(minMidi / 12) - 2; oct < 11; oct++) {
     const candidate = `${clean}${oct}`;
-    if (midiOf(candidate) >= minMidi) return candidate;
+    const midi = midiOrNull(candidate);
+    if (midi !== null && midi >= minMidi) return candidate;
   }
   throw new Error(`Kein ${pc} oberhalb von ${minMidi}`);
 }

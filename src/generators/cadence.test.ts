@@ -9,6 +9,7 @@ import {
   sopranoPitchClass,
 } from './cadence';
 import { createRng } from './rng';
+import { placements } from './voice-leading';
 
 const ALL_KEYS = [...keysUpTo(6, 'major'), ...keysUpTo(6, 'minor')];
 
@@ -113,6 +114,22 @@ describe('Kadenzen', () => {
       const idxS = v7.upper.indexOf(seventh ?? '');
       expect(midiOf(i.upper[idxL] ?? '') - midiOf(leading ?? '')).toBe(1);
       expect(midiOf(seventh ?? '') - midiOf(i.upper[idxS] ?? '')).toBe(1);
+    }
+  });
+
+  it('setzt Kadenzen mit tiefer Mitte auch in Tonarten mit Ces (D-164)', () => {
+    // Früher: „Ungültiger Ton: Cb-1“, weil die Lagen des Basses unter MIDI 0 gesucht wurden.
+    expect(placements('Cb', 0, 30)).toEqual(['Cb0', 'Cb1']);
+    for (const key of [
+      { tonic: 'Gb', mode: 'major' },
+      { tonic: 'Eb', mode: 'minor' },
+    ] as const) {
+      for (let seed = 0; seed < 50; seed++) {
+        const cadence = generateCadence(createRng(seed), key, { center: 45 });
+        for (const chord of cadence.chords) {
+          for (const note of chordVoices(chord)) expect(midiOf(note)).toBeGreaterThanOrEqual(0);
+        }
+      }
     }
   });
 });

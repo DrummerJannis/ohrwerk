@@ -344,6 +344,8 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       liegt darauf.
 - [ ] Musiklehre → „Violinschlüssel“ und Rhythmus → „Viertel und Halbe“: Auch hier rutscht nach
       dem Laden einer Frage nichts nach.
+- [ ] „Basslinien“ über den iPhone-Lautsprecher: Die Kadenz vor der Basslinie klingt voll, mit
+      deutlich hörbarem Bass. Danach kommt die Basslinie tiefer als die Kadenz (D-164).
 
 ## 25. Weitermachen, wo du warst
 

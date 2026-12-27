@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { render } from '@/audio/plan';
 import { createRng } from '@/generators/rng';
+import { keysUpTo } from '@/theory/keys';
 import { midiOf } from '@/theory/pitch';
 import type { ExerciseConfig } from '../types';
-import { degreeOfPitch, resolutionPitches, spellDegree } from './context';
+import {
+  CADENCE_CENTER_MIN,
+  cadenceChords,
+  degreeOfPitch,
+  resolutionPitches,
+  spellDegree,
+} from './context';
 import {
   DEGREE_IDS,
   DIATONIC,
@@ -230,5 +237,25 @@ describe('Stufen anzeigen', () => {
     expect(degreeSyllable('7', 'minor', 'la')).toBe('si');
     // la-basiert gilt nur für Moll-Tonarten.
     expect(degreeSyllable('5', 'major', 'la')).toBe('sol');
+  });
+});
+
+describe('Kadenz vor der Frage (D-164)', () => {
+  it('bleibt auch bei tiefem Grundton im Klavierumfang', () => {
+    // Basslinien im Melodiediktat: Der Bass der Kadenz lag früher bis E0, unter dem tiefen A.
+    const keys = [...keysUpTo(6, 'major'), ...keysUpTo(6, 'minor')];
+    for (const key of keys) {
+      for (const tonicMidi of [28, 36, 40, 45, 60]) {
+        for (let seed = 0; seed < 8; seed++) {
+          const chords = cadenceChords(createRng(seed), key, tonicMidi);
+          for (const chord of chords) {
+            for (const pitch of chord.pitches) {
+              expect(pitch).toBeGreaterThanOrEqual(CADENCE_CENTER_MIN - 31);
+              expect(pitch).toBeLessThanOrEqual(108);
+            }
+          }
+        }
+      }
+    }
   });
 });

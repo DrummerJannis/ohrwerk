@@ -2,7 +2,7 @@ import { Note } from 'tonal';
 import type { Rng } from '@/generators/rng';
 import {
   LETTERS,
-  midiOf,
+  midiOrNull,
   parseNote,
   parsePitchClass,
   type NoteName,
@@ -29,8 +29,8 @@ export function randomSpelled(rng: Rng, low: number, high: number, maxAlt: 0 | 1
     for (const letter of LETTERS) {
       for (let alt = -maxAlt; alt <= maxAlt; alt++) {
         const name = spell(letter, alt, oct);
-        const midi = midiOf(name);
-        if (midi < low || midi > high) continue;
+        const midi = midiOrNull(name);
+        if (midi === null || midi < low || midi > high) continue;
         candidates.push(name);
         weights.push(alt === 0 ? 3 : Math.abs(alt) === 1 ? 1.5 : 0.3);
       }

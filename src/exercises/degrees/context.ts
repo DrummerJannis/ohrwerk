@@ -61,9 +61,17 @@ export function pickKeyContext(rng: Rng, context: DegreeContext, wanted: Frame):
   };
 }
 
-/** Kadenz in wechselnder Lage, Oberstimmen um die Quinte über dem Grundton. */
+/**
+ * Tiefste Mitte der Oberstimmen einer Kadenz. Der Bass liegt bis 31 Halbtöne darunter: So bleibt
+ * er auch bei tiefem Grundton (Basslinien, tiefe Stimme) im Klavierumfang, nicht unter MIDI 24.
+ */
+export const CADENCE_CENTER_MIN = 55;
+
+/** Kadenz in wechselnder Lage, Oberstimmen um die Quinte über dem Grundton (nicht unter G3). */
 export function cadenceChords(rng: Rng, key: KeyRef, tonicMidi: number): ContextChord[] {
-  const cadence = generateCadence(rng, key, { center: tonicMidi + 7 });
+  const cadence = generateCadence(rng, key, {
+    center: Math.max(tonicMidi + 7, CADENCE_CENTER_MIN),
+  });
   return cadence.chords.map((c) => ({ pitches: chordVoices(c).map(midiOf), beats: c.beats }));
 }
 

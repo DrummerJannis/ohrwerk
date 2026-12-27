@@ -2630,3 +2630,32 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
   - axe ohne Befund auf der Nachfrage und der Startseite. Der Test fand einen Knopf, dessen Name nicht zum sichtbaren Text passte. Er heißt jetzt einfach „Verwerfen“.
 - Bildschirmfotos am iPhone 14 Pro Max (dunkel, hell, 150 % Schrift): Nachfrage, Startseite, Dialog beim Beenden.
 - `npm run check` grün: 2359 Unit-Tests (27 neu), 72 Browser-Tests, Build. Alle 374 E2E-Tests grün (365 bestanden, 9 am Rechner übersprungen).
+
+### D-164 · 27.12.2026 · Prüfsonde über eine Million Fragen, Kadenz vor Basslinien im Klavierumfang
+
+**Anlass:** In D-162 fiel nebenbei ein Abbruch auf: Eine Basslinie mit sechs Vorzeichen brach beim Setzen der Kadenz ab („Ungültiger Ton“). In keiner Lektion ist das möglich. Es war aber ein guter Anlass, alle Fragen systematisch zu prüfen. Springen-Tests und eigene Übungen mischen Karten und Einstellungen verschiedener Einheiten, dazu kommen Lagen und Klangfarben. So entstehen Kombinationen, die keine einzelne Lektion hat.
+
+**Entscheidung:**
+
+- **Eine Prüfsonde (nur zum Prüfen, nicht in der App) hat erzeugt:**
+  - jede Lektion aller Kurse mit 30 Zufallswürfen und wechselnder Klangfarbe;
+  - jeden Springen-Test über jede mögliche Strecke, von jeder Einheit zu jeder späteren;
+  - beide Prüfungsprofile;
+  - jede Einheit als eigene Übung, in allen drei Lagen und allen Klangfarben.
+
+  Je Frage hat sie geprüft: Die Frage lässt sich erzeugen, die Lösung zählt als richtig, bei Auswahlfragen steht die Lösung unter den Antworten, und alles Hörbare liegt im Klavierumfang (A0 bis C8). Bei 925 476 Fragen aus Lektionen, Springen-Tests und Prüfungen und 378 000 aus eigenen Übungen gab es keinen Abbruch und keine falsch bewertete Lösung.
+- **Befund 1, hörbar:** Die Sonde prüfte zuerst nur die Frage selbst. Als sie auch Kadenz und Bezugston prüfte, fand sie: Vor Basslinien im Melodiediktat lag der Bass der Kadenz bis hinunter zum E0. Betroffen waren „Basslinien“, „Basslinien lang“, die Auftakt-Lektionen mit Bass und Springen-Tests darüber. Das E0 liegt unter der tiefsten Klaviertaste und ist am Handy praktisch nicht zu hören, die Kadenz klang dünn. Jetzt liegen die Oberstimmen einer Kadenz nie tiefer als um das G3, der Bass also nicht unter dem C1. Das gilt für alles mit tiefem Grundton, auch für Singen mit tiefer Stimme. Kadenzen in mittlerer Lage bleiben genau wie bisher.
+- **Befund 2, ohne Folgen in der App:** Die Suche nach den Lagen eines Tons begann in der tiefsten Oktave unter MIDI 0. Bei Ces (in Ges-Dur und es-Moll) ergab das „Ces-1“ und den Abbruch aus D-162. Lagen außerhalb von MIDI 0–127 fallen jetzt an allen vier Stellen weg: Lagen eines Tons, nächste Lage, Lage darüber und zufällige Töne mit Vorzeichen.
+- **Dauerhafte Wache:** Der Vertragstest aller Übungen prüft jetzt auch Kadenz und Bezugston auf den Klavierumfang, nicht nur Frage, Lösung und Auflösung. Ohne die Korrektur schlägt er beim Melodiediktat in allen drei Lagen an („16 ist nicht mindestens 21“).
+
+**Bewusst nicht:**
+
+- Die Prüfsonde selbst wird kein Teil der Tests, denn sie braucht mehrere Minuten. Die Kurs-Tests erzeugen weiterhin 200 Fragen je Lektion, der Vertragstest 600 je Übung.
+- Die Kadenz vor einer Basslinie liegt dadurch höher als die Basslinie selbst. Für den Bezug zur Tonart reicht das, und sie ist am Handy hörbar.
+
+**Prüfung:**
+
+- Nach der Korrektur, mit Klavierumfang auch für Kadenz, Bezugston, Lösung und Auflösung: 439 032 Fragen aus Lektionen, Springen-Tests und Prüfungen (12 Würfe je Lektion, 2 je Strecke) und 567 000 aus eigenen Übungen, alle ohne Befund.
+- 3 neue Unit-Tests: Lagen außerhalb von MIDI 0–127 (auch Ces in der tiefsten Oktave), Kadenzen mit tiefer Mitte in Ges-Dur und es-Moll, Kadenz bei tiefem Grundton in allen Tonarten bis sechs Vorzeichen.
+- `npm run check` grün: 2362 Unit-Tests (3 neu), 72 Browser-Tests, Build.
+- E2E für Prüfungen, Kurse und Tagestraining, Singen und Klangprüfung grün (75 bestanden, 1 am Rechner übersprungen).

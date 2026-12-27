@@ -7,6 +7,7 @@ import {
   chromaOf,
   frequencyToMidi,
   midiOf,
+  midiOrNull,
   midiToFrequency,
   nearestNote,
   noteAtOrAbove,
@@ -51,6 +52,18 @@ describe('Tonhöhe', () => {
     expect(nearestNote('F#', 66)).toBe('F#4');
     expect(noteAtOrAbove('C', 61)).toBe('C5');
     expect(noteAtOrAbove('Eb', 63)).toBe('Eb4');
+  });
+
+  it('überspringt Lagen außerhalb von MIDI 0–127 (D-164)', () => {
+    expect(midiOrNull('C4')).toBe(60);
+    expect(midiOrNull('C-1')).toBe(0);
+    expect(midiOrNull('Cb-1')).toBeNull();
+    expect(midiOrNull('B#9')).toBeNull();
+    expect(midiOrNull('C')).toBeNull();
+    expect(midiOrNull('X4')).toBeNull();
+    // Ces in der tiefsten Oktave läge unter MIDI 0: Früher brach das mit „Ungültiger Ton“ ab.
+    expect(nearestNote('Cb', 13)).toBe('Cb0');
+    expect(noteAtOrAbove('Cb', 5)).toBe('Cb0');
   });
 
   it('zählt Halbtöne über Oktaven hinweg', () => {

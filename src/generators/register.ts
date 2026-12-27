@@ -1,5 +1,6 @@
 import {
   midiOf,
+  midiOrNull,
   midiToNote,
   nearestNote,
   parsePitchClass,
@@ -56,8 +57,8 @@ export function pickStart(
     const clean = parsePitchClass(pc).pc;
     for (let oct = Math.floor(low / 12) - 2; oct <= Math.floor(high / 12) + 1; oct++) {
       const note = `${clean}${String(oct)}`;
-      const midi = midiOf(note);
-      if (midi >= low && midi <= high) candidates.push(note);
+      const midi = midiOrNull(note);
+      if (midi !== null && midi >= low && midi <= high) candidates.push(note);
     }
   }
   return candidates.length > 0 ? rng.pick(candidates) : null;
