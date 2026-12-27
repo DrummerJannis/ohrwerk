@@ -172,6 +172,57 @@ describe('Melodie-Generator', () => {
     expect(sixEight.melody.pickup).toBe(0);
   });
 
+  it('Eigene Harmoniefolge: je Takt die gewünschte Funktion, betonte Töne meist Akkordtöne', () => {
+    const tones: Record<string, number[]> = {
+      T: [0, 2, 4],
+      S: [3, 5, 0],
+      D: [4, 6, 1],
+      Tp: [5, 0, 2],
+    };
+    const plan = ['T', 'Tp', 'S', 'D'] as const;
+    let strong = 0;
+    let fit = 0;
+    for (const meter of ['4/4', '3/4'] as const) {
+      for (const seed of SEEDS) {
+        const options = base({ meter, bars: 4, plan, arpeggio: true, stepShare: 0.6 });
+        const result = generateMelody(createRng(seed), options);
+        checkRules(result, options);
+        expect(result.harmony.map((h) => h.fn)).toEqual(plan);
+        const bar = barTicks(meterDef(meter));
+        let at = 0;
+        result.melody.events.forEach((e, i) => {
+          const beat = (at % bar) / (bar / (meter === '4/4' ? 4 : 3));
+          const fn = plan[Math.floor(at / bar)] ?? 'T';
+          at += melodyTicks({ events: [e] });
+          // Der Schlusston liegt auf der Tonika, nicht im Akkord des letzten Takts.
+          if (i === result.melody.events.length - 1) return;
+          if (beat !== 0 && !(meter === '4/4' && beat === 2)) return;
+          strong++;
+          if (tones[fn]?.includes(mod7(result.steps[i] ?? 0))) fit++;
+        });
+      }
+    }
+    expect(fit / strong).toBeGreaterThan(0.75);
+    // Passt die Länge nicht, gilt der Standardplan.
+    const other = generateMelody(createRng(3), base({ bars: 4, plan: ['T', 'D'] }));
+    expect(other.harmony.map((h) => h.fn)).toEqual(['T', 'S', 'D', 'D']);
+  });
+
+  it('Schlusstakt mit Dominante: vor dem Schlusston steht noch mindestens ein Ton', () => {
+    for (const meter of MELODY_METERS) {
+      for (const seed of SEEDS.slice(0, 30)) {
+        const options = base({ meter, bars: 4, cadenceBar: true });
+        const result = generateMelody(createRng(seed), options);
+        checkRules(result, options);
+        const bar = barTicks(meterDef(meter));
+        const events = result.melody.events;
+        const lastTicks = melodyTicks({ events: events.slice(-1) });
+        // Der Schlusston füllt den letzten Takt nicht.
+        expect(lastTicks).toBeLessThan(bar);
+      }
+    }
+  });
+
   it('Halbschluss endet auf einem Ton der Dominante', () => {
     for (const seed of SEEDS.slice(0, 20)) {
       const options = base({ bars: 4, half: true });

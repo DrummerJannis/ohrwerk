@@ -2883,3 +2883,40 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
   - Danach ist es sichtbar, mit Beschreibung und mindestens drei Akkorden, und der letzte Akkord ist der erste.
   - axe ohne Befund. Nach „Weiter“ ist das Lead Sheet weg, dann folgt die ganze Lektion.
 - `npm run check` grün: 2759 Unit-Tests (67 neu), 80 Browser-Tests, Build.
+- E2E-Reihen MIDI, große Schrift, Start, Training, Sicherheit, Tastatur und Smoke: 97 bestanden, 9 übersprungen.
+- Tiefenprüfung „Nach Gehör“ auf Mac und Handy: mit richtigen Antworten 42 Lektionen und 290 Fragen, erst falsch 40 Lektionen und 307 Fragen, beide ohne Befund.
+
+### D-171 · 27.12.2026 · Neue Stücke mit wechselnder Harmonik
+
+**Anlass:**
+
+- Das Lead Sheet (D-170) machte sichtbar, dass jedes neue Stück in „Lead Sheet nach Gehör“ und in der Meisterrunde dieselbe Harmonik hatte: I – IV – V – V. Der Generator kennt für vier Takte nur diesen einen Plan.
+- Die linke Hand musste deshalb nicht hinhören. Wer die Folge einmal herausgehört hatte, konnte sie in jeder Frage wiederholen, nur in einer anderen Tonart. Das Lernheft versprach Harmonien aus I, IV, V und vi, aber vi kam nie vor.
+- Im 3/4 füllte der Schlusston oft den ganzen letzten Takt. Bei jeder anderen Folge wäre dort die Dominante weggefallen, und das Stück hätte ohne Kadenz geendet.
+
+**Entscheidung:**
+
+- Neue Stücke wählen eine von fünf Harmoniefolgen, eine Funktion je Takt: I – IV – V – V, I – IV – I – V, I – IV – vi – V, I – vi – IV – V und I – V – I – V. Unter dem Schlusston klingt I (D-170). Jede Folge kommt etwa gleich oft vor, vi steckt in zwei von fünf.
+- Der Melodie-Generator nimmt dafür eine eigene Folge als Option und setzt die Melodie wie bisher darauf. Auf betonten Zeiten stehen meist Akkordtöne, bei allen Folgen etwa gleich oft.
+- Neue Stücke enden immer mit V – I. Im letzten Takt steht vor dem Schlusston mindestens ein Ton, im 3/4 also Viertel und Halbe statt einer punktierten Halben. Auch dafür hat der Generator eine Option.
+- Links spielst du je nach Folge vier oder fünf Grundtöne. Die Zeit für die Antwort wächst wie bei jedem Grundton mit.
+- Das Lernheft sagt jetzt, wie neue Stücke gebaut sind: Sie beginnen mit I und enden mit V – I, dazwischen ist jedes anders. Der Hinweis aus D-170 zum Schluss steht damit in der Einführung statt im Tipp.
+
+**Bewusst nicht:**
+
+- Keine Folgen, die nicht mit V – I enden, etwa I – V – vi – IV. Das Stück soll hörbar ankommen, und der Schluss gibt dem Ohr Halt.
+- Kein ii, kein iii und keine Zwischendominanten. Das Lernheft verspricht I, IV, V und vi, mehr üben die Harmonik-Kurse.
+- Kein Akkordwechsel mitten im Takt außer am Schluss. Ein Grundton je Takt bleibt gut zu hören und aufzuschreiben.
+- Die anderen Übungen mit diesem Generator (Melodiediktat, Singen und weitere) behalten ihre Pläne und Rhythmen. Die beiden Optionen wirken nur, wenn sie gesetzt sind.
+
+**Prüfung:**
+
+- Unit-Tests:
+  - Generator mit eigener Folge (I – vi – IV – V im 4/4 und 3/4): Die Harmonie folgt der Folge, alle Melodieregeln gelten weiter, und mehr als drei Viertel der betonten Töne sind Akkordtöne. Passt die Länge nicht, gilt der Standardplan.
+  - Schlusstakt mit Dominante in allen vier Taktarten: Der Schlusston füllt den letzten Takt nie.
+  - Neue Stücke (200 Würfe): Die Akkorde folgen einer der fünf Folgen, ein Akkord je Takt, im letzten Takt erst V und ab dem Schlusston I. Links stehen die Grundtöne der Wechsel, die Lösung zählt als richtig, und alle fünf Folgen kommen vor.
+- Probe über 1500 Würfe (Prüfskript, nicht in der App): Jede Folge kommt 294- bis 315-mal vor. Betonte Töne passen bei allen Folgen zu 84 bis 87 % zum Akkord. Jede Lösung zählt als richtig, und jedes Stück hat ein Lead Sheet.
+- Bildschirmrundgang (Prüfskript): vier neue Stücke auf Handy und Mac, im 4/4 und 3/4, darunter I – vi – IV – V – I, I – IV – vi – V – I und I – V – I – V – I. Die Akkorde stehen an ihren Stellen, und im letzten Takt klingt V vor dem Schlusston.
+- `npm run check` grün: 2761 Unit-Tests (2 neu, einer umgeschrieben), 80 Browser-Tests, Build.
+- E2E „Nach Gehör“ (Mac und Handy): 10 bestanden, darunter das Lead Sheet mit einer ganzen Lektion neuer Stücke.
+- Tiefenprüfung „Nach Gehör“ auf Mac und Handy: 42 Lektionen und 290 Fragen ohne Befund.

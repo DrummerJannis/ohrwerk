@@ -215,7 +215,13 @@ interface Generated {
 }
 
 /** Erfundene Melodie über die ganze Tonleiter, Sprünge im Dreiklang. */
-function inventMelody(rng: Rng, key: KeyRef, bars: number, rich: boolean): Generated {
+function inventMelody(
+  rng: Rng,
+  key: KeyRef,
+  bars: number,
+  rich: boolean,
+  plan?: readonly HarmonyFn[],
+): Generated {
   // Kurze Melodien im 4/4 (sieben Töne), längere auch im 3/4.
   const meter: MelodyMeter = rich ? rng.pick(['4/4', '4/4', '3/4']) : '4/4';
   const generated = generateMelody(rng, {
@@ -227,6 +233,8 @@ function inventMelody(rng: Rng, key: KeyRef, bars: number, rich: boolean): Gener
     maxLeap: 4,
     stepShare: 0.6,
     arpeggio: true,
+    // Mit eigener Harmoniefolge (neue Stücke) bleibt im letzten Takt Platz für die Dominante.
+    ...(plan ? { plan, cadenceBar: true } : {}),
   });
   const sound = melodySound(generated.melody).filter((n) => n.midi !== null);
   return {
@@ -239,6 +247,19 @@ function inventMelody(rng: Rng, key: KeyRef, bars: number, rich: boolean): Gener
 }
 
 const FN_TOKENS: Record<HarmonyFn, string> = { T: 'I', S: 'IV', D: 'V', Tp: 'vi' };
+
+/**
+ * Harmoniefolgen der neuen Stücke, eine Funktion je Takt (D-171). Sie beginnen auf der Tonika und
+ * enden mit der Dominante, unter dem Schlusston klingt dann I (D-170). Dazwischen wechseln IV, I,
+ * vi und V: Die linke Hand muss hinhören, statt immer I – IV – V – I zu spielen.
+ */
+export const LEAD_PLANS: readonly (readonly HarmonyFn[])[] = [
+  ['T', 'S', 'D', 'D'],
+  ['T', 'S', 'T', 'D'],
+  ['T', 'S', 'Tp', 'D'],
+  ['T', 'Tp', 'S', 'D'],
+  ['T', 'D', 'T', 'D'],
+];
 
 /**
  * Akkorde zur erfundenen Melodie, je Takt einer. Der Schlusston ist der Grundton: Unter ihm klingt
@@ -322,7 +343,7 @@ function build(rng: Rng, item: ByEarItem, keys: number): Omit<MelodyQuestion, 'i
     }
     case 'lead': {
       const key = rng.pick(keysUpTo(keys, 'major'));
-      const g = inventMelody(rng, key, item.bars, true);
+      const g = inventMelody(rng, key, item.bars, true, rng.pick(LEAD_PLANS));
       const chords = leadChords(g);
       return {
         key,

@@ -47,6 +47,16 @@ export interface MelodyOptions {
   half?: boolean;
   /** Basslinie: Grundtöne auf betonten Zeiten bevorzugen. */
   bassLine?: boolean;
+  /**
+   * Eigene Funktionsfolge, eine je Takt (ohne Auftakt), etwa `['T', 'Tp', 'S', 'D']`. Ersetzt den
+   * Standardplan, wenn sie so viele Takte hat wie die Melodie (nicht beim Modulieren).
+   */
+  plan?: readonly HarmonyFn[];
+  /**
+   * Im letzten Takt steht vor dem Schlusston mindestens ein Ton (im 3/4 Viertel und Halbe statt
+   * einer punktierten Halben). So klingt die Dominante des Plans noch, bevor der Schluss kommt.
+   */
+  cadenceBar?: boolean;
 }
 
 export interface HarmonySpan {
@@ -135,18 +145,25 @@ function fillBeats(rng: Rng, meter: MelodyMeter, level: MelodyRhythm, beats: num
 }
 
 /** Schlusstakt: langer letzter Ton. `beats` = Länge des Takts in Zählzeiten. */
-function finalBar(rng: Rng, meter: MelodyMeter, level: MelodyRhythm, beats: number): Slot[] {
+function finalBar(
+  rng: Rng,
+  meter: MelodyMeter,
+  level: MelodyRhythm,
+  beats: number,
+  cadence = false,
+): Slot[] {
   if (meter === '6/8') {
-    return beats >= 2 && rng.chance(0.5)
+    return beats >= 2 && !cadence && rng.chance(0.5)
       ? toSlots('h.')
       : [...fillBeats(rng, meter, level, beats - 1), ...toSlots('q.')];
   }
   if (beats === 4) return [...fillBeats(rng, meter, level, 2), ...toSlots('h')];
   if (beats === 3)
-    return level !== 'fixed' && rng.chance(0.4)
+    return cadence || (level !== 'fixed' && rng.chance(0.4))
       ? [...fillBeats(rng, meter, level, 1), ...toSlots('h')]
       : toSlots('h.');
-  if (beats === 2) return toSlots('h');
+  if (beats === 2)
+    return cadence ? [...fillBeats(rng, meter, level, 1), ...toSlots('q')] : toSlots('h');
   return toSlots('q');
 }
 
@@ -171,7 +188,8 @@ function rhythmPlan(rng: Rng, options: MelodyOptions): RhythmPlan {
   const pickupBeats = options.pickup && (meter === '3/4' || meter === '4/4') ? 1 : 0;
   const bars: Slot[][] = [];
   const free = () => fillBeats(rng, meter, options.rhythm, beatsPerBar);
-  const end = (beats: number) => finalBar(rng, meter, options.rhythm, beats);
+  const end = (beats: number) =>
+    finalBar(rng, meter, options.rhythm, beats, options.cadenceBar === true);
   for (let b = 0; b < options.bars; b++) {
     const last = b === options.bars - 1;
     if (last) bars.push(end(beatsPerBar - pickupBeats));
@@ -222,6 +240,7 @@ function harmonyPlan(rng: Rng, options: MelodyOptions): { fn: HarmonyFn; dominan
       return { fn: b === n - 2 ? 'D' : 'S', dominant: true };
     });
   }
+  if (options.plan?.length === n) return plain([...options.plan]);
   if (n === 1) return plain(['T']);
   if (n === 2) return plain(['T', 'D']);
   if (n === 3) return plain(['T', 'S', 'D']);

@@ -417,6 +417,9 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       das Lead Sheet ganz über der Rückmeldung, nichts ragt seitlich heraus (D-170).
 - [ ] Mit großer Schrift und im hellen Design: Akkorde und Noten bleiben lesbar, auch bei langen
       Liedern in „Beide Hände: lange Lieder“ (D-170).
+- [ ] Lektion 1 von „Lead Sheet nach Gehör“ ganz spielen: Die Akkordfolgen wechseln, auch mit vi
+      (etwa Am in C-Dur). Jedes neue Stück endet mit V und dann I, und vor dem Schlusston klingt im
+      letzten Takt noch die Dominante (D-171).
 
 ## Schon automatisch geprüft
 

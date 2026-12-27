@@ -5,6 +5,7 @@ import type { ExerciseConfig } from '../types';
 import { chroma } from './accompany';
 import {
   LEAD_ITEM,
+  LEAD_PLANS,
   MELODY_LENGTHS,
   byEarMelody,
   melodyDegrees,
@@ -114,25 +115,38 @@ describe('byEar.melody', () => {
     );
   });
 
-  it('neue Stücke enden auf der Tonika: I unter dem Schlusston, auch im Bass (D-170)', () => {
+  it('neue Stücke: Harmonik aus I, IV, V und vi, Schluss V – I unter dem Grundton (D-170, D-171)', () => {
+    const TOKEN = { T: 'I', S: 'IV', D: 'V', Tp: 'vi' } as const;
+    const ROOT: Record<string, number> = { I: 0, IV: 5, V: 7, vi: 9 };
+    const seen = new Set<string>();
     for (let seed = 1; seed <= 200; seed++) {
       const q = byEarMelody.generate(config([LEAD_ITEM], 4), createRng(seed));
       const bar = q.bar ?? 4;
       const chords = q.chords ?? [];
-      const last = chords.at(-1);
+      const tokens = chords.map((c) => c.token ?? '');
       const final = q.timing?.at(-1);
-      // Der Schlusston ist der Grundton, und mit ihm beginnt (oder klingt) die Tonika.
-      expect(chroma((q.notes.at(-1) ?? 0) - q.tonic)).toBe(0);
-      expect(last?.token).toBe('I');
-      expect(last?.beat).toBeCloseTo(final?.beat ?? -1);
-      expect((last?.beat ?? 0) + (last?.beats ?? 0)).toBeCloseTo(4 * bar);
-      // Akkorde lückenlos: I, IV, V, I.
-      chords.forEach((c, i) => {
-        if (i > 0)
-          expect(c.beat).toBeCloseTo((chords[i - 1]?.beat ?? 0) + (chords[i - 1]?.beats ?? 0));
+      // Je Takt eine Funktion aus einer der Folgen; im letzten Takt erst V, ab dem Schlusston I.
+      const plan = LEAD_PLANS.find((p) => p.every((fn, i) => TOKEN[fn] === tokens[i]));
+      expect(plan, tokens.join(' ')).toBeDefined();
+      seen.add(tokens.slice(0, 4).join(' '));
+      expect(tokens).toHaveLength(5);
+      expect(tokens.slice(3)).toEqual(['V', 'I']);
+      chords.slice(0, 3).forEach((c, i) => {
+        expect(c.beat).toBeCloseTo(i * bar);
+        expect(c.beats).toBeCloseTo(bar);
       });
-      expect(q.bass?.map((n) => chroma(n - q.tonic))).toEqual([0, 5, 7, 0]);
+      // Der Schlusston ist der Grundton und füllt den letzten Takt nicht: Davor klingt V.
+      expect(chroma((q.notes.at(-1) ?? 0) - q.tonic)).toBe(0);
+      expect(final?.beat ?? 0).toBeGreaterThan(3 * bar);
+      expect(chords[3]?.beat).toBeCloseTo(3 * bar);
+      expect(chords[4]?.beat).toBeCloseTo(final?.beat ?? -1);
+      expect((chords[4]?.beat ?? 0) + (chords[4]?.beats ?? 0)).toBeCloseTo(4 * bar);
+      // Links die Grundtöne der Wechsel (gleiche Akkorde hintereinander zählen einmal).
+      const changes = tokens.filter((t, i) => t !== tokens[i - 1]);
+      expect(q.bass?.map((n) => chroma(n - q.tonic))).toEqual(changes.map((t) => ROOT[t]));
       expect(byEarMelody.evaluate(q, byEarMelody.solution(q)).correct).toBe(true);
     }
+    // Alle fünf Folgen kommen vor, nicht mehr nur I – IV – V – I.
+    expect(seen.size).toBe(LEAD_PLANS.length);
   });
 });
