@@ -231,7 +231,7 @@ Das Wissen hinter dem Hören: Tasten, Noten, Tonarten, Akkorde. Jede Frage hat e
 | 23 | 6 | Alle Tonarten | Moll-Tonarten und Parallelen bis sieben Kreuze oder Bs. | `theory.key` | – | M |
 | 24 | 6 | Jedes Intervall bauen | Alle Intervalle von der übermäßigen Prime bis zur verminderten Oktave bauen. | `theory.interval` | – | M |
 | 25 | 6 | Optionsakkorde lesen und bauen | 9, 11, 13 und alterierte Akkorde im Notenbild erkennen und selbst bauen. | `theory.chord` | – | M |
-| 26 | 6 | Stufen und Funktionen in Moll | Alle Stufen in Moll und die 7. Stufe als verkürzte Dominante. | `theory.function` | – | M |
+| 26 | 6 | Stufen und Funktionen in Moll | Die Stufen in Moll und die 7. Stufe als verkürzte Dominante. | `theory.function` | – | M |
 | 27 | 6 | Notenwerte und Takt im Tempo | Alle Notenwerte, Pausen, Verhältnisse und Taktarten – schnell und sicher. | `theory.rhythm` | – | M |
 | 28 | 6 | Meisterrunde | Die ganze Akkordlehre: jeder Akkord, jedes Symbol, jede Umkehrung, bestanden ab 95 %. | `theory.chord` | – | M |
 
@@ -444,7 +444,7 @@ Als Schlagzeuger kannst du hier mit dem Springen-Test ganze Abschnitte überspri
 | 27 | 6 | Diktat in 9/8 und 12/8 | Zusammengesetzte Takte mit Punktierungen, Sechzehnteln und Bindungen. | `rhythm.dictation` | M |
 | 28 | 6 | Diktat in ungeraden Takten | 5/8, 7/8 und 5/4 mit Zweier- und Dreiergruppen. | `rhythm.dictation` | M |
 | 29 | 6 | Alle Taktarten ohne Betonung | Von 2/4 bis 11/8, nur am Rhythmus und an den Harmoniewechseln erkennen. | `rhythm.meter` | M |
-| 30 | 6 | Tempo ganz genau | Tempo auf 2 BPM genau schätzen und auch nach Ablenkung halten. | `rhythm.tempo` | M |
+| 30 | 6 | Tempo ganz genau | Tempo auf eine Metronomstufe genau schätzen, etwa ±2 %. | `rhythm.tempo` | M |
 | 31 | 6 | Tempo-Gedächtnis fein | Ein Tempo merken, abgelenkt werden und es auf 5 % genau wiedertappen. | `rhythm.tempoMemory` | M |
 | 32 | 6 | Alle Polyrhythmen tappen | Beide Hände: alle Polyrhythmen des Kurses selbst tappen. | `rhythm.polyrhythm` | M |
 | 33 | 6 | Meisterrunde | Vier Takte mit allem, auch in 12/8, 5/8 und 7/8, bestanden ab 95 %. | `rhythm.dictation` | M |
@@ -466,7 +466,7 @@ Als Schlagzeuger kannst du hier mit dem Springen-Test ganze Abschnitte überspri
 | 11 | 4 | Basslinien | im Bassschlüssel | `melody.dictation` | Musiklehre 8 | 8 |
 | 12 | 4 | Auftakt und Punktierungen | typische Liedrhythmen | `melody.dictation` | | 8 |
 | 13 | 5 | Chromatische Wechselnoten | Chromatik in der Melodie | `melody.dictation` | | 8 |
-| 14 | 5 | Modulierende Melodien | Ausweichung zur Dominante | `melody.dictation` | | 8 |
+| 14 | 5 | Modulierende Melodien | Modulation zur Dominante | `melody.dictation` | | 8 |
 | 15 | 5 | Zweistimmig | Ober- und Unterstimme | `melody.dictation` | | 8 |
 | 16 | 5 | Acht Takte | Prüfungsniveau | `melody.dictation` | | 8 |
 | 17 | 6 | Alle Tonarten | Vier Takte in Dur und Moll mit bis zu sechs Vorzeichen. | `melody.dictation` | – | M |
@@ -501,7 +501,7 @@ Mit Mikrofon. Alle Übungen werden in deinen Stimmumfang transponiert.
 | 18 | 6 | Alle Stufen in Dur und Moll | Nach der Kadenz jede Stufe in Dur und Moll sicher treffen. | `sing.scaleTriad` | M |
 | 19 | 6 | Vom Blatt: alle Tonarten | Vier Takte in Tonarten bis sechs Vorzeichen, auch im 6/8-Takt. | `sing.sightReading` | M |
 | 20 | 6 | Lange Unterstimmen | Acht Takte Unterstimme zu einer gespielten Oberstimme singen. | `sing.lowerVoice` | M |
-| 21 | 6 | Vom Blatt: Meisterniveau | Acht Takte mit Chromatik, Ausweichung, großen Sprüngen und 6/8-Takt. | `sing.sightReading` | M |
+| 21 | 6 | Vom Blatt: Meisterniveau | Acht Takte mit Chromatik, Modulation, großen Sprüngen und 6/8-Takt. | `sing.sightReading` | M |
 | 22 | 6 | Meisterrunde | Vom Blatt auf allen Stufen bis zum Meisterniveau, bestanden ab 95 %. | `sing.sightReading` | M |
 
 ### 3.13 Mehrstimmiges Hören (Zusatzkurs)

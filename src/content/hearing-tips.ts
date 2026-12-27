@@ -143,11 +143,11 @@ const TIPS: Readonly<Record<string, readonly string[]>> = {
   'harmony.dictation': HARMONY,
   'harmony.chromatic': [
     'Ein fremder Akkord klingt wie ein Farbwechsel: Achte darauf, welcher Ton nicht in die Tonart passt.',
-    'Sing den Grundton der Tonart mit – dort, wo er nicht mehr passt, wird es chromatisch.',
+    'Hör, wie er wirkt: Ein ♯ zieht meist weiter zu einem Ziel (Zwischendominante), ein ♭ färbt dunkler wie Moll (iv, ♭VI, ♭VII).',
   ],
   'harmony.modulation': [
     'Wo fühlt sich am Ende das Zuhause an? Sing den neuen Grundton und vergleiche ihn mit dem alten.',
-    'Achte auf den Übergang: Ein neuer Leitton kündigt die neue Tonart an.',
+    'Achte auf den Übergang: Ein Ton, der nicht in die alte Tonart passt, kündigt die neue an, oft als ihr Leitton.',
   ],
   'byEar.melody': BY_EAR,
   'byEar.bass': [
@@ -265,7 +265,7 @@ const TIPS: Readonly<Record<string, readonly string[]>> = {
   ],
   'theory.key': [
     'Bei Kreuzen liegt die Durtonart einen Halbton über dem letzten Kreuz.',
-    'Bei Bs ist das vorletzte B die Durtonart; die Molltonart liegt eine kleine Terz darunter.',
+    'Bei Bs ist das vorletzte B die Durtonart, bei nur einem B ist es F-Dur. Die Molltonart liegt eine kleine Terz darunter.',
   ],
   'theory.chord': [
     'Schichte von unten in Terzen: Grundton finden, dann prüfen, ob die Terz groß oder klein ist.',

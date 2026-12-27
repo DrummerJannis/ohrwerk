@@ -68,7 +68,7 @@ const STEPS: Step[] = [
     name: 'D',
     section: 3,
     intro: 'Das D kommt dazu. Jetzt sind fünf der sieben weißen Tasten dabei.',
-    tip: 'D liegt direkt über C. Vergleich es im Kopf mit deinem C-Bild: ein bisschen heller, etwas „unruhiger“.',
+    tip: 'D liegt einen Ganzton über C. Vergleich es im Kopf mit deinem C-Bild: ein bisschen heller, etwas „unruhiger“.',
     confusion: 'D und E sowie C und D werden gern verwechselt.',
   },
   {
@@ -391,11 +391,11 @@ UNITS.push(
     },
     {
       intro: [
-        'Jetzt alle zwölf Grundtöne: Des-, Es-, Fis-, As- und B-Akkorde kommen dazu, jeweils in Dur oder Moll.',
+        'Jetzt alle zwölf Grundtöne: Akkorde auf Cis, Es, Fis, Gis und B kommen dazu, jeweils in Dur oder Moll. Jede schwarze Taste hat auf den Knöpfen einen Namen: Für Des-Dur tippst du also Cis, für As-Dur Gis.',
       ],
       tip: 'Die „schwarzen“ Tonarten haben oft einen eigenen Charakter. Viele empfinden Des-Dur als weich und Fis-Dur als hell.',
       confusion:
-        'Halbtonnachbarn wie D und Es oder G und As sind auch im Akkord die häufigste Verwechslung.',
+        'Halbtonnachbarn wie D und Es oder G und Gis sind auch im Akkord die häufigste Verwechslung.',
     },
     [
       'Den Grundton eines Dur- oder Mollakkords benennen, zuerst auf den weißen Tasten.',
@@ -420,7 +420,7 @@ UNITS.push(
       intro: ['Jetzt alle zwölf Tonarten, in Dur und in Moll.'],
       tip: 'Vergleich im Kopf mit Tonarten, die du gut kennst: Liegt es knapp über C oder knapp unter D?',
       confusion:
-        'Des und D, As und A: Halbtöne auseinander, aber im Charakter oft deutlich verschieden. Hör auf diesen Charakter.',
+        'Cis und D, Gis und A: Halbtöne auseinander, aber im Charakter oft deutlich verschieden. Hör auf diesen Charakter.',
     },
     [
       'Die Tonart einer Kadenz in Dur oder Moll benennen, zuerst die weißen Grundtöne.',

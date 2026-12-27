@@ -182,7 +182,7 @@ const tensionsUnit: UnitDef = {
     ],
     tip: 'Bau von unten in Terzen: Grundton, Terz, Quinte, Septime – dann die Optionstöne als None (2), Undezime (4) oder Tredezime (6) eine Oktave höher.',
     confusion:
-      'Ein 13er-Akkord enthält meist keine 11, denn die Undezime reibt sich mit der großen Terz. Auch hier besteht C13 aus Grundton, Terz, Quinte, Septime, None und Tredezime – ohne 11.',
+      'Ein 13er-Akkord enthält meist keine 11, denn die Undezime reibt sich mit der großen Terz. Deshalb besteht C13 hier aus Grundton, Terz, Quinte, Septime, None und Tredezime – ohne 11.',
   },
 };
 
@@ -208,7 +208,7 @@ const FUNCTIONS_ALL: ItemKey[] = (['degree', 'function'] as const).flatMap((kind
 const minorFunctionsUnit: UnitDef = {
   slug: 'funktionen-moll',
   title: 'Stufen und Funktionen in Moll',
-  summary: 'Alle Stufen in Moll und die 7. Stufe als verkürzte Dominante.',
+  summary: 'Die Stufen in Moll und die 7. Stufe als verkürzte Dominante.',
   section: 6,
   exercise: 'theory.function',
   kind: 'custom',
@@ -229,7 +229,7 @@ const minorFunctionsUnit: UnitDef = {
   ],
   booklet: {
     intro: [
-      'In Moll heißen die Stufen i, III, iv, V, VI und vii°: Tonika und Subdominante sind Moll, die Dominante ist mit dem Leitton Dur. In a-Moll also a-Moll, C-Dur, d-Moll, E-Dur, F-Dur und gis vermindert.',
+      'In Moll heißen die Stufen i, ii°, III, iv, V, VI und vii°: Tonika und Subdominante sind Moll, die Dominante ist mit dem Leitton Dur. In a-Moll also a-Moll, h vermindert, C-Dur, d-Moll, E-Dur, F-Dur und gis vermindert. Die ii° fragt diese Einheit nicht ab.',
       'Der verminderte Dreiklang auf der 7. Stufe ist in Dur und Moll dieselbe Funktion: ein Dominantseptakkord ohne Grundton, der verkürzte Dominantseptakkord Đ⁷. In C-Dur ist h–d–f das G⁷ ohne g.',
     ],
     examples: [

@@ -157,7 +157,7 @@ describe('rhythm.tempo', () => {
     for (let seed = 0; seed < 300; seed++) {
       const rng = createRng(seed);
       const zone = rng.pick(TEMPO_ZONES);
-      const precision = rng.pick(['coarse', 'fine'] as const);
+      const precision = rng.pick(['coarse', 'fine', 'exact'] as const);
       const q = rhythmTempo.generate(config([tempoItem(zone)], { precision }), rng);
       const [low, high] = ZONE_RANGES[zone];
       expect(q.tempo).toBeGreaterThanOrEqual(low);
@@ -165,13 +165,22 @@ describe('rhythm.tempo', () => {
       expect(q.options).toHaveLength(5);
       expect(q.options).toContain(q.tempo);
       const indices = q.options.map((t) => TEMPO_LADDER.indexOf(t));
-      const step = precision === 'coarse' ? 4 : 2;
+      expect(q.precision).toBe(precision);
+      const step = { coarse: 4, fine: 2, exact: 1 }[precision];
       indices.slice(1).forEach((index, i) => expect(index - (indices[i] ?? 0)).toBe(step));
     }
   });
 
-  it('Abstand der Auswahl: grob etwa 20 %, fein etwa 10 %', () => {
-    const ratios = (precision: 'coarse' | 'fine') => {
+  it('unbekannte Genauigkeit fällt auf grob zurück', () => {
+    const q = rhythmTempo.generate(
+      config([tempoItem('fast')], { precision: 'ultra' }),
+      createRng(4),
+    );
+    expect(q.precision).toBe('coarse');
+  });
+
+  it('Abstand der Auswahl: grob etwa 20 %, fein etwa 10 %, genau eine Metronomstufe', () => {
+    const ratios = (precision: 'coarse' | 'fine' | 'exact') => {
       const options = tempoOptions(96, precision, createRng(3));
       return options.slice(1).map((t, i) => t / (options[i] ?? 1));
     };
@@ -179,6 +188,28 @@ describe('rhythm.tempo', () => {
     for (const r of ratios('coarse')) expect(r).toBeLessThan(1.25);
     for (const r of ratios('fine')) expect(r).toBeGreaterThan(1.06);
     for (const r of ratios('fine')) expect(r).toBeLessThan(1.12);
+    expect(ratios('exact')).toHaveLength(4);
+    // Jede Metronomstufe ist 3–6 % schneller als die vorige: „genau“ heißt also etwa ±2 %.
+    TEMPO_LADDER.slice(1).forEach((t, i) => {
+      const ratio = t / (TEMPO_LADDER[i] ?? 1);
+      expect(ratio).toBeGreaterThan(1.03);
+      expect(ratio).toBeLessThan(1.06);
+    });
+  });
+
+  it('genau: eine Stufe daneben bringt noch Teilpunkte, weiter daneben weniger', () => {
+    const q = rhythmTempo.generate(
+      config([tempoItem('moderate')], { precision: 'exact' }),
+      createRng(11),
+    );
+    const index = q.options.indexOf(q.tempo);
+    const near = q.options[index > 0 ? index - 1 : index + 1] ?? q.tempo;
+    const far = q.options[index > 1 ? index - 2 : index + 2] ?? q.tempo;
+    const nearScore = rhythmTempo.evaluate(q, String(near)).score;
+    const farScore = rhythmTempo.evaluate(q, String(far)).score;
+    expect(nearScore).toBeGreaterThan(0.75);
+    expect(nearScore).toBeLessThan(1);
+    expect(farScore).toBeLessThan(nearScore);
   });
 
   it('spielt „Deine Antwort“ im gewählten Tempo und bewertet mit Teilpunkten', () => {

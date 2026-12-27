@@ -96,7 +96,7 @@ const UNITS: UnitDef[] = [
         'Er klingt eng, gespannt und unruhig, als wolle er sich unbedingt irgendwohin auflösen. In Dur steht er auf der 7. Stufe (in C-Dur: h–d–f).',
       ],
       examples: [
-        { item: c('verm'), note: 'c° : c¹ es¹ ges¹' },
+        { item: c('verm'), note: 'C°: c¹ es¹ ges¹' },
         { item: c('moll'), note: 'zum Vergleich: c-Moll' },
       ],
       tip: 'Moll mit „zusammengedrückter“ Quinte: Klingt es wie Moll, nur enger und spannungsvoller, ist es vermindert.',
@@ -297,7 +297,7 @@ const UNITS: UnitDef[] = [
     related: [c('dom7')],
     booklet: {
       intro: [
-        'Der große Septakkord (maj7, auch Δ7) ist Dur mit großer Septime. Die Septime liegt nur einen Halbton unter dem Grundton.',
+        'Der große Septakkord (maj7, auch Δ7) ist Dur mit großer Septime. Die Septime liegt nur einen Halbton unter der Oktave des Grundtons.',
         'Er klingt weich, warm und schwebend, typisch für Jazz, Bossa Nova und Pop-Balladen. Er will sich nicht auflösen, er ruht in seiner Farbe.',
       ],
       examples: [
@@ -542,7 +542,7 @@ const UNITS: UnitDef[] = [
     params: { voicings: ['shell', 'rootless'] },
     booklet: {
       intro: [
-        'Shell-Voicings sind die Skelette der Jazz-Akkorde: Grundton, Terz und Septime, ohne Quinte. Terz und Septime heißen Leittöne, weil sie die Akkordart bestimmen.',
+        'Shell-Voicings sind die Skelette der Jazz-Akkorde: Grundton, Terz und Septime, ohne Quinte. Terz und Septime heißen im Jazz Guide Tones, weil sie die Akkordart bestimmen.',
         'Rootless-Voicings lassen den Grundton in der Hand weg (den spielt der Bass tief unten) und nehmen dafür die None dazu: Terz, Quinte, Septime, None. So klingen Jazz-Pianisten seit Bill Evans.',
       ],
       examples: [
@@ -550,7 +550,7 @@ const UNITS: UnitDef[] = [
         { item: c('dom7'), note: 'Shell: c e b' },
         { item: c('m7'), note: 'Shell: c es b' },
       ],
-      tip: 'Hör auf die beiden Leittöne: Terz und Septime. Große Terz + große Septime = maj7, große Terz + kleine Septime = 7, kleine Terz + kleine Septime = m7.',
+      tip: 'Hör auf die beiden Guide Tones: Terz und Septime. Große Terz + große Septime = maj7, große Terz + kleine Septime = 7, kleine Terz + kleine Septime = m7.',
       confusion:
         'Rootless-Voicings klingen voller und „jazziger“ als die Grundform. Lass dich von der None nicht verwirren: Sie ändert die Akkordart nicht.',
     },
@@ -767,7 +767,7 @@ UNITS.push(
       examples: [{ item: c('mMaj7') }, { item: c('7s11') }, { item: c('add9') }],
       tip: 'Bei weichen Klängen wie Pad oder Sinus fehlen fast alle Obertöne. Hör dort auf die Spannung im Akkord statt auf die Farbe.',
       confusion:
-        'add9 und 9 unterscheiden sich nur durch die Septime. Hörst du die Reibung zum Grundton darüber?',
+        'add9 und 9 unterscheiden sich nur durch die Septime: 9 hat die kleine Septime und drängt weiter, add9 ruht.',
     },
   },
   {
@@ -850,7 +850,7 @@ UNITS.push(
     passAt: MASTER_PASS,
     booklet: {
       intro: [
-        'Jetzt greifst du alles, was du hörst: Dreiklänge, sus, alle Septakkorde und Sextakkorde. Der Grundton ist vorgegeben.',
+        'Jetzt greifst du alles, was du hörst: Dreiklänge, sus, alle Septakkorde und die Akkorde mit Sexte (6 und m6). Der Grundton ist vorgegeben.',
         'Wer jeden gehörten Akkord sofort greifen kann, kann Lieder nach Gehör begleiten.',
       ],
       examples: [

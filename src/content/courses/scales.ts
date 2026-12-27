@@ -145,7 +145,7 @@ const UNITS: UnitDef[] = [
       ],
       tip: 'Fünf Töne und hörbare Sprünge (kleine Terzen) bedeuten Pentatonik. Heller Anfang: Dur-Pentatonik. Gleich am Anfang ein Terzsprung nach oben: Moll-Pentatonik.',
       confusion:
-        'Dur- und Moll-Pentatonik haben dieselben Töne, nur einen anderen Grundton (c-Dur-Pentatonik = a-Moll-Pentatonik).',
+        'Dur- und Moll-Pentatonik haben dieselben Töne, nur einen anderen Grundton (C-Dur-Pentatonik = a-Moll-Pentatonik).',
     },
   },
 
@@ -286,7 +286,7 @@ const UNITS: UnitDef[] = [
         { item: m('lokrisch'), note: 'd es f g as b c d' },
         { item: m('phrygisch'), note: 'zum Vergleich: phrygisch' },
       ],
-      tip: 'Erst Dur oder Moll (Terz), dann das Merkmal: ♯4 lydisch, ♭7 mixolydisch, 6 dorisch, ♭2 phrygisch, ♭5 lokrisch.',
+      tip: 'Erst Dur oder Moll (Terz), dann das Merkmal: ♯4 lydisch, ♭7 mixolydisch, große 6 dorisch, ♭2 phrygisch, ♭5 lokrisch.',
       confusion:
         'Lokrisch und phrygisch beginnen beide mit dem Halbton. Lokrisch hat zusätzlich die ♭5: kein Halt in der Mitte.',
     },
@@ -441,7 +441,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Wie Dur seine Kirchentonarten hat, hat melodisch Moll eigene Modi. Sie sind die Farbpalette des modernen Jazz.',
-        'Dorisch ♭2 (dunkel, phrygisch-dorisch), Lydisch übermäßig (♯4 und ♯5, sehr schwebend), Mixolydisch ♭6 (Dur oben, Moll-Sexte, sehnsüchtig) und Lokrisch ♮2 (halbvermindert, aber mit großer Sekunde, passend zu m7♭5).',
+        'Dorisch ♭2 (dunkel, phrygisch-dorisch), Lydisch übermäßig (♯4 und ♯5, sehr schwebend), Mixolydisch ♭6 (unten Dur, oben Moll, sehnsüchtig) und Lokrisch ♮2 (halbvermindert, aber mit großer Sekunde, passend zu m7♭5).',
       ],
       examples: [
         { item: s('dorischB2'), note: 'c des es f g a b c' },
@@ -563,7 +563,7 @@ UNITS.push(
       examples: [{ item: m('lydisch') }, { item: m('phrygisch') }],
       tip: 'Hell oder dunkel? Lydisch ist am hellsten, lokrisch am dunkelsten. Die anderen liegen dazwischen.',
       confusion:
-        'Ionisch und mixolydisch, aeolisch und dorisch sind sich am nächsten. Achte auf Septime bzw. Sexte.',
+        'Ionisch und mixolydisch, äolisch und dorisch sind sich am nächsten. Achte auf Septime bzw. Sexte.',
     },
   },
   {

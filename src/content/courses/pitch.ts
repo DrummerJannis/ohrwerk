@@ -421,7 +421,7 @@ UNITS.push(
       ],
       tip: 'Kopfhörer auf, leise Umgebung, Sinus oder Orgel. Beim ersten Hören nur fühlen, beim zweiten entscheiden.',
       confusion:
-        'Die Lautstärke kann täuschen: Ein lauterer Ton wirkt höher. Hör auf die Höhe, nicht auf die Kraft.',
+        'Die Lautstärke kann täuschen: Ein lauter Ton wirkt leicht verschoben, hohe Töne eher höher, tiefe eher tiefer. Hör auf die Höhe, nicht auf die Kraft.',
     },
   },
   {

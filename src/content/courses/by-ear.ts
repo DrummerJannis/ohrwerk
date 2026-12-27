@@ -491,11 +491,11 @@ const UNITS: UnitDef[] = [
       ],
       examples: [
         { item: chordsProgItem('two-five-one'), note: 'Dm7 – G7 – Cmaj7' },
-        { item: chordsProgItem('two-five-one-minor'), note: 'Hø7 – E7 – am7' },
+        { item: chordsProgItem('two-five-one-minor'), note: 'Hm7♭5 – E7 – Am7' },
       ],
       tip: 'Von Akkord zu Akkord bewegen sich Terz und Septime nur einen Halbton oder bleiben liegen: In Dm7 – G7 wird das c (Septime von Dm7) zum h (Terz von G7). Such diese kleinen Schritte.',
       confusion:
-        'Maj7 oder 7? Die große Septime (in Cmaj7 das h) liegt einen Halbton unter dem Grundton und klingt schwebend; die kleine Septime (in C7 das b) will sich auflösen.',
+        'Maj7 oder 7? Die große Septime (in Cmaj7 das h) liegt einen Halbton unter der Oktave des Grundtons und klingt schwebend; die kleine Septime (in C7 das b) will sich auflösen.',
     },
   },
   {

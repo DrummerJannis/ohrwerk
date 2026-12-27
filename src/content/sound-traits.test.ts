@@ -44,10 +44,15 @@ describe('soundTrait', () => {
     expect(soundTrait(degreeItem('major', '3'))).not.toBe(soundTrait(degreeItem('minor', '3')));
   });
 
-  it('beschreibt jede Schlussart', () => {
-    for (const type of CADENCE_TYPES) {
-      expect(soundTrait(cadenceTypeItem('major', type)), type).toMatch(/\S.{10,}/);
+  it('beschreibt jede Schlussart in Dur und Moll', () => {
+    for (const mode of ['major', 'minor'] as const) {
+      for (const type of CADENCE_TYPES) {
+        expect(soundTrait(cadenceTypeItem(mode, type)), `${mode} ${type}`).toMatch(/\S.{10,}/);
+      }
     }
+    // Der Trugschluss landet in Dur auf einem Moll-, in Moll auf einem Durakkord.
+    expect(soundTrait(cadenceTypeItem('major', 'deceptive'))).toContain('Mollakkord');
+    expect(soundTrait(cadenceTypeItem('minor', 'deceptive'))).toContain('Durakkord');
   });
 
   it('hat nichts zu anderen Karten', () => {

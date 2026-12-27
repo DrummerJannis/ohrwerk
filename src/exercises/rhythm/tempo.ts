@@ -7,7 +7,8 @@ import { rockGroove, stretchNotes, toneNote } from './sound';
 /**
  * Tempo schätzen (Kurs „Rhythmus“): Ein Groove erklingt, gesucht ist das Tempo in BPM.
  * Karten `rtempo:<Bereich>`; Genauigkeit über den Lektions-Parameter `precision`:
- * `coarse` = Auswahl in Schritten von etwa 20 % (also ±10 %), `fine` = etwa 10 % (±5 %).
+ * `coarse` = Auswahl in Schritten von etwa 20 % (also ±10 %), `fine` = etwa 10 % (±5 %),
+ * `exact` = benachbarte Metronomzahlen, etwa 4 % (±2 %).
  */
 export type TempoZone = 'slow' | 'moderate' | 'fast' | 'veryFast';
 export const TEMPO_ZONES: readonly TempoZone[] = ['slow', 'moderate', 'fast', 'veryFast'];
@@ -26,10 +27,11 @@ export const TEMPO_LADDER: readonly number[] = [
   126, 132, 138, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240,
 ];
 
-export type TempoPrecision = 'coarse' | 'fine';
+export type TempoPrecision = 'coarse' | 'fine' | 'exact';
+const PRECISIONS: readonly TempoPrecision[] = ['coarse', 'fine', 'exact'];
 
 /** Abstand der Antwortmöglichkeiten in Leitersprossen. */
-const STEP: Record<TempoPrecision, number> = { coarse: 4, fine: 2 };
+const STEP: Record<TempoPrecision, number> = { coarse: 4, fine: 2, exact: 1 };
 const CHOICES = 5;
 
 export type GrooveStyle = 'rock' | 'quarters' | 'sixteenths';
@@ -136,7 +138,8 @@ export const rhythmTempo: ExerciseLogic<RhythmTempoQuestion, string> = {
 
   generate(config, rng, ctx) {
     const item = pickItem(config, rng, ctx);
-    const precision = stringParam(config, 'precision', 'coarse') === 'fine' ? 'fine' : 'coarse';
+    const wanted = stringParam(config, 'precision', 'coarse');
+    const precision = PRECISIONS.find((p) => p === wanted) ?? 'coarse';
     return build(item, rng, precision, pickVoice(config, rng));
   },
 
@@ -155,7 +158,7 @@ export const rhythmTempo: ExerciseLogic<RhythmTempoQuestion, string> = {
     const correct = given === q.tempo;
     if (correct) return { correct, score: 1 };
     if (!Number.isFinite(given) || given <= 0) return { correct, score: 0 };
-    // Teilpunkte nach Abstand in Prozent: zur Statistik, nicht zum Bestehen.
+    // Teilpunkte nach Abstand in Prozent: Knapp daneben zählt teilweise zum Ergebnis.
     const off = Math.abs(given - q.tempo) / q.tempo;
     return { correct, score: Math.max(0, 1 - off * 4) };
   },

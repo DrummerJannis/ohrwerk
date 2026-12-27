@@ -173,12 +173,12 @@ export const swingUnit: UnitDef = {
   booklet: {
     intro: [
       'Gerade Achtel teilen den Schlag in zwei gleiche Hälften (Pop, Rock, Klassik). Im Swing ist die erste Achtel länger, die zweite kürzer: „daa-ba, daa-ba“ (Jazz, Blues, Shuffle).',
-      'Der Swing-Anteil sagt, wie viel vom Schlag die erste Achtel bekommt: gerade 50 %, leichter Swing etwa 58 %, Triolen-Swing zwei Drittel (wie Viertel und Achtel einer Triole), harter Swing drei Viertel (fast punktiert).',
+      'Der Swing-Anteil sagt, wie viel vom Schlag die erste Achtel bekommt: gerade 50 %, leichter Swing etwa 58 %, Triolen-Swing zwei Drittel (wie Viertel und Achtel einer Triole), harter Swing drei Viertel (wie punktiert).',
     ],
     examples: [
       { item: s('straight'), note: '1:1' },
       { item: s('triplet'), note: '2:1, wie eine Triole' },
-      { item: s('hard'), note: '3:1, fast punktiert' },
+      { item: s('hard'), note: '3:1, wie punktiert' },
     ],
     tip: 'Hör auf das Becken: Klingt es wie „tick-tick-tick-tick“ oder wie „ding-dinge-ding-dinge“?',
     confusion:

@@ -244,7 +244,7 @@ const UNITS: UnitDef[] = [
       examples: [{ item: m('minor'), note: 'harmonisches Moll' }],
       tip: 'Hörst du kurz vor dem Schluss einen Ton, der sehr eng nach oben zieht, ist es der erhöhte Leitton.',
       confusion:
-        'Zwischen 6 und erhöhter 7 liegt in harmonischem Moll ein großer Abstand (f–gis). Diesen Sprung vermeiden die Melodien hier.',
+        'Zwischen 6 und erhöhter 7 liegt in harmonischem Moll eine übermäßige Sekunde (f–gis), so groß wie eine kleine Terz. Diesen Sprung vermeiden die Melodien hier.',
     },
   },
 
@@ -323,7 +323,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Basslinien liegen tief und stehen im Bassschlüssel. Sie springen mehr als Melodien, denn sie spielen oft die Grundtöne der Akkorde: 1, 4 und 5.',
-        'Am Schluss steht fast immer der Schritt von der 5 zur 1: der Bass einer Ganzschlusskadenz.',
+        'Am Schluss steht fast immer der Sprung von der 5 zur 1: der Bass eines Ganzschlusses.',
       ],
       examples: [{ item: m('bass'), note: 'im Bassschlüssel' }],
       tip: 'Hör den Bass als Akkordfolge: Welcher Akkord klingt gerade? Sein Grundton ist meist der Basston.',
@@ -384,13 +384,13 @@ const UNITS: UnitDef[] = [
       examples: [{ item: m('chromatic'), note: 'Wechselnote von unten' }],
       tip: 'Hörst du einen Ton, der fast gleich klingt wie der nächste und sofort zurückkehrt, ist es eine Wechselnote.',
       confusion:
-        'Leitton oder Wechselnote? Der Leitton führt zum Grundton, die Wechselnote kehrt zu jedem beliebigen Ton zurück.',
+        'Leitton oder Wechselnote? Der Leitton führt zum Grundton, die Wechselnote kehrt sofort zu dem Ton zurück, von dem sie kam.',
     },
   },
   {
     slug: 'modulierende-melodien',
     title: 'Modulierende Melodien',
-    summary: 'Ausweichung zur Dominante.',
+    summary: 'Modulation zur Dominante.',
     section: 5,
     exercise: 'melody.dictation',
     kind: 'custom',

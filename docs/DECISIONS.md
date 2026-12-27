@@ -399,7 +399,7 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 ### D-077 · 15.12.2026 · Tempo schätzen und Tempo-Gedächtnis
 
-**Entscheidung:** `rhythm.tempo` spielt einen Groove mit Bass (Hi-Hat in Vierteln, Achteln oder, bis 100 BPM, Sechzehnteln) und bietet fünf Metronomzahlen nach Mälzel an. Grob (`precision: 'coarse'`) liegen sie vier Sprossen auseinander (etwa 20 %, also ±10 %), fein zwei Sprossen (etwa 10 %, ±5 %). Das Ziel steht an zufälliger Stelle. Die Lösung nennt auch die italienische Bezeichnung (Adagio bis Presto). `rhythm.tempoMemory` spielt einen Groove, danach tappt man acht Schläge ohne Einzähler und ohne Begleitung. Die Aufnahme endet nach dem achten Tipp (neues Feld `maxTaps`). Das Tempo kommt aus der Ausgleichsgeraden durch alle Tipps. Bestanden bei ±8 % (grob) bzw. ±5 % (fein), mindestens sechs Tipps. Die Grafik legt das Zielraster an den ersten Tipp, so wird Schneller- oder Langsamerwerden als Drift sichtbar. Mit `distract: 'on'` folgt dem Groove ein zweiter, 15–25 % schneller oder langsamer.
+**Entscheidung:** `rhythm.tempo` spielt einen Groove mit Bass (Hi-Hat in Vierteln, Achteln oder, bis 100 BPM, Sechzehnteln) und bietet fünf Metronomzahlen nach Mälzel an. Grob (`precision: 'coarse'`) liegen sie vier Sprossen auseinander (etwa 20 %, also ±10 %), fein zwei Sprossen (etwa 10 %, ±5 %). Seit D-175 gibt es `exact`: benachbarte Sprossen (etwa 4 %, ±2 %). Das Ziel steht an zufälliger Stelle. Die Lösung nennt auch die italienische Bezeichnung (Adagio bis Presto). `rhythm.tempoMemory` spielt einen Groove, danach tappt man acht Schläge ohne Einzähler und ohne Begleitung. Die Aufnahme endet nach dem achten Tipp (neues Feld `maxTaps`). Das Tempo kommt aus der Ausgleichsgeraden durch alle Tipps. Bestanden bei ±8 % (grob) bzw. ±5 % (fein), mindestens sechs Tipps. Die Grafik legt das Zielraster an den ersten Tipp, so wird Schneller- oder Langsamerwerden als Drift sichtbar. Mit `distract: 'on'` folgt dem Groove ein zweiter, 15–25 % schneller oder langsamer.
 **Begründung:** Wählen aus Metronomzahlen trainiert die Begriffe, die Musiker benutzen. Die Ausgleichsgerade ist robuster als der Abstand zwischen erstem und letztem Tipp. Die Störung prüft, ob das Tempo wirklich gespeichert ist.
 
 ### D-078 · 15.12.2026 · Unterteilung, Swing und Polyrhythmen
@@ -3039,3 +3039,58 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Bildschirmrundgang (Prüfskript): „Dreiklänge nachspielen“ auf Handy und Mac, falsch beantwortet. Bei „A+: a cis¹ eis¹“ steht darunter „Eis ist die Taste F.“, am Handy mit der ganzen Klaviatur noch im Bild. Das Lernheft „Schwarze Tasten“ am Handy: drei gleichmäßige Absätze, der neue liest sich ohne Bruch.
 - `npm run check` grün: 2785 Unit-Tests (6 neu), 80 Browser-Tests, Build.
 - E2E auf Mac und Handy (Lernen, Barrierefreiheit, Klaviatur, Start, Rauchtest): 56 bestanden.
+
+### D-175 · 27.12.2026 · Lernhefte fachlich geprüft
+
+**Anlass:**
+
+- Die Lernhefte aller 15 Kurse wurden Satz für Satz gegen die Musiktheorie und gegen das geprüft, was die Übungen wirklich tun: Einstellungen der Lektionen, Generatoren, Bewertung, Antwortknöpfe. Danach dieselbe Prüfung für die übrigen Lehrtexte: Hörtipps, Hörmerkmale, Eselsbrücken und Alltags-Ohr.
+- Die meisten Texte stimmten. Rund 40 Stellen waren falsch, ungenau oder versprachen etwas anderes, als die Übung abfragt.
+- Ein echter Fehler steckte in der Einheit „Tempo ganz genau“: Ihr Lernheft versprach „zwei BPM Unterschied“, die Einheit nutzte aber dieselbe Stufe wie das Ende von „Tempo schätzen“ (zwei Metronomstufen, etwa ±5 %). Sie war also nicht genauer als die Einheit davor.
+
+**Entscheidung:**
+
+- Fachlich falsch, jetzt richtig:
+  - Ein reines Intervall wird einen Halbton tiefer vermindert, nicht klein.
+  - Die große Septime liegt einen Halbton unter der Oktave des Grundtons, nicht unter dem Grundton (Akkorde, Nach Gehör).
+  - Terz und Septime heißen im Jazz Guide Tones. „Leittöne“ war mit dem Leitton der Tonart verwechselbar.
+  - Die Sechzehnteltriole teilt eine Achtel in drei Teile, nicht eine Zählzeit in sechs.
+  - Harter Swing (3:1) ist genau punktiert, nicht „fast“.
+  - Melodien in Moll nutzen harmonisches Moll: Terz und Sexte liegen tiefer, die Septime bleibt als Leitton erhöht.
+  - Im 6/8-Takt tickt das Metronom die zwei großen Schläge, nicht die Viertel.
+  - Die modulierenden Melodien enden in der Tonart der Dominante. Das ist eine Modulation, keine Ausweichung (Melodiediktat, Singen).
+  - Die übermäßige Sekunde f–gis heißt so und ist so groß wie eine kleine Terz.
+  - Die Wechselnote kehrt zu dem Ton zurück, von dem sie kam.
+  - Lauter wirkt ein hoher Ton eher höher, ein tiefer eher tiefer, nicht jeder Ton höher.
+  - Am Schluss einer Basslinie steht der Sprung von 5 zu 1, der Bass eines Ganzschlusses.
+- Passend zur Übung:
+  - „Akkorde auf allen Tasten“ (Absolutes Gehör): Die Knöpfe heißen Cis, Es, Fis, Gis und B. Das Lernheft sagt jetzt, dass man für Des-Dur Cis tippt und für As-Dur Gis. Die Verwechslungen nennen dieselben Namen.
+  - „Stufen und Funktionen in Moll“ nennt alle sieben Stufen, auch ii° (h vermindert), und sagt, dass die Einheit sie nicht abfragt.
+  - Die Antworten zu Zwischendominanten nennen das Ziel immer, z. B. (D⁷)[Sp]. In der Funktionstheorie stehen eckige Klammern aber nur, wenn das Ziel ausbleibt. Das Lernheft sagt jetzt beides, statt die Schreibweise der App als allgemeine Regel auszugeben.
+  - „Dreimal hören“ im Akkorddiktat-Meilenstein heißt jetzt „dreimal wiederholen“, wie es die Wiederholungsgrenze zählt.
+  - Die Tonstufen-Einheit „Alle chromatischen Stufen“ nennt die Silben, die wirklich vorkommen: ra, me, fi, le und te.
+- Genauer formuliert: Blue Notes (die ♭3 ist eine davon), iii als einer der seltensten Akkorde, add9 gegen 9, Mixolydisch ♭6, die Merkhilfe für F-Dur bei den b-Tonarten, Silben „A-na-nas“, Tonnamen groß (C°, C-Dur-Pentatonik), „äolisch“.
+- „Tempo ganz genau“ bekommt eine eigene, dritte Stufe `exact`: Die fünf Antworten sind benachbarte Metronomzahlen, etwa 4 % auseinander (bei 120 BPM z. B. 112, 116, 120, 126, 132). Das entspricht etwa ±2 %. Lernheft, Kurzbeschreibung und KURSE.md sagen das jetzt so. Unbekannte Werte für `precision` fallen wie bisher auf grob zurück.
+- Hörmerkmale, Hörtipps und Alltags-Ohr:
+  - Der Trugschluss in Moll landet auf der VI, einem Durakkord. Das Hörmerkmal sagte für beide Tongeschlechter „kommt ein Mollakkord“ und widersprach damit dem Lernheft „Schlüsse in Moll“. Es richtet sich jetzt nach der Karte: in Dur „ein Mollakkord, die vi“, in Moll „ein Durakkord, die VI“.
+  - Harter Swing ist auch im Hörmerkmal „3 : 1 wie punktiert“. Der Dominantseptakkord „will sich auflösen“ statt „zieht zum Grundton“ (er zieht zur Tonika, nicht zu seinem eigenen Grundton).
+  - Hörtipp Chromatik: „Sing den Grundton mit, wo er nicht passt, wird es chromatisch“ führte in die Irre, denn auch V, ii und iii enthalten den Grundton nicht. Jetzt: Ein ♯ zieht meist weiter zu einem Ziel (Zwischendominante), ein ♭ färbt dunkler wie Moll (iv, ♭VI, ♭VII).
+  - Hörtipp Modulation: Nicht jede neue Tonart bringt einen neuen Leitton (zur Subdominante kommt ein ♭ dazu). Jetzt: Ein Ton, der nicht in die alte Tonart passt, kündigt die neue an, oft als ihr Leitton.
+  - Hörtipp Vorzeichen: F-Dur mit einem B als Ausnahme von „das vorletzte B“.
+  - Alltags-Ohr „Hänschen klein“: Die erste Zeile endet offen auf der 5, erst die zweite landet auf dem Grundton. Der Text behauptete, schon die erste lande auf der 1.
+  - Alltags-Ohr „Alle meine Entchen“: zweimal Ganzton, dann ein Halbton (statt „steigt in großen Sekunden“).
+  - Geprüft und richtig: alle Eselsbrücken (auch der Tritonus am Anfang der Simpsons-Titelmelodie), das Martinshorn als reine Quarte, Taktgruppen, Pegel-, EQ- und Hallbeschreibungen.
+- Der Kommentar in `rhythm.tempo`, Teilpunkte zählten nur für die Statistik, war veraltet: Seit der Bewertungsregel „richtig ist voll richtig, knapp daneben gibt Teilpunkte“ zählen sie zum Ergebnis. Er sagt das jetzt.
+
+**Bewusst nicht:**
+
+- Die Texte, die den Lernenden als Schlagzeuger ansprechen, bleiben. Sie sind gewollt.
+- „Tempo ganz genau“ bleibt bei der Meisterschafts-Grenze (85 % je Lektion, 90 % im Meilenstein). Eine Simulation mit gestreutem Schätzfehler zeigt, dass das schaffbar bleibt, weil eine Stufe daneben noch etwa 0,84 Punkte bringt: Bei ±3 % Schätzfehler besteht man den Meilenstein in etwa 86 % der Versuche (fein: 93 %), bei ±2 % fast immer. Laut Studien schätzen geübte Musiker Tempi auf wenige Prozent genau. Die Einheit liegt damit an der oberen Grenze, ist aber erreichbar.
+- Der Charakter-Tipp zu Des-Dur im Absoluten Gehör bleibt: Er beschreibt den Klang, nicht den Knopf.
+- Die Funktionsbezeichnungen (ZD) und die Antwortknöpfe bleiben unverändert. Nur die Lernhefte wurden angepasst.
+
+**Prüfung:**
+
+- Jede geänderte Aussage gegen Code und Daten geprüft: Wiederholungsgrenze (`milestoneReplays`), Antwortknöpfe (kanonische Tonnamen), Moll im Melodie-Generator (harmonisch), 6/8-Puls (Gruppenanfänge), Swing-Anteil 0,75, Silben der Solmisation, Teilpunkte der Tempo-Bewertung.
+- Unit-Tests (3 neu, 2 erweitert): Alle drei Stufen liefern fünf Leiterwerte im richtigen Abstand, jede Metronomstufe ist 3–6 % schneller als die vorige, eine Stufe daneben bringt mehr Teilpunkte als zwei Stufen daneben, unbekannte Genauigkeit wird grob. Jede Schlussart hat in Dur und Moll ein Hörmerkmal, der Trugschluss nennt in Dur den Moll-, in Moll den Durakkord.
+- `npm run check`: Typen, Lint, Format, 2787 Unit-Tests in 139 Dateien, 80 Audio-Tests im Browser und Build grün.

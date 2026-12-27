@@ -541,7 +541,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Ab jetzt zählt auch der Rhythmus. Nach der Kadenz und dem Grundton drückst du auf „Singen“. Es folgt ein Takt Einzähler, danach läuft das Metronom weiter, und du singst im Takt. Die App wertet aus, ob jeder Ton zur richtigen Zeit kommt.',
-        'Dazu kommen Melodien in Moll. Sie klingen dunkler, weil Terz, Sexte und Septime tiefer liegen als in Dur. Auch Moll-Melodien enden fast immer auf dem Grundton.',
+        'Dazu kommen Melodien in Moll. Sie klingen dunkler, weil Terz und Sexte tiefer liegen als in Dur. Die Septime bleibt erhöht und zieht als Leitton zum Grundton (harmonisches Moll). Auch Moll-Melodien enden fast immer auf dem Grundton.',
       ],
       examples: [{ item: minor, note: 'mit Metronom' }],
       tip: 'Zähl im Einzähler leise mit und atme auf dem letzten Schlag ein. Dann kommt der erste Ton pünktlich.',
@@ -786,7 +786,7 @@ const UNITS: UnitDef[] = [
         'Für deine Stimme ist jede Tonart gleich schwer: Du singst Stufen, nicht Notennamen. Schwer ist nur das Lesen. Such vor dem Singen den Grundton und merk dir, welche Töne erhöht oder erniedrigt sind.',
       ],
       examples: [{ item: allKeys, note: 'vier Takte, alle Tonarten' }],
-      tip: 'Im 6/8-Takt zählst du zwei große Schläge mit je drei Achteln: EINS-und-a ZWEI-und-a. Das Metronom tickt die Viertel.',
+      tip: 'Im 6/8-Takt zählst du zwei große Schläge mit je drei Achteln: EINS-und-a ZWEI-und-a. Das Metronom tickt diese großen Schläge.',
       confusion:
         'Bei vielen Vorzeichen ist der Grundton nicht leicht zu finden. Bei Kreuzen liegt der Dur-Grundton einen Halbton über dem letzten Kreuz, bei Bs ist das vorletzte B der Dur-Grundton (nur bei einem B ist es F-Dur). Die Moll-Tonart liegt eine kleine Terz darunter – den Unterschied hörst du an der Kadenz.',
     },
@@ -821,7 +821,7 @@ const UNITS: UnitDef[] = [
   {
     slug: 'blatt-meister',
     title: 'Vom Blatt: Meisterniveau',
-    summary: 'Acht Takte mit Chromatik, Ausweichung, großen Sprüngen und 6/8-Takt.',
+    summary: 'Acht Takte mit Chromatik, Modulation, großen Sprüngen und 6/8-Takt.',
     section: 6,
     exercise: 'sing.sightReading',
     kind: 'custom',
@@ -836,7 +836,7 @@ const UNITS: UnitDef[] = [
     ],
     booklet: {
       intro: [
-        'Die schwersten Melodien: acht Takte in Dur oder Moll bis fünf Vorzeichen, mit Chromatik oder einer Ausweichung, Sprüngen bis zur Oktave und punktierten Rhythmen, auch im 6/8-Takt.',
+        'Die schwersten Melodien: acht Takte in Dur oder Moll bis fünf Vorzeichen, mit Chromatik oder einer Modulation zur Dominante, Sprüngen bis zur Oktave und punktierten Rhythmen, auch im 6/8-Takt.',
         'Das ist mehr, als die meisten Aufnahmeprüfungen verlangen. Wer das sicher singt, kann fast alles vom Blatt.',
       ],
       examples: [{ item: master, note: 'acht Takte, Meisterniveau' }],

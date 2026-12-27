@@ -381,7 +381,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Nach einer Dur-Kadenz klingen ♭3 („me“) und ♭6 („le“) wie ein plötzlicher Schatten: Moll-Töne mitten in Dur.',
-        'Die ♭3 ist die „Blue Note“ im Blues. Die ♭6 kennst du aus dem Moll-Subdominant-Akkord, der in Pop und Filmmusik für Gänsehaut sorgt.',
+        'Die ♭3 ist eine der „Blue Notes“ im Blues. Die ♭6 kennst du aus dem Moll-Subdominant-Akkord, der in Pop und Filmmusik für Gänsehaut sorgt.',
       ],
       examples: [
         { item: maj('b3'), note: 'in C-Dur: es¹' },
@@ -393,7 +393,7 @@ const UNITS: UnitDef[] = [
   {
     slug: 'chromatisch',
     title: 'Alle chromatischen Stufen',
-    summary: 'Alle zwölf mit di, ra, ri, me …',
+    summary: 'Alle zwölf Stufen in Dur, mit ra, me, fi, le und te.',
     section: 4,
     exercise: 'degree.single',
     kind: 'standard',

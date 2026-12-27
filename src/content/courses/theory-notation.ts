@@ -129,7 +129,7 @@ const intervalNameUnit: UnitDef = {
   booklet: {
     intro: [
       'Die Größe allein reicht nicht: c–e und c–es sind beide Terzen, klingen aber verschieden. Deshalb zählst du zusätzlich die Halbtöne. Die große Terz hat 4 Halbtöne, die kleine 3.',
-      'Sekunde, Terz, Sexte und Septime gibt es groß und klein. Prime, Quarte, Quinte und Oktave heißen rein: Sie haben nur eine „normale“ Form. Der Trick: Die Durtonleiter des unteren Tons enthält alle großen und reinen Intervalle. Liegt der obere Ton in dieser Leiter, ist das Intervall groß oder rein; einen Halbton tiefer ist es klein.',
+      'Sekunde, Terz, Sexte und Septime gibt es groß und klein. Prime, Quarte, Quinte und Oktave heißen rein: Sie haben nur eine „normale“ Form. Der Trick: Die Durtonleiter des unteren Tons enthält alle großen und reinen Intervalle. Liegt der obere Ton in dieser Leiter, ist das Intervall groß oder rein. Einen Halbton tiefer wird ein großes Intervall klein, ein reines vermindert.',
       'Eine Ausnahme unter den Stammtönen: f–h ist keine reine Quarte, sondern eine übermäßige (6 Halbtöne, der Tritonus). Umgekehrt ist h–f eine verminderte Quinte.',
     ],
     examples: [
@@ -179,7 +179,7 @@ const circleUnit: UnitDef = {
       { item: theoryKeyItem('read', 'F'), note: 'F-Dur: 1 B (b)' },
       { item: theoryKeyItem('read', 'D'), note: 'D-Dur: 2 Kreuze (fis, cis)' },
     ],
-    tip: 'Kreuz-Tonarten: „Geh Du Alter Esel, Hole Fische“ (G, D, A, E, H, Fis). B-Tonarten: „Frische Brötchen Essen Asse Des Gesangs“ (F, B, Es, As, Des, Ges). Bei Kreuzen liegt der Grundton einen Halbton über dem letzten Kreuz, bei Bs ist es das vorletzte B.',
+    tip: 'Kreuz-Tonarten: „Geh Du Alter Esel, Hole Fische“ (G, D, A, E, H, Fis). B-Tonarten: „Frische Brötchen Essen Asse Des Gesangs“ (F, B, Es, As, Des, Ges). Bei Kreuzen liegt der Grundton einen Halbton über dem letzten Kreuz, bei Bs ist es das vorletzte B. Nur F-Dur mit einem B musst du dir einfach merken.',
     confusion:
       'A-Dur (3 Kreuze) und Es-Dur (3 Bs) haben gleich viele Vorzeichen. Schau zuerst, ob Kreuze oder Bs vorn stehen.',
   },
@@ -383,7 +383,7 @@ const inversionUnit: UnitDef = {
     ],
     tip: 'Beim Septakkord: Wo steht die Sekunde (zwei Noten direkt nebeneinander)? Die obere davon ist der Grundton. Beim Dreiklang ist es die obere Note der Quarte.',
     confusion:
-      'Quartsextakkord (6/4) und Terzquartakkord (4/3) klingen ähnlich benannt: Der erste hat drei Töne, der zweite vier mit der Septime.',
+      'Quartsextakkord (6/4) und Terzquartakkord (4/3) heißen ähnlich: Der erste hat drei Töne, der zweite vier mit der Septime.',
   },
 };
 
@@ -576,14 +576,17 @@ const extUnit: UnitDef = {
     ],
     examples: [
       { item: theoryFunctionItem('ext', 'DD'), note: 'DD: D-Dur vor G-Dur in C' },
-      { item: theoryFunctionItem('ext', 'ZD'), note: '(D): Dominante eines Nebenakkords' },
+      {
+        item: theoryFunctionItem('ext', 'ZD'),
+        note: '(D): Zwischendominante, sie zielt nicht auf die Tonika',
+      },
       { item: theoryFunctionItem('ext', 'sN'), note: 'sN: Dur-Akkord auf ♭II' },
       { item: theoryFunctionItem('form', 'period'), note: 'Periode: Takt 5–6 = Takt 1–2' },
       { item: theoryFunctionItem('form', 'sentence'), note: 'Satz: Takt 3–4 = Takt 1–2' },
     ],
     tip: 'Ein Akkord mit fremdem Kreuz oder Auflösungszeichen? Prüf, ob er eine Quinte über dem nächsten Akkord liegt: Dann ist er eine (D) oder DD.',
     confusion:
-      'DD und (D) sind beide Dominanten von Nebenakkorden. Die DD zielt auf die Dominante (V), jede andere Zwischendominante auf einen anderen Akkord.',
+      'DD und (D) sind beide Zwischendominanten: Sie zielen nicht auf die Tonika. Die DD zielt auf die Dominante (V), jede andere Zwischendominante auf einen anderen Akkord.',
   },
 };
 

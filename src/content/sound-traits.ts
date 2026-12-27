@@ -41,7 +41,7 @@ const CHORD_TRAITS: Partial<Record<ChordTypeId, string>> = {
   sus2: 'Offen und schwebend, weder Dur noch Moll: die Sekunde statt der Terz.',
   sus4: 'Offen gespannt, drängt weiter zur Terz: die Quarte statt der Terz.',
   maj7: 'Weich, verträumt und jazzig: Dur mit großer Septime, die leise reibt.',
-  dom7: 'Spannung mit Zug zum Grundton: Dur mit kleiner Septime, Klang der Dominante und des Blues.',
+  dom7: 'Spannung, die sich auflösen will: Dur mit kleiner Septime, Klang der Dominante und des Blues.',
   m7: 'Weich und entspannt-dunkel: Moll mit kleiner Septime.',
   m7b5: 'Dunkel und angespannt: vermindert mit kleiner Septime.',
   dim7: 'Sehr gespannt und dramatisch: nur kleine Terzen, ganz symmetrisch.',
@@ -99,14 +99,18 @@ const SCALE_TRAITS: Partial<Record<ScaleId, string>> = {
   chromatisch: 'Alle zwölf Töne in Halbtonschritten: ohne Grundton und Tonart.',
 };
 
-const CADENCE_TRAITS: Record<CadenceType, string> = {
+type Mode = 'major' | 'minor';
+
+const CADENCE_TRAITS: Record<CadenceType, string | Record<Mode, string>> = {
   authentic: 'Wie ein Punkt am Satzende: Die Dominante löst sich zur Tonika, fertig.',
   half: 'Wie ein Komma oder eine Frage: Es bleibt auf der Dominante stehen, offen.',
   plagal: 'Weich wie ein „Amen“: von der Subdominante zur Tonika.',
-  deceptive: 'Überraschung: Statt der erwarteten Tonika kommt ein Mollakkord.',
+  // In Moll führt der Trugschluss zur VI, einem Dur-Akkord (D-175).
+  deceptive: {
+    major: 'Überraschung: Statt der erwarteten Tonika kommt ein Mollakkord, die vi.',
+    minor: 'Überraschung: Statt der erwarteten Tonika kommt ein Durakkord, die VI.',
+  },
 };
-
-type Mode = 'major' | 'minor';
 
 const DEGREE_TRAITS: Record<DegreeId, string | Record<Mode, string>> = {
   '1': 'Grundton: Zuhause, völlige Ruhe.',
@@ -168,8 +172,9 @@ export function degreeTrait(id: DegreeId, context: DegreeContext = 'major'): str
   return typeof trait === 'string' ? trait : trait[CONTEXT_MODE[context]];
 }
 
-export function cadenceTrait(type: CadenceType): string {
-  return CADENCE_TRAITS[type];
+export function cadenceTrait(type: CadenceType, mode: Mode = 'major'): string {
+  const trait = CADENCE_TRAITS[type];
+  return typeof trait === 'string' ? trait : trait[mode];
 }
 
 function lowerFirst(text: string): string {
@@ -187,7 +192,7 @@ export function soundTrait(item: ItemKey): string | null {
   const degree = parseDegreeItem(item);
   if (degree) return degreeTrait(degree.id, degree.context);
   const cadence = parseCadenceTypeItem(item);
-  if (cadence) return cadenceTrait(cadence.type);
+  if (cadence) return cadenceTrait(cadence.type, cadence.mode);
   const mode = parseModeItem(item);
   if (mode) return scaleTrait(mode);
   return extraTrait(item);

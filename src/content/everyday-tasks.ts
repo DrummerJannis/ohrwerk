@@ -84,7 +84,7 @@ export const EVERYDAY_TASKS: readonly EverydayTask[] = [
   {
     id: 'entchen',
     course: 'intervals',
-    text: 'Sing leise „Alle meine Entchen“: Die ersten Töne steigen in großen Sekunden – spür die Ganztonschritte.',
+    text: 'Sing leise „Alle meine Entchen“: Die Melodie steigt zweimal einen Ganzton, dann nur einen Halbton. Spürst du, wo der Schritt kleiner wird?',
   },
   {
     id: 'siren',
@@ -134,7 +134,7 @@ export const EVERYDAY_TASKS: readonly EverydayTask[] = [
   {
     id: 'haenschen',
     course: 'degrees',
-    text: 'Sing „Hänschen klein“ bis zum Ende der ersten Zeile und hör auf den letzten Ton: Er landet auf dem Grundton, der Stufe 1.',
+    text: 'Sing „Hänschen klein“ und hör auf das Ende der ersten Zeile: Die Melodie bleibt offen auf der 5 stehen. Erst die zweite Zeile landet auf dem Grundton, der Stufe 1.',
   },
   {
     id: 'chord-rate',

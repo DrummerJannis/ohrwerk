@@ -175,7 +175,7 @@ const SWING_TRAITS: Record<SwingFeel, string> = {
   straight: 'Alle Achtel gleich lang: gerade und gleichmäßig.',
   light: 'Die erste Achtel jedes Paars ist etwas länger: locker, kaum merklich.',
   triplet: 'Lang – kurz im Verhältnis 2 : 1 wie in Triolen: der klassische Swing.',
-  hard: 'Sehr lang – kurz, fast punktiert: scharf und federnd.',
+  hard: 'Sehr lang – kurz im Verhältnis 3 : 1 wie punktiert: scharf und federnd.',
 };
 
 const POLYRHYTHM_TRAITS: Record<string, string> = {

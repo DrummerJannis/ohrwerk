@@ -179,7 +179,7 @@ const UNITS: UnitDef[] = [
     booklet: {
       intro: [
         'Zwei weitere Moll-Akkorde der Durtonleiter: die ii (Subdominantparallele, Sp) und die iii (Dominantparallele, Dp).',
-        'Die ii hat Subdominant-Charakter und führt gern zur V – das ist die berühmte ii – V – I des Jazz. Die iii ist der seltenste Akkord der Tonart; sie klingt schwebend und steht oft zwischen I und vi oder IV.',
+        'Die ii hat Subdominant-Charakter und führt gern zur V – das ist die berühmte ii – V – I des Jazz. Die iii ist einer der seltensten Akkorde der Tonart; sie klingt schwebend und steht oft zwischen I und vi oder IV.',
       ],
       examples: [
         { item: maj('ii'), note: 'in C-Dur: d-Moll' },
@@ -406,7 +406,7 @@ const UNITS: UnitDef[] = [
     pool: [chr('V7/V'), chr('V7/ii'), chr('V7/iii'), chr('V7/IV'), chr('V7/vi')],
     booklet: {
       intro: [
-        'Jeder Dur- und Moll-Akkord der Tonart (außer vii°) kann seine eigene Dominante bekommen. Diese Zwischendominanten sind Dominantseptakkorde, die sich eine Quinte abwärts auflösen. In Funktionen schreibt man (D⁷) und das Ziel in eckigen Klammern, z. B. (D⁷)[Sp].',
+        'Jeder Dur- und Moll-Akkord der Tonart (außer vii°) kann seine eigene Dominante bekommen. Diese Zwischendominanten sind Dominantseptakkorde, die sich eine Quinte abwärts auflösen. In Funktionen schreibt man (D⁷). Die Antworten hier nennen das Ziel in eckigen Klammern dazu, z. B. (D⁷)[Sp]. In Büchern stehen eckige Klammern nur, wenn das Ziel ausbleibt.',
         'In C-Dur führt A⁷ nach d-Moll (V⁷/ii), H⁷ nach e-Moll (V⁷/iii), C⁷ nach F-Dur (V⁷/IV), E⁷ nach a-Moll (V⁷/vi) und D⁷ nach G-Dur (V⁷/V).',
         'Der Trick: Hör auf den Akkord danach. Wohin sich der Dominantseptakkord auflöst, verrät dir, welche Zwischendominante es war.',
       ],
@@ -845,7 +845,7 @@ UNITS.push(
     booklet: {
       intro: [
         'Die schwersten Akkorddiktate gemischt: acht Akkorde, mit Umkehrungen, in Moll, mit Zwischendominanten und Mollfarben.',
-        'Im Meilenstein darfst du jede Folge dreimal hören, wie in einer Aufnahmeprüfung.',
+        'Im Meilenstein darfst du jede Folge dreimal wiederholen, wie in einer Aufnahmeprüfung.',
       ],
       examples: [{ item: dict('exam', 8) }],
       tip: 'Beim ersten Hören den Bass, beim zweiten die Farben, beim dritten die Lücken.',

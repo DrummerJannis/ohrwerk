@@ -349,7 +349,7 @@ const UNITS: UnitDef[] = [
         'Eine Achteltriole teilt eine Zählzeit in drei gleiche Teile: „eins-trip-let“. Im Notenbild steht eine 3 über den drei Achteln. Die Viertel-Achtel-Triole (lang – kurz) ist die Grundlage des Swing.',
       ],
       examples: [{ item: dictationItem('triplet'), note: 'Achteltriolen' }],
-      tip: 'Sprich „Ana-nas“ oder „Schoko-la-de“ ohne letzte Silbe: drei gleiche Silben pro Schlag.',
+      tip: 'Sprich „A-na-nas“ oder „Scho-ko-la“: drei gleiche Silben pro Schlag.',
       confusion:
         'Triole oder Achtel + zwei Sechzehntel? Bei der Triole sind alle drei Töne gleich lang, sie rollen gleichmäßig.',
     },
@@ -367,7 +367,7 @@ const UNITS: UnitDef[] = [
     longer: 2,
     booklet: {
       intro: [
-        'Die Vierteltriole verteilt drei Töne gleichmäßig auf zwei Zählzeiten. Sie liegt gegen den Puls und klingt „schwebend“. Die Sechzehnteltriole teilt eine Zählzeit in sechs Teile, oft als eine Achtel und drei schnelle Töne.',
+        'Die Vierteltriole verteilt drei Töne gleichmäßig auf zwei Zählzeiten. Sie liegt gegen den Puls und klingt „schwebend“. Die Sechzehnteltriole teilt eine Achtel in drei gleiche Teile. Auf einer Zählzeit stehen dann sechs schnelle Töne oder eine Achtel und drei schnelle Töne.',
       ],
       examples: [{ item: dictationItem('tuplets'), note: 'Triolen auf allen Ebenen' }],
       tip: 'Für die Vierteltriole: Denk Achteltriolen über zwei Schläge und spiel nur jede zweite.',
@@ -432,7 +432,7 @@ const masterDictation = (spec: DictationUnitSpec): UnitDef => ({
   milestoneReplays: 3,
 });
 const TAP = { input: 'tap' } as const;
-const FINE = { precision: 'fine' } as const;
+const EXACT = { precision: 'exact' } as const;
 
 UNITS.push(
   masterDictation({
@@ -498,7 +498,7 @@ UNITS.push(
   {
     slug: 'tempo-fein',
     title: 'Tempo ganz genau',
-    summary: 'Tempo auf 2 BPM genau schätzen und auch nach Ablenkung halten.',
+    summary: 'Tempo auf eine Metronomstufe genau schätzen, etwa ±2 %.',
     section: 6,
     exercise: 'rhythm.tempo',
     kind: 'custom',
@@ -511,26 +511,27 @@ UNITS.push(
         title: 'Tempo fein',
         items: rhythmTempo.allItems(),
         questions: 8,
-        params: FINE,
+        params: EXACT,
       },
       {
         kind: 'mix',
         title: 'Alle Bereiche',
         items: rhythmTempo.allItems(),
         questions: 10,
-        params: FINE,
+        params: EXACT,
       },
       {
         kind: 'milestone',
         title: 'Meilenstein',
         items: rhythmTempo.allItems(),
         questions: 10,
-        params: FINE,
+        params: EXACT,
       },
     ],
     booklet: {
       intro: [
-        'Zwei BPM Unterschied: So genau hören Produzenten und Drummer mit Klick-Erfahrung. Die Auswahl liegt jetzt dicht beieinander.',
+        'Jetzt liegen die Antworten nur eine Metronomstufe auseinander, etwa 4 %. Bei 120 BPM stehen zum Beispiel 112, 116, 120, 126 und 132 zur Wahl. So genau hören Produzenten und Drummer mit Klick-Erfahrung.',
+        'Volle Punkte gibt es nur für die genaue Zahl. Eine Stufe daneben bringt noch Teilpunkte, je weiter daneben, desto weniger.',
       ],
       examples: rhythmTempo
         .allItems()
