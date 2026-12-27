@@ -7,6 +7,7 @@ import {
   expectKeyboardInOneRow,
   expectKeysAboveBar,
   skipHearing,
+  submitCurrent,
   summaryHeading,
   unlockAudio,
   useDebugMode,
@@ -182,6 +183,28 @@ test.describe('Nach Gehör spielen', () => {
     await unlockAudio(page);
     await skipHearing(page);
     await expect(page.locator('section[data-hand="left"] [data-midi]').first()).toBeVisible();
+
+    // Nach dem Prüfen steht das Stück als Lead Sheet da: Noten mit Akkordsymbolen darüber, und
+    // es ist über der Rückmeldung sichtbar (D-170). Vorher gibt es kein Lead Sheet.
+    const sheet = page.locator('[data-lead-sheet]');
+    await expect(sheet).toHaveCount(0);
+    await expectAllKeysOnScreen(page);
+    expect(await submitCurrent(page)).toBe('hands');
+    await expect(page.getByRole('heading', { level: 2, name: /^Richtig/ })).toBeVisible();
+    await expect(sheet).toBeVisible();
+    await expect(sheet.getByRole('img')).toHaveAccessibleName(
+      /^Lead Sheet in .+-Dur, 4 Takte im [34]\/4-Takt\.$/,
+    );
+    // VexFlow zeichnet nachgeladen: erst warten, bis die Akkordsymbole dastehen. Das letzte ist
+    // die Tonika wie das erste, denn unter dem Schlusston klingt I.
+    const symbols = sheet.locator('.vf-score-text text');
+    await expect.poll(() => symbols.count()).toBeGreaterThanOrEqual(3);
+    const texts = await symbols.allTextContents();
+    expect(texts.at(0)).toBe(texts.at(-1));
+    await expectNoA11yViolations(page);
+    await page.getByRole('button', { name: 'Weiter' }).click();
+    await expect(sheet).toHaveCount(0);
+
     const kinds = await playLesson(page, true);
     expect(kinds.every((k) => k === 'hands')).toBe(true);
     expect(consoleErrors).toEqual([]);

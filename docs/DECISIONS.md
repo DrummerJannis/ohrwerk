@@ -2838,3 +2838,48 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Ganze E2E-Reihe auf Mac und Handy: 366 bestanden, 9 übersprungen.
   - Der eine Fehlschlag kam nur unter Last, in „Weitermachen“ (D-163), und lag am Test: Er lud die Seite neu, bevor die verworfene Sitzung im Hintergrund geschlossen war, und das Neuladen bricht einen laufenden Schreibvorgang ab.
   - Der Test wartet jetzt darauf und bestand danach dreimal hintereinander auf Mac und Handy.
+
+### D-170 · 27.12.2026 · Lead Sheet nach dem Prüfen
+
+**Anlass:**
+
+- Bei den Fragen mit Akkorden spielst du rechts die Melodie und links die Grundtöne oder ein ganzes Lied zur Begleitung. Nach dem Prüfen stand die Lösung nur als Tonnamen da, etwa „Melodie: e¹ – c¹ – d¹ … Grundtöne: c – F – G (I – IV – V in C-Dur)“. Die Einheit heißt „Lead Sheet nach Gehör“, aber ein Lead Sheet war nie zu sehen. Es fehlte, wie das Gehörte aufgeschrieben aussieht: Rhythmus, Vorzeichnung und die Akkorde über den Tönen.
+- Die neuen Stücke endeten offen. Ihr letzter Ton ist immer der Grundton, doch darunter klang weiter die Dominante, denn das Harmoniegerüst endet mit zwei Takten V. Die Begleitung hörte auf V auf, und links wurden nur drei Grundtöne erwartet. Im Lead Sheet fiel das sofort auf: Über dem Schlusston stand kein Akkord, das Stück endete in C-Dur auf G.
+
+**Entscheidung:**
+
+- Nach dem Prüfen steht unter der Antwort „Als Lead Sheet: die Melodie mit den Akkorden darüber“. Die Melodie steht in der Tonart der Frage, mit Vorzeichnung, Rhythmus und Bögen über Taktgrenzen. Die Akkorde stehen darüber, wo sie wechseln.
+- Das gilt für alle Fragen mit Akkorden: neue Stücke, beide Hände (kurz und lang) und ganze Volkslieder. Sie kommen in „Melodie und Akkorde“, „Ganze Volkslieder“, „Lead Sheet nach Gehör“, „Beide Hände: lange Lieder“ und der Meisterrunde vor, im Kurs wie im Tagestraining. Im Prüfungsmodus gibt es keine Rückmeldung pro Frage, also auch kein Lead Sheet.
+- Das Lead Sheet kommt erst nach dem Prüfen, bei richtiger wie bei falscher Antwort. Vorher würde es die Lösung verraten.
+- Bei richtiger Antwort rückt die Seite am Handy das Lead Sheet direkt über die Rückmeldung. Bei falscher bleibt die Antwort mit den markierten Tönen im Bild, denn dann sind die Fehler wichtiger. Das Lead Sheet steht darunter und ist mit einem Wisch ganz zu sehen. Am Mac steht die Rückmeldung im Fluss, das Lead Sheet direkt darüber.
+- Akkordnamen oder Stufen folgen dem Schalter „Stufen statt Akkordnamen“ aus dem Liederbuch (D-169).
+- Lieder stehen genau so da wie im Liederbuch: dieselbe Schreibweise, derselbe Auftakt, dieselben Takte und Akkorde. Beide Notenbilder entstehen aus demselben Kern.
+- Neue Stücke werden in der Tonleiter der Tonart geschrieben, in Moll samt erhöhter sechster und siebter Stufe. Töne außerhalb folgen der Vorzeichnung: in b-Tonarten mit b, sonst mit Kreuz.
+- Für Screenreader ist das Lead Sheet ein Bild mit Beschreibung, etwa „Lead Sheet in C-Dur, 4 Takte im 4/4-Takt.“ oder „Lead Sheet von „Ode an die Freude“ in G-Dur, 8 Takte im 4/4-Takt.“
+- Neue Stücke enden auf der Tonika: Ab dem Schlusston klingt I statt V. Füllt der Schlusston den letzten Takt, steht der ganze Takt auf I. So endet die Begleitung mit einer Kadenz, und links spielst du vier Grundtöne (I – IV – V – I). Die Zeit für die Antwort wächst wie bei jedem Grundton mit.
+- Das Lernheft von „Lead Sheet nach Gehör“ sagt, dass nach dem Prüfen das Lead Sheet kommt. Der Tipp ergänzt, dass neue Stücke mit I enden, die acht Takte bekannter Lieder aber auch mal auf V.
+
+**Bewusst nicht:**
+
+- Kein Lead Sheet vor dem Prüfen und kein Schalter dafür. Das Heraushören ist die Übung.
+- Keine Fehlermarkierung im Lead Sheet. Die markierten Töne der Antwort zeigen die Fehler schon, das Lead Sheet zeigt, wie es richtig aussieht.
+- Kein Lead Sheet bei Fragen ohne Akkorde (Motive, Volkslied-Anfänge, Moll-Melodien, Transponieren). Ohne Akkorde ist es kein Lead Sheet, und Melodien aufschreiben übt das Melodiediktat.
+- Kein mitleuchtender Takt beim Anhören in der Frage. Mitlesen beim Hören übt die Liedseite (D-169).
+- Das Harmoniegerüst des Generators bleibt (I, IV, V, V). Die Melodien bleiben dieselben, nur unter dem Schlusston wechselt der Akkord.
+
+**Prüfung:**
+
+- Unit-Tests:
+  - Neue Stücke, 200 Würfe in Tonarten bis vier Vorzeichen: dieselben Töne, Längen und Einsätze wie in der Frage, alle Töne in der Tonleiter, Taktart, vier volle Takte, die Akkorde an ihren Wechseln. Das Notenbild lässt sich setzen.
+  - Lieder: Für jede Karte mit Akkorden (beide Hände kurz und lang, ganze Lieder) gleicht das Lead Sheet in bis zu sechs Tonarten den Noten im Liederbuch: dieselben Tonnamen, Einsätze, Auftakt, Takte und Akkorde.
+  - Schreibweise in Fis-, Ges- und Cis-Dur und in a-Moll, dazu Töne außerhalb der Tonleiter in C- und F-Dur. Karten ohne Akkorde ergeben kein Lead Sheet.
+  - Neue Stücke enden mit I unter dem Schlusston (200 Würfe): Die Akkorde schließen lückenlos aneinander, links stehen I – IV – V – I, und die Lösung zählt als richtig.
+  - Die 160 Tests der Liederbuch-Noten bestehen nach dem Herauslösen des gemeinsamen Kerns unverändert.
+- Bildschirmrundgang (Prüfskript, nicht in der App): Handy und Mac, richtige und falsche Antworten, bei neuen Stücken, beiden Händen kurz und lang und ganzen Volksliedern.
+  - Bei richtiger Antwort steht das Lead Sheet über der Rückmeldung.
+  - Bei falscher bleiben die markierten Töne im Bild, und das Lead Sheet ist darunter ganz erreichbar.
+- E2E „Lead Sheet“ (Mac und Handy):
+  - Vor dem Prüfen gibt es kein Lead Sheet.
+  - Danach ist es sichtbar, mit Beschreibung und mindestens drei Akkorden, und der letzte Akkord ist der erste.
+  - axe ohne Befund. Nach „Weiter“ ist das Lead Sheet weg, dann folgt die ganze Lektion.
+- `npm run check` grün: 2759 Unit-Tests (67 neu), 80 Browser-Tests, Build.

@@ -80,7 +80,7 @@ import {
 } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
 import { settingsSectionPath } from '../settings/sections';
-import { useChordLabels, type ChordLabels } from './chord-labels';
+import { useChordLabels, type ChordLabels } from '@/ui/hooks/useChordLabels';
 import { SONGBOOK_PATH, songBackPath, songPath, timedPath } from './paths';
 import { slipsText } from './stage';
 import { TrainerHeader } from './TrainerHeader';

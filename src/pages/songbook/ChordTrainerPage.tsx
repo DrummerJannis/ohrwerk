@@ -74,7 +74,7 @@ import {
   songPath,
   timedPath,
 } from './paths';
-import { useChordLabels, type ChordLabels } from './chord-labels';
+import { useChordLabels, type ChordLabels } from '@/ui/hooks/useChordLabels';
 import { GripDiagram } from './GripDiagram';
 import { resultText } from './stage';
 import { TrainerHeader } from './TrainerHeader';

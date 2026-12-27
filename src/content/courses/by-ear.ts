@@ -528,9 +528,10 @@ const UNITS: UnitDef[] = [
       intro: [
         'Ein Lead Sheet ist das, womit Bands arbeiten: die Melodie und darüber die Akkorde. Hier hörst du ein Stück, das du noch nie gehört hast, und schreibst es mit beiden Händen „ab“ – rechts die Melodie, links die Grundtöne der Akkorde.',
         'Die Harmonien stammen aus I, IV, V und vi, also allem, was du bisher kennst. Wenn du das schaffst, kannst du einfache Songs nach Gehör spielen – das Ziel dieses Kurses.',
+        'Nach dem Prüfen siehst du, wie das Stück als Lead Sheet aussieht: die Melodie in Noten, darüber die Akkorde. So lernst du nebenbei, Lead Sheets zu lesen.',
       ],
       examples: [{ item: LEAD_ITEM, note: 'vier Takte in C-Dur' }],
-      tip: 'Arbeite in drei Durchgängen: erst die Melodie, dann die Grundtöne, dann prüfen, ob beide zusammenpassen. Wo die Melodie lange auf einem Ton liegt, gehört er fast immer zum Akkord.',
+      tip: 'Arbeite in drei Durchgängen: erst die Melodie, dann die Grundtöne, dann prüfen, ob beide zusammenpassen. Wo die Melodie lange auf einem Ton liegt, gehört er fast immer zum Akkord. Neue Stücke enden mit I: Sie kommen auf dem Grundton zur Ruhe. Von bekannten Liedern hörst du die ersten acht Takte, und die enden auch mal auf V.',
     },
   },
 ];

@@ -9,7 +9,7 @@ import { splitDuration, type Melody, type MelodyEvent } from '@/theory/melody';
 import { midiOf, parseNote, withOctave, type Letter, type NoteName } from '@/theory/pitch';
 import { TPQ } from '@/theory/rhythm';
 import type { SongInKey } from './songbook';
-import { chordChanges, melodyTokens } from './songs';
+import { chordChanges, melodyTokens, type SongChord } from './songs';
 
 const EPS = 1e-9;
 
@@ -54,30 +54,46 @@ export interface SongSheet {
   signature: number;
 }
 
-/**
- * Das ganze Lied als Noten. Eine Pause am Anfang, kürzer als ein Takt, wird zum Auftakt. Noten
- * und Pausen werden an Taktstrichen und Akkordwechseln geteilt (Noten mit Haltebogen), damit
- * jedes Akkordsymbol über dem Ton steht, mit dem sein Akkord beginnt.
- */
-export function songSheet(sk: SongInKey): SongSheet {
-  const { song } = sk;
-  const bar = song.bar;
-  const tokens = melodyTokens(song.def);
-  const head = tokens[0];
-  const lead = head?.name === null && head.beats < bar - EPS ? head.beats : 0;
-  const body = lead > 0 ? tokens.slice(1) : tokens;
+/** Ein Ton (oder eine Pause, `pitch` null) mit Schreibweise und Zeit in Vierteln. */
+export interface SheetSpan {
+  pitch: NoteName | null;
+  beat: number;
+  beats: number;
+}
 
-  // Takte in Liedzeit: bei Auftakt zuerst der angefangene Takt.
+/** Was zum Notenbild einer Melodie gehört; alle Zeiten in Vierteln. */
+export interface SheetSource {
+  meter: string;
+  /** Takt in Vierteln; Taktstriche liegen bei Vielfachen davon. */
+  bar: number;
+  /** Pause vor dem Auftakt (0 = ohne Auftakt). */
+  lead: number;
+  /** Ende des letzten Takts. */
+  length: number;
+  /** Töne und Pausen lückenlos von `lead` bis `length`. */
+  spans: readonly SheetSpan[];
+  chords: readonly SongChord[];
+  key: KeyRef;
+}
+
+/**
+ * Melodie als Noten. Noten und Pausen werden an Taktstrichen und Akkordwechseln geteilt (Noten mit
+ * Haltebogen), damit jedes Akkordsymbol über dem Ton steht, mit dem sein Akkord beginnt.
+ */
+export function sheetOf(source: SheetSource): SongSheet {
+  const { bar, lead, length } = source;
+
+  // Takte: bei Auftakt zuerst der angefangene Takt.
   const bars: SheetBar[] = [];
-  for (let start = lead; start < song.length - EPS;) {
-    const end = Math.min(song.length, (Math.floor(start / bar + EPS) + 1) * bar);
+  for (let start = lead; start < length - EPS;) {
+    const end = Math.min(length, (Math.floor(start / bar + EPS) + 1) * bar);
     bars.push({ start, end });
     start = end;
   }
 
   // Ein Akkord, der schon während der Auftaktpause beginnt, steht über dem ersten Ton.
   const changes = new Map<number, string>();
-  for (const change of chordChanges(song)) {
+  for (const change of chordChanges({ chords: source.chords })) {
     if (change.token !== null) changes.set(round(Math.max(change.beat, lead)), change.token);
   }
   const cuts = [...new Set([...bars.map((b) => round(b.start)), ...changes.keys()])].sort(
@@ -86,12 +102,11 @@ export function songSheet(sk: SongInKey): SongSheet {
 
   const events: MelodyEvent[] = [];
   const chords: (string | null)[] = [];
-  for (const token of body) {
-    const start = round(token.beat);
-    const end = round(token.beat + token.beats);
+  for (const span of source.spans) {
+    const start = round(span.beat);
+    const end = round(span.beat + span.beats);
     const points = [start, ...cuts.filter((c) => c > start + EPS && c < end - EPS), end];
-    const pitch =
-      token.name === null ? null : spellInKey(token.name, song.def.mode, sk.key, sk.shift);
+    const { pitch } = span;
     for (let i = 0; i + 1 < points.length; i++) {
       const from = points[i] ?? start;
       const to = points[i + 1] ?? end;
@@ -106,14 +121,39 @@ export function songSheet(sk: SongInKey): SongSheet {
 
   return {
     melody: {
-      meter: song.def.meter,
+      meter: source.meter,
       pickup: lead > 0 ? Math.round((bar - lead) * TPQ) : 0,
       events,
     },
     chords,
     bars,
-    signature: keySignature(sk.key),
+    signature: keySignature(source.key),
   };
+}
+
+/**
+ * Das ganze Lied als Noten in der Tonart, die Takte in Liedzeit. Eine Pause am Anfang, kürzer als
+ * ein Takt, wird zum Auftakt.
+ */
+export function songSheet(sk: SongInKey): SongSheet {
+  const { song } = sk;
+  const tokens = melodyTokens(song.def);
+  const head = tokens[0];
+  const lead = head?.name === null && head.beats < song.bar - EPS ? head.beats : 0;
+  const body = lead > 0 ? tokens.slice(1) : tokens;
+  return sheetOf({
+    meter: song.def.meter,
+    bar: song.bar,
+    lead,
+    length: song.length,
+    spans: body.map((token) => ({
+      pitch: token.name === null ? null : spellInKey(token.name, song.def.mode, sk.key, sk.shift),
+      beat: token.beat,
+      beats: token.beats,
+    })),
+    chords: song.chords,
+    key: sk.key,
+  });
 }
 
 /** Viertel auf Sechzehntel genau (gegen Rundungsfehler beim Addieren). */

@@ -240,6 +240,31 @@ function inventMelody(rng: Rng, key: KeyRef, bars: number, rich: boolean): Gener
 
 const FN_TOKENS: Record<HarmonyFn, string> = { T: 'I', S: 'IV', D: 'V', Tp: 'vi' };
 
+/**
+ * Akkorde zur erfundenen Melodie, je Takt einer. Der Schlusston ist der Grundton: Unter ihm klingt
+ * die Tonika, nicht mehr die Dominante des letzten Takts, sonst endete das Stück offen (D-170).
+ */
+function leadChords(g: Generated): SongChord[] {
+  const chords: SongChord[] = g.harmony.map((h) => ({
+    token: FN_TOKENS[h.fn],
+    beat: h.beat,
+    beats: h.beats,
+  }));
+  const last = chords.at(-1);
+  const final = g.timing.at(-1);
+  const pitch = g.notes.at(-1);
+  if (!last || !final || pitch === undefined || last.token !== 'V') return chords;
+  if (chroma(pitch - g.tonic) !== 0 || final.beat < last.beat - 1e-9) return chords;
+  if (final.beat <= last.beat + 1e-9) {
+    last.token = 'I';
+    return chords;
+  }
+  const end = last.beat + last.beats;
+  last.beats = final.beat - last.beat;
+  chords.push({ token: 'I', beat: final.beat, beats: end - final.beat });
+  return chords;
+}
+
 function changeTokens(chords: readonly SongChord[]): string[] {
   return chordChanges({ chords }).map((c) => c.token ?? 'I');
 }
@@ -298,11 +323,7 @@ function build(rng: Rng, item: ByEarItem, keys: number): Omit<MelodyQuestion, 'i
     case 'lead': {
       const key = rng.pick(keysUpTo(keys, 'major'));
       const g = inventMelody(rng, key, item.bars, true);
-      const chords: SongChord[] = g.harmony.map((h) => ({
-        token: FN_TOKENS[h.fn],
-        beat: h.beat,
-        beats: h.beats,
-      }));
+      const chords = leadChords(g);
       return {
         key,
         tonic: g.tonic,

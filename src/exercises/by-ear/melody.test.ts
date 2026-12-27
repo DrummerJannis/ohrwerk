@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '@/generators/rng';
 import { keysUpTo } from '@/theory/keys';
 import type { ExerciseConfig } from '../types';
+import { chroma } from './accompany';
 import {
+  LEAD_ITEM,
   MELODY_LENGTHS,
   byEarMelody,
   melodyDegrees,
@@ -110,5 +112,27 @@ describe('byEar.melody', () => {
     expect(byEarMelody.similarity('bymel:penta:3', 'bymel:penta:4')).toBeGreaterThan(
       byEarMelody.similarity('bymel:penta:3', 'bymel:penta:6'),
     );
+  });
+
+  it('neue Stücke enden auf der Tonika: I unter dem Schlusston, auch im Bass (D-170)', () => {
+    for (let seed = 1; seed <= 200; seed++) {
+      const q = byEarMelody.generate(config([LEAD_ITEM], 4), createRng(seed));
+      const bar = q.bar ?? 4;
+      const chords = q.chords ?? [];
+      const last = chords.at(-1);
+      const final = q.timing?.at(-1);
+      // Der Schlusston ist der Grundton, und mit ihm beginnt (oder klingt) die Tonika.
+      expect(chroma((q.notes.at(-1) ?? 0) - q.tonic)).toBe(0);
+      expect(last?.token).toBe('I');
+      expect(last?.beat).toBeCloseTo(final?.beat ?? -1);
+      expect((last?.beat ?? 0) + (last?.beats ?? 0)).toBeCloseTo(4 * bar);
+      // Akkorde lückenlos: I, IV, V, I.
+      chords.forEach((c, i) => {
+        if (i > 0)
+          expect(c.beat).toBeCloseTo((chords[i - 1]?.beat ?? 0) + (chords[i - 1]?.beats ?? 0));
+      });
+      expect(q.bass?.map((n) => chroma(n - q.tonic))).toEqual([0, 5, 7, 0]);
+      expect(byEarMelody.evaluate(q, byEarMelody.solution(q)).correct).toBe(true);
+    }
   });
 });

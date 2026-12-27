@@ -1139,6 +1139,9 @@ export const de = {
     handsHint: 'Oben spielst du die Melodie, unten die Grundtöne der Akkorde.',
     handsHintMidi:
       'Mit dem MIDI-Keyboard spielst du einfach mit beiden Händen, geteilt unter {note}.',
+    leadSheet: 'Als Lead Sheet: die Melodie mit den Akkorden darüber',
+    leadSheetLabel: 'Lead Sheet in {key}, {length} im {meter}-Takt.',
+    leadSheetLabelSong: 'Lead Sheet von „{title}“ in {key}, {length} im {meter}-Takt.',
     chordTake: 'Akkord übernehmen',
     chordsHint: 'Tippe die Töne eines Akkords an und übernimm ihn. Lage und Umkehrung sind egal.',
     chordsHintMidi: 'Am MIDI-Keyboard zählt jeder Anschlag als Akkord.',

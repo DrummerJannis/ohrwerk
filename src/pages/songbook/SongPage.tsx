@@ -46,7 +46,7 @@ import { PageHeader } from '@/ui/layout/PageHeader';
 import { Notation } from '@/ui/notation/Notation';
 import { usePlayer } from '@/ui/session/use-player';
 import { dateOf, relativeDay } from '@/ui/stats/format';
-import { useChordLabels } from './chord-labels';
+import { useChordLabels } from '@/ui/hooks/useChordLabels';
 import { chordTrainerPath, singPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
 import { cleanKeyNames, levelTitle, resultText, slipsText } from './stage';
 

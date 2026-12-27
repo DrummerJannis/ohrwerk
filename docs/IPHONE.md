@@ -407,6 +407,17 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       die Vorzeichnung wechselt. Mit großer Schrift wachsen die Akkorde mit, hell und dunkel gut
       lesbar (D-169).
 
+## 30. Lead Sheet nach dem Prüfen
+
+- [ ] Lernen → Nach Gehör spielen → Lead Sheet nach Gehör → Lektion 1, eine Frage richtig
+      beantworten: Unter der Antwort steht das Stück als Lead Sheet, die Akkorde gut lesbar über den
+      Noten, direkt über der Rückmeldung im Bild. Der letzte Akkord ist derselbe wie der erste, und
+      „Richtige Antwort“ endet hörbar auf der Tonika (D-170).
+- [ ] Eine Frage falsch beantworten: Die markierten Töne bleiben im Bild. Mit einem Wisch steht
+      das Lead Sheet ganz über der Rückmeldung, nichts ragt seitlich heraus (D-170).
+- [ ] Mit großer Schrift und im hellen Design: Akkorde und Noten bleiben lesbar, auch bei langen
+      Liedern in „Beide Hände: lange Lieder“ (D-170).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

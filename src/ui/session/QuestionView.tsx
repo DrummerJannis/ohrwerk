@@ -6,6 +6,7 @@ import { hearingTips } from '@/content/hearing-tips';
 import { t } from '@/content/i18n';
 import { soundTrait } from '@/content/sound-traits';
 import type { ChordsQuestion } from '@/exercises/by-ear/chords';
+import { leadSheet } from '@/exercises/by-ear/lead-sheet';
 import { isHandsAnswer, type MelodyQuestion } from '@/exercises/by-ear/melody';
 import { parseIntervalItem } from '@/exercises/intervals/items';
 import { exerciseLogic } from '@/exercises/registry';
@@ -47,6 +48,7 @@ import { keyboardViewOf } from './keyboard-view';
 import { ChordsInput } from './ChordsInput';
 import { HandsInput } from './HandsInput';
 import { KeyboardAnswer } from './KeyboardAnswer';
+import { LeadSheetReview } from './LeadSheetReview';
 import { MelodyInput } from './MelodyInput';
 import { useLabeler } from './labels';
 import { usePlayer } from './use-player';
@@ -185,6 +187,14 @@ export function QuestionView({
   // Wissensfragen (z. B. Tasten benennen) klingen erst nach der Antwort.
   const listening = playback.autoPlay !== false;
   const keyboardView = useMemo(() => keyboardViewOf(exercise, q, names), [exercise, q, names]);
+  // Fragen mit Akkorden zeigen nach dem Prüfen, wie man sie aufschreibt (D-170).
+  const lead = useMemo(
+    () =>
+      exercise === 'byEar.melody' && (mode === 'hands' || mode === 'melody')
+        ? leadSheet(q as MelodyQuestion)
+        : null,
+    [exercise, mode, q],
+  );
   const choices = useMemo(
     () =>
       mode === 'keyboard' ||
@@ -268,6 +278,7 @@ export function QuestionView({
   const pendingTimer = useRef<number | null>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
   const answerRef = useRef<HTMLDivElement>(null);
+  const leadRef = useRef<HTMLElement>(null);
   // Antwort mit eigener Fläche und „Prüfen“-Leiste (Klaviatur, Bausteine, Noten …): Am Handy
   // wird die Klangplatte kleiner. Dann muss die Seite beim Start weniger weit rollen, damit die
   // Antwort ganz über der Leiste steht, und die Platte bleibt öfter im Bild (D-161).
@@ -988,6 +999,10 @@ export function QuestionView({
           />
         ) : null}
 
+        {result && lead ? (
+          <LeadSheetReview ref={leadRef} q={q as MelodyQuestion} sheet={lead} />
+        ) : null}
+
         {mode === 'chords' && keyboardView ? (
           <ChordsInput
             q={q as ChordsQuestion}
@@ -1118,7 +1133,9 @@ export function QuestionView({
             item={q.item}
             streak={streak}
             position={position}
-            revealRef={answerRef}
+            // Richtig: Das Lead Sheet steht über dem Blatt. Falsch: der Anfang der Antwort mit den
+            // markierten Tönen (das Lead Sheet steht darunter).
+            revealRef={evaluation.correct && lead ? leadRef : answerRef}
             willRetry={willRetry}
             tempo={tempoNote}
             decision={result.decision}
