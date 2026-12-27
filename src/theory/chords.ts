@@ -200,16 +200,32 @@ export function chordSymbol(
   return `${rootName}${suffix}${slash}`;
 }
 
-/** Akkordname in Worten, z. B. „Fis Dominantseptakkord“, „es-Moll“-Stil nur für Dreiklänge. */
+/** Dreiklänge, deren Typname allein nicht hinter den Grundton passt. */
+const LONG_NAMES: Partial<Record<ChordTypeId, (root: string) => string>> = {
+  verm: (root) => `verminderter Dreiklang auf ${root}`,
+  uebm: (root) => `übermäßiger Dreiklang auf ${root}`,
+  sus2: (root) => `${root} mit Sekundvorhalt`,
+  sus4: (root) => `${root} mit Quartvorhalt`,
+};
+
+/**
+ * Akkordname in Worten wie in deutschen Harmonielehren: „Fis-Dur“, „es-Moll“, „C-Dur mit None“,
+ * „d-Moll-Septakkord“ (Moll-Akkorde mit kleinem Grundton), sonst „Dominantseptakkord auf G“.
+ */
 export function chordLongName(
   root: PitchClass,
   type: ChordTypeId,
   naming: NoteNaming = 'de',
 ): string {
   const rootName = pitchClassLabel(root, naming);
-  if (type === 'dur') return `${rootName}-Dur`;
-  if (type === 'moll') return `${rootName.charAt(0).toLowerCase()}${rootName.slice(1)}-Moll`;
-  return `${rootName} ${chordType(type).name}`;
+  const special = LONG_NAMES[type];
+  if (special) return special(rootName);
+  const name = chordType(type).name;
+  if (name.startsWith('Dur')) return `${rootName}-${name}`;
+  if (name.startsWith('Moll')) {
+    return `${rootName.charAt(0).toLowerCase()}${rootName.slice(1)}-${name}`;
+  }
+  return `${name} auf ${rootName}`;
 }
 
 /** Spannweite einer Akkordlage in Halbtönen. */

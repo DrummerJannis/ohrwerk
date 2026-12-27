@@ -1,13 +1,16 @@
-import { ChevronLeft, ChevronRight, NotebookPen, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, ListMusic, NotebookPen, Play, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { HeldNote } from '@/audio/engine';
+import type { HeldNote, PlaybackHandle } from '@/audio/engine';
 import { velocityGain } from '@/audio/midi/messages';
+import { chordMusical, render } from '@/audio/plan';
 import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
+import { identifyChord, keysForNotes } from '@/theory/identify';
 import { ensureEngine } from '@/ui/audio/use-audio';
-import { Button, Card, IconButton } from '@/ui/components';
+import { Button, Card, IconButton, SegmentedControl } from '@/ui/components';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
+import { keyLine, readChord } from './finder-text';
 
 /** Zwei Oktaven: Am Handy passen sie in zwei Reihen, am Mac in eine. */
 const SPAN = 24;
@@ -16,10 +19,16 @@ const HIGHEST = 108;
 /** So viele gespielte Töne bleiben sichtbar. */
 const TRAIL = 16;
 
+type Mode = 'notes' | 'chord';
+
 /**
  * Klaviatur zum Töne-Suchen (D-142): spielt mit der gewählten Klangfarbe, auch über ein
  * MIDI-Keyboard. Die zuletzt gespielten Töne stehen darunter und lassen sich mit einem Tipp in die
  * Notizen übernehmen, damit Gefundenes nicht verloren geht.
+ *
+ * Heraushör-Hilfen (D-176): Zu den gespielten Tönen nennt sie passende Tonarten, gleichzeitig
+ * gegriffene Töne benennt sie als Akkord. Im Modus „Akkord bauen“ sammelt jeder Tipp einen Ton,
+ * bis der Akkord zur Aufnahme passt; „Zusammen“ und „Nacheinander“ spielen ihn vor.
  */
 export function TranscribeKeyboard({
   onPlayed,
@@ -30,13 +39,20 @@ export function TranscribeKeyboard({
   onToNotes: (text: string) => void;
 }) {
   const names = useNoteNames();
+  const naming = useSettings((s) => s.noteNaming);
   const voice = useSettings((s) => s.defaultVoice);
   const midiSound = useSettings((s) => s.midiSound);
   const [low, setLow] = useState(48);
+  const [mode, setMode] = useState<Mode>('notes');
   const [down, setDown] = useState<ReadonlySet<number>>(() => new Set());
   const [trail, setTrail] = useState<readonly number[]>([]);
+  const [built, setBuilt] = useState<ReadonlySet<number>>(() => new Set());
+  const [grabbed, setGrabbed] = useState<readonly number[] | null>(null);
   const [copied, setCopied] = useState(false);
   const held = useRef(new Map<number, HeldNote>());
+  /** Gedrückte Tasten ohne Warten auf das nächste Rendern (MIDI-Akkorde kommen schnell). */
+  const pressed = useRef(new Set<number>());
+  const playback = useRef<PlaybackHandle | null>(null);
   const high = Math.min(HIGHEST, low + SPAN);
 
   useEffect(() => {
@@ -44,18 +60,54 @@ export function TranscribeKeyboard({
     return () => {
       for (const note of notes.values()) note.release();
       notes.clear();
+      playback.current?.cancel();
     };
   }, []);
 
   const marks = useMemo(() => {
     const map = new Map<number, KeyMark>();
+    if (mode === 'chord') for (const p of built) map.set(p, 'chord');
     for (const p of down) map.set(p, 'active');
     return map;
-  }, [down]);
+  }, [down, built, mode]);
+
+  const keys = useMemo(
+    () => (trail.length > 0 ? keyLine(keysForNotes(trail), names) : null),
+    [trail, names],
+  );
+  const grabbedChord = useMemo(
+    () => (grabbed ? readChord(grabbed, names, naming) : null),
+    [grabbed, names, naming],
+  );
+  const chord = useMemo(() => readChord([...built], names, naming), [built, names, naming]);
 
   const release = (midi: number) => {
     held.current.get(midi)?.release();
     held.current.delete(midi);
+  };
+
+  const sound = (midi: number, from?: { velocity: number }) => {
+    if (from && !midiSound) return;
+    const engine = ensureEngine();
+    if (!engine) return;
+    const vel = from ? velocityGain(from.velocity) : undefined;
+    held.current.set(midi, engine.noteOn(midi, voice, vel));
+  };
+
+  const playBuilt = (arpeggiate: boolean) => {
+    const engine = ensureEngine();
+    if (!engine || built.size === 0) return;
+    onPlayed();
+    playback.current?.cancel();
+    const pitches = [...built].sort((a, b) => a - b);
+    playback.current = engine.play(
+      render(chordMusical(pitches, 2.5), { voice, tempo: 80, arpeggiate }),
+    );
+  };
+
+  const clearTrail = () => {
+    setTrail([]);
+    setGrabbed(null);
   };
 
   return (
@@ -79,6 +131,20 @@ export function TranscribeKeyboard({
         </div>
       }
     >
+      <SegmentedControl
+        label={t('transcribe.keys.mode')}
+        hideLabel
+        className="mb-4"
+        options={[
+          { value: 'notes', label: t('transcribe.keys.modeNotes') },
+          { value: 'chord', label: t('transcribe.keys.modeChord') },
+        ]}
+        value={mode}
+        onChange={(next: Mode) => {
+          setMode(next);
+          setCopied(false);
+        }}
+      />
       <PianoKeyboard
         low={low}
         high={high}
@@ -90,53 +156,142 @@ export function TranscribeKeyboard({
         onNoteOn={(midi, from) => {
           onPlayed();
           release(midi);
-          setDown((d) => new Set(d).add(midi));
-          setTrail((list) => [...list, midi].slice(-TRAIL));
+          pressed.current.add(midi);
+          setDown(new Set(pressed.current));
           setCopied(false);
-          if (from && !midiSound) return;
-          const engine = ensureEngine();
-          if (!engine) return;
-          const vel = from ? velocityGain(from.velocity) : undefined;
-          held.current.set(midi, engine.noteOn(midi, voice, vel));
+          if (mode === 'chord') {
+            if (built.has(midi)) {
+              setBuilt((b) => {
+                const next = new Set(b);
+                next.delete(midi);
+                return next;
+              });
+              return;
+            }
+            setBuilt((b) => new Set(b).add(midi));
+          } else {
+            setTrail((list) => [...list, midi].slice(-TRAIL));
+            // Gleichzeitig gegriffen (MIDI oder mehrere Finger): Der erkannte Akkord bleibt stehen.
+            const together = [...pressed.current];
+            if (together.length >= 3 && identifyChord(together)) setGrabbed(together);
+          }
+          sound(midi, from);
         }}
         onNoteOff={(midi) => {
           release(midi);
-          setDown((d) => {
-            if (!d.has(midi)) return d;
-            const next = new Set(d);
-            next.delete(midi);
-            return next;
-          });
+          if (!pressed.current.delete(midi)) return;
+          setDown(new Set(pressed.current));
         }}
       />
-      {trail.length > 0 ? (
-        <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <p className="min-w-0 flex-1 basis-48 text-sm">
-            <span className="text-muted">{t('transcribe.keys.trail')}: </span>
-            <span className="font-medium tabular-nums" data-trail="">
-              {trail.map((m) => names.midi(m)).join(' ')}
-            </span>
-          </p>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="secondary"
-              size="sm"
-              icon={<NotebookPen />}
-              onClick={() => {
-                onToNotes(trail.map((m) => names.midi(m)).join(' '));
-                setTrail([]);
-                setCopied(true);
-              }}
-            >
-              {t('transcribe.keys.toNotes')}
-            </Button>
-            <IconButton
-              size="sm"
-              label={t('transcribe.keys.clearTrail')}
-              icon={<X />}
-              onClick={() => setTrail([])}
-            />
+      {mode === 'notes' && trail.length > 0 ? (
+        <div className="mt-4 flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <p className="min-w-0 flex-1 basis-48 text-sm">
+              <span className="text-muted">{t('transcribe.keys.trail')}: </span>
+              <span className="font-medium tabular-nums" data-trail="">
+                {trail.map((m) => names.midi(m)).join(' ')}
+              </span>
+            </p>
+            <div className="flex items-center gap-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<NotebookPen />}
+                onClick={() => {
+                  onToNotes(trail.map((m) => names.midi(m)).join(' '));
+                  clearTrail();
+                  setCopied(true);
+                }}
+              >
+                {t('transcribe.keys.toNotes')}
+              </Button>
+              <IconButton
+                size="sm"
+                label={t('transcribe.keys.clearTrail')}
+                icon={<X />}
+                onClick={clearTrail}
+              />
+            </div>
           </div>
+          {grabbedChord ? (
+            <p className="text-sm" data-grabbed="">
+              <span className="text-muted">{t('transcribe.keys.grabbed')}: </span>
+              <span className="font-semibold">{grabbedChord.title}</span>
+              {grabbedChord.detail ? (
+                <span className="text-muted"> · {grabbedChord.detail}</span>
+              ) : null}
+            </p>
+          ) : null}
+          {keys ? (
+            <div className="text-sm" data-keys={keys.kind}>
+              <p>
+                <span className="text-muted">{t('transcribe.keys.key')}: </span>
+                <span className={keys.kind === 'match' ? 'font-medium' : 'text-muted'}>
+                  {keys.text}
+                </span>
+              </p>
+              {keys.kind === 'match' ? (
+                <p className="mt-1 text-muted">{t('transcribe.keys.keyHint')}</p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {mode === 'chord' ? (
+        <div className="mt-4 flex flex-col gap-3" data-chord-builder="">
+          <div aria-live="polite" className="text-sm">
+            <p>
+              {built.size > 0 ? (
+                <span className="text-muted">{t('transcribe.keys.chord')}: </span>
+              ) : null}
+              <span
+                className={chord.detail ? 'font-semibold' : built.size > 0 ? '' : 'text-muted'}
+                data-chord=""
+              >
+                {chord.title}
+              </span>
+              {chord.detail ? <span className="text-muted"> · {chord.detail}</span> : null}
+            </p>
+            {chord.notes ? <p className="mt-1 text-muted tabular-nums">{chord.notes}</p> : null}
+          </div>
+          {built.size > 0 ? (
+            <div className="flex flex-wrap items-center gap-1">
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Play />}
+                onClick={() => playBuilt(false)}
+              >
+                {t('transcribe.keys.chordPlay')}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<ListMusic />}
+                onClick={() => playBuilt(true)}
+              >
+                {t('transcribe.keys.chordArpeggio')}
+              </Button>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<NotebookPen />}
+                onClick={() => {
+                  onToNotes(chord.memo);
+                  setBuilt(new Set());
+                  setCopied(true);
+                }}
+              >
+                {t('transcribe.keys.toNotes')}
+              </Button>
+              <IconButton
+                size="sm"
+                label={t('transcribe.keys.chordClear')}
+                icon={<X />}
+                onClick={() => setBuilt(new Set())}
+              />
+            </div>
+          ) : null}
         </div>
       ) : null}
       <p aria-live="polite" className={copied ? 'mt-4 text-sm text-muted' : 'sr-only'}>

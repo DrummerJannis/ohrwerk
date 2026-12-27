@@ -3094,3 +3094,36 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Jede geänderte Aussage gegen Code und Daten geprüft: Wiederholungsgrenze (`milestoneReplays`), Antwortknöpfe (kanonische Tonnamen), Moll im Melodie-Generator (harmonisch), 6/8-Puls (Gruppenanfänge), Swing-Anteil 0,75, Silben der Solmisation, Teilpunkte der Tempo-Bewertung.
 - Unit-Tests (3 neu, 2 erweitert): Alle drei Stufen liefern fünf Leiterwerte im richtigen Abstand, jede Metronomstufe ist 3–6 % schneller als die vorige, eine Stufe daneben bringt mehr Teilpunkte als zwei Stufen daneben, unbekannte Genauigkeit wird grob. Jede Schlussart hat in Dur und Moll ein Hörmerkmal, der Trugschluss nennt in Dur den Moll-, in Moll den Durakkord.
 - `npm run check`: Typen, Lint, Format, 2787 Unit-Tests in 139 Dateien, 80 Audio-Tests im Browser und Build grün.
+
+### D-176 · 27.12.2026 · Heraushören: Tonart und Akkord zu den gefundenen Tönen
+
+**Anlass:**
+Beim Heraushören eigener Aufnahmen fand man Töne auf der Klaviatur, musste aber selbst überlegen, in welcher Tonart sie liegen und wie der Akkord heißt. Gerade am Anfang ist das schwer. Eine zweite Meinung hilft dort am meisten: Sie bestätigt, was man gehört hat, oder zeigt, welcher Ton nicht passt.
+
+**Entscheidung:**
+
+- Neue Theorie-Funktionen in `src/theory/identify.ts`, ohne Oberfläche:
+  - `identifyChord` erkennt alle 28 Akkordtypen aus ihren Tonklassen, egal in welcher Oktave die Töne liegen. Umkehrungen heißen „C/E“. Bei Septakkorden und Erweiterungen darf die Quinte fehlen, so greift man sie oft. Mehrdeutige Klänge entscheidet eine feste Reihenfolge: vollständig vor „ohne Quinte“, Grundton im Bass vor Umkehrung, Dreiklang vor Septakkord vor Erweiterung. Darum heißt a–c–e–g mit a im Bass Am7, mit c im Bass C6. Die Töne werden im Akkord geschrieben (Des-Dur: des–f–as).
+  - `intervalBetween` benennt zwei Töne bis zur Oktave.
+  - `keysForNotes` nennt ab drei verschiedenen Tonklassen alle Dur-Tonarten mit ihrer parallelen Molltonart, die alle Töne enthalten. Zuerst stehen die, deren Tonika-Dreiklang am häufigsten unter den Tönen vorkommt, dann die mit weniger Vorzeichen. Passt keine, folgen Molltonarten mit erhöhter 6. oder 7. Stufe, aber nur, wenn der Leitton wirklich gespielt wurde. Sonst passt Moll zu fast allem. Ab vier Tönen nennt Ohrwerk zuletzt Tonarten, die bis auf einen Ton passen.
+  - Jede Auswahl aus drei Tönen passt zu mindestens einer Tonart (per Test belegt). Darum gibt es „fast“ erst ab vier Tönen.
+- Auf der Heraushör-Seite unter „Töne suchen“:
+  - Unter den gespielten Tönen steht „Tonart: C-Dur oder a-Moll“, höchstens drei Vorschläge, dann „und 2 weitere“. Dazu der Hinweis, den Grundton zu suchen, der in der Aufnahme nach Zuhause klingt. Welcher Ton das Zentrum ist, kann die Klaviatur nicht wissen. Das entscheidet das Ohr, und genau das übt der Hinweis.
+  - Gleichzeitig gegriffene Töne (MIDI-Keyboard oder mehrere Finger) benennt sie: „Gegriffen: C/E · C-Dur, E im Bass“. Der Akkord bleibt nach dem Loslassen stehen.
+  - Neuer Modus „Akkord bauen“: Jeder Tipp sammelt einen Ton, markiert wie Akkordtöne mit Farbe und Punkt. Ein zweiter Tipp nimmt ihn wieder heraus. Darunter stehen das Symbol, der Name in Worten und die Töne von unten nach oben. „Zusammen“ und „Nacheinander“ spielen den Akkord vor, „In die Notizen“ übernimmt „C/E (e¹ g¹ c²)“.
+  - Ohne erkannten Akkord bleibt die Anzeige ehrlich: Zwei Töne nennen ihr Intervall, sonst steht „Kein bekannter Akkord“. Die Töne gehen trotzdem in die Notizen.
+- Akkordnamen in Worten lesen sich jetzt wie in deutschen Harmonielehren: „C-Dur mit None“, „d-Moll-Septakkord“, „Dominantseptakkord auf G“, „verminderter Dreiklang auf H“, „G mit Quartvorhalt“. Vorher hieß es „C Dur mit None“, „D Moll-Septakkord“, „G Dominantseptakkord“.
+
+**Bewusst nicht:**
+
+- Keine Tonarterkennung aus der Aufnahme selbst. Sie wäre unsicher und nähme einem das Heraushören ab. Ohrwerk wertet nur aus, was man selbst gefunden hat.
+- Kein „sicherer“ Grundton: Dieselben Töne passen zu Dur und zur parallelen Molltonart. Entscheiden kann nur das Ohr.
+- Kirchentonarten stehen nicht eigens da. Dorisch auf A liegt in G-Dur, das reicht zum Weiterhören.
+- Suchtöne zählen mit. Wer beim Suchen danebengreift, leert die Liste, und der Hinweis bei „keine Tonart“ sagt das. Einzelne Töne zu löschen hätte bis zu 16 kleine Knöpfe gebraucht.
+
+**Prüfung:**
+
+- Unit-Tests: 18 für die Erkennung, darunter alle 28 Akkordtypen in Grundstellung auf drei Grundtönen, jede Umkehrung mit genau den gespielten Tönen und dem richtigen Bass, Septakkorde ohne Quinte, Tonarten mit Rangfolge, Leitton, „fast“ und jede Auswahl aus drei Tönen. Dazu 10 für die angezeigten Texte und 9 neue Erwartungen an die Akkordnamen in Worten.
+- Browser-Tests in Mac- und iPhone-Größe: Tonart nach fünf Tönen, Akkord bauen mit Herausnehmen, Vorspielen und Notizen, axe ohne Befund. Ein Akkord vom Test-MIDI-Keyboard erscheint als „Gegriffen: C/E“.
+- Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
+- `npm run check`: Typen, Lint, Format, 2815 Unit-Tests in 141 Dateien, 80 Audio-Tests im Browser und Build grün.

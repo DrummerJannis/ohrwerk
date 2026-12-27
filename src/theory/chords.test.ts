@@ -107,7 +107,15 @@ describe('Symbole und Namen', () => {
     expect(chordSymbol('C', 'dur', 'de', { bass: 'C' })).toBe('C');
     expect(chordLongName('Eb', 'moll')).toBe('es-Moll');
     expect(chordLongName('F#', 'dur')).toBe('Fis-Dur');
-    expect(chordLongName('G', 'dom7')).toBe('G Dominantseptakkord');
+    expect(chordLongName('G', 'dom7')).toBe('Dominantseptakkord auf G');
+    expect(chordLongName('B', 'm7b5')).toBe('halbverminderter Septakkord auf H');
+    expect(chordLongName('D', 'm7')).toBe('d-Moll-Septakkord');
+    expect(chordLongName('A', 'mMaj7')).toBe('a-Moll mit großer Septime');
+    expect(chordLongName('C', 'add9')).toBe('C-Dur mit None');
+    expect(chordLongName('F', '6')).toBe('F-Dur mit Sexte');
+    expect(chordLongName('B', 'verm')).toBe('verminderter Dreiklang auf H');
+    expect(chordLongName('C', 'uebm')).toBe('übermäßiger Dreiklang auf C');
+    expect(chordLongName('G', 'sus4')).toBe('G mit Quartvorhalt');
     expect(chordType('dim7').name).toBe('verminderter Septakkord');
   });
 });

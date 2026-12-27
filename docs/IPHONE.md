@@ -102,6 +102,11 @@ ignoriert den Stummschalter.
       zum Nachspielen auch gesperrt weiterlaufen.
 - [ ] App schließen und wieder öffnen: Die Aufnahme beginnt an derselben Stelle, Schleife,
       Tempo, Abschnitte und Notizen sind noch da.
+- [ ] Töne suchen: Nach drei verschiedenen Tönen steht unter „Gespielt“ eine passende Tonart.
+      Drei Tasten gleichzeitig mit drei Fingern ergeben „Gegriffen: …“ mit dem Akkordnamen.
+- [ ] „Akkord bauen“: Jeder Tipp markiert eine Taste und klingt, ein zweiter Tipp nimmt sie
+      wieder heraus. Der Akkordname steht darunter, „Zusammen“ und „Nacheinander“ spielen ihn,
+      die Knöpfe lassen sich mit dem Daumen treffen.
 
 ## 9. Falscher Ton im Lied (unterwegs)
 

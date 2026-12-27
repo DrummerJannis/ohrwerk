@@ -167,6 +167,78 @@ test('Aufnahme laden, in Schleife mit Pause üben, und alles bleibt gemerkt', as
   expect(consoleErrors).toEqual([]);
 });
 
+test('Tonart zu den gespielten Tönen und Akkord aus gesammelten Tönen (D-176)', async ({
+  page,
+}) => {
+  const consoleErrors: string[] = [];
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') consoleErrors.push(msg.text());
+  });
+  await addRecording(page);
+  const key = (midi: number) => page.locator(`[data-midi="${String(midi)}"]`).first();
+
+  // Unter drei Tönen bittet Ohrwerk um Geduld, dann nennt es passende Tonarten.
+  await key(60).click();
+  await key(62).click();
+  await expect(page.locator('[data-keys="wait"]')).toBeVisible();
+  for (const midi of [64, 65, 71]) await key(midi).click();
+  const keys = page.locator('[data-keys="match"]');
+  await expect(keys).toContainText('C-Dur oder a-Moll');
+  await expect(keys).toContainText('Welcher Grundton klingt in der Aufnahme nach Zuhause?');
+
+  // Akkord bauen: Jeder Tipp sammelt einen Ton, ein zweiter Tipp nimmt ihn wieder heraus.
+  await page.getByRole('radio', { name: 'Akkord bauen' }).click();
+  await expect(page.locator('[data-chord]')).toContainText('Tippe die Töne an');
+  for (const midi of [64, 67, 72]) await key(midi).click();
+  const builder = page.locator('[data-chord-builder]');
+  await expect(page.locator('[data-chord]')).toHaveText('C/E');
+  await expect(builder).toContainText('C-Dur, E im Bass');
+  await expect(builder).toContainText('e¹ g¹ c²');
+  await key(64).click();
+  await expect(page.locator('[data-chord]')).toHaveText('Intervall: reine Quarte');
+  await key(64).click();
+  await expect(page.locator('[data-chord]')).toHaveText('C/E');
+  await page.getByRole('button', { name: 'Zusammen' }).click();
+  await page.getByRole('button', { name: 'Nacheinander' }).click();
+  await expectNoA11yViolations(page);
+
+  // In die Notizen: Akkord mit seinen Tönen, danach ist die Sammlung leer.
+  await builder.getByRole('button', { name: 'In die Notizen' }).click();
+  await expect(page.getByText('In den Notizen.')).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Was du herausgehört hast' })).toHaveValue(
+    /C\/E \(e¹ g¹ c²\)/,
+  );
+  await expect(page.locator('[data-chord]')).toContainText('Tippe die Töne an');
+
+  // Zurück bei den Einzeltönen stehen die gespielten Töne und die Tonart noch da.
+  await page.getByRole('radio', { name: 'Einzeltöne' }).click();
+  await expect(keys).toContainText('C-Dur oder a-Moll');
+  expect(consoleErrors).toEqual([]);
+});
+
+test('ein am MIDI-Keyboard gegriffener Akkord wird benannt (D-176)', async ({ page }) => {
+  // Test-Keyboard statt Web MIDI: braucht den Debug-Schalter.
+  await page.addInitScript(() => {
+    localStorage.setItem('ohrwerk.debug', '1');
+    localStorage.setItem('ohrwerk.fakeMidi', '1');
+  });
+  await page.goto('./#/einstellungen');
+  const midi = page.locator('[data-midi-status]');
+  await midi.getByRole('button', { name: 'MIDI-Keyboard verbinden' }).click();
+  await expect(midi).toHaveAttribute('data-midi-status', 'ready');
+  await addRecording(page);
+  await expect
+    .poll(() => page.evaluate(() => typeof window.__ohrwerkFakeMidi === 'object'))
+    .toBe(true);
+  await page.evaluate(() => window.__ohrwerkFakeMidi?.chord([64, 67, 72]));
+  const grabbed = page.locator('[data-grabbed]');
+  await expect(grabbed).toContainText('Gegriffen: C/E');
+  await expect(grabbed).toContainText('C-Dur, E im Bass');
+  // Der Akkord bleibt nach dem Loslassen stehen, die Töne zählen als gespielt.
+  await expect(page.locator('[data-trail]')).toHaveText('e¹ g¹ c²');
+  await expect(grabbed).toContainText('C/E');
+});
+
 test('Tastenkürzel, Umbenennen, Abschnitt zurückholen und Aufnahme löschen', async ({
   page,
   isMobile,
