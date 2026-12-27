@@ -139,13 +139,14 @@ test.describe('Weitermachen, wo du warst (D-163)', () => {
     await block.getByRole('button', { name: 'Verwerfen' }).click();
     await expect(block).toBeHidden();
     await expect(page.getByRole('link', { name: 'Lektion starten' })).toBeVisible();
+
+    // Keine Sitzung bleibt offen. Die verworfene schließt im Hintergrund; erst danach neu laden,
+    // denn das Neuladen bricht einen laufenden Schreibvorgang ab.
+    const allEnded = async () => (await storedSessions(page)).every((s) => s.endedAt !== null);
+    await expect.poll(allEnded).toBe(true);
     await page.reload();
     await expect(page.getByRole('link', { name: 'Lektion starten' })).toBeVisible();
-
-    // Keine Sitzung bleibt offen.
-    await expect
-      .poll(async () => (await storedSessions(page)).every((s) => s.endedAt !== null))
-      .toBe(true);
+    expect(await allEnded()).toBe(true);
     expect(consoleErrors).toEqual([]);
   });
 
