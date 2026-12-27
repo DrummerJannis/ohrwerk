@@ -36,10 +36,12 @@ import {
   maxSlope,
   onsets,
   peak,
+  powerAt,
   toDb,
 } from '@/test/audio-analysis';
 import { AudioEngine, CEILING, LIMITER_DELAY } from './engine';
 import { PIANO_SAMPLE_NAMES } from './instruments/piano';
+import { SINE_PARTIALS } from './instruments/synths';
 import { metronomeBar } from './metronome-pattern';
 import { chordMusical, progressionMusical, render, toneMusical, type PlaybackPlan } from './plan';
 import { PITCHED_VOICES, type PitchedVoice } from './types';
@@ -324,6 +326,45 @@ describe('Lautheit', () => {
     const values = Object.values(levels);
     const spread = Math.max(...values) - Math.min(...values);
     expect(spread, JSON.stringify(levels)).toBeLessThanOrEqual(3);
+  });
+});
+
+describe('Sinus in der Tiefe (D-165)', () => {
+  /** Ton rendern; Amplitude des 2., 3. und 4. Teiltons relativ zum Grundton. */
+  async function partials(
+    pitch: number,
+  ): Promise<{ buffer: AudioBuffer; hz: number; ratios: number[] }> {
+    const plan = render(toneMusical(pitch, 1.2), { voice: 'sine', velocity: 0.8, tempo: 60 });
+    const buffer = await renderOffline(1.6, playPlan(plan, 0));
+    const hz = 440 * Math.pow(2, (pitch - 69) / 12);
+    const base = powerAt(buffer, 0.2, 0.8, hz);
+    const ratios = SINE_PARTIALS.map(([multiple]) =>
+      Math.sqrt(powerAt(buffer, 0.2, 0.8, hz * multiple) / base),
+    );
+    return { buffer, hz, ratios };
+  }
+
+  it('bleibt ab F3 rein', async () => {
+    for (const pitch of [53, 69, 84]) {
+      const { ratios } = await partials(pitch);
+      for (const ratio of ratios) expect(ratio, `Tonhöhe ${String(pitch)}`).toBeLessThan(1e-3);
+    }
+  });
+
+  it('bekommt darunter leise Obertöne, die mit der Tiefe zunehmen', async () => {
+    const f2 = await partials(41); // eine Oktave unter F3: halbe Stärke
+    const f1 = await partials(29); // zwei Oktaven darunter: volle Stärke
+    SINE_PARTIALS.forEach(([, level], i) => {
+      expect(Math.abs((f2.ratios[i] ?? 0) - level / 2)).toBeLessThan(0.02);
+      expect(Math.abs((f1.ratios[i] ?? 0) - level)).toBeLessThan(0.02);
+    });
+  });
+
+  it('Tonhöhe und Einsatz bleiben sauber', async () => {
+    const { buffer, hz } = await partials(36);
+    expect(Math.abs(1200 * Math.log2(fundamentalNear(buffer, 0.2, hz, 0.8) / hz))).toBeLessThan(2);
+    const sustained = maxSlope(buffer, 0.4, 0.6);
+    expect(maxSlope(buffer, 0, 0.03)).toBeLessThanOrEqual(sustained * 1.5 + 1e-4);
   });
 });
 

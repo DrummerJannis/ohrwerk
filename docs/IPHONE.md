@@ -346,6 +346,10 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       dem Laden einer Frage nichts nach.
 - [ ] „Basslinien“ über den iPhone-Lautsprecher: Die Kadenz vor der Basslinie klingt voll, mit
       deutlich hörbarem Bass. Danach kommt die Basslinie tiefer als die Kadenz (D-164).
+- [ ] Eigene Übung mit „Basslinien“ aus der Harmonik und nur der Klangfarbe Sinus, über den
+      iPhone-Lautsprecher: Die Basstöne sind deutlich zu hören, sie klingen weich und etwas
+      orgelartig. Mit Kopfhörern klingt der Sinus in der Mitte so rein wie bisher (D-165).
+- [ ] Üben → „Hörschwelle messen“: Die Töne klingen rein, ohne Beiklang (D-165).
 
 ## 25. Weitermachen, wo du warst
 

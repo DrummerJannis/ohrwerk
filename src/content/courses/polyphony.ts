@@ -219,7 +219,7 @@ const UNITS: UnitDef[] = [
     passAt: MASTER_PASS,
     booklet: {
       intro: [
-        'Jetzt klingen die Töne nicht mehr nur auf dem Klavier. Orgel und Pad halten den Klang gleichmäßig, der Sinus hat gar keine Obertöne. So verschmelzen die Töne noch stärker.',
+        'Jetzt klingen die Töne nicht mehr nur auf dem Klavier. Orgel und Pad halten den Klang gleichmäßig, der Sinus hat fast keine Obertöne. So verschmelzen die Töne noch stärker.',
         'Wer auch hier sicher zählt, hört Akkorde in jeder Musik auseinander: im Synthesizer-Teppich genauso wie im Orgelchoral.',
       ],
       examples: [{ item: countItem(4) }, { item: countItem(5) }],

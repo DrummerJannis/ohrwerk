@@ -226,7 +226,7 @@ type PlaybackPlan = {
 | Instrument | Umsetzung | Register (sinnvolle Grenzen) |
 |---|---|---|
 | Klavier | Salamander Grand Piano, jede 3. Taste (A0–C8, 30 mp3, 2 MB), eigener Sampler: nächstes Sample, Abspielrate cent-genau, Stimmkorrektur pro Sample (D-025), anschlagabhängiger Tiefpass | A0–C8, Übungen meist E2–C6 |
-| Sinus | Oszillator (sine), weiche Hüllkurve | C2–C7 |
+| Sinus | Oszillator (sine), weiche Hüllkurve; unter F3 leise Obertöne (D-165) | C2–C7 |
 | E-Piano | FM-Synthese (2 Operatoren, glockiger Anschlag) | E1–C7 |
 | Orgel | additive Synthese (Zugriegel-ähnliche Teiltöne) | C2–C7 |
 | Pad | detunte Sägezähne, Tiefpass, langsamer Attack | C2–C6 |

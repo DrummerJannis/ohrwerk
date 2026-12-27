@@ -765,7 +765,7 @@ UNITS.push(
         'So klingen Akkorde in echter Musik: mal als warme Orgelfläche, mal als weicher Pad-Teppich.',
       ],
       examples: [{ item: c('mMaj7') }, { item: c('7s11') }, { item: c('add9') }],
-      tip: 'Bei weichen Klängen wie Pad oder Sinus fehlen die Obertöne. Hör dort auf die Spannung im Akkord statt auf die Farbe.',
+      tip: 'Bei weichen Klängen wie Pad oder Sinus fehlen fast alle Obertöne. Hör dort auf die Spannung im Akkord statt auf die Farbe.',
       confusion:
         'add9 und 9 unterscheiden sich nur durch die Septime. Hörst du die Reibung zum Grundton darüber?',
     },

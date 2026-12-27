@@ -128,6 +128,23 @@ export function onsets(buffer: AudioBuffer, threshold = 0.02, minGap = 0.05): nu
   return result;
 }
 
+/** Leistung bei genau einer Frequenz (Hann-Fenster) im Abschnitt ab `from`, für Teiltonverhältnisse. */
+export function powerAt(buffer: AudioBuffer, from: number, seconds: number, hz: number): number {
+  const data = buffer.getChannelData(0);
+  const sr = buffer.sampleRate;
+  const start = Math.floor(from * sr);
+  const n = Math.min(Math.floor(seconds * sr), data.length - start);
+  const w = (2 * Math.PI * hz) / sr;
+  let re = 0;
+  let im = 0;
+  for (let i = 0; i < n; i++) {
+    const x = (data[start + i] ?? 0) * (0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (n - 1)));
+    re += x * Math.cos(w * i);
+    im -= x * Math.sin(w * i);
+  }
+  return re * re + im * im;
+}
+
 /**
  * Genaue Grundfrequenz in der Nähe einer Erwartung: Goertzel-Suche mit Hann-Fenster
  * (grob 2 Cent, fein 0,1 Cent, ±`rangeCents`). Robust gegen Inharmonizität der Obertöne.

@@ -13,6 +13,8 @@ import {
   staircaseThreshold,
   stepStaircase,
   STAIRCASE_MAX_REVERSALS,
+  THRESHOLD_BASE_HIGH,
+  THRESHOLD_BASE_LOW,
   type StaircaseState,
 } from '@/learning/staircase';
 import { AudioGate } from '@/ui/audio/AudioGate';
@@ -31,9 +33,6 @@ interface Trial {
   up: boolean;
 }
 
-/** Tiefster und höchster Grundton der Messung (MIDI). */
-const BASE_LOW = 57;
-const BASE_HIGH = 69;
 const TIMING = {
   normal: { feedbackMs: 600, startDelayMs: 400, tempo: 90 },
   // Nur mit Debug-Schalter (Browser-Tests): gleiche Abläufe, kürzere Pausen und Töne.
@@ -41,7 +40,7 @@ const TIMING = {
 } as const;
 
 function newTrial(rng: Rng): Trial {
-  return { base: rng.int(BASE_LOW, BASE_HIGH), up: rng.chance(0.5) };
+  return { base: rng.int(THRESHOLD_BASE_LOW, THRESHOLD_BASE_HIGH), up: rng.chance(0.5) };
 }
 
 function levelOf(cents: number): 'fine' | 'good' | 'average' | 'coarse' {

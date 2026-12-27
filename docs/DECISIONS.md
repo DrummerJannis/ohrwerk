@@ -2659,3 +2659,29 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - 3 neue Unit-Tests: Lagen außerhalb von MIDI 0–127 (auch Ces in der tiefsten Oktave), Kadenzen mit tiefer Mitte in Ges-Dur und es-Moll, Kadenz bei tiefem Grundton in allen Tonarten bis sechs Vorzeichen.
 - `npm run check` grün: 2362 Unit-Tests (3 neu), 72 Browser-Tests, Build.
 - E2E für Prüfungen, Kurse und Tagestraining, Singen und Klangprüfung grün (75 bestanden, 1 am Rechner übersprungen).
+
+### D-165 · 27.12.2026 · Tiefe Sinustöne mit leisen Obertönen, damit man sie am Handy hört
+
+**Anlass:** Handy- und Laptop-Lautsprecher geben unter etwa 200 Hz kaum noch etwas wieder. Das Klavier hört man dort trotzdem, weil seine Obertöne die Tonhöhe tragen. Ein reiner Sinus hat keine Obertöne, im Bass bleibt am Handy also fast nichts übrig. Eine Prüfsonde über alle Lektionen (3 Würfe je Lektion) fand 3134 Fragen mit Sinus. 1360 davon (43 %) haben Töne unter F3, 589 unter G2 und 138 unter C2. Am stärksten betroffen sind die Meisterrunden in Harmonik und Tonstufen, die Folgen und Modulationen der Harmonik und die Tontechnik-Lektionen mit Musik. Dort spielt der Bass bis zum C2, und am iPhone ohne Kopfhörer war er nur zu ahnen.
+
+**Entscheidung:**
+
+- Der Sinus bleibt ab F3 (MIDI 53, 175 Hz) rein. Darunter bekommt er leise den 2., 3. und 4. Teilton dazu (45 %, 25 % und 12 % der Amplitude des Grundtons). Die Stärke wächst gleichmäßig mit der Tiefe: eine Oktave unter F3 die Hälfte, ab F1 alles.
+- Gerechnet mit einem typischen Handy-Lautsprecher (steiler Hochpass bei 250 Hz) kommt ein G2 so etwa 15 dB lauter an, ein C2 etwa 26 dB. Über Kopfhörer wird der Ton bis hinunter zum G2 um höchstens 0,2 dB lauter, ganz unten um etwa 1 dB. Die Tonhöhe bleibt dieselbe: Die Obertöne sind genaue Vielfache und verschmelzen mit dem Grundton. Am Handy ergänzt das Ohr den fehlenden Grundton aus ihnen.
+- Die Hörschwelle spielt Grundtöne zwischen a und a¹, der zweite Ton liegt höchstens vier Halbtöne daneben. Ihr tiefster Ton ist also das F3, deshalb beginnt die Grenze genau dort: Die Messung bleibt rein und mit früheren Messungen vergleichbar. Ein Test prüft das an den gemeinsamen Grenzwerten. Bei tiefer gestimmtem a¹ (bis 415 Hz) bekommt höchstens ein zweiter Ton mehr als drei Halbtöne unter dem a einen Hauch Oberton, unter 2 % der Amplitude.
+- Auch der liegende Ton der Klangprüfung nutzt dasselbe Instrument und bekommt mit Sinus also dieselben Obertöne.
+- Zwei Sätze in den Lernheften passen dazu: „der Sinus hat fast keine Obertöne“ (Mehrstimmiges Hören) und „fehlen fast alle Obertöne“ (Akkorde).
+
+**Bewusst nicht:**
+
+- Kein Umschalter „reiner Sinus“: Über Kopfhörer ändert sich fast nichts, am Handy macht es den Bass erst hörbar.
+- Kein Ausgleich der Lautstärke: Die Obertöne heben den Pegel kaum an, und bis zum Begrenzer am Ausgang bleibt reichlich Luft.
+- Die anderen Klangfarben bleiben, wie sie sind. Klavier, E-Piano, Orgel und Pad haben ihre Obertöne schon.
+
+**Prüfung:**
+
+- 2 neue Unit-Tests: Stärke der Obertöne (0 ab F3, halbe Stärke eine Oktave tiefer, volle zwei Oktaven tiefer, stetig dazwischen) und die reine Hörschwelle.
+- 3 neue Browser-Klangtests im echten Audio-Graph: ab F3 kein 2., 3. oder 4. Teilton (unter 0,1 % des Grundtons), darunter genau die vorgesehenen Pegel, und beim C2 bleiben Stimmung (unter 2 Cent) und Einsatz sauber.
+- Die bestehenden Klangtests bleiben grün: Einsatz ohne Sprung, Lautheit aller Klangfarben innerhalb von 3 dB, Stimmung.
+- `npm run check` grün: 2364 Unit-Tests (2 neu), 75 Browser-Tests (3 neu), Build.
+- E2E für Klangprüfung, eigene Übungen, Üben mit Hörschwelle und Statistik grün (65 bestanden, 1 am Rechner übersprungen).

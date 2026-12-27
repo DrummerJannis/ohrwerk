@@ -7,7 +7,30 @@ import {
   type VoiceHandle,
 } from './common';
 
-/** Reiner Sinuston mit weicher Hüllkurve. */
+/**
+ * Ab dieser Frequenz (F3, MIDI 53) bleibt der Sinus rein. So bleibt auch die Hörschwelle rein:
+ * Ihr tiefster Ton liegt vier Halbtöne unter dem tiefsten Grundton a.
+ */
+export const SINE_PURE_FROM_HZ = 440 * Math.pow(2, (53 - 69) / 12);
+
+/**
+ * Leise Obertöne für tiefe Sinustöne (Vielfaches der Frequenz, Pegel bei voller Stärke).
+ * Kleine Lautsprecher (Handy, Laptop) geben den Grundton im Bass kaum wieder. Über die Obertöne
+ * hört man die Tonhöhe trotzdem, so wie beim Klavier.
+ */
+export const SINE_PARTIALS: readonly (readonly [multiple: number, level: number])[] = [
+  [2, 0.45],
+  [3, 0.25],
+  [4, 0.12],
+];
+
+/** Stärke der Obertöne: 0 ab F3, wächst mit der Tiefe auf 1 zwei Oktaven tiefer (F1). */
+export function sineSupport(freq: number): number {
+  if (!(freq > 0) || freq >= SINE_PURE_FROM_HZ) return 0;
+  return Math.min(1, Math.log2(SINE_PURE_FROM_HZ / freq) / 2);
+}
+
+/** Sinuston mit weicher Hüllkurve, in der Tiefe mit leisen Obertönen (D-165). */
 export function createSine(ctx: BaseAudioContext, trim: number): Instrument {
   return {
     play(req: NoteRequest, out: AudioNode): VoiceHandle {
@@ -16,6 +39,18 @@ export function createSine(ctx: BaseAudioContext, trim: number): Instrument {
       osc.type = 'sine';
       osc.frequency.setValueAtTime(req.freq, req.time);
       osc.connect(v.env);
+      const support = sineSupport(req.freq);
+      if (support > 0) {
+        for (const [multiple, level] of SINE_PARTIALS) {
+          const partial = v.source(ctx.createOscillator());
+          partial.type = 'sine';
+          partial.frequency.setValueAtTime(req.freq * multiple, req.time);
+          const gain = v.track(ctx.createGain());
+          gain.gain.value = level * support;
+          partial.connect(gain);
+          gain.connect(v.env);
+        }
+      }
       const end = v.envelope(req.time, req.dur, {
         attack: req.attack ?? 0.012,
         peak: velocityGain(req.vel) * trim,

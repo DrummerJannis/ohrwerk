@@ -12,6 +12,10 @@ export const STAIRCASE_MAX_REVERSALS = 12;
 export const STAIRCASE_MAX_TRIALS = 80;
 const THRESHOLD_REVERSALS = 6;
 
+/** Tiefster und höchster Grundton der Messung (MIDI, a bis a¹). */
+export const THRESHOLD_BASE_LOW = 57;
+export const THRESHOLD_BASE_HIGH = 69;
+
 export interface StaircaseTrial {
   cents: number;
   correct: boolean;
