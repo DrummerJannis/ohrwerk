@@ -5,12 +5,22 @@ import { velocityGain } from '@/audio/midi/messages';
 import { chordMusical, render } from '@/audio/plan';
 import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
+import { chromaOf, type KeyRef } from '@/theory';
 import { identifyChord, keysForNotes } from '@/theory/identify';
+import { keyScale } from '@/theory/keys';
 import { ensureEngine } from '@/ui/audio/use-audio';
-import { Button, Card, IconButton, SegmentedControl } from '@/ui/components';
+import { Button, Card, IconButton, SegmentedControl, Select } from '@/ui/components';
 import { PianoKeyboard, type KeyMark } from '@/ui/components/PianoKeyboard';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
-import { keyLine, readChord } from './finder-text';
+import {
+  keyFromValue,
+  keyLine,
+  keyOptions,
+  keyValue,
+  readChord,
+  readTrail,
+  spellInKey,
+} from './finder-text';
 
 /** Zwei Oktaven: Am Handy passen sie in zwei Reihen, am Mac in eine. */
 const SPAN = 24;
@@ -29,14 +39,22 @@ type Mode = 'notes' | 'chord';
  * Heraushör-Hilfen (D-176): Zu den gespielten Tönen nennt sie passende Tonarten, gleichzeitig
  * gegriffene Töne benennt sie als Akkord. Im Modus „Akkord bauen“ sammelt jeder Tipp einen Ton,
  * bis der Akkord zur Aufnahme passt; „Zusammen“ und „Nacheinander“ spielen ihn vor.
+ *
+ * Tonart der Aufnahme (D-177): Ist sie festgelegt, zeigt die Klaviatur ihre Töne und den
+ * Grundton, gespielte Töne stehen auch als Stufen da und Akkorde mit ihrer römischen Ziffer.
  */
 export function TranscribeKeyboard({
   onPlayed,
   onToNotes,
+  songKey,
+  onSongKey,
 }: {
   /** Jeder Ton zählt als Übung (für die ehrliche Übungszeit). */
   onPlayed: () => void;
   onToNotes: (text: string) => void;
+  /** Festgelegte Tonart der Aufnahme; null: noch offen. */
+  songKey: KeyRef | null;
+  onSongKey: (key: KeyRef | null) => void;
 }) {
   const names = useNoteNames();
   const naming = useSettings((s) => s.noteNaming);
@@ -66,20 +84,43 @@ export function TranscribeKeyboard({
 
   const marks = useMemo(() => {
     const map = new Map<number, KeyMark>();
+    if (songKey) {
+      const tonic = chromaOf(songKey.tonic);
+      // Die Tonleiter selbst, in Moll die natürliche; Leitton und erhöhte 6 zeigen die Stufen.
+      const inScale = new Set(keyScale(songKey).map(chromaOf));
+      for (let p = LOWEST; p <= HIGHEST; p++) {
+        const chroma = p % 12;
+        if (chroma === tonic) map.set(p, 'root');
+        else if (inScale.has(chroma)) map.set(p, 'scale');
+      }
+    }
     if (mode === 'chord') for (const p of built) map.set(p, 'chord');
     for (const p of down) map.set(p, 'active');
     return map;
-  }, [down, built, mode]);
+  }, [down, built, mode, songKey]);
 
+  /** Namen der Hervorhebungen für Screenreader, passend zum Heraushören. */
+  const markLabels = useMemo(() => ({ scale: t('transcribe.keys.markScale') }), []);
+  /** Mit Tonart heißen die Tasten für Screenreader so, wie die Tonart sie schreibt. */
+  const spoken = useMemo(
+    () => (songKey ? (m: number) => names.note(spellInKey(m, songKey)) : undefined),
+    [songKey, names],
+  );
+  const finding = useMemo(() => keysForNotes(trail), [trail]);
   const keys = useMemo(
-    () => (trail.length > 0 ? keyLine(keysForNotes(trail), names) : null),
-    [trail, names],
+    () => (trail.length > 0 ? keyLine(finding, names) : null),
+    [trail, finding, names],
   );
+  const options = useMemo(() => keyOptions(finding, names), [finding, names]);
+  const played = useMemo(() => readTrail(trail, names, songKey), [trail, names, songKey]);
   const grabbedChord = useMemo(
-    () => (grabbed ? readChord(grabbed, names, naming) : null),
-    [grabbed, names, naming],
+    () => (grabbed ? readChord(grabbed, names, naming, songKey) : null),
+    [grabbed, names, naming, songKey],
   );
-  const chord = useMemo(() => readChord([...built], names, naming), [built, names, naming]);
+  const chord = useMemo(
+    () => readChord([...built], names, naming, songKey),
+    [built, names, naming, songKey],
+  );
 
   const release = (midi: number) => {
     held.current.get(midi)?.release();
@@ -150,8 +191,10 @@ export function TranscribeKeyboard({
         high={high}
         label={t('keyboard.label')}
         labelFor={names.midi}
+        spokenLabelFor={spoken}
         showLabels="c"
         marks={marks}
+        markLabels={markLabels}
         centerOn={low + 12}
         onNoteOn={(midi, from) => {
           onPlayed();
@@ -189,7 +232,7 @@ export function TranscribeKeyboard({
             <p className="min-w-0 flex-1 basis-48 text-sm">
               <span className="text-muted">{t('transcribe.keys.trail')}: </span>
               <span className="font-medium tabular-nums" data-trail="">
-                {trail.map((m) => names.midi(m)).join(' ')}
+                {played.notes}
               </span>
             </p>
             <div className="flex items-center gap-1">
@@ -198,7 +241,7 @@ export function TranscribeKeyboard({
                 size="sm"
                 icon={<NotebookPen />}
                 onClick={() => {
-                  onToNotes(trail.map((m) => names.midi(m)).join(' '));
+                  onToNotes(played.memo);
                   clearTrail();
                   setCopied(true);
                 }}
@@ -220,9 +263,19 @@ export function TranscribeKeyboard({
               {grabbedChord.detail ? (
                 <span className="text-muted"> · {grabbedChord.detail}</span>
               ) : null}
+              {grabbedChord.degree ? (
+                <span className="text-muted"> · {grabbedChord.degree}</span>
+              ) : null}
             </p>
           ) : null}
-          {keys ? (
+          {songKey && played.degrees ? (
+            <p className="text-sm" data-degrees="">
+              <span className="text-muted">
+                {t('transcribe.keys.degrees', { key: names.key(songKey) })}:{' '}
+              </span>
+              <span className="font-medium tabular-nums">{played.degrees}</span>
+            </p>
+          ) : keys ? (
             <div className="text-sm" data-keys={keys.kind}>
               <p>
                 <span className="text-muted">{t('transcribe.keys.key')}: </span>
@@ -252,6 +305,11 @@ export function TranscribeKeyboard({
               </span>
               {chord.detail ? <span className="text-muted"> · {chord.detail}</span> : null}
             </p>
+            {chord.degree ? (
+              <p className="mt-1 font-medium" data-chord-degree="">
+                {chord.degree}
+              </p>
+            ) : null}
             {chord.notes ? <p className="mt-1 text-muted tabular-nums">{chord.notes}</p> : null}
           </div>
           {built.size > 0 ? (
@@ -297,6 +355,17 @@ export function TranscribeKeyboard({
       <p aria-live="polite" className={copied ? 'mt-4 text-sm text-muted' : 'sr-only'}>
         {copied ? t('transcribe.keys.copied') : ''}
       </p>
+      <div className="mt-4 border-t border-border pt-4">
+        <Select
+          label={t('transcribe.keys.songKey')}
+          className="sm:max-w-xs"
+          options={options}
+          value={keyValue(songKey)}
+          onChange={(value) => {
+            onSongKey(keyFromValue(value));
+          }}
+        />
+      </div>
     </Card>
   );
 }

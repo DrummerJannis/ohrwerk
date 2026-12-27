@@ -38,6 +38,8 @@ import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
+import type { KeyRef } from '@/theory';
+import { savedKey } from './finder-text';
 import { LoopCard } from './LoopCard';
 import { loopSummary } from './loop-text';
 import { TRANSCRIBE_PATH } from './paths';
@@ -131,6 +133,7 @@ function RecordingView({ record }: { record: StoredRecording }) {
   const [sections, setSections] = useState<RecordingSection[]>(() => sortSections(record.sections));
   const [removed, setRemoved] = useState<RecordingSection | null>(null);
   const [notes, setNotes] = useState(record.notes);
+  const [songKey, setSongKey] = useState<KeyRef | null>(() => savedKey(record.key));
   const [peaks, setPeaks] = useState(record.peaks);
   const [announcement, setAnnouncement] = useState('');
   const [renaming, setRenaming] = useState<{ kind: 'recording' } | RecordingSection | null>(null);
@@ -368,6 +371,11 @@ function RecordingView({ record }: { record: StoredRecording }) {
     toast({ message: t('transcribe.removed'), tone: 'success' });
   };
 
+  const chooseKey = (key: KeyRef | null) => {
+    setSongKey(key);
+    save({ key });
+  };
+
   const addToNotes = (text: string) => {
     setNotes((value) => (value.trim() === '' ? text : `${value.replace(/\s+$/, '')}\n${text}`));
   };
@@ -508,7 +516,12 @@ function RecordingView({ record }: { record: StoredRecording }) {
           onSave={saveSection}
         />
 
-        <TranscribeKeyboard onPlayed={touched} onToNotes={addToNotes} />
+        <TranscribeKeyboard
+          onPlayed={touched}
+          onToNotes={addToNotes}
+          songKey={songKey}
+          onSongKey={chooseKey}
+        />
 
         <SectionList
           sections={sections}

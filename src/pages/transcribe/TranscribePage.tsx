@@ -5,10 +5,13 @@ import { useNavigate } from 'react-router';
 import { formatSize, MAX_RECORDING_BYTES, RECORDING_ACCEPT } from '@/audio/recording/files';
 import { formatClock } from '@/audio/recording/loop';
 import { SEP, t } from '@/content/i18n';
+import type { RecordingRecord } from '@/data/db';
 import { recordingsByRecent } from '@/data/recordings';
 import { Button, LinkList, LinkRow, ListSection, Notice } from '@/ui/components';
 import { BackLink } from '@/ui/layout/BackLink';
+import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { savedKey } from './finder-text';
 import { ImportError, importRecording } from './import';
 import { recordingPath } from './paths';
 
@@ -27,6 +30,7 @@ function problemText(error: unknown): string {
 export function TranscribePage() {
   const recordings = useLiveQuery(() => recordingsByRecent(), []);
   const navigate = useNavigate();
+  const names = useNoteNames();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -48,6 +52,21 @@ export function TranscribePage() {
 
   const list = recordings ?? [];
   const total = list.reduce((sum, r) => sum + r.size, 0);
+
+  /** Länge und Größe, dazu die festgelegte Tonart (D-177). */
+  const describe = (r: RecordingRecord): string => {
+    // Länge unbekannt (manche iPhones melden sie erst beim Abspielen): nur die Größe.
+    const base =
+      r.duration > 0
+        ? t('transcribe.meta', {
+            duration: formatClock(r.duration),
+            sep: SEP,
+            size: formatSize(r.size),
+          })
+        : formatSize(r.size);
+    const key = savedKey(r.key);
+    return key ? `${base}${SEP}${names.key(key)}` : base;
+  };
 
   return (
     <>
@@ -101,16 +120,7 @@ export function TranscribePage() {
                     to={recordingPath(r.id)}
                     icon={FileAudio}
                     title={r.name}
-                    description={
-                      // Länge unbekannt (manche iPhones melden sie erst beim Abspielen): nur die Größe.
-                      r.duration > 0
-                        ? t('transcribe.meta', {
-                            duration: formatClock(r.duration),
-                            sep: SEP,
-                            size: formatSize(r.size),
-                          })
-                        : formatSize(r.size)
-                    }
+                    description={describe(r)}
                     meta={
                       r.sections.length === 0
                         ? null

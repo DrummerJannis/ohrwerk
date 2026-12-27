@@ -33,6 +33,11 @@ export interface PianoKeyboardProps {
   core?: readonly [number, number];
   /** Beschriftung einer Taste (z. B. „fis¹“). */
   labelFor: (midi: number) => string;
+  /**
+   * Name für Screenreader, wenn er von der sichtbaren Beschriftung abweicht: etwa „gis¹“ in
+   * a-Moll, während die C-Tasten zur Orientierung immer „c¹“ heißen (D-177).
+   */
+  spokenLabelFor?: (midi: number) => string;
   /** Welche Tasten beschriftet sind: keine (auch keine Oktavmarken), nur C, alle. */
   showLabels?: 'none' | 'c' | 'all';
   /** Hervorhebungen von außen (z. B. gerade klingende Töne, richtig/falsch). */
@@ -85,6 +90,7 @@ export function PianoKeyboard({
   high,
   core,
   labelFor,
+  spokenLabelFor,
   showLabels = 'c',
   marks,
   markLabels,
@@ -320,6 +326,7 @@ export function PianoKeyboard({
     const mark = marks?.get(k.midi);
     const isPressed = pressed.has(k.midi);
     const name = labelFor(k.midi);
+    const spoken = spokenLabelFor?.(k.midi) ?? name;
     // In Reihen und im Kernbereich trägt auch die erste weiße Taste ihren Namen (Orientierung):
     // Sonst hält man die Taste ganz links leicht für ein C.
     const visibleLabel =
@@ -345,7 +352,7 @@ export function PianoKeyboard({
         type="button"
         data-midi={k.midi}
         tabIndex={k.midi === focusKey ? 0 : -1}
-        aria-label={mark ? `${name}, ${markLabels?.[mark] ?? MARK_LABEL[mark]}` : name}
+        aria-label={mark ? `${spoken}, ${markLabels?.[mark] ?? MARK_LABEL[mark]}` : spoken}
         onPointerDown={(e) => {
           onPointerDown(e, k.midi);
         }}

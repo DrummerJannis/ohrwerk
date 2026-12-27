@@ -3127,3 +3127,32 @@ Beim Heraushören eigener Aufnahmen fand man Töne auf der Klaviatur, musste abe
 - Browser-Tests in Mac- und iPhone-Größe: Tonart nach fünf Tönen, Akkord bauen mit Herausnehmen, Vorspielen und Notizen, axe ohne Befund. Ein Akkord vom Test-MIDI-Keyboard erscheint als „Gegriffen: C/E“.
 - Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
 - `npm run check`: Typen, Lint, Format, 2815 Unit-Tests in 141 Dateien, 80 Audio-Tests im Browser und Build grün.
+
+### D-177 · 27.12.2026 · Heraushören: Tonart der Aufnahme festlegen
+
+**Anlass:**
+D-176 nennt passende Tonarten, aber jede Stelle fing wieder bei null an. Wer die Tonart gefunden hatte, musste sie sich merken und jeden weiteren Ton im Kopf in eine Stufe übersetzen. Gerade die Stufen tragen aber beim Nachspielen nach Gehör (Kurse Tonstufen und Nach Gehör spielen).
+
+**Entscheidung:**
+
+- Ganz unten in der Karte „Töne suchen“ steht die Auswahl „Tonart der Aufnahme“. Sie beginnt mit „Noch offen“. Unter „Passt zu deinen Tönen“ folgen die Tonarten aus der Zeile darüber, danach alle 12 Dur- und 12 Molltonarten. Die Auswahl steht ganz unten, damit die Klaviatur am iPhone ohne Scrollen erreichbar bleibt (D-161).
+- Die Tonart gehört zur Aufnahme: neues Feld `key` in `recordings`, ohne neue Datenbankversion. Beim Lesen zählt nur eine der 24 Tonarten der Auswahl, alles andere gilt als „noch offen“. Die Liste der Aufnahmen zeigt die Tonart neben Länge und Größe.
+- Mit festgelegter Tonart:
+  - Die Klaviatur tönt die Tasten der Tonleiter, den Grundton kräftiger, wie beim Improvisieren. In Moll ist das die natürliche Molltonleiter. Leitton und erhöhte 6 zeigen sich in den Stufen, sonst wären 9 von 12 Tasten getönt. Screenreader hören „in der Tonart“ und „Grundton“.
+  - Unter „Gespielt“ stehen statt der Vorschläge die Stufen: „Stufen in C-Dur: 1 2 3 4 7“. Die Zahlen folgen dem Kurs Tonstufen: Chromatische Töne heißen ♭2, ♭3, ♯4, ♭6 und ♭7, auch in Moll, gemessen an Dur.
+  - Töne und Akkorde heißen so, wie die Tonart sie schreibt. In cis-Moll ist gis–c–dis „Gis“ mit his, nicht „As“. Ergäbe die Stufe ein Doppel-B (♭6 in Des-Dur wäre heses), gilt die einfache Schreibweise „A“, wie über Noten üblich. Für Screenreader heißen auch die Tasten so. Sichtbar bleiben die C-Tasten zur Orientierung immer „c“. Dafür hat die Klaviatur jetzt `spokenLabelFor`.
+  - Akkorde bekommen ihre Stufe: „Stufe V⁷ in G-Dur“, „Stufe ♭VII in C-Dur“, „Stufe I⁶ in C-Dur“ für die Umkehrung. Die Stufe richtet sich immer nach der Stufen-Schreibweise. A-Dur in Des-Dur ist also ♭VI, auch wenn der Akkord „A“ heißt.
+  - In die Notizen gehen Töne mit ihren Stufen, „e¹ gis¹ h¹ (1 3 5)“, und Akkorde mit Stufe, „C/E · I⁶ (e¹ g¹ c²)“.
+
+**Bewusst nicht:**
+
+- Keine Kirchentonarten in der Auswahl. Dorisch auf D liegt in C-Dur, und die Stufen bleiben dort lesbar. Mit 24 Einträgen bleibt die Auswahl kurz.
+- Keine Tonart je Abschnitt. Modulationen innerhalb einer Aufnahme sind selten. Dann stellt man die Auswahl um.
+- Ohrwerk wählt die Tonart nie selbst, auch wenn nur ein Vorschlag passt. Den Grundton entscheidet das Ohr (D-176). Ohne festgelegte Tonart bleibt alles wie bisher.
+
+**Prüfung:**
+
+- Unit-Tests: 8 neue für Speichern und Prüfen der Tonart, die Auswahl (Vorschläge zuerst, dis-Moll wird es-Moll), Stufen, Schreibweise ohne Doppel-B und Akkordstufen (I⁶, V in cis-Moll, ♭VII, V⁷, ii°, ♭VI in Des-Dur).
+- Browser-Test in Mac- und iPhone-Größe: Vorschläge in der Auswahl, Tonart wählen, Grundton, Tonleiter und Namen fremder Töne für Screenreader, Stufenzeile, Akkordstufe, axe ohne Befund. Nach dem Neuladen ist die Tonart noch gewählt und steht in der Liste. In a-Moll ist g getönt und gis nicht, „Noch offen“ nimmt die Tönung weg.
+- Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
+- `npm run check`: Typen, Lint, Format, 2823 Unit-Tests in 141 Dateien, 80 Audio-Tests im Browser und Build grün.

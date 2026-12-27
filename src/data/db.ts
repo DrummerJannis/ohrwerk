@@ -11,6 +11,7 @@ import type { UnitProgressData } from '@/learning/courses/types';
 import type { ExamProfile, PartScore } from '@/learning/exam';
 import { replayAttempts, type SrsCard, type SrsMemory } from '@/learning/srs/srs';
 import type { IntervalId } from '@/theory/intervals';
+import type { KeyRef } from '@/theory/keys';
 
 /** Jeder einzelne Versuch (auch Wiederholungen innerhalb einer Lektion). */
 export interface AttemptRecord {
@@ -240,6 +241,11 @@ export interface RecordingRecord {
   looping: boolean;
   gap: LoopGap;
   notes: string;
+  /**
+   * Tonart, die du für die Aufnahme festgelegt hast (D-177). Fehlt oder null: noch offen. Beim
+   * Lesen geprüft (`savedKey`), nur eine der 24 Tonarten der Auswahl zählt.
+   */
+  key?: KeyRef | null;
 }
 
 /** Die Datei zu einer Aufnahme: eigene Tabelle, damit Änderungen am Stand sie nicht neu schreiben. */

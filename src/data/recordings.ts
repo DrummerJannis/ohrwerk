@@ -22,6 +22,7 @@ export type RecordingChanges = Partial<
     | 'looping'
     | 'gap'
     | 'notes'
+    | 'key'
   >
 >;
 

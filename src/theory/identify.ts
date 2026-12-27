@@ -136,6 +136,12 @@ const MINOR_TONICS: readonly PitchClass[] = [
   'B',
 ];
 
+/** Die 24 Tonarten in Ohrwerks Schreibweise, erst Dur, dann Moll (z. B. für eine Auswahl). */
+export const ALL_KEYS: readonly KeyRef[] = [
+  ...MAJOR_TONICS.map((tonic): KeyRef => ({ tonic, mode: 'major' })),
+  ...MINOR_TONICS.map((tonic): KeyRef => ({ tonic, mode: 'minor' })),
+];
+
 export type KeyMatch =
   /** Alle Töne liegen in der Durtonleiter, also auch im natürlichen Moll der Parallele. */
   | { kind: 'diatonic'; major: KeyRef; minor: KeyRef }

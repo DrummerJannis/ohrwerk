@@ -239,6 +239,55 @@ test('ein am MIDI-Keyboard gegriffener Akkord wird benannt (D-176)', async ({ pa
   await expect(grabbed).toContainText('C/E');
 });
 
+test('Tonart der Aufnahme festlegen: Tonleiter, Stufen und Akkordstufe (D-177)', async ({
+  page,
+}) => {
+  await addRecording(page);
+  const key = (midi: number) => page.locator(`[data-midi="${String(midi)}"]`).first();
+  const songKey = page.getByRole('combobox', { name: 'Tonart der Aufnahme' });
+  await expect(songKey).toHaveValue('');
+
+  // Vorschläge aus den gespielten Tönen stehen oben in der Auswahl.
+  for (const midi of [60, 62, 64, 65, 71]) await key(midi).click();
+  await expect(songKey.locator('optgroup[label="Passt zu deinen Tönen"] option')).toHaveText([
+    'C-Dur',
+    'a-Moll',
+  ]);
+  await songKey.selectOption('C:major');
+
+  // Die Klaviatur zeigt Grundton und Tonleiter, die Töne stehen als Stufen da. Fremde Töne
+  // heißen für Screenreader wie ihre Stufe (♭2 = des), die C-Tasten sichtbar weiter c.
+  await expect(page.getByRole('button', { name: 'c¹, Grundton' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'd¹, in der Tonart' })).toBeVisible();
+  await expect(page.locator('[data-midi="61"]').first()).toHaveAccessibleName('des¹');
+  await expect(page.locator('[data-degrees]')).toHaveText('Stufen in C-Dur: 1 2 3 4 7');
+
+  // Akkord bauen: G7 ist die Dominante.
+  await page.getByRole('radio', { name: 'Akkord bauen' }).click();
+  for (const midi of [55, 59, 62, 65]) await key(midi).click();
+  await expect(page.locator('[data-chord]')).toHaveText('G7');
+  await expect(page.locator('[data-chord-degree]')).toHaveText('Stufe V⁷ in C-Dur');
+  await expectNoA11yViolations(page);
+
+  // Die Tonart bleibt gemerkt und steht in der Liste.
+  await page.reload();
+  await expect(wave(page)).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(songKey).toHaveValue('C:major');
+  await expect(page.getByRole('button', { name: 'c¹, Grundton' })).toBeVisible();
+  await page.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page.getByRole('link', { name: /Mein Lied/ })).toContainText('C-Dur');
+
+  // In Moll die natürliche Tonleiter: g gehört dazu, gis zeigt sich erst als Stufe 7.
+  await page.getByRole('link', { name: /Mein Lied/ }).click();
+  await songKey.selectOption('A:minor');
+  await expect(page.locator('[data-midi="67"]').first()).toHaveAccessibleName('g¹, in der Tonart');
+  await expect(page.locator('[data-midi="68"]').first()).toHaveAccessibleName('gis¹');
+
+  // Wieder offen: keine Tonleiter mehr.
+  await songKey.selectOption('');
+  await expect(page.locator('[data-midi="60"]').first()).toHaveAccessibleName('c¹');
+});
+
 test('Tastenkürzel, Umbenennen, Abschnitt zurückholen und Aufnahme löschen', async ({
   page,
   isMobile,

@@ -107,6 +107,11 @@ ignoriert den Stummschalter.
 - [ ] „Akkord bauen“: Jeder Tipp markiert eine Taste und klingt, ein zweiter Tipp nimmt sie
       wieder heraus. Der Akkordname steht darunter, „Zusammen“ und „Nacheinander“ spielen ihn,
       die Knöpfe lassen sich mit dem Daumen treffen.
+- [ ] „Tonart der Aufnahme“ ganz unten in der Karte: Die iPhone-Auswahl öffnet sich, oben stehen
+      die Tonarten, die zu den gespielten Tönen passen. Nach der Wahl sind die Tasten der Tonart
+      getönt, der Grundton kräftiger. Unter „Gespielt“ stehen die Stufen, ein gebauter Akkord
+      zeigt „Stufe … in …“. App schließen und öffnen: Die Tonart ist noch gewählt und steht in
+      der Liste der Aufnahmen.
 
 ## 9. Falscher Ton im Lied (unterwegs)
 
