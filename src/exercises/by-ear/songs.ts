@@ -8,7 +8,7 @@
  */
 
 import type { Mode } from '@/theory/keys';
-import { midiOf } from '@/theory/pitch';
+import { midiOf, type NoteName } from '@/theory/pitch';
 
 export type SongMeter = '3/4' | '4/4' | '6/8';
 
@@ -432,22 +432,42 @@ function parseDuration(raw: string | undefined, token: string): number {
   return beats;
 }
 
-/** Zerlegt Melodie und Akkorde eines Liedes; wirft bei Tippfehlern. */
-export function parseSong(def: SongDef): ParsedSong {
-  const notes: SongNote[] = [];
+/** Ein Ton oder eine Pause der Melodie, so geschrieben wie im Lied (Originallage). */
+export interface MelodyToken {
+  /** Gespellter Ton, z. B. `F#4`; null = Pause. */
+  name: NoteName | null;
+  /** Beginn in Vierteln. */
+  beat: number;
+  beats: number;
+}
+
+/** Töne und Pausen der Melodie in der Schreibweise des Liedes; wirft bei Tippfehlern. */
+export function melodyTokens(def: Pick<SongDef, 'melody'>): MelodyToken[] {
+  const tokens: MelodyToken[] = [];
   let beat = 0;
   for (const token of def.melody.split(/\s+/).filter(Boolean)) {
     const [name, raw] = token.split(':');
     const beats = parseDuration(raw, token);
-    if (name !== 'R') {
+    if (name === 'R') tokens.push({ name: null, beat, beats });
+    else {
       if (!name || !/^[A-G](#|b)?\d$/.test(name)) throw new Error(`Kein Ton: ${token}`);
-      notes.push({ pitch: midiOf(name), beat, beats });
+      tokens.push({ name, beat, beats });
     }
     beat += beats;
   }
-  const length = beat;
+  return tokens;
+}
+
+/** Zerlegt Melodie und Akkorde eines Liedes; wirft bei Tippfehlern. */
+export function parseSong(def: SongDef): ParsedSong {
+  const tokens = melodyTokens(def);
+  const notes: SongNote[] = tokens.flatMap((t) =>
+    t.name === null ? [] : [{ pitch: midiOf(t.name), beat: t.beat, beats: t.beats }],
+  );
+  const end = tokens.at(-1);
+  const length = end ? end.beat + end.beats : 0;
   const chords: SongChord[] = [];
-  beat = 0;
+  let beat = 0;
   for (const token of (def.chords ?? '').split(/\s+/).filter(Boolean)) {
     const [name, raw] = token.split(':');
     const beats = parseDuration(raw, token);

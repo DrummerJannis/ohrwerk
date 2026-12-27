@@ -146,6 +146,10 @@ export interface Settings {
   songWhichSound: SongWhichSound;
   /** Welches Lied?: Stellen vom Anfang des Liedes oder mittendrin. */
   songWhichPlace: SongWhichPlace;
+  /** Liedseite (D-169): Noten zum Mitlesen zeigen (anfangs aus: erst hören, dann lesen). */
+  songSheet: boolean;
+  /** Noten zum Mitlesen: über den Noten die Stufen statt der Akkordnamen. */
+  songSheetDegrees: boolean;
   /** Improvisieren (D-155): die Akkordfolge der Begleitung. */
   jamStyle: JamStyle;
   /** Improvisieren: Tonart als Dur-Grundton (Moll spielt in der Paralleltonart). */
@@ -234,6 +238,8 @@ export const DEFAULT_SETTINGS: Settings = {
   songIntervalChords: false,
   songWhichSound: 'melody',
   songWhichPlace: 'start',
+  songSheet: false,
+  songSheetDegrees: false,
   jamStyle: 'pop',
   jamKey: 'C',
   jamTempo: 'medium',
@@ -291,6 +297,8 @@ interface SettingsActions {
   setSongIntervalChords: (on: boolean) => void;
   setSongWhichSound: (sound: SongWhichSound) => void;
   setSongWhichPlace: (place: SongWhichPlace) => void;
+  setSongSheet: (on: boolean) => void;
+  setSongSheetDegrees: (on: boolean) => void;
   setJamStyle: (style: JamStyle) => void;
   setJamKey: (key: JamKey) => void;
   setJamTempo: (tempo: JamTempo) => void;
@@ -483,6 +491,11 @@ export function sanitizeSettings(raw: unknown): Settings {
         : DEFAULT_SETTINGS.songIntervalChords,
     songWhichSound: oneOf(input.songWhichSound, SONG_WHICH_SOUNDS, DEFAULT_SETTINGS.songWhichSound),
     songWhichPlace: oneOf(input.songWhichPlace, SONG_WHICH_PLACES, DEFAULT_SETTINGS.songWhichPlace),
+    songSheet: typeof input.songSheet === 'boolean' ? input.songSheet : DEFAULT_SETTINGS.songSheet,
+    songSheetDegrees:
+      typeof input.songSheetDegrees === 'boolean'
+        ? input.songSheetDegrees
+        : DEFAULT_SETTINGS.songSheetDegrees,
     jamStyle: oneOf(input.jamStyle, JAM_STYLES, DEFAULT_SETTINGS.jamStyle),
     jamKey: oneOf(input.jamKey, JAM_KEYS, DEFAULT_SETTINGS.jamKey),
     jamTempo: oneOf(input.jamTempo, JAM_TEMPOS, DEFAULT_SETTINGS.jamTempo),
@@ -556,6 +569,8 @@ function persisted(state: Settings): Settings {
     songIntervalChords: state.songIntervalChords,
     songWhichSound: state.songWhichSound,
     songWhichPlace: state.songWhichPlace,
+    songSheet: state.songSheet,
+    songSheetDegrees: state.songSheetDegrees,
     jamStyle: state.jamStyle,
     jamKey: state.jamKey,
     jamTempo: state.jamTempo,
@@ -634,6 +649,8 @@ export const useSettings = create<Settings & SettingsActions>()(
       setSongIntervalChords: (songIntervalChords) => set({ songIntervalChords }),
       setSongWhichSound: (songWhichSound) => set({ songWhichSound }),
       setSongWhichPlace: (songWhichPlace) => set({ songWhichPlace }),
+      setSongSheet: (songSheet) => set({ songSheet }),
+      setSongSheetDegrees: (songSheetDegrees) => set({ songSheetDegrees }),
       setJamStyle: (jamStyle) => set({ jamStyle }),
       setJamKey: (jamKey) => set({ jamKey }),
       setJamTempo: (jamTempo) => set({ jamTempo }),

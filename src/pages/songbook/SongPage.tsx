@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
+import type { PlaybackHandle } from '@/audio/engine';
 import {
   Brain,
   Check,
@@ -11,7 +12,7 @@ import {
   Play,
   Square,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
 import { db, type SongProgressRecord } from '@/data/db';
@@ -30,17 +31,22 @@ import {
   wholeSong,
 } from '@/exercises/by-ear/songbook';
 import { isSongDue, songReviewOf } from '@/exercises/by-ear/song-review';
+import { songSheet, type SongSheet } from '@/exercises/by-ear/song-sheet';
 import { chordCleanKeys } from '@/exercises/by-ear/songbook-chords';
 import { timedClean, timedCleanKeys } from '@/exercises/by-ear/songbook-timed';
+import { getEngine } from '@/state/audio-store';
 import { useSettings } from '@/state/settings-store';
+import { melodyScore } from '@/theory/melody';
 import { Button, LinkList, LinkRow, ListSection, Notice, Select, Switch } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { Notation } from '@/ui/notation/Notation';
 import { usePlayer } from '@/ui/session/use-player';
 import { dateOf, relativeDay } from '@/ui/stats/format';
+import { useChordLabels } from './chord-labels';
 import { chordTrainerPath, singPath, SONGBOOK_PATH, timedPath, trainerPath } from './paths';
 import { cleanKeyNames, levelTitle, resultText, slipsText } from './stage';
 
@@ -79,6 +85,21 @@ function SongView({ def }: { def: SongDef }) {
   const [withChords, setWithChords] = useState(true);
   const accompanied = hasAccompaniment(sk);
   const clean = new Set(cleanKeys(record ?? undefined));
+  const sheetOn = useSettings((s) => s.songSheet);
+  const setSheetOn = useSettings((s) => s.setSongSheet);
+  const degrees = useSettings((s) => s.songSheetDegrees);
+  const setDegrees = useSettings((s) => s.setSongSheetDegrees);
+  const labels = useChordLabels(sk.key);
+  const sheet = useMemo(() => songSheet(sk), [sk]);
+  // Fest, solange sich nichts ändert: Sonst zeichnete das Notenbild bei jedem Takt neu.
+  const chordText = useMemo(
+    () =>
+      accompanied
+        ? (token: string) => (degrees ? labels.degree(token) : labels.symbol(token))
+        : null,
+    [accompanied, degrees, labels],
+  );
+  const activeBar = usePlayingBar(player.playing && sheetOn);
 
   const chooseKey = (next: string) => {
     player.stop();
@@ -91,11 +112,16 @@ function SongView({ def }: { def: SongDef }) {
       player.stop();
       return;
     }
-    player.play(songMusical(sk, wholeSong(sk), accompanied && withChords), {
-      tempo: def.tempo,
-      voice,
-    });
+    // Taktanfänge als Marken: Daran sieht das Notenbild, welcher Takt gerade klingt (D-169).
+    const musical = {
+      ...songMusical(sk, wholeSong(sk), accompanied && withChords),
+      markers: barMarkers(sheet, sk.song.notes[0]?.beat ?? 0),
+    };
+    activeBar.track(player.play(musical, { tempo: def.tempo, voice }));
   };
+  const degreeExample = (def.mode === 'major' ? ['I', 'IV', 'V'] : ['i', 'iv', 'V']).map(
+    (token) => ({ degree: labels.degree(token), symbol: labels.symbol(token) }),
+  );
 
   return (
     <>
@@ -145,7 +171,39 @@ function SongView({ def }: { def: SongDef }) {
                 className="w-full max-w-md"
               />
             ) : null}
+            <Switch
+              label={t('songbook.song.sheet')}
+              description={t(
+                accompanied ? 'songbook.song.sheetHint' : 'songbook.song.sheetHintPlain',
+                { key: names.key(sk.key) },
+              )}
+              checked={sheetOn}
+              onChange={setSheetOn}
+              className="w-full max-w-md"
+            />
+            {sheetOn && accompanied ? (
+              <Switch
+                label={t('songbook.song.sheetDegrees')}
+                description={t('songbook.song.sheetDegreesHint', {
+                  degrees: degreeExample.map((d) => d.degree).join(', '),
+                  symbols: degreeExample.map((d) => d.symbol).join(', '),
+                })}
+                checked={degrees}
+                onChange={setDegrees}
+                className="w-full max-w-md"
+              />
+            ) : null}
           </div>
+          {sheetOn ? (
+            <SheetView
+              def={def}
+              keyName={names.key(sk.key)}
+              sheet={sheet}
+              chordText={chordText}
+              activeBar={activeBar.bar}
+              follow={player.playing}
+            />
+          ) : null}
         </div>
 
         {record === undefined ? null : (
@@ -164,6 +222,95 @@ function SongView({ def }: { def: SongDef }) {
         )}
       </div>
     </>
+  );
+}
+
+/** Taktanfänge des Notenbilds als Marken der Wiedergabe (ab dem ersten Ton, `from` in Liedzeit). */
+function barMarkers(sheet: SongSheet, from: number): { beat: number; id: string }[] {
+  return sheet.bars.map((bar, i) => ({ beat: Math.max(0, bar.start - from), id: String(i) }));
+}
+
+/**
+ * Welcher Takt gerade klingt, solange `on` gilt: aus den Taktmarken der laufenden Wiedergabe,
+ * zur Zeit, die man gerade hört (mit der Verzögerung der Ausgabe). Nur während des Abspielens
+ * läuft eine Schleife; sonst ist kein Takt hervorgehoben.
+ */
+function usePlayingBar(on: boolean) {
+  const handle = useRef<PlaybackHandle | null>(null);
+  const [bar, setBar] = useState<number | null>(null);
+  useEffect(() => {
+    const current = handle.current;
+    const engine = getEngine();
+    if (!on || !current || !engine) {
+      setBar(null);
+      return;
+    }
+    const markers = [...current.markers].sort((a, b) => a.time - b.time);
+    let frame = 0;
+    const step = () => {
+      const heard = engine.heardTime(performance.now());
+      let next: number | null = null;
+      for (const marker of markers) {
+        if (marker.time > heard) break;
+        next = Number(marker.id);
+      }
+      if (heard >= current.endTime) next = null;
+      setBar(next);
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [on]);
+  return {
+    bar,
+    track: (next: PlaybackHandle | null) => {
+      handle.current = next;
+    },
+  };
+}
+
+/** Noten zum Mitlesen (D-169): die Melodie in der Tonart, die Akkorde darüber. */
+function SheetView({
+  def,
+  keyName,
+  sheet,
+  chordText,
+  activeBar,
+  follow,
+}: {
+  def: SongDef;
+  keyName: string;
+  sheet: SongSheet;
+  /** Text über den Noten je Stufe; null = ohne Akkorde. */
+  chordText: ((token: string) => string) | null;
+  activeBar: number | null;
+  follow: boolean;
+}) {
+  const score = useMemo(
+    () =>
+      melodyScore(sheet.melody, {
+        clef: 'treble',
+        signature: sheet.signature,
+        even: true,
+        ...(chordText ? { texts: sheet.chords.map((c) => (c ? chordText(c) : null)) } : {}),
+      }),
+    [sheet, chordText],
+  );
+  // Der Auftakt ist ein angefangener Takt und zählt wie in Noten nicht mit.
+  const pickup = sheet.melody.pickup > 0;
+  const length = t(pickup ? 'songbook.song.sheetBarsPickup' : 'songbook.song.sheetBars', {
+    bars: sheet.bars.length - (pickup ? 1 : 0),
+  });
+  const label = t(chordText ? 'songbook.song.sheetLabelChords' : 'songbook.song.sheetLabel', {
+    title: def.title,
+    key: keyName,
+    length,
+    meter: def.meter,
+  });
+  return (
+    <div data-song-sheet="" className="w-full">
+      <Notation score={score} label={label} activeBar={activeBar} follow={follow} />
+    </div>
   );
 }
 

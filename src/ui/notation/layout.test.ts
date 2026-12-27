@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
+import { songSheet } from '@/exercises/by-ear/song-sheet';
+import { songbookKeys, songInKey } from '@/exercises/by-ear/songbook';
+import { SONGS } from '@/exercises/by-ear/songs';
+import { melodyScore } from '@/theory/melody';
 import { noteScore, rhythmScore } from '@/theory/notation';
 import type { NoteName } from '@/theory/pitch';
-import { barMinWidth, layoutLines, scoreFrame } from './layout';
+import { barMinWidth, evenLines, layoutLines, scoreFrame } from './layout';
 
 const base = { usable: 500, firstExtra: 100, lineStart: 50 };
 
@@ -63,6 +67,106 @@ describe('layoutLines', () => {
       27 + 6 + 21 + 27 + 24,
     );
   });
+
+  it('Vorzeichnung: Fis und Cis in D-Dur brauchen keinen Platz, F und B schon', () => {
+    const note = (name: NoteName) => ({
+      pitches: [60],
+      names: [name],
+      value: 4 as const,
+      dots: 0 as const,
+      rest: false,
+      tie: false,
+      tuplet: null,
+      tupletGroup: null,
+      beam: null,
+    });
+    const plain = barMinWidth({ notes: [note('D4'), note('E4')] }, 2);
+    expect(barMinWidth({ notes: [note('F#4'), note('C#5')] }, 2)).toBe(plain);
+    expect(barMinWidth({ notes: [note('F4'), note('Bb4')] }, 2)).toBe(plain + 2 * 9);
+    // In Es-Dur steht das B vorn, das H braucht ein Auflösungszeichen.
+    expect(barMinWidth({ notes: [note('Bb4'), note('B4')] }, -3)).toBe(plain + 9);
+  });
+});
+
+describe('evenLines: gleichmäßige Zeilen für ein ganzes Lied (D-169)', () => {
+  it('vier Takte je Zeile, wenn sie überall passen, die letzte Zeile darf kürzer sein', () => {
+    expect(
+      evenLines(
+        Array.from({ length: 10 }, () => 100),
+        base,
+      ),
+    ).toEqual([
+      [0, 1, 2, 3],
+      [4, 5, 6, 7],
+      [8, 9],
+    ]);
+  });
+
+  it('der Auftakt steht zusätzlich vorn in der ersten Zeile', () => {
+    expect(evenLines([40, ...Array.from({ length: 8 }, () => 100)], { ...base, lead: 1 })).toEqual([
+      [0, 1, 2, 3, 4],
+      [5, 6, 7, 8],
+    ]);
+  });
+
+  it('passen vier Takte nicht überall, stehen überall zwei (nicht 2 + 2 + 4)', () => {
+    const bars = [130, 130, 130, 130, 110, 110, 110, 110];
+    // Phrasenweise gefüllt, stünden die schmalen Takte zu viert in einer Zeile.
+    expect(layoutLines(bars, { ...base, phrase: 4 })).toEqual([
+      [0, 1],
+      [2, 3],
+      [4, 5, 6, 7],
+    ]);
+    expect(evenLines(bars, base)).toEqual([
+      [0, 1],
+      [2, 3],
+      [4, 5],
+      [6, 7],
+    ]);
+  });
+
+  it('passt nur die erste Zeile bei zwei Takten nicht, wird nur sie geteilt', () => {
+    const bars = [100, 200, 200, 150, 150, 150, 150];
+    expect(evenLines(bars, { ...base, lead: 1 })).toEqual([[0, 1], [2], [3, 4], [5, 6]]);
+  });
+
+  it('passen nicht einmal zwei Takte, steht jeder Takt allein (der Auftakt beim ersten)', () => {
+    expect(evenLines([60, 300, 300, 300], { ...base, lead: 1 })).toEqual([[0, 1], [2], [3]]);
+  });
+
+  /** Gleich viele Takte je Zeile (ohne Auftakt), höchstens die erste geteilt, die letzte kürzer. */
+  function even(counts: readonly number[]): boolean {
+    return [4, 2, 1].some((per) => {
+      const rest =
+        per === 2 && counts[0] === 1 && counts[1] === 1 ? [2, ...counts.slice(2)] : counts;
+      return rest.every((n, i) => (i === rest.length - 1 ? n >= 1 && n <= per : n === per));
+    });
+  }
+
+  const cases = SONGS.flatMap((def) =>
+    songbookKeys(def.mode).map((key) => ({ def, key, name: `${def.id} in ${key.tonic}` })),
+  );
+
+  it.each(cases)(
+    '$name: gleichmäßige Zeilen am Handy (auch große Schrift) und am Mac',
+    ({ def, key }) => {
+      const sheet = songSheet(songInKey(def.id, key));
+      const score = melodyScore(sheet.melody, {
+        clef: 'treble',
+        signature: sheet.signature,
+        texts: sheet.chords,
+        even: true,
+      });
+      const lead = score.lead ?? 0;
+      expect(lead).toBe(sheet.melody.pickup > 0 ? 1 : 0);
+      for (const width of [398, 382, 688]) {
+        const counts = scoreFrame(score, width).lines.map(
+          (line, i) => line.length - (i === 0 ? lead : 0),
+        );
+        expect(even(counts), `${String(width)} px: ${counts.join(', ')}`).toBe(true);
+      }
+    },
+  );
 });
 
 describe('scoreFrame: Platz eines Notenbilds ohne VexFlow (D-162)', () => {

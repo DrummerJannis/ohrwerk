@@ -303,6 +303,21 @@ describe('Einstellungen', () => {
     });
   });
 
+  it('Noten zum Mitlesen: anfangs aus und mit Akkordnamen, umschaltbar, alte Daten ergänzt', () => {
+    expect(currentSettings()).toMatchObject({ songSheet: false, songSheetDegrees: false });
+    useSettings.getState().setSongSheet(true);
+    useSettings.getState().setSongSheetDegrees(true);
+    expect(currentSettings()).toMatchObject({ songSheet: true, songSheetDegrees: true });
+    expect(sanitizeSettings({ songSheet: 'ja', songSheetDegrees: 1 })).toMatchObject({
+      songSheet: false,
+      songSheetDegrees: false,
+    });
+    expect(sanitizeSettings({ theme: 'light' })).toMatchObject({
+      songSheet: false,
+      songSheetDegrees: false,
+    });
+  });
+
   it('Rhythmus im Lied: anfangs nur der Puls im Liedtempo, umschaltbar, alte Daten ergänzt', () => {
     expect(currentSettings()).toMatchObject({ songRhythmSound: 'pulse', songRhythmTempo: 'song' });
     useSettings.getState().setSongRhythmSound('melody');

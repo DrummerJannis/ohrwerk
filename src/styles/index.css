@@ -628,6 +628,19 @@
 
 /* Serie im Fortschrittsbalken: Ab drei richtigen in Folge glänzt der Messingbalken, und mit jeder
    weiteren richtigen Antwort läuft einmal ein Lichtstreif hindurch. */
+/* Noten zum Mitlesen (D-169): Der klingende Takt leuchtet leise auf, die Noten bleiben davor lesbar. */
+.score-bar {
+  fill: color-mix(in oklch, var(--accent) 24%, transparent);
+  /* VexFlow gibt dem Bild einen Strich mit; die Fläche soll keinen Rand haben. */
+  stroke: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.score-bar[data-active] {
+  opacity: 1;
+}
+
 @keyframes progress-shine {
   from {
     translate: -120% 0;

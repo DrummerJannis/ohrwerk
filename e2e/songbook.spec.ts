@@ -327,6 +327,60 @@ test.describe('Liederbuch', () => {
     await expect(page).toHaveURL(/lieder\/entchen$/);
   });
 
+  test('Noten mitlesen: Akkorde oder Stufen, der klingende Takt leuchtet', async ({
+    page,
+    consoleErrors,
+  }) => {
+    // Erst nach Gehör, dann nachlesen: Die Noten sind anfangs zu (D-169).
+    await page.goto('./#/ueben/lieder/jakob');
+    const sheetSwitch = page.getByRole('switch', { name: 'Noten mitlesen' });
+    const sheet = page.locator('[data-song-sheet]');
+    await expect(sheetSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(sheet).toHaveCount(0);
+    // Bruder Jakob ist ein Kanon über einem Akkord: nur die Melodie, kein Schalter für Stufen.
+    await sheetSwitch.click();
+    await expect(
+      sheet.getByRole('img', { name: 'Noten von „Bruder Jakob“ in C-Dur, 8 Takte im 4/4-Takt.' }),
+    ).toBeVisible();
+    await expect(sheet.locator('.vf-score-text text')).toHaveCount(0);
+    await expect(page.getByRole('switch', { name: 'Stufen statt Akkordnamen' })).toHaveCount(0);
+
+    // Mit Akkorden: Die Namen stehen über dem Ton, mit dem der Akkord beginnt. Der Schalter gilt
+    // für alle Lieder, der Auftakt zählt nicht als Takt.
+    await page.goto('./#/ueben/lieder/geburtstag');
+    await expect(sheetSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(
+      sheet.getByRole('img', {
+        name: 'Noten von „Zum Geburtstag viel Glück“ in C-Dur mit Akkorden, Auftakt und 8 Takte im 3/4-Takt.',
+      }),
+    ).toBeVisible();
+    const texts = sheet.locator('.vf-score-text text');
+    await expect(texts).toHaveText(['C', 'G7', 'C', 'F', 'C', 'G7', 'C']);
+    // Stufen sehen in jeder Tonart gleich aus, die Namen wandern mit.
+    const degrees = page.getByRole('switch', { name: 'Stufen statt Akkordnamen' });
+    await degrees.click();
+    await expect(texts).toHaveText(['I', 'V⁷', 'I', 'IV', 'I', 'V⁷', 'I']);
+    await page.getByLabel('Tonart').selectOption('G');
+    await expect(texts).toHaveText(['I', 'V⁷', 'I', 'IV', 'I', 'V⁷', 'I']);
+    await degrees.click();
+    await expect(texts).toHaveText(['G', 'D7', 'G', 'C', 'G', 'D7', 'G']);
+
+    // Beim Anhören leuchtet der Takt, der gerade klingt, und wandert weiter; Anhalten löscht ihn.
+    const listen = page.locator('[data-song-listen]');
+    const active = sheet.locator('rect.score-bar[data-active]');
+    await expect(active).toHaveCount(0);
+    await listen.click();
+    await expect(listen).toHaveText('Anhalten');
+    await expect(active).toHaveCount(1);
+    await expect(active).toHaveAttribute('data-bar', '2', { timeout: 10_000 });
+    await expect(sheet.locator('rect.score-bar[data-active]')).toHaveCount(1);
+    await listen.click();
+    await expect(listen).toHaveText('Anhören');
+    await expect(active).toHaveCount(0);
+    await expectNoA11yViolations(page);
+    expect(consoleErrors).toEqual([]);
+  });
+
   test('Barrierefreiheit: Übersicht, Lied, Trainer und Ende', async ({ page }) => {
     await page.goto('./#/ueben/lieder');
     await expect(page.getByRole('heading', { level: 1, name: 'Liederbuch' })).toBeVisible();

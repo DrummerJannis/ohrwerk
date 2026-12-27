@@ -41,6 +41,8 @@ export interface ScoreNote {
    * (noch leere Zählzeiten bei der Eingabe).
    */
   hidden?: boolean;
+  /** Text über dem System an dieser Note, etwa ein Akkordsymbol (alle auf einer Höhe). */
+  text?: string;
 }
 
 export interface ScoreBar {
@@ -60,6 +62,8 @@ export interface Score {
   phrase?: number;
   /** Takte vor der ersten Phrase, z. B. 1 für einen Auftakt. */
   lead?: number;
+  /** Gleichmäßige Zeilen mit gleich vielen Takten wie in einem Leadsheet, etwa für ein ganzes Lied (D-169). */
+  even?: boolean;
 }
 
 /** Rhythmus als Notenbild auf einer Linie: Balken je Baustein, Taktangabe vorn. */

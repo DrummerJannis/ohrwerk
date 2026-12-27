@@ -395,6 +395,18 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Mit Kopfhörern und über den Lautsprecher: Die Begleitung trägt, ohne die Melodie zu
       verdecken, und klingt nicht lauter als vorher (D-168).
 
+## 29. Noten zum Mitlesen
+
+- [ ] Liederbuch → Zum Geburtstag viel Glück → „Noten mitlesen“ einschalten: Die Melodie steht in
+      gleichmäßigen Zeilen, der Auftakt vorn in der ersten, die Akkorde gut lesbar darüber. Nichts
+      ragt seitlich heraus (D-169).
+- [ ] „Anhören“: Der klingende Takt leuchtet leise auf und wandert im Takt der Musik mit, auch mit
+      Bluetooth-Kopfhörern. Die Seite scrollt mit, sodass die nächste Zeile im Bild bleibt. Wischt
+      man selbst, bleibt die Seite stehen; „Anhalten“ löscht die Markierung (D-169).
+- [ ] „Stufen statt Akkordnamen“ einschalten und die Tonart wechseln: Die Stufen bleiben gleich,
+      die Vorzeichnung wechselt. Mit großer Schrift wachsen die Akkorde mit, hell und dunkel gut
+      lesbar (D-169).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

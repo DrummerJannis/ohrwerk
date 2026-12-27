@@ -1,15 +1,25 @@
 import type { Score, ScoreBar } from '@/theory/notation';
 import { parseNote } from '@/theory/pitch';
+import { signatureAlterations } from '@/theory/spelling';
 
-/** Mindestbreite eines Takts (px), grob nach Notenwerten, Punkten und Vorzeichen. */
-export function barMinWidth(bar: ScoreBar): number {
+/**
+ * Mindestbreite eines Takts (px), grob nach Notenwerten, Punkten und Versetzungszeichen. Was die
+ * Vorzeichnung schon sagt (das Fis in D-Dur), steht nicht an der Note und braucht keinen Platz;
+ * ein Auflösungszeichen dagegen schon.
+ */
+export function barMinWidth(bar: ScoreBar, signature = 0): number {
+  const key = signatureAlterations(signature);
+  const marked = (name: string) => {
+    const note = parseNote(name);
+    return note.alt !== key[note.letter];
+  };
   const weight = bar.notes.reduce(
     (sum, n) =>
       sum +
       (n.value >= 16 ? 17 : n.value >= 8 ? 21 : 27) +
       (n.dots ? 6 : 0) +
       // Versetzungszeichen brauchen Platz (bei Akkorden versetzt nebeneinander).
-      Math.min(3, (n.names ?? []).filter((name) => parseNote(name).alt !== 0).length) * 9,
+      Math.min(3, (n.names ?? []).filter(marked).length) * 9,
     0,
   );
   return Math.max(70, weight + 24);
@@ -84,6 +94,38 @@ export function layoutLines(widths: readonly number[], layout: LineLayout): numb
   return lines;
 }
 
+/** Höchstens so viele Takte trägt eine Zeile im gleichmäßigen Notenbild, wie in einem Leadsheet. */
+const EVEN_MAX = 4;
+
+/**
+ * Gleichmäßige Zeilen für ein ganzes Lied (D-169): Jede Zeile trägt gleich viele Takte, 4 oder 2,
+ * so viele wie in jeder Zeile Platz haben, sonst 1; ein Auftakt steht zusätzlich vorn in der ersten
+ * Zeile, die letzte Zeile darf kürzer sein. So beginnt jede Zeile mit einer Phrase, und die Noten
+ * stehen überall ähnlich dicht. Passt bei zwei Takten nur die erste Zeile nicht (Schlüssel,
+ * Vorzeichen, Taktangabe und Auftakt), wird nur sie geteilt: lieber eine kurze Zeile als lauter
+ * einzelne Takte.
+ */
+export function evenLines(widths: readonly number[], layout: LineLayout): number[][] {
+  const lead = Math.min(layout.lead ?? 0, widths.length);
+  const indices = widths.map((_, i) => i);
+  const room = (line: number) =>
+    (layout.usable - (line === 0 ? layout.firstExtra : layout.lineStart)) * PHRASE_SQUEEZE;
+  const fits = (bars: readonly number[], line: number) =>
+    bars.reduce((sum, i) => sum + (widths[i] ?? 0), 0) <= room(line);
+  const chunk = (per: number) => {
+    const lines = [indices.slice(0, lead + per)];
+    for (let i = lead + per; i < indices.length; i += per) lines.push(indices.slice(i, i + per));
+    return lines;
+  };
+  for (const per of [EVEN_MAX, 2]) {
+    const [first = [], ...rest] = chunk(per);
+    if (!rest.every((bars, i) => fits(bars, i + 1))) continue;
+    if (fits(first, 0)) return [first, ...rest];
+    if (per === 2) return [first.slice(0, lead + 1), first.slice(lead + 1), ...rest];
+  }
+  return chunk(1);
+}
+
 /** Aufteilung und Maße eines Notenbilds, alles in Einheiten vor der Verkleinerung. */
 export interface ScoreFrame {
   /** Takt-Indizes je Zeile. */
@@ -99,27 +141,51 @@ export interface ScoreFrame {
 }
 
 /**
+ * Schriftgröße der Texte über dem System (Akkordsymbole) bei normaler Textgröße, in Pixeln: etwa
+ * zwei Linienabstände, wie in einem Leadsheet.
+ */
+export const SCORE_TEXT_SIZE = 20;
+
+/**
+ * Zusätzlicher Zeilenabstand, falls eine Note einen Text trägt (D-169). Die Texte stehen im
+ * Freiraum über dem System; der Abstand hält sie von tiefen Tönen der Zeile davor fern.
+ */
+export function textRowHeight(score: Score, textSize = SCORE_TEXT_SIZE): number {
+  return score.bars.some((bar) => bar.notes.some((n) => n.text))
+    ? Math.round(textSize * 0.8) + 4
+    : 0;
+}
+
+/**
  * Zeilen und Höhe eines Notenbilds, ohne VexFlow. Die Seite hält damit den Platz frei, bis das
  * Bild gezeichnet ist (D-162): Sonst rutscht alles darunter nach dem ersten Bild nach unten,
  * beim Melodiediktat die Klaviatur unter die „Prüfen“-Leiste.
  */
-export function scoreFrame(score: Score, physicalWidth: number, scale = 1): ScoreFrame {
+export function scoreFrame(
+  score: Score,
+  physicalWidth: number,
+  scale = 1,
+  textSize = SCORE_TEXT_SIZE,
+): ScoreFrame {
   const width = physicalWidth / scale;
   const rhythm = score.clef === 'rhythm';
-  const lineHeight = rhythm ? 84 : 120;
+  const textRow = textRowHeight(score, textSize);
+  const lineHeight = (rhythm ? 84 : 120) + textRow;
   const signature = score.signature ?? 0;
   const signatureWidth = signature === 0 ? 0 : Math.abs(signature) * 10 + 8;
   const lineStart = (rhythm ? 0 : 40) + signatureWidth;
   const firstExtra = lineStart + (score.time ? 34 : 0) + 12;
   const usable = Math.max(120, width - 2);
-  // Takte auf Zeilen verteilen (möglichst ganze Phrasen je Zeile).
-  const lines = layoutLines(score.bars.map(barMinWidth), {
+  // Takte auf Zeilen verteilen (möglichst ganze Phrasen je Zeile, auf Wunsch gleichmäßig).
+  const layout: LineLayout = {
     usable,
     firstExtra,
     lineStart,
     ...(score.phrase ? { phrase: score.phrase } : {}),
     ...(score.lead ? { lead: score.lead } : {}),
-  });
+  };
+  const widths = score.bars.map((bar) => barMinWidth(bar, signature));
+  const lines = score.even ? evenLines(widths, layout) : layoutLines(widths, layout);
   const top = rhythm ? 0 : 10;
   const height = (top + lines.length * lineHeight + (rhythm ? 0 : 10)) * scale;
   return { lines, lineHeight, top, lineStart, firstExtra, usable, height };

@@ -16,7 +16,7 @@ import {
 import type { Score, ScoreBar, ScoreNote } from '@/theory/notation';
 import { parseNote } from '@/theory/pitch';
 import { accidentalMarks, signatureKeyName, type AccidentalMark } from '@/theory/spelling';
-import { barMinWidth, scoreFrame } from './layout';
+import { barMinWidth, SCORE_TEXT_SIZE, scoreFrame } from './layout';
 
 /** Wird lazy geladen: VexFlow mit eingebetteter Bravura-Schrift (SIL OFL) ist groß. */
 
@@ -62,6 +62,32 @@ interface BuiltNote {
   vf: StaveNote;
   line: number;
 }
+
+/** Texte über dem System (Akkordsymbole): Schrift und Größe in Pixeln. */
+export interface ScoreText {
+  font: string;
+  size: number;
+}
+
+/** Fläche eines Takts im Bild (Einheiten vor der Verkleinerung, wie die viewBox des SVG). */
+export interface BarBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface RenderedScore {
+  /** Ein Rahmen je Takt, mit dem Text darüber (für das Mitleuchten beim Anhören). */
+  bars: BarBox[];
+}
+
+/** Abstand der Textgrundlinie über der obersten Notenlinie; darunter enden hohe Hälse. */
+const TEXT_LIFT = 18;
+/** Mindestabstand zwischen Text und dem höchsten Notenkopf darunter. */
+const TEXT_CLEARANCE = 7;
+/** Halbe Höhe eines Notenkopfs. */
+const HEAD_HALF = 5;
 
 /** Gespellter Ton → VexFlow-Schlüssel, z. B. 'Eb4' → 'eb/4', 'F##3' → 'f##/3'. */
 export function vexKeyOf(name: string): string {
@@ -124,14 +150,15 @@ export function renderScore(
   physicalWidth: number,
   colors: ScoreColors,
   scale = 1,
-): void {
+  text: ScoreText = { font: 'sans-serif', size: SCORE_TEXT_SIZE },
+): RenderedScore {
   element.replaceChildren();
   const renderer = new Renderer(element as HTMLDivElement, Renderer.Backends.SVG);
   const context = renderer.getContext();
   const rhythm = score.clef === 'rhythm';
   const signature = score.signature ?? 0;
   // Dieselbe Aufteilung, mit der Notation.tsx den Platz freihält.
-  const frame = scoreFrame(score, physicalWidth, scale);
+  const frame = scoreFrame(score, physicalWidth, scale, text.size);
   const { lineHeight, lineStart, firstExtra, usable, top } = frame;
   const lines: ScoreBar[][] = frame.lines.map((line) => line.flatMap((i) => score.bars[i] ?? []));
   renderer.resize(physicalWidth, frame.height);
@@ -142,17 +169,26 @@ export function renderScore(
   const built: BuiltNote[] = [];
   const beams: Beam[] = [];
   const tuplets: Tuplet[] = [];
+  const boxes: BarBox[] = [];
   let barIndex = 0;
+  // Takte je Zeile ohne den Auftakt vorn: Die letzte Zeile ist nur kurz, wenn sie weniger trägt.
+  const counts = lines.map((line, i) => line.length - (i === 0 ? (score.lead ?? 0) : 0));
+  const most = Math.max(0, ...counts.slice(0, -1));
+  let lineScale = 1;
 
   lines.forEach((lineBars, lineIndex) => {
+    const staves: Stave[] = [];
+    const lineStartIndex = built.length;
     const extra = (lineIndex === 0 ? firstExtra : lineStart) + 10;
-    const mins = lineBars.map(barMinWidth);
+    const mins = lineBars.map((bar) => barMinWidth(bar, signature));
     const total = mins.reduce((a, b) => a + b, 0);
     const lastLine = lineIndex === lines.length - 1;
-    // Letzte Zeile nicht künstlich strecken, wenn sie kurz ist.
-    const short = lastLine && lines.length > 1 && lineBars.length < (lines[0]?.length ?? 0);
-    const target = short ? Math.min(usable, total + extra) : usable;
+    // Eine kurze letzte Zeile nicht über die ganze Breite ziehen, sondern so dicht setzen wie die
+    // Zeile davor.
+    const short = lastLine && lines.length > 1 && (counts[lineIndex] ?? 0) < most;
+    const target = short ? Math.min(usable, total * lineScale + extra) : usable;
     const scale = (target - extra) / total;
+    lineScale = scale;
     let x = 0;
     lineBars.forEach((bar, i) => {
       const isFirst = i === 0;
@@ -184,6 +220,7 @@ export function renderScore(
       if (rhythm && isFirst) stave.setBegBarType(BarlineType.NONE);
       stave.setStyle({ fillStyle: colors.fg, strokeStyle: colors.fg });
       stave.setContext(context).draw();
+      staves.push(stave);
 
       const marks = barMarks(bar, signature);
       // Platzhalter nehmen nur Platz ein (unfertige Takte bei der Eingabe).
@@ -243,6 +280,47 @@ export function renderScore(
       x += w;
       barIndex += 1;
     });
+
+    const lineNotes = built.slice(lineStartIndex);
+    const staffTop = staves[0]?.getYForLine(0) ?? 0;
+    const staffBottom = staves[0]?.getYForLine(4) ?? 0;
+    const labelled = lineNotes.filter((entry) => entry.source.text);
+    // Alle Texte einer Zeile auf einer Höhe, über dem höchsten Notenkopf.
+    const heads = lineNotes.filter((e) => !e.source.rest).flatMap((e) => e.vf.getYs());
+    const highest = Math.min(staffTop, ...heads);
+    const lowest = Math.max(staffBottom, ...heads);
+    const baseline = Math.min(staffTop - TEXT_LIFT, highest - HEAD_HALF - TEXT_CLEARANCE);
+    if (labelled.length > 0) {
+      context.save();
+      // Als Gruppe „vf-score-text“ (VexFlow setzt das „vf-“ davor).
+      context.openGroup('score-text');
+      // Als Pixel angeben: Eine bloße Zahl liest VexFlow als Punkt.
+      context.setFont(text.font, `${String(text.size)}px`, 600);
+      context.setFillStyle(colors.fg);
+      let end = -Infinity;
+      for (const entry of labelled) {
+        const label = entry.source.text ?? '';
+        // Linksbündig über dem Notenkopf; zu eng gesetzte Texte rücken nach rechts.
+        const at = Math.max(entry.vf.getAbsoluteX() - 2, end + text.size * 0.4);
+        context.fillText(label, at, baseline);
+        end = at + context.measureText(label).width;
+      }
+      context.closeGroup();
+      context.restore();
+    }
+    // Taktflächen: vom Akkord (oder höchsten Ton) bis unter den tiefsten Ton, im ersten Takt einer
+    // Zeile erst hinter Schlüssel, Vorzeichen und Taktangabe.
+    const boxTop = labelled.length > 0 ? baseline - text.size : highest - 12;
+    const boxBottom = lowest + 14;
+    staves.forEach((stave, i) => {
+      const left = i === 0 ? stave.getNoteStartX() + 2 : stave.getX();
+      boxes.push({
+        x: left,
+        y: boxTop,
+        width: stave.getX() + stave.getWidth() - left,
+        height: boxBottom - boxTop,
+      });
+    });
   });
 
   for (const beam of beams) beam.setContext(context).draw();
@@ -281,4 +359,5 @@ export function renderScore(
     svg.setAttribute('role', 'img');
     svg.style.maxWidth = '100%';
   }
+  return { bars: boxes };
 }

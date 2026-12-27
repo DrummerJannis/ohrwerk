@@ -179,6 +179,10 @@ export interface MelodyScoreOptions {
   time?: boolean;
   /** Ereignisse ab diesem Index sind Platzhalter (siehe `ScoreNote.hidden`). */
   hiddenFrom?: number;
+  /** Text über dem Ereignis, etwa ein Akkordsymbol (je ursprünglichem Ereignis, am ersten Stück). */
+  texts?: readonly (string | null)[];
+  /** Gleichmäßige Zeilen wie in einem Leadsheet (siehe `Score.even`), etwa für ein ganzes Lied. */
+  even?: boolean;
 }
 
 /**
@@ -190,6 +194,7 @@ export function melodyScore(melody: Melody, options: MelodyScoreOptions): Score 
   const bars = melodyBars(melody);
   let beam = 0;
   const firstBarOffset = melody.pickup > 0 ? barTicks(meterDef(melody.meter)) - melody.pickup : 0;
+  const labelled = new Set<number>();
   const scoreBars: ScoreBar[] = bars.map((events, barIndex) => {
     const offset = barIndex === 0 ? firstBarOffset : 0;
     let lastGroup: number | null = null;
@@ -216,6 +221,11 @@ export function melodyScore(melody: Melody, options: MelodyScoreOptions): Score 
       if (pitch !== null) note.names = [pitch];
       const mark = options.marks?.[event.source] ?? null;
       if (mark) note.mark = mark;
+      const text = options.texts?.[event.source] ?? null;
+      if (text && !labelled.has(event.source)) {
+        labelled.add(event.source);
+        note.text = text;
+      }
       if (options.hiddenFrom !== undefined && event.source >= options.hiddenFrom) {
         note.hidden = true;
         note.beam = null;
@@ -236,6 +246,7 @@ export function melodyScore(melody: Melody, options: MelodyScoreOptions): Score 
   const full = scoreBars.length - lead;
   if (full >= 4 && full % 4 === 0) score.phrase = 4;
   else if (full >= 2 && full % 2 === 0) score.phrase = 2;
-  if (score.phrase && lead > 0) score.lead = lead;
+  if ((score.phrase || options.even) && lead > 0) score.lead = lead;
+  if (options.even) score.even = true;
   return score;
 }

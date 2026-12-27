@@ -2780,3 +2780,61 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Unit-Tests: Schema im 4/4, 3/4 und 6/8 mit den gehaltenen Längen, Wechsel auf einem Akkordschlag, zwischen den Schlägen und auf einem kurzen Akkord. Für alle 21 Lieder gilt: dieselben Töne wie je Takt, ein Grundton ohne Lücke von Wechsel zu Wechsel, nichts klingt über einen Wechsel hinaus. Dazu die Melodie als eigene Stimme beim Ausgleich, der eigene Pegel und die Begleitung im 6/8 bei „Row, Row, Row Your Boat“ im Kurs.
 - `npm run check` grün: 2371 Unit-Tests (6 neu), 78 Browser-Tests, Build.
 - E2E für Liederbuch, Begleiten, Im Takt begleiten, alle Lied-Werkzeuge, Heraushören, Nach Gehör spielen, Klangprüfung, Hören, Klangbibliothek, Lernen, Barrierefreiheit und Grundfunktionen grün (196 bestanden).
+
+### D-169 · 27.12.2026 · Noten zum Mitlesen auf der Liedseite
+
+**Anlass:**
+
+- Im Liederbuch war jedes Lied nur zu hören, nie zu sehen. Wer ein Lied nach Gehör gefunden hat, konnte nicht nachlesen, ob die Töne und der Rhythmus stimmen, und nicht sehen, wie die Melodie zu den Akkorden steht. Gerade das hilft beim Begleiten und beim Lesen von Leadsheets, wie sie im Kurs „Nach Gehör spielen“ vorkommen.
+- Der Zeilenumbruch des Notenbilds war für kurze Diktate gebaut. Er füllt jede Zeile, so weit es geht. Für ein ganzes Lied ergab das ungleiche Zeilen, die die Phrasen zerschneiden: „Zum Geburtstag“ am Handy mit 3, 2 und 4 Takten, „Für Elise“ mit einer Zeile aus einem einzelnen Takt, „Stille Nacht“ am Mac mit 8 Takten in einer Zeile.
+- Die Mindestbreite eines Takts zählte jedes Kreuz und jedes b als Vorzeichen, auch wenn die Vorzeichnung es schon abdeckt. In A-Dur wurde so fast jeder Ton breiter geschätzt, als er gesetzt wird, und Zeilen brachen früher um als nötig.
+- Eine kurze letzte Zeile stand in ihrer engsten Breite und wirkte gedrängter als die Zeilen darüber.
+
+**Entscheidung:**
+
+- Auf der Liedseite steht unter „Mit Begleitung“ der Schalter „Noten mitlesen“. Er zeigt die Melodie in der gewählten Tonart, mit Vorzeichnung, Auftakt und Bögen über Taktgrenzen, die Akkorde stehen darüber. Jeder Akkord steht über dem Ton, mit dem er beginnt, wie in einem Leadsheet nur beim Wechsel. Lieder mit nur einem Akkord, etwa „Bruder Jakob“, zeigen nur die Melodie.
+- Der Schalter ist anfangs aus. Der Hinweis darunter sagt, dass es am meisten bringt, ein Lied zuerst nach Gehör zu finden und danach nachzulesen. Die Werkzeuge (Heraushören, Am Stück und die anderen) zeigen keine Noten, weil sie die Lösung verraten würden.
+- „Stufen statt Akkordnamen“ zeigt I, IV, V⁷ statt C, F, G7. So sieht die Begleitung in jeder Tonart gleich aus. Beide Schalter gelten für alle Lieder und bleiben gespeichert.
+- Beim Anhören leuchtet der Takt, der gerade klingt, leise in der Akzentfarbe, denn er zeigt den Fortschritt im Lied. Die Fläche reicht vom Akkord bis unter den tiefsten Ton und beginnt im ersten Takt einer Zeile erst hinter Schlüssel und Vorzeichnung. Der Takt folgt dem, was gerade zu hören ist: Taktmarken im Wiedergabeplan, gelesen mit der hörbaren Zeit der Audio-Engine, also samt Ausgabelatenz und Limiter. Die Abfrage läuft nur, solange ein Lied klingt und die Noten offen sind. Anhalten löscht die Markierung. Bei reduzierter Bewegung springt die Markierung ohne Übergang.
+- Die Seite scrollt mit: Der klingende Takt und die ganze nächste Zeile bleiben im Bild, damit der Blick vorauslesen kann. Bei reduzierter Bewegung springt die Seite, statt zu gleiten. Scrollt man selbst (Wischen, Mausrad, Bild- und Pfeiltasten), bleibt die Seite stehen bis zum nächsten Anhören.
+- Ganze Lieder werden in gleichmäßige Zeilen gesetzt: vier Takte je Zeile, wenn alle Zeilen passen, sonst zwei. Der Auftakt steht zusätzlich vorn in der ersten Zeile. Passt die erste Zeile mit Auftakt nicht, steht sie geteilt in zwei Zeilen, und die übrigen Zeilen bleiben im Raster der Phrasen. Nur wenn auch zwei Takte nicht passen, steht ein Takt je Zeile. Die letzte Zeile darf kürzer sein. Diktate und die anderen Notenbilder behalten den bisherigen Umbruch.
+- Die Mindestbreite eines Takts zählt nur noch Vorzeichen, die die Vorzeichnung nicht abdeckt. Das gilt für alle Notenbilder: Mit Vorzeichnung passen jetzt öfter mehr Takte in eine Zeile.
+- Eine kurze letzte Zeile hat in allen Notenbildern dieselbe Dichte wie die Zeile darüber, statt eng zusammenzurücken. Der Auftakt zählt beim Vergleich nicht mit.
+- Akkordsymbole sind 20 px groß, etwa zwei Linienabstände, und wachsen mit der großen Schrift. Alle Texte einer Zeile stehen auf einer Höhe über dem höchsten Ton, zu eng gesetzte rücken nach rechts. VexFlow liest eine bloße Zahl als Punkt, deshalb geht die Größe ausdrücklich in Pixeln hinein.
+- Für Screenreader ist das Notenbild ein Bild mit Beschreibung, etwa „Noten von „Zum Geburtstag viel Glück“ in C-Dur mit Akkorden, Auftakt und 8 Takte im 3/4-Takt.“ Der Auftakt zählt wie in Noten nicht als Takt.
+
+**Bewusst nicht:**
+
+- Kein Liedtext. Das Liederbuch bleibt bei den Melodien.
+- Keine Markierung Ton für Ton. Ein wandernder Punkt zieht den Blick vom Hören ab. Der Takt reicht, um mitzulesen.
+- Keine zweite Notenzeile für die Begleitung. Die Akkorde stehen als Symbole darüber, wie in einem Leadsheet, und den Griff zeigt „Begleiten“.
+- Kein Wiederholen des Akkords am Zeilenanfang. Er steht nur dort, wo er wechselt.
+- Kein Abspielen ab einem angetippten Takt. Die Liedseite spielt das ganze Lied, Ausschnitte üben die Werkzeuge.
+
+**Prüfung:**
+
+- Unit-Tests:
+  - Für alle 22 Lieder in allen Tonarten bis drei Vorzeichen gilt: dieselben Töne und Längen wie das Lied, Schreibweise in der Tonart, Auftakt, Takte und Akkorde an ihrem Ton.
+  - Umbruch:
+    - Die Breite folgt der Vorzeichnung.
+    - Fälle für den gleichmäßigen Umbruch: vier je Zeile, Auftakt, zwei je Zeile, geteilte erste Zeile, einzelne Takte.
+    - Eigenschaftstest über alle Lieder und Tonarten bei 382, 398 und 688 px: gleiche Zeilen, die letzte nicht länger, der Auftakt in der ersten Zeile.
+  - Dazu die beiden neuen Einstellungen samt alter Daten.
+- Browser-Tests: fünf Lieder in fünf Tonarten bei 398 und 688 px. Geprüft wird:
+  - Die Texte sind genau die Akkorde, und jeder Takt hat eine Fläche.
+  - Die Bildhöhe stimmt mit dem berechneten Rahmen überein.
+  - Flächen und Texte überlappen sich nicht, und jeder Text liegt im Bild und in seiner Taktfläche.
+  - „Alle meine Entchen“ steht am Mac in 4, 4 und 2 Takten, die letzte Zeile mit derselben Dichte.
+- Bildschirmrundgang (Prüfskript, nicht in der App): Handy dunkel und hell, Mac, große Schrift, beim Anhören.
+  - Bei „Stille Nacht“ wandert der Takt etwa alle 1,5 Sekunden, es leuchtet immer genau einer, und Anhalten löscht ihn.
+  - Die nächste Zeile bleibt im Bild, und von Hand gescrollt bleibt die Seite stehen.
+  - Keine Konsolenfehler.
+- E2E „Noten mitlesen“ (Mac und Handy):
+  - Die Noten sind anfangs zu. „Bruder Jakob“ hat keine Akkorde und keinen Stufen-Schalter.
+  - „Zum Geburtstag“ zeigt erst Namen, dann Stufen, die in G-Dur gleich bleiben, und danach die Namen in G-Dur.
+  - Beim Anhören wandert der leuchtende Takt weiter, Anhalten löscht ihn.
+  - axe ohne Befund.
+- `npm run check` grün: 2692 Unit-Tests (321 neu), 80 Browser-Tests (2 neu), Build.
+- Ganze E2E-Reihe auf Mac und Handy: 366 bestanden, 9 übersprungen.
+  - Der eine Fehlschlag kam nur unter Last, in „Weitermachen“ (D-163), und lag am Test: Er lud die Seite neu, bevor die verworfene Sitzung im Hintergrund geschlossen war, und das Neuladen bricht einen laufenden Schreibvorgang ab.
+  - Der Test wartet jetzt darauf und bestand danach dreimal hintereinander auf Mac und Handy.

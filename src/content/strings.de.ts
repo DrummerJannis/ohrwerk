@@ -2129,6 +2129,18 @@ export const de = {
       accompaniment: 'Mit Begleitung',
       accompanimentHint:
         'Grundton und Akkord im Wechsel, im Takt des Liedes, wie beim Spielen mit zwei Händen.',
+      sheet: 'Noten mitlesen',
+      sheetHint:
+        'Die Melodie in {key}, die Akkorde darüber. Beim Anhören leuchtet der Takt, der gerade klingt. Am meisten bringt es, wenn du das Lied zuerst nach Gehör findest und danach nachliest.',
+      sheetHintPlain:
+        'Die Melodie in {key}. Beim Anhören leuchtet der Takt, der gerade klingt. Am meisten bringt es, wenn du das Lied zuerst nach Gehör findest und danach nachliest.',
+      sheetDegrees: 'Stufen statt Akkordnamen',
+      sheetDegreesHint:
+        'Über den Noten steht dann {degrees} statt {symbols}. So sieht die Begleitung in jeder Tonart gleich aus.',
+      sheetLabel: 'Noten von „{title}“ in {key}, {length} im {meter}-Takt.',
+      sheetLabelChords: 'Noten von „{title}“ in {key} mit Akkorden, {length} im {meter}-Takt.',
+      sheetBars: '{bars} Takte',
+      sheetBarsPickup: 'Auftakt und {bars} Takte',
       key: 'Tonart',
       original: '{key} (Original)',
       keyClean: 'auswendig',
