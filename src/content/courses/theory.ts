@@ -394,13 +394,14 @@ const UNITS: UnitDef[] = [
       intro: [
         'Jede schwarze Taste hat zwei Namen. Ein Kreuz (♯) erhöht um einen Halbton: Aus C wird Cis. Ein b (♭) erniedrigt um einen Halbton: Aus D wird Des. Cis und Des sind dieselbe Taste. Das nennt man enharmonische Verwechslung.',
         'Im Deutschen hängt man „-is“ für Kreuz und „-es“ für b an: Fis, Gis, Ges, As. Ausnahmen: Es (statt Ees), As (statt Aes) und B (statt Hes).',
+        'Zwischen E und F und zwischen H und C liegt keine schwarze Taste. Dort führen Kreuz und b auf die weiße Nachbartaste: Eis ist F, His ist C, Fes ist E und Ces ist H. Solche Namen kommen in Tonarten mit vielen Vorzeichen vor, etwa His in cis-Moll.',
       ],
       examples: [
         { item: keysItem('find', 1), note: 'Cis = Des' },
         { item: keysItem('find', 6), note: 'Fis = Ges' },
         { item: keysItem('find', 10), note: 'Ais = B' },
       ],
-      tip: 'Kreuz: die schwarze Taste rechts daneben. b: die schwarze Taste links daneben.',
+      tip: 'Kreuz: die Taste rechts daneben. b: die Taste links daneben. Meist ist das eine schwarze Taste, bei E, F, H und C die weiße.',
       confusion:
         'B ist im Deutschen die schwarze Taste unter dem H, im Englischen heißt B die weiße Taste H.',
     },

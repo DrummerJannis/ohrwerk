@@ -433,6 +433,9 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       oder „gis-Moll-Akkord“ (D-173).
 - [ ] Die Tasten selbst sind beschriftet wie immer, auch wenn die Lösung gis statt as sagt
       (D-173).
+- [ ] Ein übermäßiger Akkord auf A oder H, etwa „A+: a cis¹ eis¹“: Darunter steht leise „Eis ist
+      die Taste F.“, gut lesbar hell und dunkel, und „Weiter“ bleibt ohne Wischen erreichbar
+      (D-174).
 
 ## Schon automatisch geprüft
 

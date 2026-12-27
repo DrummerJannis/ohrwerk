@@ -1171,6 +1171,9 @@ export const de = {
     compareSolution: '{bigger} ({first}, dann {second})',
     playSolution: '{note} ({interval} {direction} von {start})',
     yourAnswer: 'Deine Antwort: {value}',
+    /** Seltene Tonnamen mit ihrer Taste (D-174): „His ist die Taste C, Fisis die Taste G.“ */
+    sameKey: '{rare} ist die Taste {plain}',
+    sameKeyMore: '{rare} die Taste {plain}',
     hearYours: 'Deine Antwort',
     hearCorrect: 'Richtige Antwort',
     hearDifference: 'Unterschied hören',

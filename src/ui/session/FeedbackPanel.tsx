@@ -18,8 +18,10 @@ import type { ItemKey } from '@/exercises/types';
 import type { DecisionResult } from '@/learning/certainty';
 import { Button, Kbd } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { intervalOfItem } from './labels';
 import { HEAD_GAP, revealBy, stickyHeadBottom } from './reveal';
+import { sameKeyText } from './same-key';
 import { praiseFor, STREAK_MIN, streakPraise } from './streak';
 
 /** Ein Hörmerkmal in der Rückmeldung: Name des Klangs und woran man ihn erkennt. */
@@ -188,6 +190,7 @@ export function FeedbackPanel({
   revealRef,
 }: FeedbackPanelProps) {
   const note = decision ? decisionNote(decision, correct) : null;
+  const names = useNoteNames();
   const sheetRef = useRef<HTMLElement>(null);
   const [height, setHeight] = useState(0);
   const revealed = useRef(false);
@@ -243,6 +246,11 @@ export function FeedbackPanel({
       : t('session.wrong'));
   // Vorgelesen wird immer ausdrücklich „Richtig:“, auch wenn das Lob „Sauber!“ heißt.
   const spokenPrefix = praise && !praise.startsWith(t('session.correct'));
+  // Seltene Namen wie his oder fisis bekommen ihre Taste dazu (D-174).
+  const sameKey = sameKeyText(
+    correct || !answer ? [solution] : [solution, answer],
+    names.pitchClass,
+  );
 
   return (
     <>
@@ -297,6 +305,14 @@ export function FeedbackPanel({
                     data-feedback-answer=""
                   >
                     {plain ? answer : t('session.yourAnswer', { value: answer })}
+                  </p>
+                ) : null}
+                {sameKey ? (
+                  <p
+                    className="mt-1 text-sm text-pretty hyphenate text-muted"
+                    data-feedback-same-key=""
+                  >
+                    {sameKey}
                   </p>
                 ) : null}
                 {correct && streak >= STREAK_MIN ? <StreakBadge count={streak} /> : null}

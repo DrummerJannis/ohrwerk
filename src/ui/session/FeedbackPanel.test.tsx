@@ -68,3 +68,36 @@ describe('Rückmeldung: Umentscheidungen vor „Prüfen“ (D-137)', () => {
     expect(note()).toBeNull();
   });
 });
+
+describe('Rückmeldung: seltene Tonnamen mit ihrer Taste (D-174)', () => {
+  const show = (correct: boolean, solution: string, answer: string) =>
+    render(
+      <FeedbackPanel
+        correct={correct}
+        partly={null}
+        solution={solution}
+        answer={answer}
+        item="chordplay:uebm"
+        willRetry={false}
+        tempo={null}
+        decision={null}
+        onHearYours={null}
+        onHearCorrect={vi.fn()}
+        onNext={vi.fn()}
+      />,
+    );
+  const line = () => document.querySelector('[data-feedback-same-key]');
+
+  it('ohne seltene Namen: keine Zeile', () => {
+    show(false, 'Ais°: ais cis¹ e¹', 'ais cis¹ f¹');
+    expect(line()).toBeNull();
+  });
+
+  it('nach einem Treffer zur Lösung, nach einem Fehler auch zur eigenen Antwort', () => {
+    const { unmount } = show(true, 'H+: h¹ dis² fisis²', 'h¹ dis² fisis²');
+    expect(line()).toHaveTextContent('Fisis ist die Taste G.');
+    unmount();
+    show(false, 'cis² e² gis² his²', 'cis² e² gis² eis²');
+    expect(line()).toHaveTextContent('His ist die Taste C, Eis die Taste F.');
+  });
+});

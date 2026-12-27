@@ -3005,3 +3005,37 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Bildschirmrundgang (Prüfskript): „Dreiklänge nachspielen“ auf Handy und Mac, jeweils erst falsch beantwortet. Zu sehen waren unter anderem „Ais°: ais cis¹ e¹“, „Bm: b¹ des² f²“, „Des: des¹ f¹ as¹“, „G+: g h dis¹“ und „H+: h¹ dis² fisis²“, darüber „Grundton: ais.“
 - `npm run check` grün: 2779 Unit-Tests (14 neu), 80 Browser-Tests, Build.
 - E2E auf Mac und Handy (Nach Gehör, Echo, Singen, Training, Klaviatur, Liederbuch, MIDI): 111 bestanden, einer übersprungen wie bisher.
+
+### D-174 · 27.12.2026 · Seltene Tonnamen mit ihrer Taste
+
+**Anlass:**
+
+- Seit D-173 heißen Töne so, wie man sie in der Musik schreibt. Dazu gehören manchmal seltene Namen, die richtig sind, aber auf der Klaviatur nicht sofort zu finden: his in cis-Moll, eis in fis-Moll, eis im übermäßigen A-Dur-Akkord, fisis im übermäßigen H-Dur-Akkord und Ziele wie his über gis bei „Intervalle spielen“.
+- Das Lernheft „Schwarze Tasten“ erklärt, dass eine schwarze Taste zwei Namen hat. Dass auch eine weiße Taste anders heißen kann (eis ist f), stand nirgends, und der Tipp „Kreuz: die schwarze Taste rechts daneben“ stimmte bei e und h nicht.
+
+**Entscheidung:**
+
+- Steht in der Lösung oder der eigenen Antwort ein seltener Name, sagt eine leise Zeile darunter, welche Taste das ist: „Eis ist die Taste F.“, bei zweien „His ist die Taste C, Fisis die Taste G.“
+- Selten heißen eis, his, ces, fes und alle doppelten Vorzeichen. Die Taste heißt so wie sonst in der App, eisis also Fis und feses Es.
+- Die Zeile liest die Texte, die tatsächlich dastehen, und kennt alle Benennungen der Einstellungen: deutsch (His), international (B♯) und Solmisation (Si♯), mit Oktaven als hoch- oder tiefgestellte Ziffern oder wissenschaftlich (His4). So erklärt sie genau die Namen, die man gerade sieht, in jeder Übung mit Tonnamen.
+- Tonartnamen wie „Ces-Dur“ lösen sie nicht aus. Dort ist der Name gemeint, nicht die Taste.
+- Das Lernheft „Schwarze Tasten“ bekommt einen dritten Absatz: Zwischen E und F und zwischen H und C liegt keine schwarze Taste, dort führen Kreuz und b auf die weiße Nachbartaste (Eis ist F, His ist C, Fes ist E, Ces ist H). Der Tipp heißt jetzt „Kreuz: die Taste rechts daneben. b: die Taste links daneben. Meist ist das eine schwarze Taste, bei E, F, H und C die weiße.“
+
+**Bewusst nicht:**
+
+- Keine Vereinfachung der seltenen Namen. Sie bleiben richtig, die Zeile hilft beim Finden.
+- Kein Hinweis schon bei den gewählten Tasten über der Klaviatur. Dort ist am Handy jede Zeile kostbar (D-157 bis D-162), und gleich nach dem Prüfen steht die Erklärung da.
+- Keiner im Liederbuch-Trainer: Dort kommt ein seltener Name nur in fis-Moll vor, als Leitton eis. Eine Zeile, die erst mitten im Lied auftaucht, würde am Handy die Klaviatur nach unten schieben (D-161).
+- Keine eigene Einheit dafür: Ein Absatz im Lernheft und die Zeile in der Rückmeldung genau dann, wenn so ein Name dasteht, reichen.
+
+**Prüfung:**
+
+- Unit-Tests (6 neu):
+  - Fundstellen: fisis im Akkord, his mehrfach in einer Melodie (einmal genannt), Reihenfolge und tiefe Oktaven (Ces₁), eisis und feses auf schwarzen Tasten.
+  - Jede seltene Schreibweise in jeder Benennung (deutsch, international, Solmisation), mit beiden Oktav-Schreibweisen und in fünf Oktaven.
+  - Keine Fundstelle bei üblichen Namen, Tonarten („Ces-Dur“, „eis-Moll“) und Wörtern wie „Kreis“ oder „dieses“.
+  - Der Satz mit einem und mit zwei Namen.
+  - Rückmeldung: ohne seltene Namen keine Zeile. Nach einem Treffer bezieht sie sich auf die Lösung, nach einem Fehler auch auf die eigene Antwort.
+- Bildschirmrundgang (Prüfskript): „Dreiklänge nachspielen“ auf Handy und Mac, falsch beantwortet. Bei „A+: a cis¹ eis¹“ steht darunter „Eis ist die Taste F.“, am Handy mit der ganzen Klaviatur noch im Bild. Das Lernheft „Schwarze Tasten“ am Handy: drei gleichmäßige Absätze, der neue liest sich ohne Bruch.
+- `npm run check` grün: 2785 Unit-Tests (6 neu), 80 Browser-Tests, Build.
+- E2E auf Mac und Handy (Lernen, Barrierefreiheit, Klaviatur, Start, Rauchtest): 56 bestanden.
