@@ -246,6 +246,11 @@ export interface RecordingRecord {
    * Lesen geprüft (`savedKey`), nur eine der 24 Tonarten der Auswahl zählt.
    */
   key?: KeyRef | null;
+  /**
+   * Getipptes Tempo der Aufnahme in Schlägen pro Minute, aufs Original zurückgerechnet (D-179).
+   * Fehlt oder null: noch nicht getippt. Beim Lesen geprüft (`savedBpm`).
+   */
+  bpm?: number | null;
 }
 
 /** Die Datei zu einer Aufnahme: eigene Tabelle, damit Änderungen am Stand sie nicht neu schreiben. */

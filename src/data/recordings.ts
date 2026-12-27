@@ -23,6 +23,7 @@ export type RecordingChanges = Partial<
     | 'gap'
     | 'notes'
     | 'key'
+    | 'bpm'
   >
 >;
 

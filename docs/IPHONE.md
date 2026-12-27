@@ -116,6 +116,9 @@ ignoriert den Stummschalter.
       darunter, beide sind über den iPhone-Lautsprecher gleichzeitig zu hören. „Grundton aus“
       beendet ihn, ebenso „Noch offen“ in der Auswahl und das Verlassen der Seite. „Kadenz“
       spielt vier Akkorde in der Tonart.
+- [ ] „Im Takt tippen“ zur laufenden Aufnahme: Schnelles Tippen zoomt nicht, nach vier Tipps
+      steht „Tempo der Aufnahme: etwa … BPM“. Bei 75 % steht zusätzlich das hörbare Tempo. Das
+      Tempo steht danach auch in der Liste der Aufnahmen.
 
 ## 9. Falscher Ton im Lied (unterwegs)
 

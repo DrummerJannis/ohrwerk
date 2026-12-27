@@ -3083,6 +3083,7 @@ export const de = {
       'Nimm ein Lied, das du gern spielen möchtest, oder eine eigene Aufnahme. Ohrwerk spielt es so langsam und so oft du willst.',
     listTitle: 'Deine Aufnahmen',
     meta: '{duration}{sep}{size}',
+    metaBpm: '{bpm} BPM',
     sectionsCount: '{count} Abschnitte',
     sectionsCountOne: '1 Abschnitt',
     onDevice:
@@ -3146,6 +3147,13 @@ export const de = {
       text: 'Langsamer, ohne dass sich die Tonhöhe ändert.',
       value: '{percent} %',
       preset: '{percent} % Tempo',
+      tap: 'Im Takt tippen',
+      tapHint: 'Tippe im Takt der Aufnahme mit, mindestens viermal. Dann steht hier ihr Tempo.',
+      tapMore: 'Noch {count}× tippen',
+      bpm: 'Tempo der Aufnahme: etwa {bpm} BPM',
+      bpmAtRate: 'bei {percent} % etwa {bpm}',
+      uneven:
+        'Die Schläge waren noch ungleichmäßig. Tipp einfach weiter, es zählen die letzten acht.',
     },
     keys: {
       title: 'Töne suchen',
@@ -3226,7 +3234,7 @@ export const de = {
     removed: 'Aufnahme gelöscht.',
     more: 'Mehr zu dieser Aufnahme',
     shortcuts:
-      'Tastatur: Leertaste spielt und hält an, die Pfeile springen 5 Sekunden, A und B setzen Anfang und Ende, L schaltet die Schleife ein und aus.',
+      'Tastatur: Leertaste spielt und hält an, die Pfeile springen 5 Sekunden, A und B setzen Anfang und Ende, L schaltet die Schleife ein und aus, T tippt das Tempo mit.',
   },
   listen: {
     title: 'Nebenbei hören',

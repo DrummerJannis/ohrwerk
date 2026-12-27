@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Drum, Pencil, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { formatSize } from '@/audio/recording/files';
@@ -40,6 +40,7 @@ import { windowTitle } from '@/ui/layout/window-title';
 import { isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import type { KeyRef } from '@/theory';
 import { savedKey } from './finder-text';
+import { addTap, originalBpm, readTaps, savedBpm, TAP_MIN, TAP_RESET_MS } from './tap-tempo';
 import { LoopCard } from './LoopCard';
 import { loopSummary } from './loop-text';
 import { TRANSCRIBE_PATH } from './paths';
@@ -52,12 +53,16 @@ import { Waveform } from './Waveform';
 
 type StoredRecording = RecordingRecord & { id: number };
 
+/** Abspieltempo in Prozent, z. B. 75. */
+const percent = (value: number) => Math.round(value * 100);
+
 interface KeyActions {
   toggle: () => void;
   skip: (delta: number) => void;
   markStart: () => void;
   markEnd: () => void;
   loop: () => void;
+  tap: (at: number) => void;
 }
 
 function newId(): string {
@@ -134,6 +139,8 @@ function RecordingView({ record }: { record: StoredRecording }) {
   const [removed, setRemoved] = useState<RecordingSection | null>(null);
   const [notes, setNotes] = useState(record.notes);
   const [songKey, setSongKey] = useState<KeyRef | null>(() => savedKey(record.key));
+  const [bpm, setBpm] = useState<number | null>(() => savedBpm(record.bpm));
+  const [taps, setTaps] = useState<number[]>([]);
   const [peaks, setPeaks] = useState(record.peaks);
   const [announcement, setAnnouncement] = useState('');
   const [renaming, setRenaming] = useState<{ kind: 'recording' } | RecordingSection | null>(null);
@@ -295,6 +302,46 @@ function RecordingView({ record }: { record: StoredRecording }) {
     save({ rate: next });
   };
 
+  /** Ein Tipp im Takt (D-179): ab vier Tipps steht das Tempo, aufs Original zurückgerechnet. */
+  const tapTempo = (at: number) => {
+    touched();
+    const next = addTap(taps, at);
+    setTaps(next);
+    const reading = readTaps(next);
+    if (reading) {
+      const original = originalBpm(reading.bpm, rate);
+      setBpm(original);
+      save({ bpm: original });
+    }
+  };
+  // Angefangen, aber kein Tempo: Nach der Pause verfällt der Anlauf, die Anzeige zeigt wieder das Tempo.
+  useEffect(() => {
+    if (taps.length === 0 || taps.length >= TAP_MIN) return;
+    const timer = window.setTimeout(() => {
+      setTaps([]);
+    }, TAP_RESET_MS);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [taps]);
+  const tapReading = readTaps(taps);
+  const tempoText =
+    taps.length > 0 && taps.length < TAP_MIN
+      ? t('transcribe.tempo.tapMore', { count: TAP_MIN - taps.length })
+      : bpm !== null
+        ? [
+            t('transcribe.tempo.bpm', { bpm }),
+            rate < 1
+              ? t('transcribe.tempo.bpmAtRate', {
+                  percent: percent(rate),
+                  bpm: Math.round(bpm * rate),
+                })
+              : null,
+          ]
+            .filter((part) => part !== null)
+            .join(SEP)
+        : null;
+
   // --- Abschnitte -------------------------------------------------------------------------
 
   const current = looping ? sectionFor(sections, draft.loop) : null;
@@ -390,6 +437,7 @@ function RecordingView({ record }: { record: StoredRecording }) {
       markStart,
       markEnd,
       loop: () => setLoopOn(!looping),
+      tap: tapTempo,
     };
   });
   useEffect(() => {
@@ -418,6 +466,8 @@ function RecordingView({ record }: { record: StoredRecording }) {
         actions.markEnd();
       } else if (key === 'l') {
         actions.loop();
+      } else if (key === 't' && !event.repeat) {
+        actions.tap(event.timeStamp);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -429,8 +479,6 @@ function RecordingView({ record }: { record: StoredRecording }) {
   const subtitle = (
     duration > 0 ? [formatClock(duration), formatSize(record.size)] : [formatSize(record.size)]
   ).join(SEP);
-  const percent = (value: number) => Math.round(value * 100);
-
   return (
     <>
       <RecordingHeader title={name} subtitle={subtitle} />
@@ -499,6 +547,33 @@ function RecordingView({ record }: { record: StoredRecording }) {
               );
             })}
           </div>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Button
+              variant="secondary"
+              icon={<Drum />}
+              className="touch-manipulation"
+              data-tap-tempo=""
+              // Der Anschlag zählt, nicht das Loslassen; Tastatur und Screenreader lösen „click“ aus.
+              onPointerDown={(event) => {
+                if (event.button === 0) tapTempo(event.timeStamp);
+              }}
+              onClick={(event) => {
+                if (event.detail === 0) tapTempo(event.timeStamp);
+              }}
+            >
+              {t('transcribe.tempo.tap')}
+            </Button>
+            <p
+              aria-live="polite"
+              className={cx('min-w-0 flex-1 basis-56 text-sm', tempoText ? '' : 'text-muted')}
+              data-bpm=""
+            >
+              {tempoText ?? t('transcribe.tempo.tapHint')}
+            </p>
+          </div>
+          {tapReading && !tapReading.steady ? (
+            <p className="text-sm text-muted">{t('transcribe.tempo.uneven')}</p>
+          ) : null}
         </section>
 
         <LoopCard

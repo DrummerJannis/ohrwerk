@@ -12,6 +12,7 @@ import { BackLink } from '@/ui/layout/BackLink';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { savedKey } from './finder-text';
+import { savedBpm } from './tap-tempo';
 import { ImportError, importRecording } from './import';
 import { recordingPath } from './paths';
 
@@ -53,7 +54,7 @@ export function TranscribePage() {
   const list = recordings ?? [];
   const total = list.reduce((sum, r) => sum + r.size, 0);
 
-  /** Länge und Größe, dazu die festgelegte Tonart (D-177). */
+  /** Länge und Größe, dazu die festgelegte Tonart (D-177) und das getippte Tempo (D-179). */
   const describe = (r: RecordingRecord): string => {
     // Länge unbekannt (manche iPhones melden sie erst beim Abspielen): nur die Größe.
     const base =
@@ -65,7 +66,14 @@ export function TranscribePage() {
           })
         : formatSize(r.size);
     const key = savedKey(r.key);
-    return key ? `${base}${SEP}${names.key(key)}` : base;
+    const bpm = savedBpm(r.bpm);
+    return [
+      base,
+      key ? names.key(key) : null,
+      bpm !== null ? t('transcribe.metaBpm', { bpm }) : null,
+    ]
+      .filter((part) => part !== null)
+      .join(SEP);
   };
 
   return (

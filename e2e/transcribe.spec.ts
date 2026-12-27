@@ -300,6 +300,44 @@ test('Tonart der Aufnahme festlegen: Tonleiter, Stufen, Akkordstufe, Kadenz und 
   await expect(page.getByRole('button', { name: 'Grundton halten' })).toBeVisible();
 });
 
+test('Tempo der Aufnahme mittippen (D-179)', async ({ page }) => {
+  await addRecording(page);
+  await expect(wave(page)).not.toHaveAttribute('aria-disabled', 'true');
+  const tap = page.locator('[data-tap-tempo]');
+  const readout = page.locator('[data-bpm]');
+  await expect(readout).toHaveText(/mindestens viermal/);
+
+  await tap.click();
+  await expect(readout).toHaveText('Noch 3× tippen');
+  for (let i = 0; i < 3; i++) {
+    await page.waitForTimeout(450);
+    await tap.click();
+  }
+  await expect(readout).toHaveText(/^Tempo der Aufnahme: etwa \d+ BPM$/);
+  const bpm = Number(/etwa (\d+) BPM/.exec((await readout.textContent()) ?? '')?.[1]);
+  expect(bpm).toBeGreaterThan(80);
+  expect(bpm).toBeLessThan(140);
+
+  // Langsamer abgespielt: Das Original bleibt, dazu das Tempo, das man gerade hört.
+  await page.getByRole('button', { name: '50 % Tempo' }).click();
+  await expect(readout).toHaveText(
+    new RegExp(`etwa ${String(bpm)} BPM\u00a0· bei 50 % etwa ${String(Math.round(bpm / 2))}$`),
+  );
+
+  // Auch die Taste T tippt; nach langer Pause beginnt das Zählen von vorn.
+  await page.waitForTimeout(2100);
+  await page.locator('body').press('t');
+  await expect(readout).toHaveText('Noch 3× tippen');
+  // Bleibt es bei einem Tipp, zeigt die Anzeige nach der Pause wieder das gemessene Tempo.
+  await expect(readout).toContainText(`etwa ${String(bpm)} BPM`, { timeout: 4000 });
+
+  // Gemerkt und in der Liste.
+  await page.reload();
+  await expect(readout).toContainText(`etwa ${String(bpm)} BPM`);
+  await page.getByRole('button', { name: 'Schließen' }).click();
+  await expect(page.getByRole('link', { name: /Mein Lied/ })).toContainText(`${String(bpm)} BPM`);
+});
+
 test('Tastenkürzel, Umbenennen, Abschnitt zurückholen und Aufnahme löschen', async ({
   page,
   isMobile,

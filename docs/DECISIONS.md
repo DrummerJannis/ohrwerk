@@ -3182,3 +3182,28 @@ Ob eine Tonart wirklich stimmt, entscheidet das Ohr (D-176). Bisher half dabei n
 - Browser-Test in Mac- und iPhone-Größe: Kadenz, Halteton an und aus, „Noch offen“ beendet ihn, danach startet er nicht von selbst wieder.
 - Bildschirmfotos angesehen: iPhone (430 px) und Mac.
 - `npm run check`: Typen, Lint, Format, 2826 Unit-Tests in 142 Dateien, 80 Audio-Tests im Browser und Build grün.
+
+### D-179 · 27.12.2026 · Heraushören: Tempo der Aufnahme mittippen
+
+**Anlass:**
+Zum Nachspielen und Üben mit Metronom braucht man das Tempo eines Stücks. Schätzen übt der Rhythmus-Kurs. Bei einer eigenen Aufnahme will man das Tempo aber genau wissen, und Mittippen fällt mit Rhythmusgefühl am leichtesten.
+
+**Entscheidung:**
+
+- Im Tempo-Bereich der Aufnahme steht „Im Takt tippen“, am Mac auch die Taste T. Ab vier Tipps steht dort „Tempo der Aufnahme: etwa 96 BPM“.
+- Gerechnet wird mit dem Median der Abstände, so stört ein einzelner Ausrutscher kaum. Es zählen die letzten acht Tipps, so folgt das Tempo, wenn man nachbessert. Nach zwei Sekunden Pause beginnt das Zählen von vorn; ein Anlauf mit weniger als vier Tipps verfällt dann, und die Anzeige zeigt wieder das gemessene Tempo. Weichen Abstände mehr als 12 % ab, sagt ein Hinweis, dass weiteres Tippen hilft. Gültig sind 30 bis 300 Schläge pro Minute.
+- Getippt bei langsamerem Abspielen zählt das Original: Bei 75 % getippte 72 BPM sind 96 BPM. Läuft die Aufnahme langsamer, steht das hörbare Tempo dabei („bei 75 % etwa 72“).
+- Der Anschlag zählt, nicht das Loslassen: Der Knopf reagiert auf das Herunterdrücken. Tastatur und Screenreader lösen ihn wie gewohnt aus. Doppeltippen zoomt am iPhone nicht.
+- Das Tempo gehört zur Aufnahme (Feld `bpm`, ohne neue Datenbankversion, beim Lesen geprüft) und steht in der Liste neben Tonart, Länge und Größe. Mittippen zählt als Übung.
+
+**Bewusst nicht:**
+
+- Keine automatische Tempoerkennung aus der Datei: unsicher bei freiem Spiel, und Mittippen übt das Hören.
+- Kein Metronom zur Aufnahme. Live gespielte Musik schwankt, ein starrer Klick liefe nach wenigen Takten auseinander.
+- Keine Taktart. Ob man Viertel oder Halbe tippt, entscheidet man selbst, BPM gilt für das Getippte.
+
+**Prüfung:**
+
+- Unit-Tests: Tempo ab vier Tipps, Ausrutscher und ungleichmäßiges Tippen, Neubeginn nach Pause und bei rückwärts laufender Uhr, Fenster der letzten acht Tipps, unmögliche Tempi, Rückrechnung aufs Original, Prüfen gespeicherter Werte.
+- Browser-Test in Mac- und iPhone-Größe: Zähler bis zum Tempo, Tempo im plausiblen Bereich, bei 50 % das hörbare Tempo, Taste T mit Neubeginn nach Pause, verfallener Anlauf zeigt wieder das Tempo, gemerkt nach dem Neuladen und in der Liste.
+- Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
