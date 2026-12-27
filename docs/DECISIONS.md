@@ -2586,3 +2586,47 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
   - Nach dem Eingeben aller Töne bleiben die Tasten über der Leiste, „Prüfen“ zeigt „Richtig“.
   - Ohne freigehaltenen Platz schlägt der Test fehl (Tasten 203 px unter der Leiste).
 - `npm run check` grün: 2332 Unit-Tests (9 neu), 72 Browser-Tests (1 neu), Build. Alle 368 E2E-Tests grün (359 bestanden, 9 am Rechner übersprungen). Nach der letzten kleinen Änderung (genaue statt aufgerundeter Höhe) noch einmal die betroffenen Gruppen (103 bestanden) und die Tiefenprüfung aller Seiten (16 von 16 grün).
+
+### D-163 · 27.12.2026 · Weitermachen, wo du warst
+
+**Anlass:** Am iPhone schließt iOS eine Web-App im Hintergrund oft nach wenigen Minuten, etwa für einen Anruf, die Kamera oder einfach nach einer Weile in der Tasche. Eine angefangene Lektion begann danach wieder bei Frage 1, das Tagestraining ebenso. Die Antworten bis dahin waren zwar gespeichert (Versuche und Lernkarten), aber die Sitzung blieb in der Datenbank offen. Dadurch fehlte ihre Übungszeit im Tageskalender und in der Statistik. Gerade beim Üben unterwegs ist das ärgerlich.
+
+**Entscheidung:**
+
+- **Lektionen und Tagestraining merken sich nach jeder Antwort ihren Stand.** Alle Fragen einer Sitzung stehen schon beim Start fest. Der ganze Stand (Fragen, Antworten, Wiederholungen, Position) ist reines JSON und kommt in den lokalen Speicher, je ein Platz für eine Lektion und einen für das Tagestraining. Springen-Tests zählen als Lektion.
+- **Weitermachen nur, wo es sicher passt:**
+  - Nur mit derselben App-Version. Nach einem Update sind die gespeicherten Fragen vielleicht anders gebaut. Der Build bekommt dafür eine eigene Kennung (`__BUILD_ID__`).
+  - Höchstens 24 Stunden alt, das Tagestraining nur am selben Tag.
+  - Der Eintrag muss zur Lektion passen. Jede Übung und jede Karte muss der App bekannt sein, und es muss schon eine Antwort geben.
+  - Probeprüfungen (Prüfungsvorbereitung und Prüfungsmodus), Einstufung, eigene Übungen, Kontrast-Drill und Schwächen-Übungen setzen nicht fort. Eine Prüfung soll am Stück laufen, die anderen sind kurz.
+- **Wo es weitergeht:**
+  - Die Startseite zeigt „Weitermachen, wo du warst“ statt des Vorschlags, mit Einheit, Lektion, „3 von 8 Fragen beantwortet“ und einem schmalen Balken. Daneben „Verwerfen“. Beim Tagestraining steht „Unterbrochen bei Frage 3 von 12“, und der Knopf heißt „Weitermachen“.
+  - Wer die Lektion über den Kurs öffnet, wird gefragt: „Bei Frage 4 weitermachen“ oder „Von vorn beginnen“ (beim Training „Neu zusammenstellen“). Von der Startseite aus geht es ohne Nachfrage weiter.
+  - Es geht ohne Hörphase und ohne Regelhinweis weiter, an der nächsten offenen Frage. War schon alles beantwortet und fehlte nur „Weiter“, kommt gleich das Ergebnis („Ergebnis ansehen“).
+  - Beim Beenden sagt der Dialog jetzt „Später kannst du bei Frage 3 weitermachen“ (beim Training „Heute kannst du noch …“). Der Stand bleibt nach dem Beenden erhalten, bis die Lektion fertig ist, verworfen oder durch eine andere ersetzt wird.
+- **Statistik zählt jede Frage einmal:** Die unterbrochene Sitzung wird nachgetragen. Sie bekommt ihre Fragen, Treffer und Übungszeit bis zur letzten Antwort (höchstens eine Stunde). Die fortgesetzte Sitzung zählt nur die neuen Antworten. „Bestanden“ und das Ergebnis der Lektion kommen aus allen Antworten zusammen.
+- **Aufräumen beim Start:** Drei Sekunden nach dem Start der App werden Einträge gelöscht, die nicht mehr weitergehen (andere Version, zu alt). Sitzungen, die seit 30 Minuten keine Antwort mehr hatten, werden nachgetragen. So fehlt auch die Übungszeit von Sitzungen, die man nie fortsetzt, nicht mehr im Kalender.
+
+**Bewusst nicht:**
+
+- Kein Speichern in der Datenbank: Der lokale Speicher schreibt sofort und ohne Warten. Das zählt, wenn iOS die App ohne Vorwarnung beendet.
+- Keine Fortsetzung über ein Update hinweg. Kommt ein Update, während die App im Hintergrund liegt, beginnt die Lektion neu. Die Antworten bis dahin bleiben gezählt.
+- Kein Weitermachen in einem zweiten Fenster derselben App: Wer in zwei Fenstern gleichzeitig übt, kann beim Start des zweiten eine Sitzung des ersten nachtragen lassen, wenn sie seit 30 Minuten ruht. Am iPhone gibt es nur ein Fenster.
+- Wird die App genau zwischen Antwort und Speichern beendet, kann eine Frage doppelt oder gar nicht zählen. Das betrifft höchstens eine Frage.
+
+**Prüfung:**
+
+- 27 neue Unit-Tests:
+  - Nachtragen: zählt nur erste Versuche, Ende bei der letzten Antwort, Übungszeit im Tageskalender, höchstens eine Stunde; abgeschlossene Sitzungen bleiben unverändert, ein zweites Nachtragen tut nichts.
+  - Aufräumen: Nur Sitzungen ohne Antwort seit 30 Minuten werden nachgetragen.
+  - Über alle Lektionen aller Kurse (außer den Probeprüfungen): Stand nach gut der Hälfte der Antworten (ein Drittel falsch, mit Wiederholungen) als JSON speichern und laden. Fragen, Lösungen, Klänge und Bewertungen kommen unverändert zurück.
+  - Prüfen beim Laden: andere Version, 24 Stunden alt, Uhr zurückgestellt, Tagestraining vom Vortag, falsche Lektion, ohne Antwort, unbekannte Karte, kaputtes JSON.
+  - Weitermachen nach der Rückmeldung, Ergebnis gleich zeigen, Speichern, Vergessen nur für die eigene Lektion, Verwerfen und Ersetzen tragen die alte Sitzung nach.
+- Neuer E2E-Test (`e2e/resume.spec.ts`, Rechner und Handy):
+  - Lektion nach drei Antworten neu laden. Die Lektion fragt nach, die Startseite zeigt „Weitermachen, wo du warst“. Es geht bei Frage 4 weiter, ohne Hörphase, bis „Bestanden“.
+  - In der Datenbank stehen danach zwei abgeschlossene Sitzungen mit 3 und 5 Fragen, die zweite bestanden.
+  - Hinweis im Dialog beim Beenden, „Von vorn beginnen“ mit Hörphase und „Verwerfen“ auf der Startseite. Danach ist keine Sitzung mehr offen.
+  - Tagestraining nach zwei Antworten neu laden, von der Startseite bei Frage 3 weiter bis „Geschafft“.
+  - axe ohne Befund auf der Nachfrage und der Startseite. Der Test fand einen Knopf, dessen Name nicht zum sichtbaren Text passte. Er heißt jetzt einfach „Verwerfen“.
+- Bildschirmfotos am iPhone 14 Pro Max (dunkel, hell, 150 % Schrift): Nachfrage, Startseite, Dialog beim Beenden.
+- `npm run check` grün: 2359 Unit-Tests (27 neu), 72 Browser-Tests, Build. Alle 374 E2E-Tests grün (365 bestanden, 9 am Rechner übersprungen).

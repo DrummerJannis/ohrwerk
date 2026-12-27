@@ -1,6 +1,6 @@
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useNavigate, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { collectMistakes } from '@/exercises/runner/mistakes';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
@@ -27,8 +27,16 @@ import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { NO_EXTRAS, summaryExtras, type SummaryExtras } from '@/ui/learn/insights';
 import { markJustPassed } from '@/ui/learn/just-passed';
 import { useCourseState } from '@/ui/learn/use-learning';
+import { ResumeChoice } from '@/ui/session/ResumeChoice';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import {
+  discardUnfinished,
+  lessonKey,
+  readUnfinished,
+  type UnfinishedPlace,
+  type UnfinishedSession,
+} from '@/ui/session/unfinished';
 import { ExamLessonRun } from './ExamLessonRun';
 
 type Plan =
@@ -41,6 +49,23 @@ interface Outcome {
   saveFailed: boolean;
   moment: DayMoment | null;
   extras: SummaryExtras;
+}
+
+/** Von der Startseite aus „Weitermachen“: ohne Nachfrage an der gespeicherten Stelle weiter. */
+export interface LessonLocationState {
+  resume?: boolean;
+}
+
+function runTitle(plan: Plan, unit: UnitDef): string {
+  return plan.kind === 'jump'
+    ? `${t('lesson.jump')}\u00a0· ${unit.title}`
+    : `${unit.title}\u00a0· ${plan.lesson.title}`;
+}
+
+/** Der gespeicherte Stand genau dieser Lektion, wenn sie weitergehen kann (D-163). */
+function savedLesson(place: UnfinishedPlace): UnfinishedSession | null {
+  const record = readUnfinished('lesson');
+  return record?.key === lessonKey(place) ? record : null;
 }
 
 function formatSeconds(ms: number): string {
@@ -102,12 +127,15 @@ function LessonRun({
   units,
   index,
   plan,
+  from,
   onRestart,
 }: {
   course: CourseDef;
   units: readonly UnitDef[];
   index: number;
   plan: Plan;
+  /** Gespeicherter Stand, an dem diese Lektion weitergeht (D-163). */
+  from: UnfinishedSession | null;
   onRestart: () => void;
 }) {
   const navigate = useNavigate();
@@ -126,10 +154,12 @@ function LessonRun({
       />
     );
   }
-  const title =
-    plan.kind === 'jump'
-      ? `${t('lesson.jump')}\u00a0· ${unit.title}`
-      : `${unit.title}\u00a0· ${plan.lesson.title}`;
+  const title = runTitle(plan, unit);
+  const place: UnfinishedPlace = {
+    courseId: course.id,
+    unitSlug: unit.slug,
+    lessonId: plan.kind === 'jump' ? JUMP_ID : plan.lesson.id,
+  };
 
   const finish = (finished: FinishedSession) => {
     const { summary, sessionId } = finished;
@@ -194,6 +224,7 @@ function LessonRun({
           quitText={t('session.quitText')}
           onQuit={() => void navigate(coursePath(course.id))}
           onFinish={finish}
+          resume={{ kind: 'lesson', key: lessonKey(place), place, from }}
         />
       </AudioGate>
     );
@@ -278,14 +309,31 @@ export function LessonPage() {
   const index = course ? unitIndex(course, unitSlug) : -1;
   const state = useCourseState(course);
   const defaultVoice = useSettings((s) => s.defaultVoice);
-  const routeKey = `${courseId}/${unitSlug}/${lessonId}`;
-  const [run, setRun] = useState<{ key: string; count: number; plan: Plan } | null>(null);
+  const navigate = useNavigate();
+  const resumeAsked = (useLocation().state as LessonLocationState | null)?.resume === true;
+  const routeKey = lessonKey({ courseId, unitSlug, lessonId });
+  const [run, setRun] = useState<{
+    key: string;
+    count: number;
+    plan: Plan;
+    /** Gespeicherter Stand dieser Lektion (D-163). */
+    from: UnfinishedSession | null;
+    /** Erst fragen: weitermachen oder von vorn? */
+    ask: boolean;
+  } | null>(null);
 
   // Den Plan einmal pro Durchgang festlegen; späterer Fortschritt (z. B. nach dem Speichern)
   // ändert die laufende Lektion nicht mehr.
   if (course && state && index >= 0 && run?.key !== routeKey) {
     const plan = planFor(course, state, index, lessonId, defaultVoice);
-    if (plan) setRun({ key: routeKey, count: 0, plan });
+    if (plan) {
+      // Prüfungen mit Zeitlimit gehen nicht weiter.
+      const from =
+        plan.kind === 'lesson' && plan.lesson.exam
+          ? null
+          : savedLesson({ courseId, unitSlug, lessonId });
+      setRun({ key: routeKey, count: 0, plan, from, ask: from !== null && !resumeAsked });
+    }
   }
 
   if (!course || index < 0) {
@@ -318,16 +366,37 @@ export function LessonPage() {
       key: routeKey,
       count: run.count + 1,
       plan: { ...plan, spec: { ...plan.spec, seed: newSeed(Math.random) } },
+      from: null,
+      ask: false,
     });
   };
+
+  const units = availableUnits(course);
+  const unit = units[index];
+  if (run.ask && run.from && unit) {
+    return (
+      <ResumeChoice
+        title={runTitle(run.plan, unit)}
+        record={run.from}
+        restartLabel={t('resume.restartLesson')}
+        onResume={() => setRun({ ...run, ask: false })}
+        onRestart={() => {
+          discardUnfinished('lesson');
+          setRun({ ...run, from: null, ask: false });
+        }}
+        onClose={() => void navigate(coursePath(course.id))}
+      />
+    );
+  }
 
   return (
     <LessonRun
       key={`${routeKey}:${String(run.count)}`}
       course={course}
-      units={availableUnits(course)}
+      units={units}
       index={index}
       plan={run.plan}
+      from={run.from}
       onRestart={restart}
     />
   );

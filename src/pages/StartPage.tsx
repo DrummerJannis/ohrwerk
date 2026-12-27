@@ -12,19 +12,22 @@ import {
   Trophy,
   type LucideIcon,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SEP, t, type StringKey } from '@/content/i18n';
 import { plannedMinutes } from '@/learning/daily';
+import { JUMP_ID } from '@/learning/courses/jump';
 import type { CourseState } from '@/learning/courses/progress';
+import type { CourseDef, UnitDef } from '@/learning/courses/types';
 import { whyNoRecommendation } from '@/learning/courses/recommend';
 import { goalProgress, previousDay } from '@/learning/streak';
 import { SONGBOOK_PATH, trainerPath } from '@/pages/songbook/paths';
 import { useSongRefresh } from '@/pages/songbook/song-refresh';
 import { useSettings } from '@/state/settings-store';
-import { buttonClasses, Notice } from '@/ui/components';
+import { Button, buttonClasses, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { hash32, keyMode, pathMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
@@ -44,6 +47,9 @@ import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
 import { WeekPlates } from '@/ui/learn/WeekPlates';
 import { relativeDay } from '@/ui/stats/format';
+import type { LessonLocationState } from '@/pages/learn/LessonPage';
+import { resumePoint, type UnfinishedPlace, type UnfinishedSession } from '@/ui/session/unfinished';
+import { useUnfinished } from '@/ui/session/use-unfinished';
 
 const PRINCIPLES: {
   key: 'context' | 'contrast' | 'spacing' | 'speed' | 'mistakes' | 'sleep' | 'everyday' | 'passive';
@@ -99,9 +105,103 @@ function NothingNext({ states }: { states: readonly CourseState[] }) {
   );
 }
 
+interface UnfinishedLesson {
+  record: UnfinishedSession;
+  place: UnfinishedPlace;
+  course: CourseDef;
+  unit: UnitDef;
+  index: number;
+  lessonTitle: string;
+}
+
+/** Die unterbrochene Lektion im Kurs wiederfinden; null, wenn es sie so nicht mehr gibt. */
+function locateLesson(record: UnfinishedSession): UnfinishedLesson | null {
+  const place = record.place;
+  const course = place ? courseById(place.courseId) : undefined;
+  if (!place || !course) return null;
+  const units = availableUnits(course);
+  const index = units.findIndex((u) => u.slug === place.unitSlug);
+  const unit = units[index];
+  const lessonTitle =
+    place.lessonId === JUMP_ID
+      ? t('lesson.jump')
+      : unitLessons(course, index).find((l) => l.id === place.lessonId)?.title;
+  return unit && lessonTitle ? { record, place, course, unit, index, lessonTitle } : null;
+}
+
+/**
+ * Eine unterbrochene Lektion (D-163): Wer unterwegs aus der App musste, macht hier an derselben
+ * Stelle weiter. Steht vor dem Vorschlag, bis sie beendet oder verworfen ist.
+ */
+function UnfinishedLessonBlock({
+  lesson: { record, place, course, unit, index, lessonTitle },
+  states,
+  onDiscard,
+}: {
+  lesson: UnfinishedLesson;
+  states: readonly CourseState[];
+  onDiscard: () => void;
+}) {
+  const point = resumePoint(record);
+  const courseState = states.find((st) => st.course.id === course.id);
+  const ratio = courseState
+    ? courseState.completedCount / Math.max(1, courseState.units.length)
+    : 0;
+  const state: LessonLocationState = { resume: true };
+
+  return (
+    <section aria-labelledby="continue-title" className="py-5 sm:py-6" data-unfinished="lesson">
+      <div className="flex items-start gap-4">
+        <CourseBadge courseId={course.id} ratio={ratio} size="lg" />
+        <div className="min-w-0 flex-1">
+          <h2 id="continue-title" className="text-xl leading-snug font-bold tracking-tight">
+            {t('resume.startTitle')}
+          </h2>
+          <p className="mt-0.5 text-sm font-semibold text-accent">{course.title}</p>
+          <p className="mt-3 font-semibold">
+            {t('start.continueUnit', { number: index + 1, title: unit.title })}
+          </p>
+          <p className="text-sm text-muted">{t('start.continueLesson', { title: lessonTitle })}</p>
+          <p className="mt-3 text-sm text-muted">
+            {point.complete
+              ? t('resume.startComplete')
+              : t('resume.startProgress', { answered: point.answered, total: point.total })}
+          </p>
+          <ProgressBar
+            className="mt-2 max-w-60"
+            value={point.answered}
+            max={Math.max(1, point.total)}
+            label={t('session.progressLabel')}
+            valueText={t('session.progressValue', { done: point.answered, total: point.total })}
+          />
+        </div>
+      </div>
+      <div className="mt-5 flex flex-col gap-2 sm:flex-row">
+        <Link
+          to={lessonPath(course.id, unit.slug, place.lessonId)}
+          state={state}
+          className={buttonClasses('primary', 'lg')}
+        >
+          <Play aria-hidden="true" className="size-5" />
+          {point.complete ? t('resume.showResult') : t('resume.go')}
+        </Link>
+        <Button variant="ghost" size="lg" icon={<X className="text-muted" />} onClick={onDiscard}>
+          {t('resume.discard')}
+        </Button>
+      </div>
+    </section>
+  );
+}
+
 function ContinueBlock() {
   const data = useRecommendation();
+  const [unfinished, discard] = useUnfinished('lesson');
   if (!data) return <div className="min-h-40" aria-hidden="true" />;
+  // Lässt sich die unterbrochene Lektion nicht mehr zuordnen, bleibt es beim Vorschlag.
+  const interrupted = unfinished ? locateLesson(unfinished) : null;
+  if (interrupted) {
+    return <UnfinishedLessonBlock lesson={interrupted} states={data.states} onDiscard={discard} />;
+  }
   const rec = data.recommendation;
   if (!rec) return <NothingNext states={data.states} />;
   const course = courseById(rec.courseId);
@@ -168,6 +268,9 @@ function ContinueBlock() {
 const BLOCK_ROW = 'flex min-w-0 items-start gap-4 @max-[14rem]:flex-col @max-[14rem]:gap-3';
 
 function TrainingBlock() {
+  // Heute unterbrochen (D-163): weitermachen statt neu beginnen.
+  const [unfinished] = useUnfinished('daily');
+  const point = unfinished ? resumePoint(unfinished) : null;
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const singing = useSettings((s) => s.singInDaily);
@@ -196,11 +299,12 @@ function TrainingBlock() {
     };
   }, [day, minutes, defaultVoice, singing, excludedCourses, excludedTopics]);
   if (!stats) return <div className="min-h-24" aria-hidden="true" />;
-  if (stats.total === 0) return null;
+  if (stats.total === 0 && !point) return null;
   return (
     <section
       aria-labelledby="training-title"
       className="@container flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
+      {...(point ? { 'data-unfinished': 'daily' } : {})}
     >
       <div className={BLOCK_ROW}>
         <span
@@ -214,28 +318,40 @@ function TrainingBlock() {
             {t('daily.title')}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{t('daily.cardIntro')}</p>
-          <p className="mt-2 text-sm">
-            <span className={stats.due > 0 ? 'font-semibold text-accent' : 'text-muted'}>
-              {stats.due === 0
-                ? t('daily.dueNone')
-                : stats.due === 1
-                  ? t('daily.dueOne')
-                  : t('daily.due', { count: stats.due })}
-            </span>
-            <span className="text-muted">
-              {SEP}
-              {stats.questions === 1
-                ? t('daily.questionsOne')
-                : t('daily.questions', { count: stats.questions })}
-              {SEP}
-              {t('daily.length', { value: stats.minutes })}
-            </span>
-          </p>
+          {point ? (
+            <p className="mt-2 text-sm font-semibold text-accent">
+              {point.complete
+                ? t('resume.startComplete')
+                : t('resume.startDaily', { next: point.next, total: point.total })}
+            </p>
+          ) : (
+            <p className="mt-2 text-sm">
+              <span className={stats.due > 0 ? 'font-semibold text-accent' : 'text-muted'}>
+                {stats.due === 0
+                  ? t('daily.dueNone')
+                  : stats.due === 1
+                    ? t('daily.dueOne')
+                    : t('daily.due', { count: stats.due })}
+              </span>
+              <span className="text-muted">
+                {SEP}
+                {stats.questions === 1
+                  ? t('daily.questionsOne')
+                  : t('daily.questions', { count: stats.questions })}
+                {SEP}
+                {t('daily.length', { value: stats.minutes })}
+              </span>
+            </p>
+          )}
         </div>
       </div>
-      <Link to="/training" className={cx(buttonClasses('secondary', 'lg'), 'shrink-0')}>
-        <Play aria-hidden="true" className="size-5 text-accent" />
-        {t('daily.start')}
+      <Link
+        to="/training"
+        {...(point ? { state: { resume: true } } : {})}
+        className={cx(buttonClasses(point ? 'primary' : 'secondary', 'lg'), 'shrink-0')}
+      >
+        <Play aria-hidden="true" className={cx('size-5', point ? null : 'text-accent')} />
+        {point?.complete ? t('resume.showResult') : point ? t('resume.go') : t('daily.start')}
       </Link>
     </section>
   );

@@ -1,28 +1,30 @@
 import { GraduationCap, House, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
 import { recordDailyTraining } from '@/data/repos';
-import type { SessionSummary } from '@/exercises/runner/session';
+import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
 import { useSettings } from '@/state/settings-store';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Notice } from '@/ui/components';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
-import {
-  buildDailyTraining,
-  loadDailySource,
-  type DailySource,
-  type DailyTraining,
-} from '@/ui/learn/daily-data';
+import { buildDailyTraining, loadDailySource, type DailySource } from '@/ui/learn/daily-data';
 import { DailyStart } from '@/ui/learn/DailyStart';
 import { refreshGold } from '@/ui/learn/gold';
 import { DayMomentGate } from '@/ui/learn/DayMoment';
 import { dayMoment, type DayMoment } from '@/ui/learn/record';
+import { ResumeChoice } from '@/ui/session/ResumeChoice';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import {
+  dailyKey,
+  discardUnfinished,
+  readUnfinished,
+  type UnfinishedSession,
+} from '@/ui/session/unfinished';
 import { NO_EXTRAS, summaryExtras, type SummaryExtras } from '@/ui/learn/insights';
 
 interface LoadedSource {
@@ -32,12 +34,26 @@ interface LoadedSource {
   seed: number;
 }
 
+/** Das gestartete Training; bleibt fest, auch wenn sich die Auswahl unterwegs ändert. */
+interface StartedDaily {
+  spec: SessionSpec;
+  /** Tag des Trainings: Weitermachen geht nur am selben Tag (D-163). */
+  key: string;
+  /** Gespeicherter Stand, an dem es weitergeht. */
+  from: UnfinishedSession | null;
+}
+
+function resumed(record: UnfinishedSession): StartedDaily {
+  return { spec: record.state.spec, key: record.key, from: record };
+}
+
 /**
  * Tagestraining: erst ein kurzer Überblick („Heute dabei“, Kurse an- und abwählen), dann
  * fällige Karten, Schwächen und Verwechslungen in kurzen Häppchen (D-130).
  */
 export function TrainingPage() {
   const navigate = useNavigate();
+  const resumeAsked = (useLocation().state as { resume?: boolean } | null)?.resume === true;
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const singing = useSettings((s) => s.singInDaily);
@@ -47,8 +63,13 @@ export function TrainingPage() {
   const setDailyTopic = useSettings((s) => s.setDailyTopic);
   const [round, setRound] = useState(0);
   const [source, setSource] = useState<LoadedSource | null>(null);
-  /** Das gestartete Training (bleibt fest, auch wenn sich die Auswahl unterwegs ändert). */
-  const [started, setStarted] = useState<DailyTraining | null>(null);
+  // Ein heute unterbrochenes Training (D-163): Von der Startseite aus geht es gleich weiter,
+  // sonst wird erst gefragt.
+  const [saved] = useState(() => readUnfinished('daily'));
+  const [pending, setPending] = useState(resumeAsked ? null : saved);
+  const [started, setStarted] = useState<StartedDaily | null>(() =>
+    saved && resumeAsked ? resumed(saved) : null,
+  );
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [moment, setMoment] = useState<DayMoment | null>(null);
   const [extras, setExtras] = useState<SummaryExtras | null>(null);
@@ -85,7 +106,26 @@ export function TrainingPage() {
     [source, minutes, defaultVoice, singing, excludedCourses, excludedTopics],
   );
 
-  if (failed) {
+  if (pending && !started) {
+    return (
+      <ResumeChoice
+        title={t('daily.title')}
+        record={pending}
+        restartLabel={t('resume.restartDaily')}
+        onResume={() => {
+          setStarted(resumed(pending));
+          setPending(null);
+        }}
+        onRestart={() => {
+          discardUnfinished('daily');
+          setPending(null);
+        }}
+        onClose={() => void navigate('/')}
+      />
+    );
+  }
+
+  if (failed && !started) {
     return (
       <>
         <PageHeader title={t('daily.title')} />
@@ -93,9 +133,9 @@ export function TrainingPage() {
       </>
     );
   }
-  if (source?.round !== round || !training) return <PageFallback />;
+  if (!started && (source?.round !== round || !training)) return <PageFallback />;
 
-  if (training.available === 0) {
+  if (!started && training?.available === 0) {
     return (
       <>
         <PageHeader title={t('daily.title')} />
@@ -149,13 +189,17 @@ export function TrainingPage() {
     );
   }
 
-  if (!started?.spec) {
+  if (!started) {
+    if (!training) return <PageFallback />;
+    const spec = training.spec;
     return (
       <>
         <PageHeader title={t('daily.title')} intro={t('daily.intro')} />
         <DailyStart
           training={training}
-          onStart={() => setStarted(training)}
+          onStart={() => {
+            if (spec) setStarted({ spec, key: dailyKey(Date.now()), from: null });
+          }}
           onCourse={setDailyCourse}
           onTopic={setDailyTopic}
         />
@@ -178,6 +222,7 @@ export function TrainingPage() {
           onUndo: (exercise) => setDailyTopic(exercise, true),
         }}
         quitText={t('daily.quitText')}
+        resume={{ kind: 'daily', key: started.key, place: null, from: started.from }}
         onQuit={() => void navigate('/')}
         onFinish={(finished) => {
           // Erst speichern, dann die Zusammenfassung: So steht der Lerntag-Moment schon bereit,

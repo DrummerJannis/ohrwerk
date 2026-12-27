@@ -178,6 +178,66 @@ export async function finishSession(
   });
 }
 
+/** So lange ohne Antwort gilt eine offene Sitzung beim Start der App als verwaist (D-163). */
+export const STALE_SESSION_IDLE_MS = 30 * 60 * 1000;
+
+/** Letzte Antwort einer Sitzung, sonst ihr Beginn. */
+async function lastActivity(session: SessionRecord & { id: number }): Promise<number> {
+  const attempts = await db.attempts.where('sessionId').equals(session.id).toArray();
+  return attempts.reduce((last, attempt) => Math.max(last, attempt.at), session.startedAt);
+}
+
+/**
+ * Schließt eine Sitzung, die nie ordentlich beendet wurde, etwa weil iOS die App im Hintergrund
+ * geschlossen hat (D-163). Fragen und Treffer kommen aus den gespeicherten Antworten (erste
+ * Versuche, wie bei `finishSession`), die Übungszeit reicht bis zur letzten Antwort. Gibt zurück,
+ * ob die Sitzung noch offen war.
+ */
+export async function closeStaleSession(id: number): Promise<boolean> {
+  return db.transaction('rw', db.sessions, db.attempts, db.daily, async () => {
+    const session = await db.sessions.get(id);
+    if (session?.endedAt !== null) return false;
+    const attempts = await db.attempts.where('sessionId').equals(id).toArray();
+    const first = attempts.filter((attempt) => !attempt.retry);
+    const correct = first.filter((attempt) => attempt.correct).length;
+    const endedAt = attempts.reduce(
+      (last, attempt) => Math.max(last, attempt.at),
+      session.startedAt,
+    );
+    const durationMs = Math.min(MAX_SESSION_MS, endedAt - session.startedAt);
+    await db.sessions.update(id, {
+      questions: first.length,
+      correct,
+      accuracy: first.length > 0 ? correct / first.length : null,
+      passed: null,
+      endedAt,
+      durationMs,
+    });
+    // Ohne Dauer nichts gutschreiben: Ein leerer Tageseintrag soll keinen Tag anlegen.
+    if (durationMs >= 1000) {
+      await bumpDaily(dayKey(new Date(endedAt)), { seconds: Math.round(durationMs / 1000) });
+    }
+    return true;
+  });
+}
+
+/**
+ * Beim Start der App: offene Sitzungen schließen, in denen seit einer halben Stunde nichts mehr
+ * beantwortet wurde. So zählt auch die Übungszeit von Lektionen, die nie zu Ende kamen; eine
+ * gerade laufende Sitzung (etwa in einem zweiten Tab) bleibt unberührt. Gibt die Zahl zurück.
+ */
+export async function closeStaleSessions(now = Date.now()): Promise<number> {
+  const open = await db.sessions.filter((session) => session.endedAt === null).toArray();
+  let closed = 0;
+  for (const session of open) {
+    if (session.id === undefined) continue;
+    const last = await lastActivity({ ...session, id: session.id });
+    if (now - last < STALE_SESSION_IDLE_MS) continue;
+    if (await closeStaleSession(session.id)) closed += 1;
+  }
+  return closed;
+}
+
 /**
  * Ende einer Runde mit Liedstellen („Falscher Ton im Lied“, D-144; „Stufen im Lied“, D-145). Die
  * Sitzung bekommt Stellen und Treffer, und die Runde zählt fürs Tagesziel wie ein ganzes Lied im

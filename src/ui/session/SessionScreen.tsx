@@ -1,7 +1,13 @@
 import { EyeOff, Flame, Undo2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
-import { finishSession, recordAttempt, startSession, type SessionMeta } from '@/data/repos';
+import {
+  closeStaleSession,
+  finishSession,
+  recordAttempt,
+  startSession,
+  type SessionMeta,
+} from '@/data/repos';
 import { exerciseLogic } from '@/exercises/registry';
 import type { Decision } from '@/learning/certainty';
 import { ratingFor } from '@/learning/srs/srs';
@@ -35,6 +41,15 @@ import { windowTitle } from '@/ui/layout/window-title';
 import { HearingPhase } from './HearingPhase';
 import { QuestionView } from './QuestionView';
 import { STREAK_MIN, streakPraise } from './streak';
+import {
+  clearUnfinished,
+  continueFrom,
+  resumable,
+  saveUnfinished,
+  type UnfinishedKind,
+  type UnfinishedPlace,
+  type UnfinishedSession,
+} from './unfinished';
 
 export interface FinishedSession {
   state: SessionState;
@@ -74,6 +89,19 @@ export interface SessionScreenProps {
    * (die Übung) aus dieser Sitzung und meldet es zum Speichern; mit Rückgängig.
    */
   exclude?: SessionExclude;
+  /**
+   * Später weitermachen (D-163): Lektionen und Tagestraining merken sich nach jeder Antwort ihren
+   * Stand. Mit `from` geht es an dieser Stelle weiter (ohne Hörphase).
+   */
+  resume?: SessionResume;
+}
+
+export interface SessionResume {
+  kind: UnfinishedKind;
+  key: string;
+  place: UnfinishedPlace | null;
+  /** Gespeicherter Stand, an dem es weitergeht; null: Die Sitzung beginnt neu. */
+  from: UnfinishedSession | null;
 }
 
 export interface SessionExclude {
@@ -167,16 +195,25 @@ export function SessionScreen({
   onFinish,
   mode = NORMAL_MODE,
   exclude,
+  resume,
 }: SessionScreenProps) {
   const autoAdvance = useSettings((s) => s.autoAdvance);
   const [state, setState] = useState(() => {
+    if (resume?.from) return continueFrom(resume.from.state);
     // Gesangsübungen liegen im gemessenen Stimmumfang.
     const voiceRange = currentSettings().voiceRange;
     return createSession(voiceRange ? { ...spec, voiceRange } : spec, exerciseLogic);
   });
   const [stage, setStage] = useState<'hearing' | 'questions'>(() =>
-    hearing && hearing.items.length > 0 ? 'hearing' : 'questions',
+    !resume?.from && hearing && hearing.items.length > 0 ? 'hearing' : 'questions',
   );
+  // Pro Sitzung fest. Beim Weitermachen zählen die Antworten davor schon für die unterbrochene
+  // Sitzung; diese hier bekommt nur die neuen (D-163).
+  const resumeRef = useRef(resume);
+  const baseline = useRef(resume?.from ? summarize(resume.from.state) : null);
+  const savedOnce = useRef(false);
+  /** Regulär beendet: Der Stand zum Weitermachen ist gelöscht und wird nicht mehr gespeichert. */
+  const forgotten = useRef(false);
   const [quitOpen, setQuitOpen] = useState(false);
   const sessionId = useRef<Promise<number | null> | null>(null);
   const finished = useRef(false);
@@ -199,6 +236,31 @@ export function SessionScreen({
     stateRef.current = state;
   });
 
+  // Nach jeder Antwort und jedem Weiter den Stand sichern: Schließt iOS die App im Hintergrund,
+  // geht es später hier weiter (D-163). Erst ab der ersten Antwort und mit der Kennung der
+  // gespeicherten Sitzung; nach dem regulären Ende nicht mehr.
+  useEffect(() => {
+    const current = resumeRef.current;
+    const pending = sessionId.current;
+    if (!current || !pending || !resumable(state)) return;
+    const replacing = !savedOnce.current;
+    savedOnce.current = true;
+    void pending.then((id) => {
+      if (forgotten.current) return;
+      saveUnfinished(
+        {
+          kind: current.kind,
+          key: current.key,
+          place: current.place,
+          sessionId: id,
+          savedAt: Date.now(),
+          state,
+        },
+        replacing,
+      );
+    });
+  }, [state]);
+
   useEffect(() => {
     document.title = windowTitle(title);
   }, [title]);
@@ -207,13 +269,22 @@ export function SessionScreen({
     const id = await sessionId.current;
     if (id === null) return null;
     const partial = outcome ?? summarize(stateRef.current);
+    const questions = partial.answered - (baseline.current?.answered ?? 0);
+    const correct = partial.correct - (baseline.current?.correct ?? 0);
     await finishSession(id, {
-      questions: partial.answered,
-      correct: partial.correct,
-      accuracy: partial.answered > 0 ? partial.accuracy : null,
+      questions,
+      correct,
+      accuracy: questions > 0 ? correct / questions : null,
       passed: outcome ? outcome.passed : null,
     }).catch(() => undefined);
     return id;
+  }, []);
+
+  /** Sitzung zu Ende: Der Stand zum Weitermachen wird nicht mehr gebraucht. */
+  const forgetUnfinished = useCallback(() => {
+    forgotten.current = true;
+    const current = resumeRef.current;
+    if (current) clearUnfinished(current.kind, current.key);
   }, []);
 
   // Sitzung beim Start anlegen; beim Verlassen der Seite (ohne Ende) als abgebrochen schließen.
@@ -224,6 +295,9 @@ export function SessionScreen({
       pendingCleanup.current = null;
     }
     sessionId.current ??= startSession(meta).catch(() => null);
+    // Weitergemacht: Die unterbrochene Sitzung bekommt ihre Antworten und Übungszeit gutgeschrieben.
+    const interrupted = resumeRef.current?.from?.sessionId;
+    if (interrupted != null) void closeStaleSession(interrupted).catch(() => undefined);
     return () => {
       pendingCleanup.current = window.setTimeout(() => {
         if (!finished.current) {
@@ -325,6 +399,7 @@ export function SessionScreen({
     setState(next);
     if (next.phase === 'done' && !finished.current) {
       finished.current = true;
+      forgetUnfinished();
       const summary = summarize(next);
       void closeSession(summary).then((id) =>
         onFinish({ state: next, summary, sessionId: id, timedOut: false }),
@@ -332,7 +407,7 @@ export function SessionScreen({
       return;
     }
     window.scrollTo({ top: 0 });
-  }, [closeSession, onFinish]);
+  }, [closeSession, forgetUnfinished, onFinish]);
 
   useEffect(() => {
     goNext.current = onNext;
@@ -342,25 +417,34 @@ export function SessionScreen({
   const onTimeUp = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
+    forgetUnfinished();
     const current = stateRef.current;
     const summary = summarize(current);
     void closeSession(summary).then((id) =>
       onFinish({ state: current, summary, sessionId: id, timedOut: true }),
     );
-  }, [closeSession, onFinish]);
+  }, [closeSession, forgetUnfinished, onFinish]);
 
   /** Beendet die Sitzung regulär (alle Fragen beantwortet oder keine mehr übrig). */
   const finishNow = useCallback(
     (done: SessionState) => {
       if (finished.current) return;
       finished.current = true;
+      forgetUnfinished();
       const summary = summarize(done);
       void closeSession(summary).then((id) =>
         onFinish({ state: done, summary, sessionId: id, timedOut: false }),
       );
     },
-    [closeSession, onFinish],
+    [closeSession, forgetUnfinished, onFinish],
   );
+
+  // Weitergemacht, nachdem schon alles beantwortet war: gleich zum Ergebnis.
+  useEffect(() => {
+    if (stateRef.current.phase === 'done' && resumeRef.current?.from) {
+      finishNow(stateRef.current);
+    }
+  }, [finishNow]);
 
   const excludeCurrent = useCallback(() => {
     const before = stateRef.current;
@@ -542,6 +626,13 @@ export function SessionScreen({
         }
       >
         <p>{quitText}</p>
+        {resume && resumable(state) ? (
+          <p className="mt-3">
+            {t(resume.kind === 'daily' ? 'session.quitResumeToday' : 'session.quitResume', {
+              current: Math.min(done + 1, total),
+            })}
+          </p>
+        ) : null}
       </Dialog>
     </div>
   );

@@ -36,12 +36,14 @@ export function AppLayout() {
     { enabled: !focus && !shortcutsOpen },
   );
 
-  // Einmal nach dem Start, wenn die Seite steht: Gold nachträglich vergeben (lädt die Datenbank).
+  // Einmal nach dem Start, wenn die Seite steht: Gold nachträglich vergeben (lädt die Datenbank)
+  // und unterbrochene Sitzungen nachtragen, die nicht mehr weitergehen (D-163).
   useEffect(() => {
     const timer = window.setTimeout(() => {
       void import('@/ui/learn/gold').then((m) => {
         m.refreshGoldOnce();
       });
+      void import('@/ui/session/unfinished').then((m) => m.tidyUnfinished()).catch(() => undefined);
     }, 3000);
     return () => window.clearTimeout(timer);
   }, []);

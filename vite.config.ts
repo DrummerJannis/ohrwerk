@@ -19,6 +19,10 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
     __BUILD_DATE__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+    // Eindeutig je Build: Eine unterbrochene Lektion geht nur in derselben Version weiter (D-163).
+    __BUILD_ID__: JSON.stringify(
+      `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+    ),
   },
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },

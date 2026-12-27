@@ -345,6 +345,22 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Musiklehre → „Violinschlüssel“ und Rhythmus → „Viertel und Halbe“: Auch hier rutscht nach
       dem Laden einer Frage nichts nach.
 
+## 25. Weitermachen, wo du warst
+
+- [ ] Eine Lektion beginnen, zwei oder drei Fragen beantworten, dann die App ganz schließen (in
+      der App-Übersicht nach oben wischen) und neu öffnen: Die Startseite zeigt „Weitermachen, wo
+      du warst“ mit der Lektion und „3 von 8 Fragen beantwortet“.
+- [ ] „Weitermachen“: Ton einschalten, und es geht ohne Hörphase bei der nächsten Frage weiter.
+      Am Ende stimmt die Zusammenfassung (alle Fragen gezählt).
+- [ ] Dasselbe beim Tagestraining: Auf der Startseite steht „Unterbrochen bei Frage 3 von …“.
+- [ ] Lektion über den Kurs öffnen, während ein Stand gespeichert ist: Nachfrage mit „Bei Frage …
+      weitermachen“ und „Von vorn beginnen“.
+- [ ] „Verwerfen“ auf der Startseite: Danach steht wieder der Vorschlag da.
+- [ ] Die App unterwegs eine Weile im Hintergrund lassen (Kamera, andere Apps), dann zurück: Läuft
+      sie noch, geht es einfach weiter, sonst über die Startseite.
+- [ ] Statistik → Übungszeit: Auch eine nie fortgesetzte Lektion zählt mit ihrer Zeit bis zur
+      letzten Antwort (spätestens beim nächsten Öffnen nach einer halben Stunde).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
