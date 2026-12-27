@@ -2,7 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { createRng } from '@/generators/rng';
 import { keysUpTo } from '@/theory/keys';
 import type { ExerciseConfig } from '../types';
-import { chordMatches, chordShape, chroma, shiftTo } from './accompany';
+import type { Musical } from '@/audio/plan';
+import {
+  accompaniment,
+  chordMatches,
+  chordShape,
+  chroma,
+  shiftTo,
+  songAccompaniment,
+} from './accompany';
 import { BASS_SETS, bassItem, byEarBass, parseBassItem } from './bass';
 import {
   PLAY_TEMPLATES,
@@ -161,6 +169,106 @@ describe('Begleitung und Akkorde', () => {
   });
 });
 
+describe('Begleitung im Takt (D-168)', () => {
+  const C = { tonic: 'C', mode: 'major' } as const;
+  const hits = (music: Musical, tag: string) => [
+    ...new Set(
+      music.notes
+        .filter((n) => n.tag === tag)
+        .map((n) => `${String(n.pitch)}@${String(n.beat)}+${String(n.beats)}`),
+    ),
+  ];
+  const starts = (music: Musical, tag: string) => [
+    ...new Set(music.notes.filter((n) => n.tag === tag).map((n) => n.beat)),
+  ];
+
+  it('4/4: Bass auf 1 und 3, Akkord auf 2 und 4, gehalten wie mit Pedal', () => {
+    const music = songAccompaniment(
+      { chords: [{ token: 'I', beat: 0, beats: 8 }], bar: 4 },
+      '4/4',
+      C,
+      60,
+    );
+    expect(hits(music, 'bass')).toEqual(['48@0+2', '48@2+2', '48@4+2', '48@6+2']);
+    expect(starts(music, 'chord')).toEqual([1, 3, 5, 7]);
+    const chordAt1 = music.notes.filter((n) => n.beat === 1).map((n) => n.pitch);
+    expect(chordAt1.sort((a, b) => a - b)).toEqual([52, 55, 60]);
+    expect(music.notes.filter((n) => n.beat === 1).every((n) => n.beats === 2)).toBe(true);
+    expect(music.notes.filter((n) => n.beat === 7).every((n) => n.beats === 1)).toBe(true);
+    // Der Griff aus Grundton und Dreiklang wird verteilt: jeder Ton mit dem Pegel 1/√4.
+    expect(music.notes.every((n) => n.gain === 0.5)).toBe(true);
+  });
+
+  it('3/4 als Walzer, 6/8 in zwei Schritten', () => {
+    const song = { chords: [{ token: 'I', beat: 0, beats: 6 }], bar: 3 };
+    const waltz = songAccompaniment(song, '3/4', C, 60);
+    expect(hits(waltz, 'bass')).toEqual(['48@0+3', '48@3+3']);
+    expect(starts(waltz, 'chord')).toEqual([1, 2, 4, 5]);
+    const six = songAccompaniment(song, '6/8', C, 60);
+    expect(hits(six, 'bass')).toEqual(['48@0+3', '48@3+3']);
+    expect(starts(six, 'chord')).toEqual([1.5, 4.5]);
+    expect(six.notes.filter((n) => n.beat === 1.5).every((n) => n.beats === 3)).toBe(true);
+  });
+
+  it('Wechsel auf einem Akkordschlag oder dazwischen beginnen mit Bass und Akkord', () => {
+    const music = songAccompaniment(
+      {
+        chords: [
+          { token: 'I', beat: 0, beats: 1 },
+          { token: 'V', beat: 1, beats: 2.5 },
+          { token: 'IV', beat: 3.5, beats: 0.5 },
+          { token: null, beat: 4, beats: 4 },
+        ],
+        bar: 4,
+      },
+      '4/4',
+      C,
+      60,
+    );
+    // Der kurze I-Akkord fällt auf einen Bassschlag und klingt trotzdem ganz.
+    expect(hits(music, 'bass')).toEqual(['48@0+1', '43@1+1', '43@2+1.5', '41@3.5+0.5']);
+    expect(starts(music, 'chord')).toEqual([0, 1, 3, 3.5]);
+    expect(music.notes.every((n) => n.beat + n.beats <= 4)).toBe(true);
+  });
+
+  it('alle Lieder: dieselben Töne wie je Takt, Bass ohne Lücke, nichts über den Wechsel', () => {
+    for (const def of accompaniedSongs()) {
+      const song = requireSong(def.id);
+      const key = { tonic: def.mode === 'major' ? 'C' : 'A', mode: def.mode };
+      const music = songAccompaniment(song, def.meter, key, song.tonic);
+      const block = accompaniment(song, key, song.tonic);
+      const pitches = (m: Musical, tag: string) =>
+        [...new Set(m.notes.filter((n) => n.tag === tag).map((n) => n.pitch))].sort();
+      expect(pitches(music, 'bass'), def.id).toEqual(pitches(block, 'bass'));
+      expect(pitches(music, 'chord'), def.id).toEqual(pitches(block, 'chord'));
+      for (const chord of song.chords) {
+        const end = chord.beat + chord.beats;
+        const inside = music.notes.filter(
+          (n) => n.beat >= chord.beat - 1e-9 && n.beat < end - 1e-9,
+        );
+        if (chord.token === null) {
+          expect(inside, def.id).toEqual([]);
+          continue;
+        }
+        const bass = inside.filter((n) => n.tag === 'bass');
+        expect(bass[0]?.beat, def.id).toBeCloseTo(chord.beat, 9);
+        expect(
+          bass.reduce((sum, n) => sum + n.beats, 0),
+          def.id,
+        ).toBeCloseTo(chord.beats, 9);
+        expect(
+          inside.some((n) => n.tag === 'chord'),
+          def.id,
+        ).toBe(true);
+        expect(
+          inside.every((n) => n.beat + n.beats <= end + 1e-9),
+          def.id,
+        ).toBe(true);
+      }
+    }
+  });
+});
+
 describe('byEar.melody: Lieder, Dur und Moll, Transponieren, zwei Hände', () => {
   it('alle Karten lassen sich lesen', () => {
     expect(parseMelodyItem(scaleMelodyItem('minor', 4))).toEqual({ kind: 'minor', bars: 4 });
@@ -193,10 +301,18 @@ describe('byEar.melody: Lieder, Dur und Moll, Transponieren, zwei Hände', () =>
     const q = byEarMelody.example(songItem('songfull', 'haenschen'));
     expect(q.notes).toHaveLength(requireSong('haenschen').notes.length);
     const main = byEarMelody.playback(q).main;
-    const melody = main.notes.filter((n) => n.tag === 'mel');
+    const melody = main.notes.filter((n) => n.tag === 'melody');
     expect(melody.map((n) => n.pitch)).toEqual(q.notes);
     expect(main.notes.some((n) => n.tag === 'bass' && n.pitch < q.tonic - 7)).toBe(true);
     expect(main.length).toBe(requireSong('haenschen').length);
+    // Begleitung im Takt des Liedes: im 6/8 der Bass auf der ersten, der Akkord auf der zweiten
+    // punktierten Viertel (D-168).
+    const row = byEarMelody.playback(byEarMelody.example(songItem('songfull', 'row'))).main;
+    const offsets = (tag: string) => [
+      ...new Set(row.notes.filter((n) => n.tag === tag).map((n) => n.beat % 3)),
+    ];
+    expect(offsets('bass')).toEqual([0]);
+    expect(offsets('chord')).toEqual([1.5]);
   });
 
   it('Dur und Moll: ganze Tonleiter, Sprünge höchstens eine Quinte', () => {
@@ -341,6 +457,6 @@ describe('byEar.chords', () => {
   it('ein Lied: die Akkordwechsel des Liedes', () => {
     const q = byEarChords.example(chordsSongItem('morgen'));
     expect(q.tokens).toEqual(chordChanges(requireSong('morgen')).map((c) => c.token));
-    expect(q.music.notes.some((n) => n.tag === 'mel')).toBe(true);
+    expect(q.music.notes.some((n) => n.tag === 'melody')).toBe(true);
   });
 });

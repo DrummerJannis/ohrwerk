@@ -1,4 +1,10 @@
-import { appendMusical, chordMusical, sequenceMusical, type Musical } from '@/audio/plan';
+import {
+  appendMusical,
+  chordMusical,
+  MELODY_TAG,
+  sequenceMusical,
+  type Musical,
+} from '@/audio/plan';
 import { generateMelody, type HarmonyFn, type MelodyMeter } from '@/generators/melody';
 import { createRng, type Rng } from '@/generators/rng';
 import { keysUpTo, type KeyRef, type Mode } from '@/theory/keys';
@@ -7,7 +13,7 @@ import { nearestNote, midiOf, parsePitchClass } from '@/theory/pitch';
 import { barTicks, meterDef, TPQ } from '@/theory/rhythm';
 import { pickItem, pickVoice } from '../shared';
 import type { AnswerMode, BaseQuestion, ExerciseConfig, ExerciseLogic, ItemKey } from '../types';
-import { accompaniment, chroma, rootsInBass, shiftTo } from './accompany';
+import { chroma, rootsInBass, shiftTo, songAccompaniment } from './accompany';
 import {
   accompaniedSongs,
   chordChanges,
@@ -16,6 +22,7 @@ import {
   songById,
   songExcerpt,
   type SongChord,
+  type SongDef,
 } from './songs';
 
 /** Tonräume der kurzen Melodien: der Fünftonraum in Dur (Stufen 1–5). */
@@ -350,16 +357,23 @@ function lineMusical(notes: readonly number[], timing?: readonly NoteTiming[]): 
       beats: timing[i]?.beats ?? 1,
       pitch,
       vel: 0.8,
-      tag: 'mel',
+      tag: MELODY_TAG,
     })),
     length: last ? last.beat + last.beats : notes.length,
   };
 }
 
-/** Melodie mit Begleitung (falls vorhanden). */
+/** Taktart der Begleitung: die des Liedes, bei erfundenen Melodien 4/4 oder 3/4. */
+function backingMeter(q: MelodyQuestion): SongDef['meter'] {
+  if (q.song !== undefined) return requireSong(q.song).def.meter;
+  return q.bar === 3 ? '3/4' : '4/4';
+}
+
+/** Melodie mit Begleitung (falls vorhanden), im Takt wie im Liederbuch (D-168). */
 function withChords(q: MelodyQuestion, melody: Musical, key = q.key, tonic = q.tonic): Musical {
   if (!q.chords || q.chords.length === 0) return melody;
-  const backing = accompaniment({ chords: q.chords, bar: q.bar ?? 4 }, key, tonic);
+  const bar = q.bar ?? 4;
+  const backing = songAccompaniment({ chords: q.chords, bar }, backingMeter(q), key, tonic);
   const end = Math.max(melody.length ?? 0, ...q.chords.map((c) => c.beat + c.beats));
   return { notes: [...melody.notes, ...backing.notes], length: end };
 }

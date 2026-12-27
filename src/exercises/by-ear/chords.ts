@@ -1,5 +1,5 @@
 import type { Musical } from '@/audio/plan';
-import { progressionMusical } from '@/audio/plan';
+import { MELODY_TAG, progressionMusical } from '@/audio/plan';
 import {
   isTemplateId,
   progressionTemplate,
@@ -18,6 +18,7 @@ import {
   chordShape,
   placeAtOrAbove,
   shiftTo,
+  songAccompaniment,
   type ChordShape,
 } from './accompany';
 import { accompaniedSongs, chordChanges, requireSong, songById, type SongChord } from './songs';
@@ -97,9 +98,9 @@ function fromSong(rng: Rng, id: string, keys: number) {
     beats: n.beats,
     pitch: n.pitch + shift,
     vel: 0.7,
-    tag: 'mel',
+    tag: MELODY_TAG,
   }));
-  const backing = accompaniment(song, key, tonic, 0.5);
+  const backing = songAccompaniment(song, song.def.meter, key, tonic, 0.5);
   const changes: SongChord[] = chordChanges(song);
   return {
     key,

@@ -7,7 +7,7 @@
 import type { Musical } from '@/audio/plan';
 import type { KeyRef, Mode } from '@/theory/keys';
 import { isBlackKey } from '@/theory/pitch';
-import { accompaniment, chordMatches, chordShape } from './accompany';
+import { chordMatches, chordShape, songAccompaniment } from './accompany';
 import { chordGrip } from './chords';
 import {
   CLEAN_MAX,
@@ -146,7 +146,7 @@ export function windowMusical(
     to,
   );
   const chords = withChords
-    ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, to)
+    ? clipNotes(songAccompaniment(sk.song, sk.song.def.meter, sk.key, sk.tonic).notes, from, to)
     : [];
   return { notes: [...chords, ...melody], length: to - from };
 }

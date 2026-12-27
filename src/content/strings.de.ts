@@ -2127,7 +2127,8 @@ export const de = {
       listen: 'Anhören',
       stop: 'Anhalten',
       accompaniment: 'Mit Begleitung',
-      accompanimentHint: 'Grundton und Akkord zu jedem Takt, wie beim Spielen mit zwei Händen.',
+      accompanimentHint:
+        'Grundton und Akkord im Wechsel, im Takt des Liedes, wie beim Spielen mit zwei Händen.',
       key: 'Tonart',
       original: '{key} (Original)',
       keyClean: 'auswendig',

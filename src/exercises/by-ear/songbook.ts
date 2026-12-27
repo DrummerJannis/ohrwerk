@@ -5,7 +5,7 @@
  */
 
 import type { Musical, MusicalNote } from '@/audio/plan';
-import { accompaniment, shiftTo } from '@/exercises/by-ear/accompany';
+import { shiftTo, songAccompaniment } from '@/exercises/by-ear/accompany';
 import {
   requireSong,
   SONGS,
@@ -113,8 +113,8 @@ export function clipNotes(notes: readonly MusicalNote[], from: number, to: numbe
 }
 
 /**
- * Ein Ausschnitt zum Anhören: die Melodie und auf Wunsch die Begleitung (Grundton und
- * Dreiklang je Takt), ab dem ersten Ton des Ausschnitts.
+ * Ein Ausschnitt zum Anhören: die Melodie und auf Wunsch die Begleitung (Grundton und Dreiklang
+ * im Takt des Liedes, D-168), ab dem ersten Ton des Ausschnitts.
  */
 export function songMusical(sk: SongInKey, range: SongSection, withChords: boolean): Musical {
   const notes = sk.song.notes.slice(range.start, range.end);
@@ -131,7 +131,7 @@ export function songMusical(sk: SongInKey, range: SongSection, withChords: boole
     tag: 'melody',
   }));
   const chords = withChords
-    ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, to)
+    ? clipNotes(songAccompaniment(sk.song, sk.song.def.meter, sk.key, sk.tonic).notes, from, to)
     : [];
   return { notes: [...chords, ...melody], length: to - from };
 }

@@ -385,6 +385,16 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       Hörbeispielen, erste Lektion mit Drunken Sailor. Die Klaviatur steht beim Start über
       „Prüfen“ (D-167).
 
+## 28. Begleitung im Takt
+
+- [ ] Liederbuch → Hänschen klein → „Anhören“ mit „Mit Begleitung“: Der Grundton kommt auf 1 und
+      3, der Akkord auf 2 und 4, wie zwei Hände am Klavier. Die Melodie bleibt auf jedem Ton
+      gleich laut, auch auf der Eins (D-168).
+- [ ] Liederbuch → Kuckuck, Kuckuck (3/4) und Row, Row, Row Your Boat (6/8) anhören: Kuckuck
+      klingt als Walzer (Grundton, Akkord, Akkord), Row in zwei Schritten je Takt (D-168).
+- [ ] Mit Kopfhörern und über den Lautsprecher: Die Begleitung trägt, ohne die Melodie zu
+      verdecken, und klingt nicht lauter als vorher (D-168).
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

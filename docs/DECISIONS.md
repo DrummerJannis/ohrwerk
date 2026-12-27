@@ -2744,3 +2744,39 @@ Nachgemessen wie in D-161: Pixel der Klaviatur unter der Leiste beim Start der F
 - Tiefenprüfung: alle Lektionen von „Ganze Lieder begleiten“ und „Lieder in Moll begleiten“ richtig beantwortet (11 je Gerät), dazu alle Lektionen der vier Akkord-Einheiten (auch „Begleiten mit I, IV, V“ und „Pop-Folgen“) mit absichtlich falscher erster Antwort (21 je Gerät). Alle bestanden, keine Befunde. Dabei fiel ein Fehler in der Prüfung selbst auf: Die falsche Antwort griff am Handy Tasten außerhalb der sichtbaren Oktave. Sie nimmt jetzt wie die richtige die sichtbare Taste derselben Tonklasse.
 - `npm run check` grün: 2365 Unit-Tests (1 neu, 5 angepasst), 78 Browser-Tests, Build.
 - E2E für Liederbuch, alle Lied-Werkzeuge, Nach Gehör spielen, Lernen, Einstufungstest, eigene Übungen, Klangbibliothek, Suche, Barrierefreiheit und Grundfunktionen grün (178 bestanden).
+
+### D-168 · 27.12.2026 · Liedbegleitung im Takt, und die Melodie bleibt auf jedem Ton gleich laut
+
+**Anlass:**
+
+- Die Lieder wurden je Takt mit einem liegenden Block begleitet: Grundton und Dreiklang zusammen auf der Eins, danach nichts bis zum nächsten Takt. So begleitet am Klavier niemand ein Volkslied. Vom Takt war in der Begleitung nichts zu hören, ein Walzer im 3/4 klang wie ein Lied im 4/4.
+- Beim Nachmessen fiel ein zweiter Fehler auf. Der Ausgleich aus D-166, nach dem gleichzeitige Töne zusammen so laut wie einer klingen, zählte auch den Melodieton mit, der mit der Begleitung kam. Dieser Ton bekam den Pegel 1/√5 und war damit 7 dB leiser als die Töne dazwischen. Das traf 269 von 731 Melodietönen der 21 begleiteten Lieder (37 %), meist gerade die betonten auf der Eins. Vor D-166 war es genauso, nur über den Anschlag. Bei „Falscher Ton“ hing es dadurch auch vom Platz im Takt ab, wie deutlich ein falscher Ton zu hören war.
+
+**Entscheidung:**
+
+- Lieder werden im Takt begleitet, wie mit zwei Händen am Klavier. Im 4/4 kommt der Grundton auf 1 und 3, der Akkord auf 2 und 4. Im 3/4 klingt es als Walzer: Grundton auf 1, Akkord auf 2 und 3. Im 6/8 kommt der Grundton auf die erste und der Akkord auf die zweite punktierte Viertel.
+- Wie mit Pedal klingt der Grundton bis zum nächsten Grundton und der Akkord bis zum nächsten Akkord, höchstens bis zum Wechsel. Ein Wechsel auf einem Akkordschlag oder zwischen den Schlägen beginnt mit Grundton und Akkord zusammen. Jeder Akkord klingt mindestens einmal ganz, auch ein kurzer.
+- Lage und Töne bleiben wie bisher: der Grundton eine Duodezime unter dem Grundton der Melodie, darüber der Dreiklang in enger Lage.
+- Der Griff aus Grundton und Akkord wird auf die Schläge verteilt, aber nicht lauter: Jeder Ton behält den Pegel, den er im ganzen Griff hätte (1/√4). Dafür kann ein Ton jetzt einen eigenen Pegel mitbringen, den der Ausgleich nicht verändert.
+- Das gilt überall, wo ein Lied mit Begleitung klingt: auf der Liedseite, nach jedem Abschnitt beim Heraushören, beim Begleiten, in allen Lied-Werkzeugen mit Begleitung und im Kurs „Nach Gehör spielen“ (ganze Lieder, zwei Hände, Lead Sheet, Akkorde heraushören). Erfundene Melodien mit Akkorden folgen ihrem 4/4 oder 3/4.
+- Die Melodie ist beim Ausgleich eine eigene Stimme: Ihre Töne zählen nicht zum Akkord der Begleitung, jeder Melodieton klingt gleich laut. Dafür heißt die Rolle der Melodie auch in den Kurs-Übungen `melody` wie im Liederbuch (bisher `mel`).
+- Der Hinweis unter „Mit Begleitung“ auf der Liedseite lautet jetzt „Grundton und Akkord im Wechsel, im Takt des Liedes, wie beim Spielen mit zwei Händen.“
+
+**Bewusst nicht:**
+
+- Bezugsklänge und Akkordfolgen bleiben liegende Blöcke: der Tonika-Akkord vor „Akkorde heraushören“, die Akkordfolgen im Kurs und „Pop-Bass“. Dort soll der Akkord als Ganzes klingen, und bei „Pop-Bass“ soll der Bass ohne Unterbrechung durchklingen.
+- Keine gebrochenen Akkorde und keine Begleitung in Achteln. Das wäre mehr Bewegung, als man zum Hören der Akkorde braucht, und bei schnellen Liedern unruhig.
+- Kein eigenes Schema für langsame Lieder wie „Stille Nacht“ oder „Schlaf, Kindlein, schlaf“. Mit dem Pedal klingt der Wechsel von Grundton und Akkord auch dort ruhig.
+- Melodiediktat und Blattsingen bleiben, wie sie sind. Dort klingt keine Begleitung zur Melodie, und gleichzeitige Töne mehrerer Stimmen werden weiter gemeinsam ausgeglichen.
+
+**Prüfung:**
+
+- Lautheitssonde (nur zum Prüfen, nicht in der App): alle 21 begleiteten Lieder im Browser, alte Begleitung gegen neue, jeweils die Mischung, nur die Melodie und nur die Begleitung, K-gewichtet wie in D-166.
+  - Die Melodie ist über die ganze Dauer 1,3 dB lauter, weil kein Ton mehr gedämpft wird. Im lautesten Moment ändert sich fast nichts (+0,3 dB).
+  - Die Begleitung ist im lautesten Moment so laut wie vorher (−0,4 dB) und über die ganze Dauer 2 dB voller, weil sie öfter anschlägt.
+  - Der Abstand von Melodie zu Begleitung bleibt fast gleich: im Mittel 7,1 dB statt 7,7 dB (bei jedem Lied zwischen 5,6 und 9,7 dB). Die Mischung ist im Mittel 1,4 dB lauter, die lauteste Spitze liegt bei −2,1 dBFS.
+  - Ein erster Versuch ohne eigenen Pegel machte die Begleitung 5,5 dB lauter und den Abstand zur Melodie nur noch 3,5 dB. Daher der Pegel aus dem ganzen Griff.
+- Wiedergabe aller Kursfragen außer den Meilensteinen, je drei Würfe (65.004 Fragen, 435 davon mit Melodie und Begleitung): Alle Noten sind gültig, und kein Melodieton wird mehr gedämpft.
+- Unit-Tests: Schema im 4/4, 3/4 und 6/8 mit den gehaltenen Längen, Wechsel auf einem Akkordschlag, zwischen den Schlägen und auf einem kurzen Akkord. Für alle 21 Lieder gilt: dieselben Töne wie je Takt, ein Grundton ohne Lücke von Wechsel zu Wechsel, nichts klingt über einen Wechsel hinaus. Dazu die Melodie als eigene Stimme beim Ausgleich, der eigene Pegel und die Begleitung im 6/8 bei „Row, Row, Row Your Boat“ im Kurs.
+- `npm run check` grün: 2371 Unit-Tests (6 neu), 78 Browser-Tests, Build.
+- E2E für Liederbuch, Begleiten, Im Takt begleiten, alle Lied-Werkzeuge, Heraushören, Nach Gehör spielen, Klangprüfung, Hören, Klangbibliothek, Lernen, Barrierefreiheit und Grundfunktionen grün (196 bestanden).

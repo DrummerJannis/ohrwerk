@@ -34,10 +34,22 @@ export interface MusicalNote {
   beats: number;
   pitch: number;
   vel?: number;
+  /**
+   * Eigener Pegel ohne Einfluss auf die Klangfarbe. Fehlt er, klingen gleichzeitige Töne
+   * zusammen so laut wie einer (1/√n, D-166); ist er gesetzt, gilt er so.
+   */
+  gain?: number;
   voice?: VoiceId;
   bus?: BusId;
+  /** Rolle des Tons, etwa `melody`, `bass` oder `chord` (für Hervorhebung und Ausgleich). */
   tag?: string;
 }
+
+/**
+ * Rolle der Melodie. Melodietöne sind eine eigene Stimme: Beim Ausgleich gleichzeitiger Töne
+ * zählen sie nicht zum Akkord der Begleitung (D-168).
+ */
+export const MELODY_TAG = 'melody';
 
 export interface Musical {
   notes: MusicalNote[];
@@ -80,11 +92,13 @@ export function render(musical: Musical, options: RenderOptions = {}): PlaybackP
   const arpGap = options.arpeggioGap ?? 0.32;
   const strumGap = options.strumGap ?? 0.025;
 
-  // Gleichzeitige Töne derselben Klangfarbe bilden eine Gruppe.
+  // Gleichzeitige Töne derselben Klangfarbe bilden eine Gruppe, die Melodie eine eigene: Sonst
+  // wäre jeder Melodieton, der mit der Begleitung kommt, leiser als die übrigen (D-168).
   const groups = new Map<string, MusicalNote[]>();
   for (const note of musical.notes) {
     const voice = note.voice ?? defaultVoice;
-    const key = `${String(note.beat)}|${voice}`;
+    const part = note.tag === MELODY_TAG ? MELODY_TAG : '';
+    const key = `${String(note.beat)}|${voice}|${part}`;
     const group = groups.get(key);
     if (group) group.push(note);
     else groups.set(key, [note]);
@@ -112,8 +126,9 @@ export function render(musical: Musical, options: RenderOptions = {}): PlaybackP
     const sorted = [...group].sort((a, b) => a.pitch - b.pitch);
     const n = sorted.length;
     // Akkorde: jeder Ton mit seinem Anschlag (Klangfarbe wie ein Einzelton), zusammen so laut
-    // wie einer (D-166).
-    const gain = n > 1 ? 1 / Math.sqrt(n) : 1;
+    // wie einer (D-166). Töne mit eigenem Pegel zählen nicht mit.
+    const balanced = sorted.filter((note) => note.gain === undefined).length;
+    const groupGain = balanced > 1 ? 1 / Math.sqrt(balanced) : 1;
     const start = beat * spb + shiftBefore(beat);
     const spread = n > 1 && options.arpeggiate ? arpGap : n > 1 && options.strum ? strumGap : 0;
 
@@ -128,6 +143,7 @@ export function render(musical: Musical, options: RenderOptions = {}): PlaybackP
         vel: Math.min(1, Math.max(0, note.vel ?? defaultVel)),
         voice: note.voice ?? defaultVoice,
       };
+      const gain = note.gain ?? groupGain;
       if (gain !== 1) event.gain = gain;
       if (note.bus !== undefined) event.bus = note.bus;
       if (note.tag !== undefined) event.tag = note.tag;

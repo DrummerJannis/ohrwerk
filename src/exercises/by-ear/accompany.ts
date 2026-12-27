@@ -8,7 +8,7 @@ import { tokenChord } from '@/generators/progression';
 import { chordPitchClasses, type ChordTypeId } from '@/theory/chords';
 import type { KeyRef } from '@/theory/keys';
 import { chromaOf, parsePitchClass } from '@/theory/pitch';
-import type { SongChord } from './songs';
+import type { SongChord, SongDef } from './songs';
 
 export function chroma(midi: number): number {
   return ((midi % 12) + 12) % 12;
@@ -66,8 +66,26 @@ export function placeAtOrAbove(pc: number, low: number): number {
 export const BASS_DROP = 19;
 
 /**
+ * Lage der Begleitung: Grundton im Bass (ab einer Duodezime unter dem Grundton der Melodie),
+ * darüber der Dreiklang in enger Lage, bei Vierklängen Terz, Quinte und Septime.
+ */
+function backingVoicing(
+  key: KeyRef,
+  token: string,
+  tonic: number,
+): { bass: number; pitches: number[] } {
+  const chordLow = tonic - 8;
+  const shape = chordShape(key, token);
+  const bass = placeAtOrAbove(shape.tones[0] ?? 0, tonic - BASS_DROP);
+  const upper = shape.tones.slice(1).map((t) => placeAtOrAbove(t, chordLow));
+  const triad = [placeAtOrAbove(shape.tones[0] ?? 0, chordLow), ...upper];
+  return { bass, pitches: [...new Set(shape.tones.length > 3 ? upper : triad)] };
+}
+
+/**
  * Begleitung zu Liedakkorden: Grundton im Bass, Dreiklang in enger Lage darüber, zu jedem
- * Takt neu angeschlagen. `tonic` ist der Grundton der Melodie (nach dem Transponieren).
+ * Takt neu angeschlagen und liegend. `tonic` ist der Grundton der Melodie (nach dem
+ * Transponieren). Für Bezugsklänge und Akkordfolgen; Lieder klingen mit `songAccompaniment`.
  */
 export function accompaniment(
   song: { chords: readonly SongChord[]; bar: number },
@@ -77,15 +95,9 @@ export function accompaniment(
   bassVel = vel + 0.05,
 ): Musical {
   const notes: MusicalNote[] = [];
-  const bassLow = tonic - BASS_DROP;
-  const chordLow = tonic - 8;
   for (const chord of song.chords) {
     if (chord.token === null) continue;
-    const shape = chordShape(key, chord.token);
-    const bass = placeAtOrAbove(shape.tones[0] ?? 0, bassLow);
-    const upper = shape.tones.slice(1).map((t) => placeAtOrAbove(t, chordLow));
-    const triad = [placeAtOrAbove(shape.tones[0] ?? 0, chordLow), ...upper];
-    const pitches = [...new Set(shape.tones.length > 3 ? upper : triad)];
+    const { bass, pitches } = backingVoicing(key, chord.token, tonic);
     // Zu jedem Taktanfang innerhalb des Akkords neu anschlagen.
     const end = chord.beat + chord.beats;
     let at = chord.beat;
@@ -96,6 +108,95 @@ export function accompaniment(
       for (const pitch of pitches) notes.push({ beat: at, beats, pitch, vel, tag: 'chord' });
       at += beats;
     }
+  }
+  return { notes };
+}
+
+type BackingPart = 'bass' | 'chord' | 'both';
+
+/**
+ * Begleitschema je Taktart, in Vierteln ab Taktanfang (D-168): 4/4 Bass auf 1 und 3, Akkord auf
+ * 2 und 4; 3/4 Bass auf 1, Akkord auf 2 und 3; 6/8 Bass auf der ersten, Akkord auf der zweiten
+ * punktierten Viertel. So spielt die linke Hand den Grundton und die rechte den Akkord im Takt.
+ */
+const PATTERNS: Record<SongDef['meter'], readonly { at: number; part: BackingPart }[]> = {
+  '4/4': [
+    { at: 0, part: 'bass' },
+    { at: 1, part: 'chord' },
+    { at: 2, part: 'bass' },
+    { at: 3, part: 'chord' },
+  ],
+  '3/4': [
+    { at: 0, part: 'bass' },
+    { at: 1, part: 'chord' },
+    { at: 2, part: 'chord' },
+  ],
+  '6/8': [
+    { at: 0, part: 'bass' },
+    { at: 1.5, part: 'chord' },
+  ],
+};
+
+const EPS = 1e-9;
+
+/**
+ * Begleitung eines Liedes im Takt (D-168): Grundton und Akkord nach dem Schema der Taktart, in
+ * derselben Lage wie `accompaniment`. Ein Wechsel auf einen Akkordschlag oder zwischen die
+ * Schläge beginnt mit Bass und Akkord zusammen, und jeder Akkord klingt mindestens einmal ganz.
+ * Wie mit Pedal klingt der Bass bis zum nächsten Bass und der Akkord bis zum nächsten Akkord,
+ * längstens bis zum Akkordwechsel. Jeder Ton behält den Pegel, den er im ganzen Griff aus
+ * Grundton und Akkord hätte: Der Griff wird auf die Schläge verteilt, nicht lauter.
+ */
+export function songAccompaniment(
+  song: { chords: readonly SongChord[]; bar: number },
+  meter: SongDef['meter'],
+  key: KeyRef,
+  tonic: number,
+  vel = 0.42,
+  bassVel = vel + 0.05,
+): Musical {
+  const notes: MusicalNote[] = [];
+  for (const chord of song.chords) {
+    if (chord.token === null) continue;
+    const { bass, pitches } = backingVoicing(key, chord.token, tonic);
+    const gain = 1 / Math.sqrt(pitches.length + 1);
+    const start = chord.beat;
+    const end = chord.beat + chord.beats;
+    const hits: { at: number; part: BackingPart }[] = [];
+    for (
+      let bar = Math.floor(start / song.bar + EPS) * song.bar;
+      bar < end - EPS;
+      bar += song.bar
+    ) {
+      for (const p of PATTERNS[meter]) {
+        const at = bar + p.at;
+        if (at > start - EPS && at < end - EPS) hits.push({ at, part: p.part });
+      }
+    }
+    const head = hits[0];
+    if (!head || head.at > start + EPS) hits.unshift({ at: start, part: 'both' });
+    else if (head.part === 'chord') head.part = 'both';
+    if (hits.every((h) => h.part === 'bass')) hits[0] = { at: start, part: 'both' };
+    hits.forEach((hit, i) => {
+      const later = hits.slice(i + 1);
+      if (hit.part !== 'chord') {
+        const next = later.find((h) => h.part !== 'chord')?.at ?? end;
+        notes.push({
+          beat: hit.at,
+          beats: next - hit.at,
+          pitch: bass,
+          vel: bassVel,
+          gain,
+          tag: 'bass',
+        });
+      }
+      if (hit.part !== 'bass') {
+        const next = later.find((h) => h.part !== 'bass')?.at ?? end;
+        for (const pitch of pitches) {
+          notes.push({ beat: hit.at, beats: next - hit.at, pitch, vel, gain, tag: 'chord' });
+        }
+      }
+    });
   }
   return { notes };
 }

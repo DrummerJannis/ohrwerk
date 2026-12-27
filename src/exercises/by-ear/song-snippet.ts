@@ -9,7 +9,7 @@ import type { Musical, MusicalNote } from '@/audio/plan';
 import type { Rng } from '@/generators/rng';
 import type { KeyRef, Mode } from '@/theory/keys';
 import type { PitchClass } from '@/theory/pitch';
-import { accompaniment } from './accompany';
+import { songAccompaniment } from './accompany';
 import type { SongProgress } from './song-progress';
 import {
   clipNotes,
@@ -111,9 +111,11 @@ export function heldPassage(
     };
   });
   const chords = options.chords
-    ? clipNotes(accompaniment(sk.song, sk.key, sk.tonic).notes, from, from + cut).map((n) =>
-        n.beat + n.beats >= cut - 1e-9 ? { ...n, beats: end - n.beat } : n,
-      )
+    ? clipNotes(
+        songAccompaniment(sk.song, sk.song.def.meter, sk.key, sk.tonic).notes,
+        from,
+        from + cut,
+      ).map((n) => (n.beat + n.beats >= cut - 1e-9 ? { ...n, beats: end - n.beat } : n))
     : [];
   return { notes: [...chords, ...melody], length: end };
 }

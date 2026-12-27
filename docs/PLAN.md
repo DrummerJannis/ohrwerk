@@ -241,7 +241,7 @@ type PlaybackPlan = {
 ### 4.5 Lautheit, Clipping, Knackser
 
 - Pro Instrument ein fester Trim-Wert, einmalig per Offline-Rendering gemessen, damit alle Klangfarben gleich laut wirken.
-- Akkorde: Jeder Ton behält seinen Anschlag (Klangfarbe wie ein Einzelton), der Pegel pro Ton sinkt mit 1/√n (D-166). Dazu Limiter bei −1 dBFS. Ein Test rendert 6- bis 8-stimmige Akkorde auf jedem Instrument und prüft den Spitzenpegel.
+- Akkorde: Jeder Ton behält seinen Anschlag (Klangfarbe wie ein Einzelton), der Pegel pro Ton sinkt mit 1/√n (D-166). Die Melodie ist dabei eine eigene Stimme und zählt nicht zum Akkord der Begleitung. Die Liedbegleitung verteilt den Griff aus Grundton und Akkord auf die Schläge, und jeder Ton behält den Pegel aus dem ganzen Griff (D-168). Dazu Limiter bei −1 dBFS. Ein Test rendert 6- bis 8-stimmige Akkorde auf jedem Instrument und prüft den Spitzenpegel.
 - Gegen Knackser: Attack mindestens 3–5 ms, Release mindestens 30 ms, kein `disconnect()` während ein Ton klingt, Stopps nur über Rampen. Ein Test sucht im gerenderten Signal nach Sprüngen (Klick-Detektor).
 
 ### 4.6 Stimmung

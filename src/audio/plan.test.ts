@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MELODY_TAG,
   SLOWER_FACTOR,
   appendMusical,
   chordMusical,
@@ -46,6 +47,42 @@ describe('render', () => {
       ],
     });
     for (const e of sequence.events) expect(e.gain).toBeUndefined();
+  });
+
+  it('Melodie ist eine eigene Stimme: mit der Begleitung so laut wie dazwischen (D-168)', () => {
+    const plan = render({
+      notes: [
+        { beat: 0, beats: 1, pitch: 72, tag: MELODY_TAG },
+        { beat: 0, beats: 1, pitch: 48, tag: 'bass' },
+        { beat: 0, beats: 1, pitch: 60, tag: 'chord' },
+        { beat: 0, beats: 1, pitch: 64, tag: 'chord' },
+        { beat: 0, beats: 1, pitch: 67, tag: 'chord' },
+        { beat: 1, beats: 1, pitch: 74, tag: MELODY_TAG },
+      ],
+    });
+    const melody = plan.events.filter((e) => e.tag === MELODY_TAG);
+    expect(melody.map((e) => e.gain)).toEqual([undefined, undefined]);
+    // Bass und Akkord sind weiter ein Klang, zusammen so laut wie ein Ton.
+    const backing = plan.events.filter((e) => e.tag !== MELODY_TAG);
+    expect(backing).toHaveLength(4);
+    for (const e of backing) expect(e.gain).toBeCloseTo(0.5, 6);
+  });
+
+  it('Töne mit eigenem Pegel behalten ihn und zählen beim Ausgleich nicht mit', () => {
+    const plan = render({
+      notes: [
+        { beat: 0, beats: 1, pitch: 48, gain: 0.5 },
+        { beat: 0, beats: 1, pitch: 60 },
+        { beat: 0, beats: 1, pitch: 64 },
+        { beat: 1, beats: 1, pitch: 50, gain: 1 },
+      ],
+    });
+    expect(plan.events.map((e) => e.gain)).toEqual([
+      0.5,
+      1 / Math.sqrt(2),
+      1 / Math.sqrt(2),
+      undefined,
+    ]);
   });
 
   it('arpeggiert von unten nach oben und verschiebt Folgendes', () => {
