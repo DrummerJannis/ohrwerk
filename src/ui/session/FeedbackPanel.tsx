@@ -88,7 +88,7 @@ function EnterHint() {
 function StreakBadge({ count }: { count: number }) {
   const praise = streakPraise(count);
   return (
-    <p className="ohrwerk-pop mt-2 inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-sm font-medium text-warning shadow-[inset_0_0_0_1px_var(--border)]">
+    <p className="ohrwerk-pop mt-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] px-3 py-1 text-sm font-medium text-warning">
       <Flame aria-hidden="true" className="size-4" />
       {t('session.streak', { count })}
       {praise ? <span className="font-semibold">· {praise}</span> : null}

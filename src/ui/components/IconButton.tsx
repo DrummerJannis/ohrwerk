@@ -13,8 +13,8 @@ export interface IconButtonProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
 
 const variants = {
   primary: 'bg-accent text-accent-fg hover:bg-accent-hover',
-  secondary: 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-3',
-  ghost: 'text-muted hover:bg-surface-2 hover:text-fg',
+  secondary: 'bg-[var(--fill)] text-fg hover:bg-[var(--fill-hover)]',
+  ghost: 'text-muted hover:bg-[var(--fill)] hover:text-fg',
 } as const;
 
 const sizes = {

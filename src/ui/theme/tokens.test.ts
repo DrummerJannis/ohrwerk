@@ -31,15 +31,18 @@ const PAIRS: [string, string, number][] = [
   ['muted', 'canvas', 4.5],
   ['muted', 'surface', 4.5],
   ['muted', 'surface-2', 4.5],
-  // Lampenlicht oben und tieferer Grund unten (Nachtkonzert)
-  ['muted', 'lamp+canvas', 4.5],
-  ['accent', 'lamp+canvas', 4.5],
+  // Tieferer Grund unter Blättern
   ['muted', 'floor+canvas', 4.5],
   ['accent', 'floor+canvas', 4.5],
-  // Navigationsleiste und Klangfiguren-Platte
+  // Seitenleiste, Tab-Leiste aus Glas (mit Linse unter dem gewählten Tab), Klangfiguren-Platte
   ['fg', 'rail', 4.5],
   ['muted', 'rail', 4.5],
   ['accent', 'rail', 4.5],
+  ['fg', 'glass+canvas', 4.5],
+  ['muted', 'glass+canvas', 4.5],
+  ['accent', 'lens+glass+canvas', 4.5],
+  ['fg', 'glass+surface', 4.5],
+  ['accent', 'lens+glass+surface', 4.5],
   ['fg', 'plate', 4.5],
   ['muted', 'plate', 4.5],
   ['sand', 'plate', 3],
@@ -51,6 +54,12 @@ const PAIRS: [string, string, number][] = [
   ['accent', 'accent-soft+canvas', 4.5],
   ['accent-fg', 'accent', 4.5],
   ['accent-fg', 'accent-hover', 4.5],
+  // Zweite Knöpfe und gedrückte Zeilen: Füllung über Fläche und Grund
+  ['fg', 'fill+surface', 4.5],
+  ['fg', 'fill+canvas', 4.5],
+  ['fg', 'fill-hover+surface', 4.5],
+  ['danger', 'fill+surface', 4.5],
+  ['accent', 'fill+surface', 4.5],
   // Rückmeldungen (Text auf Fläche und auf getönter Fläche)
   ['success', 'surface', 4.5],
   ['success', 'success-soft+surface', 4.5],
@@ -65,6 +74,10 @@ const PAIRS: [string, string, number][] = [
   ['fg', 'sheet-wrong+surface', 4.5],
   ['muted', 'sheet-wrong+surface', 4.5],
   ['fg', 'surface-2+sheet-wrong+surface', 4.5],
+  ['accent', 'sheet-right+surface', 4.5],
+  ['accent', 'sheet-wrong+surface', 4.5],
+  ['fg', 'fill+sheet-wrong+surface', 4.5],
+  ['fg', 'fill+sheet-right+surface', 4.5],
   // Nicht-Text: Rahmen von Bedienelementen und Fokusring (WCAG 1.4.11)
   ['border-strong', 'canvas', 3],
   ['border-strong', 'surface', 3],

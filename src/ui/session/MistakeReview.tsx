@@ -79,12 +79,15 @@ export function MistakeReview({ mistakes }: { mistakes: readonly Mistake[] }) {
         ? t('session.summary.reviewIntroUnsure')
         : t('session.summary.reviewIntroBoth');
   return (
-    <section aria-labelledby="summary-review" className="border-t border-border pt-4">
+    <section
+      aria-labelledby="summary-review"
+      className="border-t-[0.5px] border-[var(--separator)] pt-4"
+    >
       <h3 id="summary-review" className="text-sm font-medium text-muted">
         {t('session.summary.reviewTitle')}
       </h3>
       <p className="mt-1 text-sm text-pretty text-muted">{intro}</p>
-      <ul className="mt-2 divide-y divide-border">
+      <ul className="mt-2 divide-y-[0.5px] divide-[var(--separator)]">
         {mistakes.map((mistake) => {
           const solution = labeler.solution(mistake.exercise, mistake.q);
           const canListen = correctMusical(mistake) !== null;

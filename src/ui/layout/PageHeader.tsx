@@ -16,10 +16,10 @@ export const PAGE_TITLE_ID = 'page-title';
  * 1,125rem, damit er über dem Fließtext bleibt; ein Wort, das selbst dann nicht passt, bricht um.
  */
 const TITLE_CLASS =
-  'text-[length:clamp(1.125rem,var(--title-fit),2rem)] leading-[1.1] font-bold tracking-[-0.025em] outline-none sm:text-[length:clamp(1.125rem,var(--title-fit),2.5rem)]';
+  'text-[length:clamp(1.125rem,var(--title-fit),2.125rem)] leading-[1.2] font-bold tracking-[-0.018em] outline-none sm:text-[length:clamp(1.125rem,var(--title-fit),2.5rem)]';
 
-/** Der Suchknopf neben dem Titel: 2,75rem breit, −0,5rem Rand, 1rem Abstand. */
-const SEARCH_ROOM = '3.25rem';
+/** Der Suchknopf neben dem Titel: 2,75rem breit, dazu 1rem Abstand. */
+const SEARCH_ROOM = '3.75rem';
 
 export interface PageHeaderProps {
   title: string;
@@ -55,7 +55,7 @@ export function PageHeader({
     document.title = windowTitle(title);
   }, [title]);
   const fit = {
-    '--title-fit': fitFont(title, { tracking: -0.025, room: search ? SEARCH_ROOM : '0px' }),
+    '--title-fit': fitFont(title, { tracking: -0.018, room: search ? SEARCH_ROOM : '0px' }),
   } as CSSProperties;
 
   // Mit Suchknopf steht nur der Titel neben der Lupe; die Einleitung läuft darunter über die
@@ -64,7 +64,7 @@ export function PageHeader({
   return (
     <header
       className={cx(
-        '@container relative isolate mb-8 gap-4 sm:mb-10',
+        '@container relative isolate mb-5 gap-4 sm:mb-8',
         search
           ? 'grid grid-cols-[minmax(0,1fr)_auto] items-start gap-y-0'
           : 'flex flex-wrap items-end justify-between',
@@ -102,9 +102,9 @@ export function PageHeader({
         <Link
           to="/suche"
           aria-label={t('nav.search')}
-          className="col-start-2 row-start-1 -me-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors duration-150 hover:bg-surface-2 hover:text-fg lg:hidden"
+          className="col-start-2 row-start-1 flex size-11 shrink-0 items-center justify-center self-center rounded-full bg-[var(--fill)] text-fg transition-colors duration-150 hover:bg-[var(--fill-hover)] lg:hidden"
         >
-          <Search aria-hidden="true" className="size-6" />
+          <Search aria-hidden="true" className="size-[1.3rem]" strokeWidth={2.4} />
         </Link>
       ) : null}
     </header>

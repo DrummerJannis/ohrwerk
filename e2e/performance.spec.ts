@@ -7,9 +7,7 @@ import { expect, test } from './fixtures';
  */
 test('Startseite steht in unter 2 Sekunden', async ({ page, consoleErrors }) => {
   await page.goto('./');
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
   const lcp = await page.evaluate(
     () =>
       new Promise<number>((resolve) => {

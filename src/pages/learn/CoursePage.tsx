@@ -3,7 +3,6 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  ChevronLeft,
   CircleCheck,
   CirclePlay,
   Compass,
@@ -24,6 +23,7 @@ import { buttonClasses, KeepNumber, Notice, ProgressBar } from '@/ui/components'
 import { cx } from '@/ui/cx';
 import { wordBasis } from '@/ui/text-fit';
 import { PageFallback } from '@/ui/layout/PageFallback';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, jumpTest } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
@@ -47,18 +47,6 @@ function requirementName(courseId: string, slug: string): string {
 
 /** Versatz der Lektionen im Pfad (sanfter Zickzack wie ein Weg). */
 const PATH_OFFSET = [0, 1, 2, 1];
-
-function BackLink() {
-  return (
-    <Link
-      to="/lernen"
-      className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
-    >
-      <ChevronLeft aria-hidden="true" className="size-4" />
-      {t('learn.back')}
-    </Link>
-  );
-}
 
 function statusText(unit: UnitState): string {
   const parts = [t(`learn.status.${unit.status}`)];
@@ -281,11 +269,11 @@ function UnitCard({
       <details
         open={highlighted}
         className={cx(
-          'group min-w-0 flex-1 rounded-card transition-colors duration-150 open:bg-surface',
+          'group min-w-0 flex-1 rounded-card transition-colors duration-150 open:bg-surface open:sand',
           highlighted && !locked && 'open:shadow-[inset_0_0_0_1px_var(--accent-soft)]',
         )}
       >
-        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-card px-3 py-3 transition-colors duration-150 group-not-open:hover:bg-surface/60 sm:px-4 [&::-webkit-details-marker]:hidden">
+        <summary className="flex min-h-16 cursor-pointer list-none items-center gap-3 rounded-card px-3 py-3 transition-colors duration-150 group-not-open:hover:bg-[var(--fill)] sm:px-4 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
             <span
               className={cx(
@@ -305,10 +293,10 @@ function UnitCard({
           ) : null}
           <ChevronDown
             aria-hidden="true"
-            className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+            className="size-5 shrink-0 text-[var(--tertiary)] transition-transform group-open:rotate-180"
           />
         </summary>
-        <div className="border-t border-border px-3 pt-4 pb-5 sm:px-4">
+        <div className="border-t-[0.5px] border-[var(--separator)] px-3 pt-4 pb-5 sm:px-4">
           <p className="hyphenate text-muted">{unit.unit.summary}</p>
           {unit.missing.length > 0 ? (
             <Notice tone="info" className="mt-3">
@@ -406,7 +394,7 @@ function SectionBlock({
     <section aria-labelledby={headingId} className="@container mb-10">
       <div className="mb-4 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h2 id={headingId} className="text-xl font-bold tracking-tight">
+          <h2 id={headingId} className="text-xl font-bold">
             {sectionName(section)}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{t('learn.sectionOf', { number: section })}</p>
@@ -474,7 +462,7 @@ export function CoursePage() {
   if (!course) {
     return (
       <>
-        <BackLink />
+        <BackLink to="/lernen" label={t('learn.back')} />
         <PageHeader title={t('learn.title')} />
         <Notice tone="warning">{t('learn.courseNotFound')}</Notice>
       </>
@@ -489,7 +477,7 @@ export function CoursePage() {
   const songbook = course.id === 'by-ear';
   return (
     <>
-      <BackLink />
+      <BackLink to="/lernen" label={t('learn.back')} />
       <PageHeader
         title={course.title}
         titleTransition={`kurs-titel-${course.id}`}
@@ -521,14 +509,9 @@ export function CoursePage() {
       />
       {state ? (
         <>
-          <div className="mb-10 flex flex-wrap items-center gap-4 border-y border-border py-5">
+          <div className="mb-9 flex flex-wrap items-center gap-4 rounded-card bg-surface sand p-4 sm:p-5">
             <ViewTransition name={`kurs-abzeichen-${course.id}`} share="morph" default="none">
-              <CourseBadge
-                courseId={course.id}
-                ratio={total > 0 ? state.completedCount / total : 0}
-                done={state.current === null}
-                size="lg"
-              />
+              <CourseBadge courseId={course.id} done={state.current === null} size="lg" />
             </ViewTransition>
             {/* Wird es neben dem Abzeichen zu eng (große Schrift), rutscht der Text darunter. */}
             <div className="min-w-0 flex-1 basis-48">

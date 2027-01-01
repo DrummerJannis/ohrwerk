@@ -169,7 +169,7 @@ function WeekCard() {
       {extras.length > 0 ? (
         <ul className="mt-4 flex flex-wrap gap-2 text-sm">
           {extras.map((e) => (
-            <li key={e.label} className="rounded-full border border-border px-3 py-1">
+            <li key={e.label} className="rounded-full bg-[var(--fill)] px-3 py-1">
               {e.label}: <span className="font-semibold">{e.value}</span>
             </li>
           ))}
@@ -207,7 +207,7 @@ function WeekCard() {
 function ItemList({ items, tone }: { items: ItemStat[]; tone: 'success' | 'accent' }) {
   const labeler = useLabeler();
   return (
-    <ul className="divide-y divide-border">
+    <ul className="divide-y-[0.5px] divide-[var(--separator)]">
       {items.map((s) => {
         const rate = s.recentCorrect / s.recentAsked;
         const text = t('stats.itemRate', { correct: s.recentCorrect, total: s.recentAsked });
@@ -317,7 +317,7 @@ function AchievementsCard() {
       {recent.length > 0 ? (
         <>
           <h3 className="mt-5 mb-1 text-sm font-medium text-muted">{t('stats.lastMilestones')}</h3>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y-[0.5px] divide-[var(--separator)]">
             {recent.map((m) => (
               <li key={m.unitId} className="flex items-center gap-3 py-2">
                 <Flag aria-hidden="true" className="size-5 shrink-0 text-success" />
@@ -385,7 +385,7 @@ function ExamsCard() {
         </Link>
       }
     >
-      <ul className="divide-y divide-border">
+      <ul className="divide-y-[0.5px] divide-[var(--separator)]">
         {exams.map((e) => (
           <li key={e.id} className="flex items-center gap-3 py-2.5">
             {e.passed ? (
@@ -424,7 +424,7 @@ function RecentLessons() {
   return (
     <Card title={t('stats.recent')}>
       {recent && recent.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y-[0.5px] divide-[var(--separator)]">
           {recent.map((r) => {
             const unit = unitTitle(r.courseId, r.unitId);
             return (

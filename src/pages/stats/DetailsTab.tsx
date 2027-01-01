@@ -232,7 +232,7 @@ function IntervalCard({ attempts }: { attempts: AttemptRecord[] }) {
       >
         <table className="w-full text-sm tabular-nums">
           <thead>
-            <tr className="border-b border-border text-muted">
+            <tr className="border-b-[0.5px] border-[var(--separator)] text-muted">
               <th scope="col" className="px-2 py-2 text-left font-medium">
                 {t('stats.interval')}
               </th>
@@ -247,7 +247,10 @@ function IntervalCard({ attempts }: { attempts: AttemptRecord[] }) {
             {rows.map((iv) => {
               const row = table.get(iv.id);
               return (
-                <tr key={iv.id} className="border-b border-border last:border-0">
+                <tr
+                  key={iv.id}
+                  className="border-b-[0.5px] border-[var(--separator)] last:border-0"
+                >
                   <th scope="row" className="px-2 py-2 text-left font-medium">
                     {names.interval(iv.id)}
                   </th>

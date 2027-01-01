@@ -3,7 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { COURSES } from '@/content/courses';
 import { t, type StringKey } from '@/content/i18n';
-import { LinkList, LinkRow, ListSection } from '@/ui/components';
+import { chipClasses, LinkList, LinkRow, ListSection } from '@/ui/components';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { allSearchEntries, pageEntries, SEARCH_OVERVIEW } from '@/ui/search/entries';
 import {
@@ -68,11 +68,7 @@ function Overview({ onSuggest }: { onSuggest: (query: string) => void }) {
         <ul className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((word) => (
             <li key={word}>
-              <button
-                type="button"
-                onClick={() => onSuggest(word)}
-                className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-medium transition-colors duration-150 hover:border-border-strong hover:bg-surface-2"
-              >
+              <button type="button" onClick={() => onSuggest(word)} className={chipClasses()}>
                 {word}
               </button>
             </li>

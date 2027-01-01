@@ -40,7 +40,7 @@ export function FocusHeader({
   return (
     <header
       data-focus-header=""
-      className="@container sticky top-[env(safe-area-inset-top)] z-20 -mx-4 -mt-4 border-b border-border bg-canvas/95 px-4 py-3 backdrop-blur-md sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5"
+      className="@container sticky top-[env(safe-area-inset-top)] z-20 -mx-[20px] -mt-4 border-b-[0.5px] border-[var(--separator)] bg-canvas/90 px-[20px] py-3 backdrop-blur-xl sm:-mx-6 sm:px-6 lg:-mx-10 lg:-mt-8 lg:px-10 short:py-1.5"
     >
       <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 [grid-template-areas:'close_title_side'_'close_sub_side'] @max-[20rem]:[grid-template-areas:'close_title_title'_'close_sub_side']">
         <IconButton

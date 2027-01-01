@@ -87,7 +87,7 @@ export function CheckBar({ disabled, onCheck, revealRef, replay }: CheckBarProps
               disabled={replay.disabled}
               aria-label={replay.label}
               data-bar-replay=""
-              className="relative flex size-14 shrink-0 key-travel items-center justify-center rounded-full bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--border)] select-none hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-surface-2 sm:hidden"
+              className="relative flex size-14 shrink-0 key-travel items-center justify-center rounded-full bg-[var(--fill)] text-fg select-none hover:bg-[var(--fill-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-[var(--fill)] sm:hidden"
             >
               {replay.playing ? (
                 <AudioLines aria-hidden="true" className="size-6" />
@@ -97,7 +97,7 @@ export function CheckBar({ disabled, onCheck, revealRef, replay }: CheckBarProps
               {replay.left !== null ? (
                 <span
                   aria-hidden="true"
-                  className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold tabular-nums shadow-[inset_0_0_0_1px_var(--border)]"
+                  className="absolute -top-1 -right-1 flex size-6 items-center justify-center rounded-full bg-surface-3 text-xs font-semibold tabular-nums shadow-[0_0_0_2px_var(--canvas)]"
                 >
                   {replay.left}
                 </span>

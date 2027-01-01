@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T09:00:00+00:00",
+  "generatedAt": "2027-01-01T20:40:54+00:00",
   "title": "Design System: Ohrwerk",
   "extensions": {
     "colorMeta": {
@@ -37,7 +37,7 @@
       "surface": {
         "role": "neutral",
         "displayName": "Surface",
-        "canonical": "oklch(0.245 0.034 202)",
+        "canonical": "oklch(0.255 0.034 202)",
         "tonalRamp": [
           "oklch(0.15 0.034 202)",
           "oklch(0.26 0.034 202)",
@@ -52,7 +52,7 @@
       "surface-2": {
         "role": "neutral",
         "displayName": "Surface 2",
-        "canonical": "oklch(0.285 0.037 201)",
+        "canonical": "oklch(0.295 0.037 201)",
         "tonalRamp": [
           "oklch(0.15 0.037 201)",
           "oklch(0.26 0.037 201)",
@@ -67,7 +67,7 @@
       "surface-3": {
         "role": "neutral",
         "displayName": "Surface 3",
-        "canonical": "oklch(0.325 0.039 200)",
+        "canonical": "oklch(0.335 0.039 200)",
         "tonalRamp": [
           "oklch(0.15 0.039 200)",
           "oklch(0.26 0.039 200)",
@@ -112,7 +112,7 @@
       "sand-ink": {
         "role": "neutral",
         "displayName": "Sand Ink",
-        "canonical": "oklch(0.955 0.02 88)",
+        "canonical": "oklch(0.965 0.016 88)",
         "tonalRamp": [
           "oklch(0.15 0.02 88)",
           "oklch(0.26 0.02 88)",
@@ -394,53 +394,78 @@
           "oklch(0.95 0.02 192)"
         ]
       },
-      "lamp": {
-        "role": "neutral",
-        "displayName": "Lamp",
-        "canonical": "oklch(0.62 0.07 82 / 0.17)"
-      },
       "floor": {
         "role": "neutral",
         "displayName": "Floor",
         "canonical": "oklch(0.12 0.03 212 / 0.55)"
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "oklch(0.62 0.045 196 / 0.22)"
+      },
+      "fill-hover": {
+        "role": "neutral",
+        "displayName": "Fill Hover",
+        "canonical": "oklch(0.62 0.045 196 / 0.3)"
+      },
+      "separator": {
+        "role": "neutral",
+        "displayName": "Separator",
+        "canonical": "oklch(0.45 0.035 200 / 0.7)"
+      },
+      "tertiary": {
+        "role": "neutral",
+        "displayName": "Tertiary",
+        "canonical": "oklch(0.8 0.032 100 / 0.45)"
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Glass",
+        "canonical": "oklch(0.27 0.034 202 / 0.86)"
+      },
+      "glass-edge": {
+        "role": "neutral",
+        "displayName": "Glass Edge",
+        "canonical": "oklch(1 0 0 / 0.12)"
+      },
+      "lens": {
+        "role": "neutral",
+        "displayName": "Lens",
+        "canonical": "oklch(1 0 0 / 0.1)"
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Page title, once per page (2rem phones, 2.5rem from 640px)."
+        "purpose": "Page title (Large Title), once per page: 34px on phones, up to 40px from 640px, fitted to its longest word."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Section headings of open sections and course sections."
+        "purpose": "Section headings on course pages (Title 2, 22px)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Card, unit and list-row titles."
+        "purpose": "Headings above grouped lists, card and unit titles (Title 3, 20px)."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Default text; intros capped at 60ch."
+        "purpose": "Default text at Apple's Body size (17px), buttons included; intros capped at 60ch."
       },
       "reading": {
         "displayName": "Reading",
-        "purpose": "Booklet paragraphs, capped at 65ch."
+        "purpose": "Booklet paragraphs, 17px with open leading, capped at 65ch."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Muted name above a value, with a small brass icon."
+        "purpose": "Muted name above a value (Subhead, 15px semibold)."
       },
       "figure": {
         "displayName": "Figure",
-        "purpose": "Numbers that matter, tabular."
+        "purpose": "Numbers that matter, 22px bold, tabular."
       }
     },
     "shadows": [
-      {
-        "name": "brass-lift",
-        "value": "inset 0 1px 0 oklch(1 0 0 / 0.35), 0 1px 2px oklch(0.15 0.03 210 / 0.35), 0 8px 20px -10px oklch(0.55 0.12 75 / 0.7)",
-        "purpose": "Primary brass button."
-      },
       {
         "name": "plate-rest",
         "value": "inset 0 0 0 1px var(--plate-edge), inset 0 3px 14px oklch(0.1 0.03 210 / 0.28), 0 16px 36px -16px oklch(0.1 0.03 210 / 0.75)",
@@ -448,8 +473,8 @@
       },
       {
         "name": "key-lift",
-        "value": "0 1px 1px oklch(0.1 0.03 210 / 0.4), 0 7px 14px -9px oklch(0.1 0.03 210 / 0.75)",
-        "purpose": "Answer keys at rest (with the inset hairline); collapses to key-press (0 0 1px …) while the key travels down. Day theme uses 0.14/0.32 alphas."
+        "value": "0 1px 1px oklch(0.3 0.03 210 / 0.14), 0 7px 14px -9px oklch(0.3 0.03 210 / 0.32)",
+        "purpose": "Answer keys at rest in the day theme; none in the dark theme, where the fill carries the key. Collapses to key-press (0 0 1px …) while the key travels down."
       },
       {
         "name": "sheet",
@@ -467,9 +492,14 @@
         "purpose": "Dialogs, toasts and the audio gate (dark); light theme uses 0.1/0.2 alphas."
       },
       {
+        "name": "glass",
+        "value": "0 10px 30px oklch(0.1 0.03 210 / 0.6)",
+        "purpose": "Floating tab bar and transport bar, with a 0.5px glass edge; the day theme uses 0 8px 26px …/0.16."
+      },
+      {
         "name": "hairline",
-        "value": "inset 0 0 0 1px var(--border)",
-        "purpose": "Edge of raised controls instead of a border."
+        "value": "1px solid var(--border-strong)",
+        "purpose": "Edge of text fields and selects only (3:1); buttons, chips and tracks have no border, the fill is their edge."
       }
     ],
     "motion": [
@@ -543,49 +573,49 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The one next action per view: brass pill with a light top edge and a warm cast shadow.",
+      "description": "The one next action per view: a flat brass pill (D-180).",
       "html": "<button class=\"ds-btn-primary\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"6 3 20 12 6 21 6 3\"/></svg>Lektion starten</button>",
-      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--accent);color:var(--accent-fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 1px 0 oklch(1 0 0/.35),0 1px 2px oklch(.15 .03 210/.35),0 8px 20px -10px oklch(.55 .12 75/.7);transition:background-color .15s,box-shadow .24s,translate .28s cubic-bezier(.25,1.55,.45,1),scale .28s cubic-bezier(.25,1.55,.45,1);cursor:pointer}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:active{translate:0 2px;scale:.975;transition-duration:60ms;box-shadow:inset 0 1px 0 oklch(1 0 0/.22),0 0 1px oklch(.15 .03 210/.5)}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;font:600 1.0625rem/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif;letter-spacing:-.017em;cursor:pointer;transition:background-color .15s,opacity .15s,translate .28s cubic-bezier(.25,1.55,.45,1),scale .28s cubic-bezier(.25,1.55,.45,1);background:var(--accent);color:var(--accent-fg)}.ds-btn-primary:hover{background:var(--accent-hover)}.ds-btn-primary:active{opacity:.8;translate:0 2px;scale:.975;transition-duration:60ms}.ds-btn-primary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Quiet alternative action on a raised surface with an inset hairline.",
+      "description": "Quiet alternative action on the soft translucent fill, no border.",
       "html": "<button class=\"ds-btn-secondary\">Training starten</button>",
-      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:var(--surface-2);color:var(--fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;box-shadow:inset 0 0 0 1px var(--border);transition:background-color .15s;cursor:pointer}.ds-btn-secondary:hover{background:var(--surface-3)}.ds-btn-secondary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "css": ".ds-btn-secondary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;font:600 1.0625rem/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif;letter-spacing:-.017em;cursor:pointer;transition:background-color .15s,opacity .15s,translate .28s cubic-bezier(.25,1.55,.45,1),scale .28s cubic-bezier(.25,1.55,.45,1);background:var(--fill);color:var(--fg)}.ds-btn-secondary:hover{background:var(--fill-hover)}.ds-btn-secondary:active{opacity:.75;translate:0 2px;scale:.975;transition-duration:60ms}.ds-btn-secondary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
-      "description": "Text-only action such as Lernheft or Darstellung anpassen.",
+      "description": "Text button in brass, such as Lernheft or Alle anhören.",
       "html": "<button class=\"ds-btn-ghost\">Lernheft</button>",
-      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;background:transparent;color:var(--fg);font:600 0.9375rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;transition:background-color .15s;cursor:pointer}.ds-btn-ghost:hover{background:var(--surface-2)}.ds-btn-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:0;border-radius:9999px;font:600 1.0625rem/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif;letter-spacing:-.017em;cursor:pointer;transition:background-color .15s,opacity .15s,translate .28s cubic-bezier(.25,1.55,.45,1),scale .28s cubic-bezier(.25,1.55,.45,1);background:transparent;color:var(--accent)}.ds-btn-ghost:hover{background:var(--accent-soft)}.ds-btn-ghost:active{opacity:.7;translate:0 2px;scale:.975;transition-duration:60ms}.ds-btn-ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Segmented Control",
       "kind": "input",
       "refersTo": "segmented-checked",
-      "description": "Single choice as pill segments on a surface track; the checked segment is brass.",
+      "description": "Single choice as pill segments on a fill track; the checked segment is brass.",
       "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">10 min</button><button class=\"ds-seg-opt ds-on\" role=\"radio\" aria-checked=\"true\">15 min</button><button class=\"ds-seg-opt\" role=\"radio\" aria-checked=\"false\">20 min</button></div>",
-      "css": ".ds-seg{display:flex;gap:4px;padding:4px;border-radius:1.375rem;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--border);max-width:360px}.ds-seg-opt{flex:1;min-height:40px;border:0;border-radius:9999px;background:transparent;color:var(--muted);font:600 .875rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}.ds-seg-opt:hover{color:var(--fg)}.ds-seg-opt.ds-on{background:var(--accent);color:var(--accent-fg);box-shadow:inset 0 1px 0 oklch(1 0 0/.3)}.ds-seg-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "css": ".ds-seg{display:flex;gap:4px;padding:4px;border-radius:1.375rem;background:var(--fill);max-width:360px}.ds-seg-opt{flex:1;min-height:40px;border:0;border-radius:9999px;background:transparent;color:var(--fg);font:600 .9375rem/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s,color .15s}.ds-seg-opt:hover{background:var(--fill)}.ds-seg-opt.ds-on{background:var(--accent);color:var(--accent-fg)}.ds-seg-opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "Choice Chip",
       "kind": "chip",
       "refersTo": "",
-      "description": "Toggle chip for filters; on state brass haze with a check.",
-      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Akkorde</button> <button class=\"ds-chip ds-on\" aria-pressed=\"true\">Intervalle</button>",
-      "css": ".ds-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--border);border-radius:9999px;background:transparent;color:var(--fg);font:600 .875rem/1 'Schibsted Grotesk Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s}.ds-chip:hover{background:var(--surface-2)}.ds-chip.ds-on{border-color:color-mix(in oklch,var(--accent) 60%,transparent);background:var(--accent-soft);color:var(--accent)}.ds-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
+      "description": "Borderless pill on the fill for filters and jump links; selected it turns brass haze, and a toggle adds a check.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"false\">Akkorde</button> <button class=\"ds-chip ds-on\" aria-pressed=\"true\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>Intervalle</button>",
+      "css": ".ds-chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;border-radius:9999px;background:var(--fill);color:var(--fg);font:500 .9375rem/1 -apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif;cursor:pointer;transition:background-color .15s}.ds-chip:hover{background:var(--fill-hover)}.ds-chip.ds-on{background:var(--accent-soft);color:var(--accent)}.ds-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}"
     },
     {
       "name": "List Row",
       "kind": "custom",
       "refersTo": "list-row",
-      "description": "Open, hairline-divided row with a round plate icon well, title, description and chevron.",
-      "html": "<a class=\"ds-row\" href=\"#\"><span class=\"ds-well\"><svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/></svg></span><span class=\"ds-row-text\"><span class=\"ds-row-title\">Intervalle frei üben</span><span class=\"ds-row-desc\">Erkennen, vergleichen, nachspielen oder als Kette.</span></span><svg class=\"ds-chev\" width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></a>",
-      "css": ".ds-row{display:flex;align-items:center;gap:16px;min-height:64px;padding:12px;border-radius:.875rem;border-top:1px solid var(--border);border-bottom:1px solid var(--border);color:var(--fg);text-decoration:none;font-family:'Schibsted Grotesk Variable',system-ui,sans-serif;transition:background-color .15s;max-width:520px}.ds-row:hover{background:var(--surface)}.ds-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.ds-well{display:grid;place-items:center;width:44px;height:44px;flex-shrink:0;border-radius:9999px;background:var(--plate);color:var(--accent);box-shadow:inset 0 0 0 1px var(--plate-edge)}.ds-row-text{flex:1;min-width:0}.ds-row-title{display:block;font-weight:500}.ds-row-desc{display:block;margin-top:2px;font-size:.875rem;color:var(--muted)}.ds-chev{color:var(--muted);transition:transform .15s}.ds-row:hover .ds-chev{transform:translateX(2px)}"
+      "description": "Inset grouped rows on one sanded card: brass icon, semibold title, muted description and a tertiary chevron; the separator starts after the icon.",
+      "html": "<ul class=\"ds-group\"><li><a class=\"ds-row\" href=\"#\"><svg class=\"ds-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m21 16-4 4-4-4\"/><path d=\"M17 20V4\"/><path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/></svg><span class=\"ds-row-body\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Intervalle frei üben</span><span class=\"ds-row-desc\">Erkennen, vergleichen, nachspielen oder als Kette.</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></span></a></li><li><a class=\"ds-row\" href=\"#\"><svg class=\"ds-ico\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg><span class=\"ds-row-body\"><span class=\"ds-row-text\"><span class=\"ds-row-title\">Eselsbrücken</span></span><svg class=\"ds-chev\" width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m9 18 6-6-6-6\"/></svg></span></a></li></ul>",
+      "css": ".ds-group{list-style:none;margin:0;padding:0;max-width:520px;overflow:hidden;border-radius:1.5rem;background-color:var(--surface);background-image:var(--grain-soft);background-size:180px 180px;font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif}.ds-row{display:flex;align-items:stretch;gap:14px;min-height:56px;padding-left:16px;color:var(--fg);text-decoration:none;transition:background-color .15s}.ds-row:hover{background:var(--fill)}.ds-row:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}.ds-ico{flex-shrink:0;width:22px;height:22px;margin-top:12px;color:var(--accent)}.ds-row-body{display:flex;flex:1;min-width:0;align-items:center;gap:12px;padding:12px 16px 12px 0;border-top:.5px solid var(--separator)}.ds-group li:first-child .ds-row-body{border-top:0}.ds-row-text{flex:1;min-width:0}.ds-row-title{display:block;font-weight:600}.ds-row-desc{display:block;margin-top:2px;font-size:.9375rem;color:var(--muted)}.ds-chev{flex-shrink:0;color:var(--tertiary)}"
     },
     {
       "name": "Sound Plate",
@@ -599,25 +629,27 @@
       "name": "Tab Bar",
       "kind": "nav",
       "refersTo": "",
-      "description": "Mobile bottom navigation on the rail; the active icon sits in a brass-haze pill.",
-      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab ds-on\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 10 12 3l9 7v11H3z\"/></svg></span>Start</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M22 10 12 5 2 10l10 5 10-5z\"/><path d=\"M6 12v5c3 2 9 2 12 0v-5\"/></svg></span>Lernen</a><a class=\"ds-tab\" href=\"#\"><span class=\"ds-pill\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path d=\"M3 3v18h18\"/><path d=\"M8 17v-5M13 17V8M18 17v-9\"/></svg></span>Statistik</a></nav>",
-      "css": ".ds-tabbar{display:flex;max-width:390px;border-top:1px solid var(--border);background:color-mix(in oklch,var(--rail) 95%,transparent);font-family:'Schibsted Grotesk Variable',system-ui,sans-serif}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 10px;color:var(--muted);font-size:.6875rem;font-weight:500;text-decoration:none}.ds-tab:hover{color:var(--fg)}.ds-pill{display:grid;place-items:center;width:56px;height:28px;border-radius:9999px}.ds-tab.ds-on{color:var(--fg);font-weight:700}.ds-tab.ds-on .ds-pill{background:var(--accent-soft);color:var(--accent)}.ds-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}"
+      "description": "Mobile navigation as a floating glass capsule with filled symbols; the current item is brass on a soft lens.",
+      "html": "<nav class=\"ds-tabbar\"><a class=\"ds-tab ds-on\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z\"/></svg>Start</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M12 4 1 9.5 12 15l9-4.5V17h2V9.5z\"/><path d=\"M6 13.2V17c2.9 2.4 9.1 2.4 12 0v-3.8l-6 3.3z\"/></svg>Lernen</a><a class=\"ds-tab\" href=\"#\"><svg viewBox=\"0 0 24 24\" fill=\"currentColor\"><path d=\"M4 20v-9h4v9zm6 0V5h4v15zm6 0v-7h4v7z\"/></svg>Statistik</a></nav>",
+      "css": ".ds-tabbar{display:flex;max-width:390px;padding:4px;border:.5px solid var(--glass-edge);border-radius:9999px;background:var(--glass);box-shadow:var(--glass-shadow);-webkit-backdrop-filter:blur(40px) saturate(1.5);backdrop-filter:blur(40px) saturate(1.5);font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter Variable',system-ui,sans-serif}.ds-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:54px;border-radius:9999px;color:var(--fg);font-size:.625rem;font-weight:500;text-decoration:none}.ds-tab svg{width:26px;height:26px}.ds-tab:hover{color:var(--accent)}.ds-tab.ds-on{background:var(--lens);color:var(--accent)}.ds-tab:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}"
     }
   ],
   "narrative": {
     "northStar": "Klangfiguren",
-    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night, played in a quiet concert hall: a warm lamp glows from above the page, a fine grain of sand lies in the ground, and the verdigris-slate deepens towards the bottom. The text is sand-white, and brass marks the one thing to do next. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.\n\nThe density is that of a calm practice tool for short evening sessions on an iPhone. Structure comes from open, hairline-ruled lists and sections, not from stacks of identical boxes. Raised surfaces are kept for things the hand touches (answer buttons, the plate, primary actions, grouped settings) and for the focused working card of a course unit. Motivation stays quiet but lively: a steady rhythm of answer, Prüfen and Weiter in one spot, keys that give under the thumb, rhythmic pitchless sounds with an optional haptic tick, a varied word of praise, and once a day a small moment where the streak number rolls on and the day's figure traces into its plate. No confetti, no points, no hearts, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
+    "overview": "Ohrwerk makes sound visible the way Ernst Chladni did: sand scattered on a metal plate gathers on the plate's nodal lines when it sounds. The whole interface is that plate at night: a deep verdigris-slate ground with a fine grain of sand in it, and the same grain on every card, so each surface reads as a sanded piece of the plate. The text is sand-white, and brass is the tint: it marks what to do next and how far you are. Each question plays on a real-looking plate of turned metal with a brass medallion at its centre; every tone sends a wave through the sand at the moment it sounds, and when the learner answers the sand rushes into the figure of the answer while the same figure draws itself on the correct button. Nodal-line figures are the only ornament the system owns. They appear on the course path, in the answer buttons, on the daily plate, on the week's small plates and, large, in the header of each main area.\n\nThe structure is that of a native iPhone app (D-180), so nothing reads as a generated template: the system font (SF Pro on Apple devices) in Apple's text styles, one large bold title per page, inset grouped lists on sanded cards with hairline separators that start after the icon, soft translucent fills instead of outlined controls, round pill buttons throughout, a floating glass tab bar with filled symbols, and a back link in the tint above the title on sub pages. The density is that of a calm practice tool for short evening sessions on an iPhone. Motivation stays quiet: no confetti, no points, no pop-ups. The plate filling with sand is the reward.\n\nThe world rejects four things the learner named: childish or comic looks, office-like sobriety, restless colour, and anything harder to read.",
     "keyCharacteristics": [
       "Dark verdigris ground by default (light \"day plate\" theme selectable), never neutral black.",
-      "One brass accent for action and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
-      "Schibsted Grotesk everywhere, bold display, tabular numerals where figures change or line up.",
-      "Round forms: pill buttons, round plates, round icon wells.",
+      "A fine sand grain in the ground and on every card, at the same strength.",
+      "One brass tint for action, place and progress; right/wrong use Okabe-Ito bluish green and vermilion, always with icon and text.",
+      "The system font (SF Pro on Apple devices, Inter elsewhere) in Apple's text styles, one large bold title per page, tabular numerals where figures change or line up.",
+      "Native iOS structure: inset grouped lists, soft fills instead of outlines, 0.5px separators, a floating glass tab bar.",
+      "Round forms: pill buttons, round plates, round icons.",
       "Chladni figures computed from `cos(nπx)cos(mπy) ± cos(mπx)cos(nπy)` are the only decoration."
     ],
     "rules": [
       {
         "name": "The One Brass Rule",
-        "body": "Brass marks action and progress only. It is never used for decoration, for headings or for a second competing button on the same row.",
+        "body": "Brass is the tint, as on iOS: it marks what you can do (the primary button, text buttons, back links), where you are (the current tab) and how far you are (progress). It is never used for decoration or headings, and a row never holds two filled brass buttons.",
         "section": "colors"
       },
       {
@@ -637,17 +669,22 @@
       },
       {
         "name": "The Tabular Rule",
-        "body": "Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures. Prose, meta lines, dates, versions and stat values stay proportional, because tabular figures in Schibsted Grotesk also widen colon, comma and full stop.",
+        "body": "Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures so they do not jitter. Prose, meta lines, dates, versions and stat values stay proportional: in some fonts tabular figures also widen the colon, comma and full stop to figure width, which reads as \"Abschnitt 1 : …\" or \"0 . 1 . 0\". Where tabular figures are needed and the text holds such punctuation (clocks like \"4:05\", decimals like \"1,9 s\", dates in table cells), wrap it in `Figures`: the digits stay tabular, the punctuation narrow.",
         "section": "typography"
       },
       {
-        "name": "The Open Page Rule",
-        "body": "A page is built from open sections ruled by hairlines. A box is used only when the content is one thing the hand works with (a settings group, the unit card, the training plan), never as the default wrapper.",
+        "name": "The Separator Rule",
+        "body": "Meta lines join facts with `SEP` (a no-break space, \"·\", a space), so a wrapped line never starts with \"·\". A number that belongs to a name (\"Üben 2\", \"Mischen 3\") and a direction arrow after an interval (\"große Terz ↑\") are bound to it with a no-break space.",
+        "section": "typography"
+      },
+      {
+        "name": "The Grouped Page Rule",
+        "body": "A page is built like iOS Settings: related rows sit together on one sanded card with their heading outside, above it; running text and statistics may stand open under a separator. A card never sits inside a card, and no card wraps a single line just to be a box.",
         "section": "layout"
       },
       {
         "name": "The Flat Until Touched Rule",
-        "body": "Sections, lists and stats are flat. Shadows belong to things that are pressed or that float.",
+        "body": "Cards, lists and stats are flat. Shadows belong to things that float and to the plate.",
         "section": "elevation"
       }
     ],
@@ -656,7 +693,7 @@
       "**Do** use brass only for the next action and for progress.",
       "**Do** pair every right/wrong colour with its icon and its word.",
       "**Do** use Chladni figures from `src/ui/figures/chladni.ts` as the only ornament, and give a new figure its meaning (answer, unit, day).",
-      "**Do** build pages from open, hairline-ruled sections and lists; keep raised surfaces for things the hand presses.",
+      "**Do** build pages from grouped, sanded cards (heading outside, rows inside, separators after the icon) and open sections for running text.",
       "**Do** keep every motion to one authored moment per event (the settle takes 1150ms, page changes at most 520ms, all ease-out) and draw the end state at once under reduced motion, delays included.",
       "**Do** light every material from the same lamp above left (−118°).",
       "**Do** add every new text/ground pair to the contrast test.",
@@ -665,15 +702,18 @@
     ],
     "donts": [
       "**Don't** add confetti, points, hearts, leaderboards or pop-up praise; the settling sand, the varied word in the feedback sheet and the day moment are the reward.",
+      "**Don't** fake a key with a hard zero-blur offset shadow (\"lip\"); the travel is motion plus a collapsing soft shadow.",
+      "**Don't** give feedback sounds a pitch; they are rhythmic, pitchless drum figures so the ear stays clean for the next question.",
       "**Don't** put a kicker or eyebrow label above a heading.",
       "**Don't** wrap a page in stacks of same-size boxed cards, and never nest a card in a card.",
-      "**Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight.",
+      "**Don't** use emoji or Unicode symbols as icons; icons come from Lucide at one stroke weight, and only the tab bar uses filled Phosphor symbols, as iOS does.",
+      "**Don't** outline buttons, chips or tracks; a soft fill is their edge. Only text fields and selects keep a hairline.",
+      "**Don't** make a button square; every button is a pill.",
+      "**Don't** bundle SF Pro or SF Symbols; the system font comes from the device, Inter stands in elsewhere.",
       "**Don't** add a coloured side stripe wider than 1px to cards, rows or notices.",
       "**Don't** let anything loop or animate while the learner is not interacting; nothing may compete with listening.",
       "**Don't** let the plate reveal an answer: waves follow the policy in `plate-waves.ts`.",
-      "**Don't** make it childish, office-grey, restless and colourful, or harder to read.",
-      "**Don't** fake a key with a hard zero-blur offset shadow (\"lip\"); the travel is motion plus a collapsing soft shadow.",
-      "**Don't** give feedback sounds a pitch; they are rhythmic, pitchless drum figures so the ear stays clean for the next question."
+      "**Don't** make it childish, office-grey, restless and colourful, or harder to read."
     ]
   }
 }

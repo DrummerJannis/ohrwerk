@@ -430,7 +430,10 @@ function EchoScreen() {
           <Legend help={help} />
         </div>
 
-        <section className="flex flex-col gap-5 border-t border-border pt-6" data-echo-live="">
+        <section
+          className="flex flex-col gap-5 border-t-[0.5px] border-[var(--separator)] pt-6"
+          data-echo-live=""
+        >
           <div className="flex flex-col gap-2">
             <SegmentedControl
               label={t('echo.help')}
@@ -458,7 +461,10 @@ function EchoScreen() {
           <p className="text-sm text-pretty text-muted">{t('echo.settingsWhilePlaying')}</p>
         ) : (
           <>
-            <section className="flex flex-col gap-2 border-t border-border pt-6" data-echo-level="">
+            <section
+              className="flex flex-col gap-2 border-t-[0.5px] border-[var(--separator)] pt-6"
+              data-echo-level=""
+            >
               <SegmentedControl
                 label={t('echo.level')}
                 options={ECHO_LEVELS.map((value) => ({
@@ -616,7 +622,7 @@ function TakeSummary({
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 border-t border-border pt-5"
+      className="flex flex-col gap-3 border-t-[0.5px] border-[var(--separator)] pt-5"
       data-echo-summary=""
       data-echo-tip={tip}
     >
@@ -624,7 +630,7 @@ function TakeSummary({
         {t('echo.summary.title')}
       </h2>
       {summary.responses > 0 ? (
-        <dl className="flex flex-col divide-y divide-border">
+        <dl className="flex flex-col divide-y-[0.5px] divide-[var(--separator)]">
           <SummaryRow
             label={t('echo.summary.played')}
             value={t('echo.summary.playedValue', {
@@ -695,7 +701,7 @@ function MissedPhrases({
         {t('echo.missed.title')}
       </h3>
       <p className="max-w-[60ch] text-sm text-pretty text-muted">{t('echo.missed.text')}</p>
-      <ul className="flex flex-col divide-y divide-border">
+      <ul className="flex flex-col divide-y-[0.5px] divide-[var(--separator)]">
         {missed.map(([index, tries]) => {
           const notes = take.phrase(index).notes;
           const active = replaying === index;

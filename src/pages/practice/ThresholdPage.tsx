@@ -217,8 +217,8 @@ function Measurement({
             aria-keyshortcuts={key}
             data-correct={debug ? String((value === 'higher') === trial.up) : undefined}
             className={cx(
-              'flex min-h-16 items-center justify-center gap-2 rounded-control border-2 border-border bg-surface-2 px-4 text-lg font-medium',
-              'hover:bg-surface-3 disabled:opacity-50',
+              'flex min-h-16 items-center justify-center gap-2 rounded-control bg-[var(--fill)] px-4 text-lg font-medium',
+              'hover:bg-[var(--fill-hover)] disabled:opacity-50',
             )}
           >
             <Icon aria-hidden="true" className="size-5" />
@@ -269,7 +269,7 @@ export function ThresholdPage() {
           {phase === 'result' && result !== null ? (
             <section
               aria-labelledby="threshold-result"
-              className="rounded-card border border-accent/40 bg-surface p-6"
+              className="rounded-card bg-surface sand p-5 sm:p-6"
             >
               <h2 id="threshold-result" className="text-sm font-medium text-accent">
                 {t('threshold.resultTitle')}

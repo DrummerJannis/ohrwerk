@@ -1,4 +1,4 @@
-import { Play } from 'lucide-react';
+import { Check, Play } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { t, type StringKey } from '@/content/i18n';
 import type { ChainLength } from '@/exercises/intervals/chain';
@@ -22,6 +22,7 @@ import { usePractice } from '@/state/practice-store';
 import { useSettings } from '@/state/settings-store';
 import { INTERVALS, type IntervalDirection, type IntervalId } from '@/theory/intervals';
 import { Button, Card, Notice, SegmentedControl, Select, ToggleChips } from '@/ui/components';
+import { cx } from '@/ui/cx';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -99,13 +100,17 @@ export function IntervalPracticePage() {
                   role="radio"
                   aria-checked={on}
                   onClick={() => update({ exercise: id })}
-                  className={
+                  className={cx(
+                    'flex min-h-14 items-center justify-between gap-3 rounded-control px-4 text-left font-medium transition-colors duration-150',
                     on
-                      ? 'min-h-14 rounded-control border-2 border-accent bg-accent-soft px-4 text-left font-medium text-accent'
-                      : 'min-h-14 rounded-control border-2 border-border bg-surface-2 px-4 text-left font-medium hover:bg-surface-3'
-                  }
+                      ? 'bg-accent-soft text-accent'
+                      : 'bg-[var(--fill)] hover:bg-[var(--fill-hover)]',
+                  )}
                 >
-                  {t(EXERCISE_NAMES[id])}
+                  <span className="min-w-0 hyphenate">{t(EXERCISE_NAMES[id])}</span>
+                  {on ? (
+                    <Check aria-hidden="true" className="size-5 shrink-0" strokeWidth={2.5} />
+                  ) : null}
                 </button>
               );
             })}

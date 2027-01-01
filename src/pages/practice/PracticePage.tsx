@@ -58,7 +58,7 @@ export function PracticePage() {
         search
         figure="practice"
       />
-      <div className="flex flex-col gap-10">
+      <div className="flex flex-col gap-8">
         <ListSection title={t('practice.hub.repeat')} description={t('practice.hub.repeatText')}>
           <LinkList>
             <LinkRow

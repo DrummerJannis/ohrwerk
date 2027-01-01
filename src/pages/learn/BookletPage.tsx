@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { ChevronLeft, CircleStop, Gauge, Headphones, Mic, Play, Volume2 } from 'lucide-react';
+import { CircleStop, Gauge, Headphones, Mic, Play, Volume2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
@@ -9,6 +9,7 @@ import type { ExerciseConfig, ItemKey } from '@/exercises/types';
 import type { IntervalId } from '@/theory/intervals';
 import { buttonClasses, Card, Notice } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { availableUnits, courseById, unitIndex } from '@/ui/learn/catalog';
 import { canListen } from '@/learning/listen';
@@ -68,7 +69,7 @@ function Examples({
               'group flex min-h-14 w-full items-center gap-3 rounded-full py-2 ps-2 pe-5 text-left transition-colors duration-150',
               active === index && (player.playing || player.preparing)
                 ? 'bg-accent-soft shadow-[inset_0_0_0_1px_var(--accent)]'
-                : 'bg-surface shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-2',
+                : 'bg-[var(--fill)] hover:bg-[var(--fill-hover)]',
             )}
           >
             <span
@@ -127,7 +128,7 @@ function Mnemonics({ items }: { items: readonly ItemKey[] }) {
             <h3 className="text-sm font-medium text-muted">
               {names.intervalLong(group.interval)} {t(`directions.${group.direction}`)}
             </h3>
-            <ul className="mt-1 divide-y divide-border">
+            <ul className="mt-1 divide-y-[0.5px] divide-[var(--separator)]">
               {group.entries.map((m) => (
                 <li
                   key={m.id}
@@ -204,13 +205,7 @@ export function BookletPage() {
 
   return (
     <>
-      <Link
-        to={coursePath(course.id)}
-        className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted hover:text-fg"
-      >
-        <ChevronLeft aria-hidden="true" className="size-4" />
-        {course.title}
-      </Link>
+      <BackLink to={coursePath(course.id)} label={course.title} />
       <PageHeader
         title={unit.title}
         intro={`${t('learn.unit', { number: index + 1 })}${SEP}${t('learn.booklet')}`}

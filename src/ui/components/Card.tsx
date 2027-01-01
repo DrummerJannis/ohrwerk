@@ -29,8 +29,8 @@ export function Card({
       aria-labelledby={title ? id : undefined}
       className={cx(
         variant === 'open'
-          ? 'border-t border-border pt-6'
-          : 'rounded-card bg-surface p-5 shadow-[inset_0_1px_0_oklch(1_0_0/0.04)] sm:p-6',
+          ? 'border-t-[0.5px] border-[var(--separator)] pt-6'
+          : 'rounded-card bg-surface sand p-4 sm:p-5',
         className,
       )}
     >
@@ -41,7 +41,7 @@ export function Card({
               <Heading
                 id={id}
                 className={cx(
-                  'leading-snug',
+                  'leading-snug hyphenate',
                   variant === 'open'
                     ? 'text-xl font-bold tracking-[-0.01em]'
                     : 'text-lg font-semibold',

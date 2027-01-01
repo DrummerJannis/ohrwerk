@@ -454,6 +454,25 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       die Taste F.“, gut lesbar hell und dunkel, und „Weiter“ bleibt ohne Wischen erreichbar
       (D-174).
 
+## 32. Apple-Stil mit Sand
+
+- [ ] Die Schrift ist SF Pro, die Schrift des iPhones selbst (D-180). Titel stehen groß und fett
+      wie in den Apple-Apps, lange Titel wie „Melodiediktat“ passen in eine Zeile.
+- [ ] Die Tab-Leiste schwebt als Kapsel über dem Home-Balken, seitlich mit Abstand zum Rand.
+      Was darunter durchscrollt, scheint verschwommen durch; Beschriftungen bleiben lesbar.
+      Der gewählte Tab ist Messing, beim Wechsel gleitet die helle Linse mit.
+- [ ] Ganz unten auf langen Seiten (etwa Einstellungen) lässt sich die letzte Zeile über die
+      Leiste scrollen, nichts bleibt dahinter verborgen.
+- [ ] Karten tragen dasselbe feine Sandkorn wie der Hintergrund, hell wie dunkel; beim Scrollen
+      ruckelt nichts.
+- [ ] Auf Unterseiten steht oben links ein Zurück-Link in Messing mit dem Namen der Seite
+      darüber (etwa „‹ Üben“). Er führt dorthin zurück.
+- [ ] Die Schalter in den Einstellungen sind so groß wie die in der Einstellungen-App des
+      iPhones und lassen sich gut treffen.
+- [ ] Einstellungen → Textgröße auf 150 %: Der Seitenrand bleibt so schmal wie vorher, und kein
+      Wort bricht mitten im Wort ohne Trennstrich, auch nicht „Einstellungen“ neben der Lupe,
+      „Meilenstein“ im Kurspfad oder lange Namen in der Klangbibliothek.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
@@ -462,7 +481,7 @@ einen Blick wert.
 - **Größen**: Handy hochkant (390 × 844), iPhone 14 Pro Max hoch und quer (430 × 932 und
   932 × 430). Auf keiner Seite läuft etwas seitlich über den Rand.
 - **Offline**: Nach dem ersten Besuch kommen alle Dateien der App aus dem Speicher (über 40
-  Dateien, auch die Klavier-Samples). Eine ganze Lektion mit Klavier, Notenbild und
+  Dateien, auch die Klavier-Samples und die Ersatzschrift für lateinische Schrift). Eine ganze Lektion mit Klavier, Notenbild und
   Statistik läuft ohne Netz (`e2e/offline.spec.ts`).
 - **Start**: Die Startseite steht in unter 2 Sekunden (`e2e/performance.spec.ts`). Gemessen:
   etwa 0,6 s bei iPhone-ähnlichem WLAN, 0,4 s als installierte App.

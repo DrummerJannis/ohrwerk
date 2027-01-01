@@ -38,7 +38,10 @@ export function SectionList({
       {sections.length === 0 ? (
         <p className="text-sm text-muted">{t('transcribe.sections.none')}</p>
       ) : (
-        <ul className="divide-y divide-border border-y border-border" data-sections="">
+        <ul
+          className="divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]"
+          data-sections=""
+        >
           {sections.map((section) => {
             const current = section.id === currentId;
             return (

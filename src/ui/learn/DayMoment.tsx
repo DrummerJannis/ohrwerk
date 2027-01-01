@@ -179,7 +179,7 @@ export function DayMomentStep({
         />
 
         {(extended && moment.goalReached) || freeze ? (
-          <ul className="flex w-full max-w-80 flex-col gap-2.5 border-t border-border pt-5 text-sm">
+          <ul className="flex w-full max-w-80 flex-col gap-2.5 border-t-[0.5px] border-[var(--separator)] pt-5 text-sm">
             {extended && moment.goalReached ? (
               <Line icon={<Target />} tone="accent">
                 {t('dayMoment.goalLine')}

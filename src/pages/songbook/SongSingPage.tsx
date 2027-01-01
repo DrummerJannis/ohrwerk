@@ -675,7 +675,7 @@ function LineList({
   return (
     <section className="flex w-full max-w-md flex-col gap-2 text-left" data-sing-lines="">
       <h2 className="text-center text-sm font-medium text-muted">{t('songbook.sing.lines')}</h2>
-      <ol className="divide-y divide-border border-y border-border">
+      <ol className="divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]">
         {lines.map((_, i) => {
           const status = lineStatus(state, i);
           const Icon = STATUS_ICON[status];

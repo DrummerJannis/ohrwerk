@@ -554,7 +554,7 @@ function Slots({
             key={index}
             className={cx(
               'flex min-h-11 items-center justify-center rounded-control border px-1 text-sm',
-              given && 'border-border bg-surface font-medium',
+              given && 'border-transparent bg-[var(--fill)] font-medium',
               !given && found && 'border-success bg-success-soft font-medium text-success',
               !found && 'border-dashed text-muted',
               !found && (current ? 'border-accent' : 'border-border'),

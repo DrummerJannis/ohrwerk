@@ -28,7 +28,10 @@ export function BandSettings({
   const shown = tokens.length > 4 ? [...new Set(tokens)] : tokens;
 
   return (
-    <section className="flex flex-col gap-5 border-t border-border pt-6" data-jam-settings="">
+    <section
+      className="flex flex-col gap-5 border-t-[0.5px] border-[var(--separator)] pt-6"
+      data-jam-settings=""
+    >
       <div className="flex flex-col gap-2">
         <SegmentedControl
           label={t('improvise.style')}

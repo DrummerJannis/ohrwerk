@@ -141,7 +141,10 @@ function EarDay() {
   };
 
   return (
-    <section aria-labelledby="ear-day-title" className="border-t border-border py-5 sm:py-6">
+    <section
+      aria-labelledby="ear-day-title"
+      className="border-t-[0.5px] border-[var(--separator)] py-5 sm:py-6"
+    >
       <h2 id="ear-day-title" className="text-xl leading-snug font-bold tracking-tight">
         {t('start.earDay.title')}
       </h2>

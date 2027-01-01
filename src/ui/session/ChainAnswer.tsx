@@ -91,7 +91,7 @@ export function ChainAnswer({
             <li
               aria-label={t('session.startSlot')}
               className={cx(
-                'flex flex-col items-center justify-center rounded-control border border-border bg-surface px-1 text-center',
+                'flex flex-col items-center justify-center rounded-control bg-[var(--fill)] px-1 text-center',
                 compact ? 'min-h-10 text-xs' : 'min-h-14 text-sm',
               )}
             >

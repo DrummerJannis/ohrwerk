@@ -46,13 +46,13 @@ function Review({ state }: { state: SessionState }) {
         .map((group) => (
           <section key={group.label} aria-label={group.label}>
             <h3 className="mb-2 text-sm font-medium text-muted">{group.label}</h3>
-            <ul className="divide-y divide-border rounded-control border border-border">
+            <ul className="divide-y-[0.5px] divide-[var(--separator)]">
               {group.rows.map(({ slot, result, n: number }) => {
                 const correct = result?.evaluation.correct ?? false;
                 const logic = exerciseLogic(slot.exercise);
                 const playback = logic.playback(slot.q);
                 return (
-                  <li key={number} className="flex items-start gap-3 p-3">
+                  <li key={number} className="flex items-start gap-3 py-3">
                     <span
                       className={cx(
                         'mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full',

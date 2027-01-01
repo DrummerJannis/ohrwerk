@@ -34,7 +34,7 @@ export function Switch({
         id={labelId}
         htmlFor={`${labelId}-switch`}
         className="min-w-0 grow font-medium hyphenate"
-        style={{ flexBasis: `${fitEm(label, { weight: 'medium' }).toFixed(2)}rem` }}
+        style={{ flexBasis: `${fitEm(label, { weight: 'medium' }).toFixed(2)}em` }}
       >
         {label}
       </label>
@@ -48,15 +48,15 @@ export function Switch({
         disabled={disabled}
         onClick={() => onChange(!checked)}
         className={cx(
-          'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45',
+          'relative inline-flex h-[1.9375rem] w-[3.1875rem] shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45',
           checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-2',
         )}
       >
         <span
           aria-hidden="true"
           className={cx(
-            'inline-block size-5 rounded-full shadow transition-transform duration-150',
-            checked ? 'translate-x-[1.4rem] bg-accent-fg' : 'translate-x-1 bg-fg',
+            'inline-block size-[1.6875rem] rounded-full shadow-[0_2px_4px_oklch(0_0_0/0.25)] transition-transform duration-200',
+            checked ? 'translate-x-[1.3125rem] bg-accent-fg' : 'translate-x-[0.0625rem] bg-fg',
           )}
         />
       </button>

@@ -32,13 +32,37 @@
 }
 
 @theme {
-  /* Schibsted Grotesk (OFL, selbst gehostet über @fontsource), Systemschrift als Rückfall. */
+  /* Systemschrift (D-180): SF Pro auf iPhone, iPad und Mac. Geräte ohne sie bekommen Inter
+     (OFL, selbst gehostet über @fontsource), die SF am nächsten kommt; Apple-Geräte zeigen sie nie. */
   --font-sans:
-    'Schibsted Grotesk Variable', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI',
-    system-ui, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro', 'Inter Variable', system-ui,
+    sans-serif;
+  /* Apples Textstile (Standardgröße): Footnote 13/18, Subhead 15/20, Body 17/22,
+     Title 3 20/25, Title 2 22/28, Title 1 28/34, Large Title 34/41. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.3846;
+  --text-xs--letter-spacing: -0.003em;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.3333;
+  --text-sm--letter-spacing: -0.01em;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.2941;
+  --text-base--letter-spacing: -0.017em;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.25;
+  --text-lg--letter-spacing: -0.018em;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.2727;
+  --text-xl--letter-spacing: -0.018em;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 1.2143;
+  --text-2xl--letter-spacing: -0.016em;
+  --text-3xl: 2.125rem;
+  --text-3xl--line-height: 1.2059;
+  --text-3xl--letter-spacing: -0.018em;
   --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
   --radius-control: 0.875rem;
-  --radius-card: 1.375rem;
+  --radius-card: 1.5rem;
   --breakpoint-xs: 24rem;
 }
 
@@ -53,6 +77,9 @@
 
   body {
     @apply bg-canvas font-sans text-fg antialiased;
+    font-size: 1.0625rem;
+    line-height: 1.2941;
+    letter-spacing: -0.017em;
     min-height: 100dvh;
     font-feature-settings: 'kern';
     font-optical-sizing: auto;
@@ -64,24 +91,14 @@
     overflow-wrap: break-word;
   }
 
-  /* Nachtkonzert: Licht wie von einer Lampe über der Platte (oben warm, unten tiefer) und
-     feines Sandkorn im Grund. Beides liegt fest hinter allem und kostet beim Scrollen nichts. */
-  body::before,
+  /* Feines Sandkorn im Grund (D-180, ohne das frühere Lampenlicht). Liegt fest hinter allem und
+     kostet beim Scrollen nichts. */
   body::after {
     content: '';
     position: fixed;
     inset: 0;
     z-index: -1;
     pointer-events: none;
-  }
-
-  body::before {
-    background:
-      radial-gradient(ellipse 75% 48% at 50% -6%, var(--lamp), transparent 72%),
-      radial-gradient(ellipse 130% 70% at 50% 112%, var(--floor), transparent 62%);
-  }
-
-  body::after {
     background-image: var(--grain);
     background-size: 180px 180px;
     opacity: var(--grain-opacity);
@@ -679,4 +696,11 @@
    eines einzelnen Nachzüglers. --seg-fit schätzt SegmentedControl aus den Beschriftungen. */
 @utility seg-option {
   flex: 1 1 clamp(0px, calc((var(--seg-fit, 0px) - 100%) * 999), calc(50% - 0.125rem));
+}
+
+/* Sand auf den Flächen (D-180): dasselbe Korn wie im Grund, in gleicher Stärke. Liegt über der
+   Flächenfarbe und wandert mit der Fläche; kostet beim Scrollen nichts. */
+@utility sand {
+  background-image: var(--grain-soft);
+  background-size: 180px 180px;
 }

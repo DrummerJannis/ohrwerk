@@ -539,7 +539,7 @@ function RecordingView({ record }: { record: StoredRecording }) {
                     'min-h-11 rounded-full px-4 text-sm font-medium tabular-nums transition-colors duration-150',
                     on
                       ? 'bg-accent-soft text-accent shadow-[inset_0_0_0_1.5px_var(--accent)]'
-                      : 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-3',
+                      : 'bg-[var(--fill)] text-fg hover:bg-[var(--fill-hover)]',
                   )}
                 >
                   {t('transcribe.tempo.value', { percent: percent(preset) })}

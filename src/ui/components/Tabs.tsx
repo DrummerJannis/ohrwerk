@@ -124,7 +124,7 @@ export function Tabs<T extends string>({
         role="tablist"
         aria-label={label}
         className={cx(
-          'relative flex w-full gap-0.5 overflow-x-auto border-b border-border sm:gap-1',
+          'relative flex w-full gap-0.5 overflow-x-auto border-b-[0.5px] border-[var(--separator)] sm:gap-1',
           (more.before || more.after) &&
             '[mask-image:linear-gradient(to_right,transparent,black_var(--fade-before),black_calc(100%-var(--fade-after)),transparent)]',
         )}

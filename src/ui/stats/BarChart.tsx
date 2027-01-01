@@ -82,7 +82,7 @@ export function BarChart({
         className="@container relative"
         style={{ height: `calc(${String(PLOT_HEIGHT)}px + ${LABEL_ROOM} + ${AXIS_ROOM})` }}
       >
-        <div className="absolute inset-x-0 bottom-6 border-t border-border" />
+        <div className="absolute inset-x-0 bottom-6 border-t-[0.5px] border-[var(--separator)]" />
         <ol
           className="absolute inset-0 grid gap-0.5"
           style={{ gridTemplateColumns: `repeat(${String(data.length)}, minmax(0, 1fr))` }}
@@ -126,7 +126,7 @@ export function BarChart({
                     {d.axis}
                   </span>
                 ) : null}
-                <span className="pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded-control border border-border bg-surface px-2 py-1 text-xs whitespace-nowrap text-fg shadow-card group-hover:block">
+                <span className="pointer-events-none absolute bottom-full z-10 mb-1 hidden rounded-control border-[0.5px] border-[var(--glass-edge)] bg-surface-2 px-2 py-1 text-xs whitespace-nowrap text-fg shadow-card group-hover:block">
                   {d.label}: {d.value === null ? t('stats.noData') : d.display}
                 </span>
               </li>
@@ -145,7 +145,7 @@ export function BarChart({
         <table className="mt-2 w-full">
           <caption className="sr-only">{caption}</caption>
           <thead>
-            <tr className="border-b border-border text-muted">
+            <tr className="border-b-[0.5px] border-[var(--separator)] text-muted">
               <th scope="col" className="py-1.5 pr-2 text-left font-medium">
                 {labelHeader}
               </th>
@@ -156,7 +156,7 @@ export function BarChart({
           </thead>
           <tbody>
             {data.map((d) => (
-              <tr key={d.key} className="border-b border-border last:border-0">
+              <tr key={d.key} className="border-b-[0.5px] border-[var(--separator)] last:border-0">
                 <th scope="row" className="py-1.5 pr-2 text-left font-normal">
                   {d.label}
                 </th>

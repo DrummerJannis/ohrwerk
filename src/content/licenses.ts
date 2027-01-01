@@ -13,6 +13,7 @@ export const LICENSES: readonly LicenseEntry[] = [
   { name: 'Dexie.js', license: 'Apache-2.0', url: 'https://dexie.org' },
   { name: 'ts-fsrs', license: 'MIT', url: 'https://github.com/open-spaced-repetition/ts-fsrs' },
   { name: 'Lucide', license: 'ISC', url: 'https://lucide.dev' },
+  { name: 'Phosphor Icons', license: 'MIT', url: 'https://phosphoricons.com' },
   { name: 'Tailwind CSS', license: 'MIT', url: 'https://tailwindcss.com' },
   { name: 'Workbox', license: 'MIT', url: 'https://developer.chrome.com/docs/workbox' },
   { name: 'VexFlow', license: 'MIT', url: 'https://www.vexflow.com' },

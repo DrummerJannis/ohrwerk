@@ -159,8 +159,8 @@ export function ChoiceAnswer({
                 : isWrong
                   ? 'answer-shake bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
                   : answered
-                    ? 'bg-surface text-muted shadow-[inset_0_0_0_1px_var(--border)]'
-                    : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border),var(--key-lift)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-lift)] active:bg-surface-3 active:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-press)]',
+                    ? 'bg-[var(--fill)] text-muted'
+                    : 'bg-[var(--fill)] text-fg shadow-[var(--key-lift)] hover:bg-[var(--fill-hover)] active:bg-[var(--fill-hover)] active:shadow-[var(--key-press)]',
             )}
           >
             {isCorrect ? (

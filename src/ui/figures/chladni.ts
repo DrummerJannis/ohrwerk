@@ -128,6 +128,14 @@ export function choiceModes(values: readonly string[]): Map<string, PlateMode> {
   return out;
 }
 
+/**
+ * Feste Figur Nummer `index` aus den gut unterscheidbaren Zeichenfiguren, etwa eine je Kurs
+ * (D-180): Die ersten zwölf sehen auch klein deutlich verschieden aus.
+ */
+export function glyphMode(index: number): PlateMode {
+  return item(GLYPH_MODES, Math.max(0, Math.floor(index)) % GLYPH_MODES.length);
+}
+
 /** Rand der Platte (Einheitskreis, etwas eingerückt). */
 export const PLATE_RADIUS = 0.94;
 

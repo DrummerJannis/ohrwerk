@@ -98,8 +98,10 @@ export function CadencesCard({
                 <li
                   key={`${String(i)}-${c.root}`}
                   className={cx(
-                    'min-w-16 rounded-control border px-3 py-2 text-center transition-colors',
-                    active ? 'border-accent bg-accent-soft' : 'border-border bg-surface-2',
+                    'min-w-16 rounded-control px-3 py-2 text-center transition-colors',
+                    active
+                      ? 'bg-accent-soft shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                      : 'bg-[var(--fill)]',
                   )}
                 >
                   <span className="block font-semibold">

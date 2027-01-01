@@ -108,7 +108,7 @@ export function CoursesTab() {
     <div className="flex flex-col gap-6">
       <Card title={t('stats.coursesStarted')}>
         {started.length > 0 ? (
-          <ul className="divide-y divide-border">
+          <ul className="divide-y-[0.5px] divide-[var(--separator)]">
             {started.map((s) => (
               <CourseRow key={s.course.id} state={s} numbers={numbers.get(s.course.id)} />
             ))}
@@ -124,7 +124,7 @@ export function CoursesTab() {
               <li key={s.course.id}>
                 <Link
                   to={`/lernen/${s.course.id}`}
-                  className="inline-flex min-h-10 items-center rounded-full border border-border bg-surface-2 px-3 text-sm font-medium hover:border-border-strong"
+                  className="inline-flex min-h-10 items-center rounded-full bg-[var(--fill)] px-3 text-sm font-medium transition-colors duration-150 hover:bg-[var(--fill-hover)]"
                 >
                   {s.course.title}
                 </Link>

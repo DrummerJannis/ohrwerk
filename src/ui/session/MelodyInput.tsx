@@ -528,11 +528,11 @@ export function MelodyInput({ q, voice, onChange, onRevise, onListen, review }: 
                   aria-keyshortcuts={String(index + 1)}
                   onClick={() => (mode === 'rhythm' ? addRhythm(v) : setValue(v))}
                   className={cx(
-                    'relative flex min-h-16 w-[calc((100%-4*var(--gap))/5)] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control border px-0.5 pt-1 pb-1.5 transition-colors duration-150 @max-[17.5rem]:w-[calc((100%-2*var(--gap))/3)]',
+                    'relative flex min-h-16 w-[calc((100%-4*var(--gap))/5)] min-w-0 flex-col items-center justify-center gap-0.5 rounded-control px-0.5 pt-1 pb-1.5 transition-colors duration-150 @max-[17.5rem]:w-[calc((100%-2*var(--gap))/3)]',
                     selected
-                      ? 'border-accent bg-accent-soft'
-                      : 'border-border bg-surface-2 hover:border-accent hover:bg-accent-soft',
-                    !fits && 'opacity-35 hover:border-border hover:bg-surface-2',
+                      ? 'bg-accent-soft shadow-[inset_0_0_0_1.5px_var(--accent)]'
+                      : 'bg-[var(--fill)] hover:bg-accent-soft',
+                    !fits && 'opacity-35 hover:bg-[var(--fill)]',
                   )}
                 >
                   <span

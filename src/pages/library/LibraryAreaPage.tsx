@@ -10,7 +10,7 @@ import { parseIntervalItem } from '@/exercises/intervals/items';
 import type { ItemKey } from '@/exercises/types';
 import { useSettings } from '@/state/settings-store';
 import type { IntervalDirection } from '@/theory/intervals';
-import { Button, IconButton, SegmentedControl, Select } from '@/ui/components';
+import { Button, chipClasses, IconButton, SegmentedControl, Select } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -212,11 +212,7 @@ function GroupJump({ groups }: { groups: readonly LibraryGroup[] }) {
       <ul className="flex flex-wrap gap-2">
         {groups.map((group) => (
           <li key={group.key}>
-            <button
-              type="button"
-              onClick={() => jumpTo(group)}
-              className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-medium transition-colors duration-150 hover:border-border-strong hover:bg-surface-2"
-            >
+            <button type="button" onClick={() => jumpTo(group)} className={chipClasses()}>
               {groupTitle(group)}
             </button>
           </li>
@@ -251,8 +247,8 @@ function GroupSection({
   // in die nächste Zeile, statt „Zusammengesetzte Taktarten“ Buchstabe für Buchstabe zu brechen.
   // Die Überschrift bricht gierig (text-wrap statt balance), damit nur getrennt wird, was auch
   // allein nicht in die Zeile passt.
-  const headEm = fitEm(title, { tracking: -0.025 }) * 1.25;
-  const textEm = text ? fitEm(text, { weight: 'normal' }) * 0.875 : 0;
+  const headEm = fitEm(title, { tracking: -0.025 }) * 1.375;
+  const textEm = text ? fitEm(text, { weight: 'normal' }) * 0.9375 : 0;
   const basis = `${Math.max(headEm, textEm).toFixed(2)}rem`;
   return (
     <section aria-labelledby={headingId} data-library-group={group.key}>
@@ -284,7 +280,7 @@ function GroupSection({
           </Button>
         ) : null}
       </div>
-      <ul className="divide-y divide-border">
+      <ul className="divide-y-[0.5px] divide-[var(--separator)] overflow-hidden rounded-card bg-surface sand">
         {group.items.map((item) => {
           const entry: LibraryEntry = { exercise: group.exercise, item };
           const interval = parseIntervalItem(item);
@@ -332,10 +328,10 @@ function LibraryRow({
   return (
     <li
       className={cx(
-        'relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-control px-2 py-3 transition-colors duration-150 hover:bg-surface/60 sm:px-3',
+        'relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 px-[12px] py-3 transition-colors duration-150 hover:bg-[var(--fill)] sm:px-4',
         // A/B steht am Handy unter dem Text, ab sm rechts daneben.
         showSides && 'sm:grid-cols-[auto_minmax(0,1fr)_auto]',
-        active && 'bg-surface hover:bg-surface',
+        active && 'bg-[var(--fill)]',
       )}
       data-library-item={item}
       data-active={active ? '' : undefined}
@@ -346,7 +342,7 @@ function LibraryRow({
         icon={active ? <Square /> : <Play />}
         variant={active ? 'primary' : 'secondary'}
         onClick={() => (active ? library.stop() : library.playEntry(entry))}
-        className="after:absolute after:inset-0 after:rounded-control after:content-['']"
+        className="after:absolute after:inset-0 after:content-['']"
       />
       <div className="min-w-0 pt-0.5">
         <p className="font-medium hyphenate">{name}</p>
@@ -383,7 +379,7 @@ function SideSwitch({ name, library }: { name: string; library: LibraryPlayer })
             'h-11 w-12 rounded-control text-base font-bold transition-colors duration-150',
             side === s
               ? 'bg-accent text-accent-fg'
-              : 'bg-surface-2 text-fg shadow-[inset_0_0_0_1px_var(--border)] hover:bg-surface-3',
+              : 'bg-[var(--fill)] text-fg hover:bg-[var(--fill-hover)]',
           )}
         >
           {s.toUpperCase()}
@@ -435,7 +431,7 @@ function CompareSection({
 
   if (options.length < 2) return null;
   return (
-    <details className="group @container rounded-card bg-surface" data-library-compare="">
+    <details className="group @container rounded-card bg-surface sand" data-library-compare="">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-card px-4 py-3 sm:px-5 [&::-webkit-details-marker]:hidden">
         {/* Bei großer Schrift auf dem kleinen Handy weicht das Symbol dem Titel. */}
         <span
@@ -447,7 +443,7 @@ function CompareSection({
         <span className="min-w-0 flex-1 font-semibold">{t('library.compareTitle')}</span>
         <ChevronDown
           aria-hidden="true"
-          className="size-5 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
+          className="size-5 shrink-0 text-[var(--tertiary)] transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
       <div className="px-4 pb-4 sm:px-5 sm:pb-5">

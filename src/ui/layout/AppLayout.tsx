@@ -88,9 +88,12 @@ export function AppLayout() {
             : 'pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12',
         )}
       >
+        {/* Seitenrand am Handy fest 20 px wie bei iOS (D-180): Er wächst mit großer Schrift nicht
+            mit, damit lange Wörter Platz haben. Kopf der Lektion und Sprungleiste der
+            Einstellungen reichen mit demselben Maß bis an den Rand. */}
         <div
           className={cx(
-            'mx-auto w-full px-4 sm:px-6 lg:px-10',
+            'mx-auto w-full px-[20px] sm:px-6 lg:px-10',
             focus ? 'pt-4 lg:pt-8' : 'pt-8 lg:pt-12',
             wide ? 'max-w-6xl' : 'max-w-3xl',
           )}

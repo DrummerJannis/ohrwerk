@@ -26,17 +26,19 @@ describe('Breite in der App-Schrift (D-151)', () => {
     for (const char of KNOWN) {
       const em = wordEm(char);
       expect(em, char).toBeGreaterThan(0.2);
-      expect(em, char).toBeLessThanOrEqual(1.01);
+      // Das breiteste Zeichen ist das W (gut 1 em).
+      expect(em, char).toBeLessThanOrEqual(1.05);
       expect(em, char).not.toBe(0.8);
     }
   });
 
   it('trifft gemessene Wörter auf wenige Prozent (fett, ohne Laufweite)', () => {
-    // Im Browser gemessen: Einstellungen 6,616 em, Melodiediktat 6,830 em, Willkommen 6,121 em.
-    expect(wordEm('Einstellungen')).toBeCloseTo(6.616, 0);
-    expect(wordEm('Einstellungen') / 6.616).toBeGreaterThanOrEqual(0.99);
-    expect(wordEm('Melodiediktat') / 6.83).toBeGreaterThanOrEqual(0.99);
-    expect(wordEm('Willkommen') / 6.121).toBeLessThan(1.02);
+    // Im Browser gemessen (Inter, D-180): Einstellungen 6,650 em, Melodiediktat 6,708 em,
+    // Willkommen 6,065 em.
+    expect(wordEm('Einstellungen')).toBeCloseTo(6.65, 0);
+    expect(wordEm('Einstellungen') / 6.65).toBeGreaterThanOrEqual(0.99);
+    expect(wordEm('Melodiediktat') / 6.708).toBeGreaterThanOrEqual(0.99);
+    expect(wordEm('Willkommen') / 6.065).toBeLessThan(1.02);
   });
 
   it('zieht die Laufweite je Zeichen ab', () => {
@@ -57,7 +59,7 @@ describe('Breite in der App-Schrift (D-151)', () => {
   });
 
   it('baut die Obergrenze als CSS-Ausdruck', () => {
-    const em = (wordEm('Einstellungen') * 0.98 * 1.03).toFixed(3);
+    const em = (wordEm('Einstellungen') * 0.99 * 1.03).toFixed(3);
     expect(fitFont('Start Einstellungen', { share: 20, room: '4px', weight: 'semibold' })).toBe(
       `calc((20cqi - 4px) / ${em})`,
     );

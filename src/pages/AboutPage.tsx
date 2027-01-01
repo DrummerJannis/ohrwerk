@@ -21,7 +21,7 @@ export function AboutPage() {
         </Card>
 
         <Card title={t('about.licensesTitle')} description={t('about.licensesIntro')}>
-          <ul className="divide-y divide-border">
+          <ul className="divide-y-[0.5px] divide-[var(--separator)]">
             {LICENSES.map((entry) => (
               // Name und Lizenz in einer Zeile; ist sie zu schmal (große Schrift, kleines Handy),
               // rückt die Lizenz darunter nach rechts, statt „Apache-2.0“ zu zerbrechen.

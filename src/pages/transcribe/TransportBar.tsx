@@ -71,7 +71,7 @@ export function TransportBar({
   return (
     <div
       data-transport=""
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-18px_oklch(0_0_0/0.7)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-30 border-t-[0.5px] border-[var(--glass-edge)] bg-[var(--glass)] pb-[env(safe-area-inset-bottom)] shadow-[var(--glass-shadow)] backdrop-blur-2xl backdrop-saturate-150"
     >
       <div ref={bindProgress} aria-hidden="true" className="h-0.5 bg-border/60">
         <div className="h-full bg-accent" style={{ width: 'calc(var(--p, 0) * 100%)' }} />

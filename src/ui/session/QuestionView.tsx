@@ -878,10 +878,10 @@ export function QuestionView({
                       aria-keyshortcuts={side.toUpperCase()}
                       data-side={side}
                       className={cx(
-                        'flex h-14 w-20 items-center justify-center rounded-control border text-2xl font-semibold transition-colors duration-150 disabled:opacity-50',
+                        'flex h-14 w-20 items-center justify-center rounded-control text-2xl font-semibold transition-colors duration-150 disabled:opacity-50',
                         player.abSide === side
-                          ? 'border-accent bg-accent text-accent-fg'
-                          : 'border-border bg-surface-2 hover:bg-surface-3',
+                          ? 'bg-accent text-accent-fg'
+                          : 'bg-[var(--fill)] hover:bg-[var(--fill-hover)]',
                       )}
                     >
                       {side.toUpperCase()}

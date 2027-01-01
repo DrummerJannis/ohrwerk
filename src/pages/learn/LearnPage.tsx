@@ -40,25 +40,16 @@ function CourseItem({ state }: { state: CourseState }) {
   // kommt über ::after). So heißt er für Screenreader genau wie der Kurs; Fortschritt und
   // Beschreibung lesen sie als Beschreibung dazu.
   return (
-    <li
-      className={cx(
-        'group relative flex h-full items-start gap-4 border-b border-border px-2 py-4 transition-colors duration-150 hover:bg-surface sm:px-3 sm:py-5',
-        active && 'bg-accent-soft hover:bg-accent-soft',
-      )}
-    >
+    <li className="group/row group relative flex h-full items-stretch gap-3.5 pl-4 transition-colors duration-150 hover:bg-[var(--fill)] active:bg-[var(--fill)]">
       {/* Öffnet man den Kurs (oder kommt von ihm zurück), fliegen Abzeichen und Titel an ihren
           Platz auf der Kursseite: gleiche Namen dort (CoursePage). */}
       <ViewTransition name={`kurs-abzeichen-${id}`} share="morph" default="none">
-        <CourseBadge
-          courseId={id}
-          ratio={total > 0 ? state.completedCount / total : 0}
-          done={done}
-        />
+        <CourseBadge courseId={id} done={done} className="mt-3.5" />
       </ViewTransition>
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 border-t-[0.5px] border-[var(--separator)] py-3.5 pr-4 group-first/row:border-t-0">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
           <ViewTransition name={`kurs-titel-${id}`} share="morph" default="none">
-            <h3 className="min-w-0 pt-0.5 text-lg leading-snug font-bold tracking-tight hyphenate">
+            <h3 className="min-w-0 pt-0.5 font-semibold hyphenate">
               <Link
                 to={coursePath(id)}
                 aria-describedby={metaId}
@@ -79,7 +70,8 @@ function CourseItem({ state }: { state: CourseState }) {
           ) : (
             <ChevronRight
               aria-hidden="true"
-              className="mt-1 ml-auto size-5 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              strokeWidth={2.5}
+              className="mt-1 ml-auto size-[1.125rem] shrink-0 text-[var(--tertiary)]"
             />
           )}
         </div>
@@ -113,14 +105,9 @@ function StartPoint({
       aria-labelledby={id}
       className="flex flex-wrap items-center gap-x-4 gap-y-3 p-4 sm:p-5"
     >
-      <span
-        aria-hidden="true"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
-      >
-        <Icon className="size-6" />
-      </span>
+      <Icon aria-hidden="true" className="size-[1.375rem] shrink-0 self-start text-accent" />
       <div className="min-w-0 flex-1 basis-52">
-        <h2 id={id} className="font-bold">
+        <h2 id={id} className="font-semibold">
           {title}
         </h2>
         <p className="mt-0.5 text-sm text-muted">{text}</p>
@@ -141,7 +128,7 @@ export function LearnPage() {
   return (
     <>
       <PageHeader title={t('learn.title')} intro={t('learn.intro')} search figure="learn" />
-      <div className="mb-10 grid divide-y divide-border rounded-card bg-surface md:grid-cols-2 md:divide-x md:divide-y-0">
+      <div className="mb-8 grid divide-y-[0.5px] divide-[var(--separator)] overflow-hidden rounded-[1.5rem] bg-surface sand md:grid-cols-2 md:divide-x-[0.5px] md:divide-y-0">
         <StartPoint
           id="placement-card"
           icon={Compass}
@@ -160,13 +147,13 @@ export function LearnPage() {
         />
       </div>
       {states ? (
-        <div className="flex flex-col gap-10">
+        <div className="flex flex-col gap-8">
           {COURSE_GROUPS.map((group) => {
             const list = group.courses.flatMap((id) => states.filter((s) => s.course.id === id));
             if (list.length === 0) return null;
             return (
               <ListSection key={group.id} title={t(group.title)} description={t(group.text)}>
-                <ul className="grid grid-cols-1 border-t border-border xl:grid-cols-2 xl:gap-x-8">
+                <ul className="grid grid-cols-1 overflow-hidden rounded-[1.5rem] bg-surface sand xl:grid-cols-2">
                   {list.map((state) => (
                     <CourseItem key={state.course.id} state={state} />
                   ))}

@@ -203,7 +203,10 @@ function ImproviseScreen() {
           <Legend help={shownHelp} />
         </div>
 
-        <section className="flex flex-col gap-5 border-t border-border pt-6" data-jam-live="">
+        <section
+          className="flex flex-col gap-5 border-t-[0.5px] border-[var(--separator)] pt-6"
+          data-jam-live=""
+        >
           <div className="flex flex-col gap-2">
             <SegmentedControl
               label={t('improvise.help')}
@@ -288,7 +291,7 @@ function TakeSummary({ take, onLessHelp }: { take: Take; onLessHelp: () => void 
   return (
     <section
       aria-labelledby={titleId}
-      className="flex flex-col gap-3 border-t border-border pt-5"
+      className="flex flex-col gap-3 border-t-[0.5px] border-[var(--separator)] pt-5"
       data-jam-summary=""
       data-jam-tip={tip}
     >
@@ -296,7 +299,7 @@ function TakeSummary({ take, onLessHelp }: { take: Take; onLessHelp: () => void 
         {t('improvise.summary.title')}
       </h2>
       {summary.notes > 0 ? (
-        <dl className="flex flex-col divide-y divide-border">
+        <dl className="flex flex-col divide-y-[0.5px] divide-[var(--separator)]">
           <SummaryRow label={t('improvise.summary.notes')} value={String(summary.notes)} />
           <SummaryRow
             label={t('improvise.summary.fitting')}

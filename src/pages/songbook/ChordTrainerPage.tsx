@@ -675,8 +675,8 @@ function Palette({
                 : wrong
                   ? 'answer-shake bg-danger-soft text-danger shadow-[inset_0_0_0_1.5px_var(--danger)]'
                   : isShown
-                    ? 'bg-surface text-fg shadow-[inset_0_0_0_2px_var(--accent),var(--key-lift)]'
-                    : 'bg-surface text-fg shadow-[inset_0_0_0_1px_var(--border),var(--key-lift)] hover:bg-surface-2 hover:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-lift)] active:bg-surface-3 active:shadow-[inset_0_0_0_1px_var(--border-strong),var(--key-press)] disabled:opacity-60',
+                    ? 'bg-[var(--fill)] text-fg shadow-[inset_0_0_0_2px_var(--accent),var(--key-lift)]'
+                    : 'bg-[var(--fill)] text-fg shadow-[var(--key-lift)] hover:bg-[var(--fill-hover)] active:bg-[var(--fill-hover)] active:shadow-[var(--key-press)] disabled:opacity-60',
             )}
           >
             <span className="flex items-center gap-1.5 text-lg font-semibold">

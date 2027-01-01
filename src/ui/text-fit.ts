@@ -20,16 +20,17 @@ const BOLD_CHARS =
   "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZäöüÄÖÜß0123456789.,:;!?-–—’'„“”()/&+·…%\u00a0";
 
 /**
- * Breite je Zeichen aus `BOLD_CHARS` in tausendstel em: Schibsted Grotesk in Fett (700), ohne
- * Laufweite und Unterschneidung gemessen. Halbfett und Normal sind etwas schmaler, die Schätzung
- * bleibt dort also auf der sicheren Seite. Gegen ganze Wörter geprüft: höchstens 1,5 % zu breit.
+ * Breite je Zeichen aus `BOLD_CHARS` in tausendstel em: Inter in Fett (700) bei kleiner optischer
+ * Größe (14), ohne Laufweite und Unterschneidung gemessen (D-180). SF Pro, die Systemschrift auf
+ * iPhone und Mac, ist etwas schmaler; die Schätzung bleibt dort also auf der sicheren Seite. Gegen
+ * ganze Wörter geprüft: höchstens 1 % zu breit.
  */
 const BOLD_MILLI_EM = [
-  596, 628, 583, 627, 597, 370, 579, 604, 284, 303, 607, 298, 913, 617, 611, 628, 628, 458, 544,
-  380, 617, 605, 880, 606, 609, 542, 738, 679, 717, 736, 605, 584, 730, 753, 426, 589, 726, 579,
-  936, 768, 768, 672, 768, 689, 648, 689, 718, 714, 1008, 735, 659, 634, 596, 611, 617, 738, 768,
-  718, 635, 632, 404, 597, 603, 627, 616, 616, 568, 612, 617, 304, 292, 304, 296, 281, 564, 463,
-  500, 1000, 292, 221, 533, 533, 533, 348, 348, 480, 695, 635, 304, 824, 911, 250,
+  581, 631, 589, 631, 596, 398, 632, 623, 271, 271, 581, 271, 913, 623, 614, 631, 631, 408, 561,
+  367, 623, 600, 851, 581, 603, 573, 747, 662, 740, 723, 608, 587, 751, 748, 281, 585, 720, 566,
+  932, 763, 771, 648, 777, 657, 655, 668, 732, 747, 1038, 739, 731, 665, 581, 614, 623, 747, 771,
+  732, 658, 675, 432, 630, 646, 677, 623, 650, 582, 651, 650, 334, 334, 334, 343, 338, 560, 468,
+  500, 1000, 311, 339, 510, 541, 532, 377, 377, 389, 672, 679, 334, 1002, 1016, 237,
 ];
 
 const BOLD_EM = new Map(
@@ -62,7 +63,7 @@ export function widestWordEm(text: string, tracking = 0): number {
 const FIT_AIR = 1.03;
 
 /** Wie viel schmaler leichtere Schnitte sind als Fett (gemessen, aufgerundet). */
-const WEIGHT_FACTOR = { bold: 1, semibold: 0.98, medium: 0.97, normal: 0.96 } as const;
+const WEIGHT_FACTOR = { bold: 1, semibold: 0.99, medium: 0.975, normal: 0.965 } as const;
 
 export interface FitOptions {
   /** Laufweite je Zeichen in em (etwa -0.025 für `tracking-[-0.025em]`). */

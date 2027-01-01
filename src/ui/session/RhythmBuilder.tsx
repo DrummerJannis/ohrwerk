@@ -88,7 +88,7 @@ export function RhythmBuilder({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-card bg-surface p-3">
+      <div className="rounded-card bg-surface sand p-3">
         <div className="mb-1 flex items-center justify-between gap-3">
           <p className="text-sm text-muted" aria-live="polite">
             {next
@@ -131,8 +131,8 @@ export function RhythmBuilder({
               data-cell={id}
               data-correct={debugNext === id ? 'true' : undefined}
               className={cx(
-                'relative flex min-h-16 items-center justify-center rounded-control border border-border bg-surface-2 px-1 transition-colors duration-150',
-                fits ? 'hover:border-accent hover:bg-accent-soft' : 'opacity-35',
+                'relative flex min-h-16 items-center justify-center rounded-control bg-[var(--fill)] px-1 transition-colors duration-150',
+                fits ? 'hover:bg-accent-soft' : 'opacity-35',
               )}
             >
               {index < 9 ? (

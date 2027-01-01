@@ -3207,3 +3207,35 @@ Zum Nachspielen und Üben mit Metronom braucht man das Tempo eines Stücks. Sch�
 - Unit-Tests: Tempo ab vier Tipps, Ausrutscher und ungleichmäßiges Tippen, Neubeginn nach Pause und bei rückwärts laufender Uhr, Fenster der letzten acht Tipps, unmögliche Tempi, Rückrechnung aufs Original, Prüfen gespeicherter Werte.
 - Browser-Test in Mac- und iPhone-Größe: Zähler bis zum Tempo, Tempo im plausiblen Bereich, bei 50 % das hörbare Tempo, Taste T mit Neubeginn nach Pause, verfallener Anlauf zeigt wieder das Tempo, gemerkt nach dem Neuladen und in der Liste.
 - Bildschirmfotos angesehen: iPhone (430 px, dunkel und hell) und Mac.
+
+### D-180 · 01.01.2027 · Apple-Stil mit Sand: weg vom KI-Look
+
+**Anlass:**
+Das Design gefiel, wirkte aber „nach KI“, und zwar durch alles zusammen: die eigene Schrift, Rahmen um fast jeden Knopf, das Lampenlicht, viele gleich gebaute Kästen. Ein erster Versuch mit eckigeren Knöpfen wirkte schlimmer und wurde zurückgenommen. Danach gab es Entwürfe zum Auswählen. Ein Entwurf nach Apples Gestaltungsregeln (Human Interface Guidelines) gefiel besser, der Sand der Klangfiguren sollte aber bleiben. Gewählt wurde „Apple-Stil mit Sand“ in Grün, mit „Start“ als Titel der Startseite.
+
+**Entscheidung:**
+
+- **Schrift:** die Systemschrift. iPhone, iPad und Mac zeigen SF Pro über `-apple-system`; sie wird nicht mitgeliefert. Andere Geräte bekommen Inter (OFL) mit optischer Größe, die SF am nächsten kommt. Vorab speichert der Service Worker nur den lateinischen Teil von Inter (75 KB), damit die App nach dem ersten Besuch auf jedem Gerät offline läuft. Die übrigen Teile (Latein erweitert, Kyrillisch, Griechisch, Vietnamesisch) kommen erst beim ersten Abruf in den Speicher (`CacheFirst`, Speicher `ohrwerk-schrift`); Apple-Geräte fordern sie nie an. Schibsted Grotesk ist entfernt.
+- **Textgrößen** nach Apples Textstilen mit Apples Laufweite, in Tailwinds Maßstab hinterlegt: Footnote 13, Subhead 15, Body 17, Title 3 20, Title 2 22, Title 1 28, Large Title 34 px. Die Wortbreiten, mit denen Titel eingepasst werden (`text-fit.ts`), sind für Inter Bold neu gemessen.
+- **Aufbau wie eine iPhone-App:** großer fetter Seitentitel, auf Unterseiten darüber ein Zurück-Link in Messing. Gruppierte Listen auf Karten: Zeilen mit 22-px-Zeichen, Trennlinie (0,5 px) erst ab dem Zeichen, Pfeil in der dritten Textstufe. Schalter in iOS-Größe. Zweite Knöpfe, Chips, Segmente, Antworttasten und gedrückte Zeilen liegen als weiche, durchscheinende Füllung auf der Fläche statt mit Rahmen. Knöpfe bleiben rund.
+- **Tab-Leiste:** eine schwebende Glaskapsel mit gefüllten Zeichen (fünf Pfade aus Phosphor Icons, MIT). Der gewählte Tab ist Messing auf einer weichen Linse, die beim Wechsel gleitet. Das Glas deckt zu 84 bis 86 %, so bleibt es auch ohne Unschärfe-Effekt lesbar.
+- **Sand bleibt:** Dasselbe feine Korn wie im Grund liegt in gleicher Stärke auf allen Karten (`sand`, `--grain-soft`). Das Lampenlicht oben und der dunklere Boden sind weg.
+- **Farben:** Die grüne Platte bleibt, dunkel wie hell. Karten sind eine Spur heller, die Schrift ist eine Spur klarer. Neue Tokens: `--fill`, `--fill-hover`, `--separator`, `--tertiary`, `--glass`, `--glass-edge`, `--glass-shadow`, `--lens`, `--grain-soft`. Messing ist die Tönung wie bei iOS: Handlung, Ort (gewählter Tab) und Fortschritt.
+- **Flach:** Der Messingknopf hat keinen Schatten mehr, Antworttasten im Dunkeln auch nicht (im Hellen ein leichter Tastenschatten). Schatten gibt es nur noch für die Platte, das Glas, das Rückmeldeblatt und Dialoge. Eingabefelder und Auswahllisten behalten ihren Rand, weil er 3:1 Kontrast braucht.
+- **Seitenrand:** am Handy fest 20 px wie die Ränder bei iOS, auch in den Zeilen der Klangbibliothek (12 px). Beides wächst mit großer Schrift nicht mit, damit lange Wörter Platz haben. Kopf der Lektion und Sprungleiste der Einstellungen reichen mit demselben Maß bis an den Bildschirmrand.
+- **Startseite:** Sie heißt „Start“ wie ihr Tab. Die Überschrift „Willkommen bei Ohrwerk“ und der Einleitungssatz darunter entfallen. Neue Nutzer bekommen weiter „So lernst du hier“ aufgeklappt, und die Suche findet den Einleitungssatz weiterhin.
+
+**Bewusst nicht:**
+
+- Keine eckigen Knöpfe: Das wirkte schlimmer.
+- SF Pro und SF Symbols werden nicht mitgeliefert. Apples Lizenz erlaubt das nicht; die Systemschrift kommt vom Gerät.
+- Keine neue Bildwelt: Platte, Messing, Chladni-Figuren, Rückmeldung und Bewegungen bleiben. Neu sind nur Aufbau, Schrift und Oberflächen.
+- Kein Nachbau von Apples Liquid Glass mit Lichtbrechung: Das kostet beim Scrollen Rechenzeit und ist auf dem dunklen Grund kaum zu sehen.
+
+**Prüfung:**
+
+- Bildschirmfotos aller 28 Seiten und einer ganzen Lektion (Frage, richtig, falsch mit Hilfen, Ende) auf dem iPhone (430 px) dunkel und hell sowie am Mac. Die Bilder hat der Nutzer vor dem Hochladen bekommen.
+- Kontrasttest um die neuen Flächen erweitert (Messing und Schrift auf der Füllung über den Rückmeldeblättern), 102 Paare grün.
+- Große Schrift (150 %) auf 320 und 390 px: Die Prüfung fand Wörter, die im neuen Stil ohne Trennstrich brachen, etwa „Einstellungen“ neben der Lupe, „Meilenstein“ im Kurspfad und Namen in der Klangbibliothek. Ursachen: Der Seitenrand wuchs mit der Schrift, der Suchknopf ist ohne negativen Rand breiter als eingerechnet, und Klangbibliothek und Schalter rechneten noch mit den alten Textgrößen. Alles behoben, die Prüfung ist wieder ohne Befund.
+- Offline: Die Prüfung zeigte, dass die Ersatzschrift nach dem ersten Besuch noch nicht im Speicher lag, wenn sie vor dem Service Worker geladen wurde. Darum liegt ihr lateinischer Teil jetzt vorab im Speicher.
+- Danach alles grün: 2855 Unit-Tests, 80 Audio-Tests und der Build; 375 Browser-Tests in Mac- und iPhone-Größe (9 übersprungen wie bisher); die Tiefenprüfung aller Seiten (hell und dunkel, hoch und quer, leer und mit Daten) mit normaler und mit 150 % Schrift.

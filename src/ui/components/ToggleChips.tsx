@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react';
 import { useId, type ReactNode } from 'react';
-import { cx } from '../cx';
+import { chipClasses } from './button-styles';
 
 export interface ToggleChipOption<T extends string | number> {
   value: T;
@@ -54,12 +54,7 @@ export function ToggleChips<T extends string | number>({
               type="button"
               aria-pressed={on}
               onClick={() => toggle(option.value)}
-              className={cx(
-                'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors duration-150',
-                on
-                  ? 'border-accent/60 bg-accent-soft text-accent'
-                  : 'border-border bg-transparent text-fg hover:bg-surface-2',
-              )}
+              className={chipClasses(on)}
             >
               {on ? <Check aria-hidden="true" className="size-4" /> : null}
               {option.label}

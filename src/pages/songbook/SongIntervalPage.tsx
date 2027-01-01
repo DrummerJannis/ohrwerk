@@ -976,8 +976,8 @@ function IntervalChoices({
                 mark === 'wrong' && 'bg-danger-soft text-danger',
                 mark === null &&
                   cx(
-                    'bg-surface shadow-[inset_0_0_0_1px_var(--border)]',
-                    checked ? 'text-muted' : '[@media(hover:hover)]:hover:bg-surface-2',
+                    'bg-[var(--fill)]',
+                    checked ? 'text-muted' : '[@media(hover:hover)]:hover:bg-[var(--fill-hover)]',
                   ),
               )}
               data-song-interval-option={option}
@@ -1095,7 +1095,7 @@ function DoneView({
         <h2 id={tallyId} className="text-lg font-semibold">
           {t('songbook.interval.tally')}
         </h2>
-        <ul className="flex flex-wrap gap-x-8 gap-y-4 border-y border-border py-4">
+        <ul className="flex flex-wrap gap-x-8 gap-y-4 border-y-[0.5px] border-[var(--separator)] py-4">
           {tally.map((row) => (
             <li
               key={row.interval}
@@ -1121,7 +1121,7 @@ function DoneView({
         <h2 id={reviewId} className="text-lg font-semibold">
           {t('songbook.interval.review')}
         </h2>
-        <ol className="flex flex-col divide-y divide-border border-y border-border">
+        <ol className="flex flex-col divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]">
           {round.snippets.map((snippet, i) => {
             const right = results[i] ?? false;
             const answer = round.answers[i];

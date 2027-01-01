@@ -3,7 +3,7 @@ import { skipHearing, summaryHeading, unlockAudio, useDebugMode } from './helper
 
 /** Alle Seiten, die man ohne Vorarbeit erreicht. */
 const PAGES: [path: string, heading: string | RegExp][] = [
-  ['./', 'Willkommen bei Ohrwerk'],
+  ['./', 'Start'],
   ['./#/training', 'Tagestraining'],
   ['./#/lernen', 'Lernen'],
   ['./#/lernen/intervals', 'Intervalle'],

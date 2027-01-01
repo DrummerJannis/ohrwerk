@@ -2,7 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RouterProvider } from 'react-router/dom';
 import { router } from './router';
-import '@fontsource-variable/schibsted-grotesk';
+import '@fontsource-variable/inter/opsz.css';
 import './styles/index.css';
 
 const container = document.getElementById('root');

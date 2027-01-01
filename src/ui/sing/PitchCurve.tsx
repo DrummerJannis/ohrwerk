@@ -112,7 +112,7 @@ export function PitchCurve({
         viewBox={`0 0 ${W} ${H}`}
         role="img"
         aria-label={label}
-        className="block rounded-control border border-border bg-surface"
+        className="block rounded-control bg-[var(--fill)]"
       >
         {gridNotes.map((m) => (
           <line

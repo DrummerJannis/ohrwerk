@@ -34,11 +34,14 @@ export function ExamOverview({
 }) {
   return (
     <div className="@container">
-      <ul aria-label={caption} className="border-t border-border text-sm @[24rem]:hidden">
+      <ul
+        aria-label={caption}
+        className="border-t-[0.5px] border-[var(--separator)] text-sm @[24rem]:hidden"
+      >
         {parts.map((part) => (
           <li
             key={part.id}
-            className="flex items-start justify-between gap-3 border-b border-border py-2.5"
+            className="flex items-start justify-between gap-3 border-b-[0.5px] border-[var(--separator)] py-2.5"
           >
             <span className="min-w-0">
               <span className="block font-medium hyphenate">{part.title}</span>
@@ -99,7 +102,7 @@ function ExamTable({
       <table className="w-full text-sm tabular-nums">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-border text-muted">
+          <tr className="border-b-[0.5px] border-[var(--separator)] text-muted">
             <th scope="col" className="px-1.5 py-2 text-left font-medium sm:px-2">
               {t('exam.colPart')}
             </th>
@@ -133,7 +136,7 @@ function ExamTable({
         </thead>
         <tbody>
           {parts.map((part) => (
-            <tr key={part.id} className="border-b border-border">
+            <tr key={part.id} className="border-b-[0.5px] border-[var(--separator)]">
               <th scope="row" className="px-1.5 py-2 text-left font-medium sm:px-2">
                 {part.title}
               </th>

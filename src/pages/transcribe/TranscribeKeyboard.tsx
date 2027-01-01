@@ -406,7 +406,7 @@ export function TranscribeKeyboard({
       <p aria-live="polite" className={copied ? 'mt-4 text-sm text-muted' : 'sr-only'}>
         {copied ? t('transcribe.keys.copied') : ''}
       </p>
-      <div className="mt-4 border-t border-border pt-4">
+      <div className="mt-4 border-t-[0.5px] border-[var(--separator)] pt-4">
         <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
           <Select
             label={t('transcribe.keys.songKey')}

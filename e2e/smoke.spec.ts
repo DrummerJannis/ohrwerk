@@ -4,10 +4,8 @@ import { seedStats } from './stats-seed';
 test.describe('Grundgerüst', () => {
   test('Startseite lädt ohne Fehler und ist barrierefrei', async ({ page, consoleErrors }) => {
     await page.goto('./');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-    ).toBeVisible();
-    await expect(page).toHaveTitle('Willkommen bei Ohrwerk · Ohrwerk');
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
+    await expect(page).toHaveTitle('Start · Ohrwerk');
     await expect(mainNav(page)).toBeVisible();
     await expectNoA11yViolations(page);
     expect(consoleErrors).toEqual([]);
@@ -30,9 +28,7 @@ test.describe('Grundgerüst', () => {
     await expectNoA11yViolations(page);
 
     await mainNav(page).getByRole('link', { name: 'Start' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
     expect(consoleErrors).toEqual([]);
   });
 
@@ -42,9 +38,7 @@ test.describe('Grundgerüst', () => {
       page.getByRole('heading', { level: 1, name: 'Seite nicht gefunden' }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Zur Startseite' }).click();
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-    ).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
   });
 });
 

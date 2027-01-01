@@ -21,11 +21,7 @@ export function GripDiagram({
   const keyWidth = 100 / whites.length;
   const blackWidth = keyWidth * 0.62;
   return (
-    <div
-      aria-hidden="true"
-      className="rounded-card border border-border bg-surface-2 p-2"
-      data-chord-diagram=""
-    >
+    <div aria-hidden="true" className="rounded-card bg-[var(--fill)] p-2" data-chord-diagram="">
       <div className="relative flex h-16">
         {whites.map((midi) => (
           <span

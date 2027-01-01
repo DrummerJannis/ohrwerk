@@ -151,7 +151,7 @@ export function CardsTab() {
       {filtered.length === 0 ? (
         <p className="mt-3 text-sm text-muted">{t('stats.cardsFilterEmpty')}</p>
       ) : (
-        <ul className="mt-2 divide-y divide-border">
+        <ul className="mt-2 divide-y-[0.5px] divide-[var(--separator)]">
           {shown.map((row) => (
             <CardItem key={row.item} row={row} now={now} />
           ))}

@@ -398,10 +398,7 @@ export function PianoKeyboard({
     // schieben sich beim Scrollen nicht über feste Seitenköpfe mit gleicher Ebene.
     <div
       ref={frame}
-      className={cx(
-        'isolate min-w-0 rounded-card border border-border bg-surface-2 p-2',
-        className,
-      )}
+      className={cx('isolate min-w-0 rounded-card bg-[var(--fill)] p-2', className)}
       data-core={narrowed ? '' : undefined}
     >
       <div

@@ -7,9 +7,10 @@ import { isNavActive, NAV_ITEMS } from './nav-items';
 import { useGlide } from './use-glide';
 
 /**
- * Die Leiste liegt fest über dem unteren Rand. Solange sie zu sehen ist, hält die Seite dort
- * Platz frei: Was per Tastatur den Fokus bekommt, scrollt der Browser dann nie unter die Leiste
- * (WCAG 2.4.11, etwa am iPad mit Tastatur).
+ * Die Leiste schwebt über dem unteren Rand. Solange sie zu sehen ist, hält die Seite dort Platz
+ * frei: Was per Tastatur den Fokus bekommt, scrollt der Browser dann nie unter die Leiste
+ * (WCAG 2.4.11, etwa am iPad mit Tastatur). Gezählt wird vom oberen Rand der Leiste bis zum
+ * unteren Bildschirmrand, also samt dem Abstand, in dem sie schwebt.
  */
 function useBottomScrollPadding(bar: RefObject<HTMLElement | null>) {
   useEffect(() => {
@@ -17,23 +18,27 @@ function useBottomScrollPadding(bar: RefObject<HTMLElement | null>) {
     if (!el) return;
     const root = document.documentElement;
     const update = () => {
-      root.style.scrollPaddingBottom = el.offsetHeight > 0 ? `${el.offsetHeight + 16}px` : '';
+      const covered = window.innerHeight - el.getBoundingClientRect().top;
+      root.style.scrollPaddingBottom = el.offsetHeight > 0 ? `${String(covered + 16)}px` : '';
     };
     update();
     const observer = new ResizeObserver(update);
     observer.observe(el);
+    window.addEventListener('resize', update);
     return () => {
       observer.disconnect();
+      window.removeEventListener('resize', update);
       root.style.scrollPaddingBottom = '';
     };
   }, [bar]);
 }
 
 /**
- * Tab-Leiste am unteren Rand für schmale Bildschirme (Daumenreichweite). Wie die Tab-Leisten von
- * iOS wächst sie mit großer Schrift kaum mit: Die Beschriftung bleibt in einer Zeile und wird nur
- * so groß, dass das längste Wort („Einstellungen“) in seine Spalte passt; Zeichen und Höhe sind
- * gedeckelt, damit die Leiste nicht den halben Bildschirm frisst.
+ * Tab-Leiste für schmale Bildschirme (D-180): eine schwebende Glaskapsel über dem Inhalt wie in
+ * iOS 26, mit gefüllten Zeichen. Unter dem gewählten Tab liegt eine helle Linse, die beim
+ * Wechsel zum neuen Tab gleitet. Wie die Tab-Leisten von iOS wächst sie mit großer Schrift kaum
+ * mit: Die Beschriftung bleibt in einer Zeile und wird nur so groß, dass das längste Wort
+ * („Einstellungen“) in seine Spalte passt; Zeichen und Höhe sind gedeckelt.
  */
 export function TabBar() {
   const { pathname } = useLocation();
@@ -47,16 +52,16 @@ export function TabBar() {
     <nav
       ref={bar}
       aria-label={t('nav.label')}
-      className="pb-safe pl-safe pr-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-rail/95 backdrop-blur-md [view-transition-name:tabbar] lg:hidden"
+      className="pl-safe pr-safe fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom,0px)*0.55+0.625rem)] z-40 px-3 lg:hidden"
     >
       <ul
-        className="@container mx-auto flex max-w-lg"
+        className="@container mx-auto flex max-w-lg rounded-full border-[0.5px] border-[var(--glass-edge)] bg-[var(--glass)] p-1 shadow-[var(--glass-shadow)] backdrop-blur-2xl backdrop-saturate-150 [view-transition-name:tabbar]"
         style={
           {
             '--tab-fit': fitFont(NAV_ITEMS.map((item) => t(item.label)).join(' '), {
               share: 100 / NAV_ITEMS.length,
-              room: '4px',
-              weight: 'semibold',
+              room: '6px',
+              weight: 'medium',
             }),
           } as CSSProperties
         }
@@ -67,28 +72,24 @@ export function TabBar() {
           return (
             <li key={item.to} className="min-w-0 flex-1">
               <Link
+                ref={(el) => {
+                  slots.current[i] = el;
+                }}
                 to={item.to}
                 aria-current={current ? 'page' : undefined}
                 className={cx(
-                  'group flex min-h-[min(4rem,72px)] flex-col items-center justify-center gap-1 px-[2px] text-center text-[length:min(0.6875rem,var(--tab-fit))] leading-tight font-semibold whitespace-nowrap transition-colors duration-150',
-                  current ? 'text-fg' : 'text-muted hover:text-fg',
+                  'relative isolate flex h-[min(3.375rem,60px)] flex-col items-center justify-center gap-[3px] rounded-full px-[3px] text-center text-[length:min(0.625rem,var(--tab-fit))] leading-none font-medium whitespace-nowrap transition-colors duration-150',
+                  current ? 'text-accent' : 'text-fg hover:text-accent',
                 )}
               >
-                <span
-                  ref={(el) => {
-                    slots.current[i] = el;
-                  }}
-                  aria-hidden="true"
-                  className={cx(
-                    'relative flex h-[min(1.75rem,32px)] w-full max-w-[min(3.5rem,64px)] items-center justify-center rounded-full transition-colors duration-150',
-                    current ? 'text-accent' : 'group-hover:bg-surface/60',
-                  )}
-                >
-                  {current ? (
-                    <span ref={marker} className="absolute inset-0 rounded-full bg-accent-soft" />
-                  ) : null}
-                  <Icon className="relative size-[min(1.375rem,26px)]" />
-                </span>
+                {current ? (
+                  <span
+                    ref={marker}
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 rounded-full bg-[var(--lens)]"
+                  />
+                ) : null}
+                <Icon aria-hidden="true" className="size-[min(1.625rem,29px)] shrink-0" />
                 {t(item.label)}
               </Link>
             </li>

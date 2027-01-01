@@ -112,7 +112,10 @@ export function TranscribePage() {
         </div>
 
         {recordings === undefined ? null : list.length === 0 ? (
-          <section aria-labelledby="transcribe-empty" className="border-t border-border pt-6">
+          <section
+            aria-labelledby="transcribe-empty"
+            className="border-t-[0.5px] border-[var(--separator)] pt-6"
+          >
             <h2 id="transcribe-empty" className="text-xl font-bold tracking-[-0.01em]">
               {t('transcribe.emptyTitle')}
             </h2>

@@ -42,7 +42,7 @@ export function Dialog({ open, onClose, title, children, footer, className }: Di
         if (event.target === event.currentTarget) onClose();
       }}
       className={cx(
-        'ohrwerk-dialog m-auto w-[min(32rem,calc(100%-2rem))] max-w-none overflow-visible rounded-card border border-border bg-surface p-0 text-fg shadow-card',
+        'ohrwerk-dialog m-auto w-[min(32rem,calc(100%-2rem))] max-w-none overflow-visible rounded-card border-[0.5px] border-[var(--glass-edge)] bg-surface p-0 text-fg shadow-card',
         'max-sm:mb-0 max-sm:w-full max-sm:rounded-b-none max-sm:border-b-0',
         className,
       )}

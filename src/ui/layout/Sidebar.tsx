@@ -15,7 +15,7 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
   const marker = useRef<HTMLSpanElement>(null);
   useGlide(active, slots, marker);
   return (
-    <aside className="pt-safe pl-safe sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-rail shadow-[inset_-1px_0_0_var(--border)] [view-transition-name:sidebar] lg:flex">
+    <aside className="pt-safe pl-safe sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-rail shadow-[inset_-0.5px_0_0_var(--separator)] [view-transition-name:sidebar] lg:flex">
       <div className="flex items-center gap-3 px-6 pt-8 pb-7">
         <LogoMark className="size-9" />
         <span className="text-[1.375rem] font-bold tracking-[-0.02em]">{t('app.name')}</span>
@@ -26,10 +26,10 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
           aria-keyshortcuts="/"
           aria-current={pathname === '/suche' ? 'page' : undefined}
           className={cx(
-            'flex min-h-11 items-center gap-3 rounded-full border px-4 text-sm transition-colors duration-150',
+            'flex min-h-11 items-center gap-3 rounded-full px-4 text-sm transition-colors duration-150',
             pathname === '/suche'
-              ? 'border-accent/60 bg-accent-soft text-fg'
-              : 'border-border bg-canvas text-muted hover:border-border-strong hover:text-fg',
+              ? 'bg-accent-soft text-fg'
+              : 'bg-[var(--fill)] text-muted hover:bg-[var(--fill-hover)] hover:text-fg',
           )}
         >
           <Search aria-hidden="true" className="size-4 text-accent" />
@@ -53,18 +53,21 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
                   to={item.to}
                   aria-current={current ? 'page' : undefined}
                   className={cx(
-                    'relative isolate flex min-h-12 items-center gap-3 rounded-full px-4 font-semibold transition-colors duration-150',
-                    current ? 'text-fg' : 'text-muted hover:bg-surface/60 hover:text-fg',
+                    'relative isolate flex min-h-12 items-center gap-3 rounded-full px-4 font-medium transition-colors duration-150',
+                    current ? 'text-fg' : 'text-muted hover:bg-[var(--fill)] hover:text-fg',
                   )}
                 >
                   {current ? (
                     <span
                       ref={marker}
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-surface shadow-[inset_0_0_0_1px_var(--border)]"
+                      className="absolute inset-0 -z-10 rounded-full bg-[var(--fill)]"
                     />
                   ) : null}
-                  <Icon aria-hidden="true" className={cx('size-5', current && 'text-accent')} />
+                  <Icon
+                    aria-hidden="true"
+                    className={cx('size-[1.375rem] shrink-0', current && 'text-accent')}
+                  />
                   {t(item.label)}
                 </Link>
               </li>
@@ -77,7 +80,7 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
           type="button"
           onClick={onOpenShortcuts}
           aria-keyshortcuts="?"
-          className="flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-sm text-muted transition-colors duration-150 hover:bg-surface/60 hover:text-fg"
+          className="flex min-h-11 w-full items-center gap-3 rounded-full px-4 text-sm text-muted transition-colors duration-150 hover:bg-[var(--fill)] hover:text-fg"
         >
           <Keyboard aria-hidden="true" className="size-5" />
           <span className="flex-1 text-left">{t('shortcuts.title')}</span>

@@ -36,10 +36,10 @@ export function TapPad({ hands, active, lastTap, onTap }: TapPadProps) {
               onTap(event.timeStamp, inputOf(event), hand);
             }}
             className={cx(
-              'relative flex h-40 touch-none items-center justify-center overflow-hidden rounded-card border-2 text-lg font-medium select-none sm:h-48',
+              'relative flex h-40 touch-none items-center justify-center overflow-hidden rounded-card text-lg font-medium select-none sm:h-48',
               active
-                ? 'border-accent bg-accent-soft text-fg'
-                : 'border-border bg-surface text-muted',
+                ? 'bg-accent-soft text-fg shadow-[inset_0_0_0_2px_var(--accent)]'
+                : 'bg-[var(--fill)] text-muted',
             )}
           >
             {active && lastTap?.hand === hand ? (

@@ -74,7 +74,7 @@ export function SegmentedControl<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex w-full flex-wrap gap-1 rounded-[1.375rem] bg-surface-2 p-1 shadow-[inset_0_0_0_1px_var(--border)]"
+        className="flex w-full flex-wrap gap-1 rounded-[1.375rem] bg-[var(--fill)] p-1"
         style={{ '--seg-fit': `${String(fit)}rem` } as CSSProperties}
       >
         {options.map((option, index) => {
@@ -93,9 +93,7 @@ export function SegmentedControl<T extends string>({
               onKeyDown={(e) => onKeyDown(e, index)}
               className={cx(
                 'inline-flex min-h-10 seg-option items-center justify-center gap-2 rounded-full px-2.5 text-sm font-semibold whitespace-nowrap transition-colors duration-150',
-                checked
-                  ? 'bg-accent text-accent-fg shadow-[inset_0_1px_0_oklch(1_0_0/0.3)]'
-                  : 'text-muted hover:text-fg',
+                checked ? 'bg-accent text-accent-fg' : 'text-fg hover:bg-[var(--fill)]',
               )}
             >
               {option.icon ? (

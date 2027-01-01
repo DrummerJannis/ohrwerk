@@ -201,7 +201,7 @@ function Setup({
         ].map((group) =>
           group.list.length > 0 ? (
             <Card key={group.title} variant="open" title={group.title}>
-              <ul className="-mt-3 divide-y divide-border">
+              <ul className="-mt-3 divide-y-[0.5px] divide-[var(--separator)]">
                 {group.list.map((state) => (
                   <CourseRow
                     key={state.course.id}
@@ -265,7 +265,7 @@ function Summary({ outcomes }: { outcomes: CourseOutcome[] }) {
     <>
       <PageHeader title={t('placement.summaryTitle')} intro={t('placement.summaryIntro')} />
       <Card>
-        <ul data-summary-actions className="-my-3 divide-y divide-border">
+        <ul data-summary-actions className="-my-3 divide-y-[0.5px] divide-[var(--separator)]">
           {outcomes.map(({ plan, status, passed }) => {
             const entry = entryUnit(plan, passed);
             const text =

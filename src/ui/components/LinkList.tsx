@@ -32,38 +32,39 @@ export function LinkRow({
   clamp = false,
 }: LinkRowProps) {
   return (
-    <li className="@container">
+    <li className="group/row @container">
       <Link
         to={to}
         aria-label={ariaLabel}
-        className="group flex min-h-16 items-center gap-4 rounded-control px-2 py-3 transition-colors duration-150 hover:bg-surface focus-visible:bg-surface focus-visible:-outline-offset-2 sm:px-3"
+        className="group flex min-h-14 items-stretch gap-3.5 pl-4 transition-colors duration-150 hover:bg-[var(--fill)] focus-visible:bg-[var(--fill)] focus-visible:-outline-offset-2 active:bg-[var(--fill)]"
       >
         {Icon ? (
-          <span
+          <Icon
             aria-hidden="true"
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)] @max-[15rem]:hidden"
-          >
-            <Icon className="size-5" />
+            className="mt-3 size-[1.375rem] shrink-0 text-accent @max-[15rem]:hidden"
+          />
+        ) : null}
+        <span className="flex min-w-0 flex-1 items-center gap-3 border-t-[0.5px] border-[var(--separator)] py-3 pr-4 group-first/row:border-t-0">
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold hyphenate">{title}</span>
+            {description ? (
+              <span className={cx('mt-0.5 text-sm text-muted', clamp ? 'line-clamp-2' : 'block')}>
+                {description}
+              </span>
+            ) : null}
+            {meta ? (
+              <span className="mt-1 hidden text-sm text-muted @max-[17rem]:block">{meta}</span>
+            ) : null}
           </span>
-        ) : null}
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium hyphenate">{title}</span>
-          {description ? (
-            <span className={cx('mt-0.5 text-sm text-muted', clamp ? 'line-clamp-2' : 'block')}>
-              {description}
-            </span>
-          ) : null}
           {meta ? (
-            <span className="mt-1 hidden text-sm text-muted @max-[17rem]:block">{meta}</span>
+            <span className="shrink-0 text-sm text-muted @max-[17rem]:hidden">{meta}</span>
           ) : null}
+          <ChevronRight
+            aria-hidden="true"
+            strokeWidth={2.5}
+            className="size-[1.125rem] shrink-0 text-[var(--tertiary)]"
+          />
         </span>
-        {meta ? (
-          <span className="shrink-0 text-sm text-muted @max-[17rem]:hidden">{meta}</span>
-        ) : null}
-        <ChevronRight
-          aria-hidden="true"
-          className="size-5 shrink-0 text-muted transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
-        />
       </Link>
     </li>
   );
@@ -82,7 +83,7 @@ export function LinkList({
   return (
     <ul
       aria-label={label}
-      className={cx('divide-y divide-border border-y border-border', className)}
+      className={cx('overflow-hidden rounded-[1.5rem] bg-surface sand', className)}
     >
       {children}
     </ul>
@@ -108,10 +109,10 @@ export function ListSection({
     <section
       id={id}
       aria-labelledby={headingId}
-      className={cx('flex scroll-mt-6 flex-col gap-3', className)}
+      className={cx('flex scroll-mt-6 flex-col gap-2.5', className)}
     >
       <div>
-        <h2 id={headingId} className="text-xl leading-snug font-bold tracking-tight">
+        <h2 id={headingId} className="text-lg leading-snug font-semibold">
           {title}
         </h2>
         {description ? <p className="mt-0.5 text-sm text-muted">{description}</p> : null}

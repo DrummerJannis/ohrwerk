@@ -9,10 +9,15 @@ import {
   useDebugMode,
 } from './helpers';
 
-/** Alles, was der Service Worker vorab speichern soll: Code, Stile, Symbole, Klavier-Samples. */
+/**
+ * Alles, was der Service Worker vorab speichern soll: Code, Stile, Symbole, Klavier-Samples und
+ * die Ersatzschrift Inter für lateinische Schrift. Ihre übrigen Teile (Kyrillisch, Griechisch …)
+ * nicht: Die kommen erst beim ersten Abruf in den Speicher (D-180).
+ */
 function precachedFiles(): string[] {
   const assets = readdirSync('dist/assets')
     .filter((f) => /\.(js|css|woff2)$/.test(f))
+    .filter((f) => !f.startsWith('inter-') || f.startsWith('inter-latin-opsz-'))
     .map((f) => `assets/${f}`);
   const samples = readdirSync('dist/samples/piano')
     .filter((f) => f.endsWith('.mp3'))
@@ -32,9 +37,7 @@ async function installAndGoOffline(page: Page, context: BrowserContext) {
     .toBe(true);
   await context.setOffline(true);
   await page.reload();
-  await expect(
-    page.getByRole('heading', { level: 1, name: 'Willkommen bei Ohrwerk' }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Start' })).toBeVisible();
 }
 
 test.describe('Offline (PWA)', () => {
@@ -48,6 +51,7 @@ test.describe('Offline (PWA)', () => {
   test('jede Datei der App kommt ohne Netz aus dem Speicher', async ({ page, context }) => {
     await installAndGoOffline(page, context);
     const files = precachedFiles();
+    expect(files.some((f) => f.startsWith('assets/inter-latin-opsz-'))).toBe(true);
     expect(files.length).toBeGreaterThan(40);
     const failed = await page.evaluate(async (urls) => {
       const bad: string[] = [];

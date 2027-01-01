@@ -42,15 +42,10 @@ export function ContrastRows() {
   if (pairs === null) return <li aria-hidden="true" className="min-h-16" />;
   if (pairs.length === 0) {
     return (
-      <li className="flex min-h-16 items-center gap-4 px-4 py-3 sm:px-5">
-        <span
-          aria-hidden="true"
-          className="flex size-10 shrink-0 items-center justify-center rounded-control bg-surface-2 text-muted"
-        >
-          <GitCompareArrows className="size-5" />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block font-medium hyphenate">{t('contrast.title')}</span>
+      <li className="group/row flex min-h-14 items-stretch gap-3.5 pl-4">
+        <GitCompareArrows aria-hidden="true" className="mt-3 size-[1.375rem] shrink-0 text-muted" />
+        <span className="min-w-0 flex-1 border-t-[0.5px] border-[var(--separator)] py-3 pr-4 group-first/row:border-t-0">
+          <span className="block font-semibold hyphenate">{t('contrast.title')}</span>
           <span className="mt-0.5 block text-sm text-muted">{t('contrast.empty')}</span>
         </span>
       </li>

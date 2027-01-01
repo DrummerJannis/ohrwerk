@@ -139,7 +139,7 @@ export function TrainingPage() {
     return (
       <>
         <PageHeader title={t('daily.title')} />
-        <section className="rounded-card bg-surface p-6">
+        <section className="rounded-card bg-surface sand p-5 sm:p-6">
           <h2 className="text-lg font-semibold">{t('daily.emptyTitle')}</h2>
           <p className="mt-2 text-muted">{t('daily.emptyText')}</p>
           <Link to="/lernen" className={`${buttonClasses('primary', 'lg')} mt-5`}>

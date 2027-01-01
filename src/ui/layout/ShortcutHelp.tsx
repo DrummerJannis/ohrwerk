@@ -23,7 +23,7 @@ const SESSION_ROWS: { keys: string[]; label: StringKey }[] = [
 
 function Rows({ rows }: { rows: { keys: string[]; label: StringKey }[] }) {
   return (
-    <dl className="divide-y divide-border">
+    <dl className="divide-y-[0.5px] divide-[var(--separator)]">
       {rows.map(({ keys, label }) => (
         <div key={label} className="flex items-center justify-between gap-4 py-2.5">
           <dt className="text-sm">{t(label)}</dt>

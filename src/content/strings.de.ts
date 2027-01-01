@@ -20,7 +20,6 @@ export const de = {
     searchHint: 'Suchen …',
   },
   start: {
-    title: 'Willkommen bei Ohrwerk',
     intro:
       'Ohrwerk trainiert dein Gehör Schritt für Schritt: vom Unterschied zwischen zwei Tönen bis zum Melodie- und Akkorddiktat auf Prüfungsniveau. Täglich 10 bis 20 Minuten reichen.',
     principlesTitle: 'So lernst du hier',
@@ -502,9 +501,10 @@ export const de = {
     licensesIntro: 'Ohrwerk baut auf freier Software auf. Vielen Dank an alle, die sie entwickeln.',
     assetsTitle: 'Klänge und Grafiken',
     assetsIcon: 'App-Symbol: eigene Gestaltung für Ohrwerk.',
-    assetsIcons: 'Symbole in der Oberfläche: Lucide (ISC-Lizenz).',
+    assetsIcons:
+      'Symbole in der Oberfläche: Lucide (ISC-Lizenz), in der Tab-Leiste gefüllte Zeichen aus Phosphor Icons (MIT-Lizenz).',
     assetsFonts:
-      'Schrift: Schibsted Grotesk, © 2023 The Schibsted-Grotesk Project Authors (SIL Open Font License 1.1), mit der App ausgeliefert. Für Notenbilder bringt VexFlow die Notenschriften Bravura und Academico von Steinberg mit (ebenfalls SIL Open Font License 1.1).',
+      'Schrift: auf iPhone, iPad und Mac die Systemschrift des Geräts. Andere Geräte bekommen Inter, © 2020 The Inter Project Authors (SIL Open Font License 1.1), mit der App ausgeliefert. Für Notenbilder bringt VexFlow die Notenschriften Bravura und Academico von Steinberg mit (ebenfalls SIL Open Font License 1.1).',
     assetsPiano:
       'Klavier: Salamander Grand Piano von Alexander Holm (CC-BY 3.0), Auswahl aus dem Repository Tonejs/audio. Die Aufnahmen sind unverändert, die Stimmung wird beim Abspielen korrigiert.',
     assetsSynths:

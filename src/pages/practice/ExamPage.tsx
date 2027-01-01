@@ -65,7 +65,7 @@ function History() {
   return (
     <Card variant="open" title={t('exam.history')}>
       {exams && exams.length > 0 ? (
-        <ul className="divide-y divide-border">
+        <ul className="divide-y-[0.5px] divide-[var(--separator)]">
           {exams.map((e) => (
             <li key={e.id} className="flex items-center gap-3 py-2.5">
               {e.passed ? (

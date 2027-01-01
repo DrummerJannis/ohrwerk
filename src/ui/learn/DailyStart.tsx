@@ -44,7 +44,10 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
 
   return (
     <div className="flex flex-col gap-4">
-      <section aria-labelledby="daily-plan-title" className="rounded-card bg-surface p-5 sm:p-6">
+      <section
+        aria-labelledby="daily-plan-title"
+        className="rounded-card bg-surface sand p-5 sm:p-6"
+      >
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <h2
@@ -91,7 +94,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
         ) : null}
 
         {courses.length > 0 ? (
-          <div className="mt-5 border-t border-border pt-5">
+          <div className="mt-5 border-t-[0.5px] border-[var(--separator)] pt-5">
             <div className="flex items-center justify-between gap-3">
               <h3 className="font-semibold">{t('daily.todayTitle')}</h3>
               {ready ? (
@@ -110,7 +113,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
             <div id={listId}>
               {open ? (
                 <>
-                  <ul className="mt-2 divide-y divide-border">
+                  <ul className="mt-2 divide-y-[0.5px] divide-[var(--separator)]">
                     {courses.map((course) => (
                       <CourseSwitch
                         key={course.id}
@@ -131,7 +134,7 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
                     {included.map((course) => (
                       <li
                         key={course.id}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-plate py-1 pr-3 pl-2 text-sm font-semibold shadow-[inset_0_0_0_1px_var(--plate-edge)]"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-[var(--fill)] py-1 pr-3 pl-2 text-sm font-semibold"
                       >
                         {createElement(courseIcon(course.id), {
                           'aria-hidden': true,
@@ -156,12 +159,15 @@ export function DailyStart({ training, onStart, onCourse, onTopic }: DailyStartP
       </section>
 
       {excludedTopics.length > 0 ? (
-        <section aria-labelledby="daily-topics-title" className="border-t border-border pt-6">
+        <section
+          aria-labelledby="daily-topics-title"
+          className="border-t-[0.5px] border-[var(--separator)] pt-6"
+        >
           <h2 id="daily-topics-title" className="text-xl font-bold tracking-tight">
             {t('daily.topicsTitle')}
           </h2>
           <p className="mt-1 text-sm text-muted">{t('daily.topicsHint')}</p>
-          <ul className="mt-3 divide-y divide-border">
+          <ul className="mt-3 divide-y-[0.5px] divide-[var(--separator)]">
             {excludedTopics.map((topic) => (
               <li
                 key={topic.exercise}

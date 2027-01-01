@@ -117,7 +117,7 @@ function IntervalSection({
   const label = `${names.intervalLong(interval)} ${t(`directions.${direction}`)}`;
 
   return (
-    <section aria-labelledby={headingId} className="rounded-card bg-surface p-4 sm:p-5">
+    <section aria-labelledby={headingId} className="rounded-card bg-surface sand p-4 sm:p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 id={headingId} className="font-semibold">
           {label}
@@ -132,7 +132,7 @@ function IntervalSection({
       {entries.length === 0 ? (
         <p className="mt-2 text-sm text-muted">{t('mnemonics.empty')}</p>
       ) : (
-        <ul className="mt-2 divide-y divide-border">
+        <ul className="mt-2 divide-y-[0.5px] divide-[var(--separator)]">
           {entries.map((m) => (
             <li key={m.id} className="flex min-h-12 flex-wrap items-center gap-x-2 gap-y-1 py-1.5">
               <span

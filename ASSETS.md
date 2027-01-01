@@ -9,16 +9,17 @@ Alle Medien in Ohrwerk sind entweder selbst erstellt oder stehen unter einer fre
 | `public/logo.svg`, `public/favicon.svg` | App-Symbol (Ohr mit Schallwellen) | eigene Gestaltung für Ohrwerk | wie das Projekt |
 | `public/*.png`, `public/favicon.ico` | App-Symbole in verschiedenen Größen | aus `logo.svg` erzeugt mit `@vite-pwa/assets-generator` | wie das Projekt |
 | Symbole in der Oberfläche | Lucide Icons (über `lucide-react`) | https://lucide.dev | ISC |
+| `src/ui/layout/tab-icons.tsx` | fünf gefüllte Zeichen der Tab- und Seitenleiste (Haus, Doktorhut, Hantel, Balken, Zahnrad) | Phosphor Icons 2.1, Stil „fill“, © 2020 Phosphor Icons, https://phosphoricons.com | MIT |
 
 ## Schriften
 
-Für die Oberfläche eine, mit der App ausgeliefert (kein Abruf von fremden Servern):
+Die Oberfläche nutzt die Systemschrift des Geräts: auf iPhone, iPad und Mac ist das SF Pro. Sie wird nicht mit der App ausgeliefert, sondern kommt vom Gerät (D-180). Für alle anderen Geräte liegt eine freie Ersatzschrift bei (kein Abruf von fremden Servern):
 
 | Schrift | Wofür | Urheber | Lizenz | Bezug |
 |---|---|---|---|---|
-| Schibsted Grotesk (variabel, Latein und Latein erweitert) | gesamte Oberfläche | The Schibsted-Grotesk Project Authors (2023) | [SIL Open Font License 1.1](https://openfontlicense.org) | npm-Paket `@fontsource-variable/schibsted-grotesk`, Quelle https://github.com/schibsted/schibsted-grotesk |
+| Inter (variabel mit optischer Größe, Latein und Latein erweitert) | Oberfläche auf Geräten ohne SF Pro | The Inter Project Authors (2020) | [SIL Open Font License 1.1](https://openfontlicense.org) | npm-Paket `@fontsource-variable/inter`, Quelle https://github.com/rsms/inter |
 
-Zeichen, die Schibsted Grotesk nicht hat (etwa ♯, ♭ und Pfeile), kommen aus der Systemschrift des Geräts.
+Vorab speichert der Service Worker nur den lateinischen Teil von Inter (75 KB), damit die App nach dem ersten Besuch auf jedem Gerät offline läuft. Die übrigen Teile (Latein erweitert, Kyrillisch, Griechisch, Vietnamesisch) legt er erst beim ersten Abruf in seinen Speicher; Apple-Geräte fordern sie nie an. Zeichen, die die Schrift nicht hat (etwa ♯, ♭ und Pfeile), kommen aus der Systemschrift des Geräts.
 
 Für Notenbilder bringt VexFlow zwei Schriften mit. Sie stecken im nachgeladenen Notenteil und werden nur geladen, wenn ein Notenbild gebraucht wird:
 
@@ -59,7 +60,8 @@ Die Eselsbrücken-Liste (`src/content/mnemonics.ts`) nennt zu manchen Intervalle
 | Dexie.js, dexie-react-hooks | Apache-2.0 |
 | ts-fsrs (FSRS-Wiederholungsplanung) | MIT |
 | Lucide React | ISC |
-| Schibsted Grotesk (über @fontsource-variable/schibsted-grotesk) | OFL-1.1 |
+| Inter (über @fontsource-variable/inter) | OFL-1.1 |
+| Phosphor Icons (fünf Pfade, in `tab-icons.tsx` übernommen) | MIT |
 | Tailwind CSS | MIT |
 | Workbox (über vite-plugin-pwa) | MIT |
 | VexFlow (Notensatz, nachgeladen) | MIT |

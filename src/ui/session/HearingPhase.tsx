@@ -139,10 +139,10 @@ export function HearingPhase({ exercise, items, onDone }: HearingPhaseProps) {
                 playItem(item);
               }}
               className={cx(
-                'flex min-h-14 w-full items-center gap-3 rounded-control border px-4 text-left font-medium transition-colors duration-150',
+                'flex min-h-14 w-full items-center gap-3 rounded-control px-4 text-left font-medium transition-colors duration-150',
                 current === item
-                  ? 'border-accent bg-accent-soft text-accent'
-                  : 'border-border bg-surface-2 hover:bg-surface-3',
+                  ? 'bg-accent-soft text-accent'
+                  : 'bg-[var(--fill)] hover:bg-[var(--fill-hover)]',
               )}
             >
               <Volume2 aria-hidden="true" className="size-5 shrink-0" />

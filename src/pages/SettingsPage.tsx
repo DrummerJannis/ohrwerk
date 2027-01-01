@@ -25,6 +25,7 @@ import { useLabeler } from '@/ui/session/labels';
 import {
   Button,
   buttonClasses,
+  chipClasses,
   Card,
   SegmentedControl,
   Select,
@@ -545,7 +546,7 @@ function SectionNav() {
     <nav
       id={NAV_ID}
       aria-label={t('settings.jumpTo')}
-      className="z-10 -mx-4 mb-6 bg-canvas px-4 py-2 sm:-mx-6 sm:px-6 lg:sticky lg:top-0 lg:-mx-2 lg:px-2"
+      className="z-10 -mx-[20px] mb-6 bg-canvas sand px-[20px] py-2 sm:-mx-6 sm:px-6 lg:sticky lg:top-0 lg:-mx-2 lg:px-2"
     >
       <ul className="flex flex-wrap gap-2">
         {SETTINGS_SECTIONS.map((section) => (
@@ -553,7 +554,7 @@ function SectionNav() {
             <button
               type="button"
               onClick={() => jumpTo(section.id, true)}
-              className="min-h-11 rounded-full border border-border bg-surface px-4 text-sm font-medium transition-colors duration-150 hover:border-border-strong hover:bg-surface-2"
+              className={chipClasses()}
             >
               {t(section.title)}
             </button>

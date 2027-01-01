@@ -142,7 +142,7 @@ function Editor({ initial, id }: { initial: CustomDraft; id: number | null }) {
               return (
                 <details
                   key={group.courseId}
-                  className="group border-b border-border last:border-b-0"
+                  className="group border-b-[0.5px] border-[var(--separator)] last:border-b-0"
                   open={selected.length > 0 ? true : undefined}
                 >
                   <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 rounded-control px-1 font-medium [&::-webkit-details-marker]:hidden">

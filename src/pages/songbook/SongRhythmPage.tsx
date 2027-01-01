@@ -983,7 +983,7 @@ function DoneView({
         <h2 id={tallyId} className="text-lg font-semibold">
           {t('songbook.rhythm.tally')}
         </h2>
-        <dl className="flex flex-col divide-y divide-border border-y border-border">
+        <dl className="flex flex-col divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]">
           <div
             className="flex items-baseline justify-between gap-4 py-3"
             data-song-rhythm-tally="notes"
@@ -1019,7 +1019,7 @@ function DoneView({
         <h2 id={reviewId} className="text-lg font-semibold">
           {t('songbook.rhythm.review')}
         </h2>
-        <ol className="flex flex-col divide-y divide-border border-y border-border">
+        <ol className="flex flex-col divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]">
           {round.snippets.map((snippet, i) => {
             const result = round.results[i];
             const right = result?.passed ?? false;

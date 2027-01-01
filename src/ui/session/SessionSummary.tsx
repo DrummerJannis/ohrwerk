@@ -300,7 +300,10 @@ export function SessionSummaryView({
       {notices}
 
       {newItems.length > 0 && passed ? (
-        <section aria-labelledby="summary-new" className="border-t border-border pt-4">
+        <section
+          aria-labelledby="summary-new"
+          className="border-t-[0.5px] border-[var(--separator)] pt-4"
+        >
           <h3 id="summary-new" className="text-sm font-medium text-muted">
             {t('session.summary.newItems')}
           </h3>

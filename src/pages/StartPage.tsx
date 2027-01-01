@@ -2,13 +2,10 @@ import {
   ArrowRight,
   AudioLines,
   BookOpen,
-  CalendarCheck,
   ChevronDown,
-  Flame,
-  History,
+  ChevronRight,
   Music,
   Play,
-  Target,
   Trophy,
   type LucideIcon,
   ShieldCheck,
@@ -135,29 +132,23 @@ function locateLesson(record: UnfinishedSession): UnfinishedLesson | null {
  */
 function UnfinishedLessonBlock({
   lesson: { record, place, course, unit, index, lessonTitle },
-  states,
   onDiscard,
 }: {
   lesson: UnfinishedLesson;
-  states: readonly CourseState[];
   onDiscard: () => void;
 }) {
   const point = resumePoint(record);
-  const courseState = states.find((st) => st.course.id === course.id);
-  const ratio = courseState
-    ? courseState.completedCount / Math.max(1, courseState.units.length)
-    : 0;
   const state: LessonLocationState = { resume: true };
 
   return (
     <section aria-labelledby="continue-title" className="py-5 sm:py-6" data-unfinished="lesson">
       <div className="flex items-start gap-4">
-        <CourseBadge courseId={course.id} ratio={ratio} size="lg" />
+        <CourseBadge courseId={course.id} size="lg" />
         <div className="min-w-0 flex-1">
-          <h2 id="continue-title" className="text-xl leading-snug font-bold tracking-tight">
+          <h2 id="continue-title" className="text-lg font-semibold">
             {t('resume.startTitle')}
           </h2>
-          <p className="mt-0.5 text-sm font-semibold text-accent">{course.title}</p>
+          <p className="mt-0.5 text-sm font-semibold text-muted">{course.title}</p>
           <p className="mt-3 font-semibold">
             {t('start.continueUnit', { number: index + 1, title: unit.title })}
           </p>
@@ -200,7 +191,7 @@ function ContinueBlock() {
   // Lässt sich die unterbrochene Lektion nicht mehr zuordnen, bleibt es beim Vorschlag.
   const interrupted = unfinished ? locateLesson(unfinished) : null;
   if (interrupted) {
-    return <UnfinishedLessonBlock lesson={interrupted} states={data.states} onDiscard={discard} />;
+    return <UnfinishedLessonBlock lesson={interrupted} onDiscard={discard} />;
   }
   const rec = data.recommendation;
   if (!rec) return <NothingNext states={data.states} />;
@@ -218,23 +209,22 @@ function ContinueBlock() {
         : t('start.continueTitle');
 
   const unitState = data.states.find((st) => st.course.id === course.id)?.units[rec.unitIndex];
-  const courseState = data.states.find((st) => st.course.id === course.id);
-  const ratio = courseState
-    ? courseState.completedCount / Math.max(1, courseState.units.length)
-    : 0;
 
   return (
-    <section aria-labelledby="continue-title" className="py-5 sm:py-6">
+    <section
+      aria-labelledby="continue-title"
+      className="rounded-[1.5rem] bg-surface sand p-4 sm:p-5"
+    >
       <div className="flex items-start gap-4">
-        <CourseBadge courseId={course.id} ratio={ratio} size="lg" />
+        <CourseBadge courseId={course.id} size="lg" />
         <div className="min-w-0 flex-1">
-          <h2 id="continue-title" className="text-xl leading-snug font-bold tracking-tight">
+          <h2 id="continue-title" className="text-lg font-semibold">
             {title}
           </h2>
           {rec.reason === 'catchUp' ? (
             <p className="mt-1 text-sm text-muted">{t('start.continueCatchUpHint')}</p>
           ) : (
-            <p className="mt-0.5 text-sm font-semibold text-accent">{course.title}</p>
+            <p className="mt-0.5 text-sm font-semibold text-muted">{course.title}</p>
           )}
           <p className="mt-3 font-semibold">
             {t('start.continueUnit', { number: rec.unitIndex + 1, title: unit.title })}
@@ -252,7 +242,7 @@ function ContinueBlock() {
           {t('start.startLesson')}
         </Link>
         <Link to={unitPath(course.id, unit.slug)} className={buttonClasses('ghost', 'lg')}>
-          <BookOpen aria-hidden="true" className="size-5 text-accent" />
+          <BookOpen aria-hidden="true" className="size-5" />
           {t('learn.booklet')}
         </Link>
       </div>
@@ -303,18 +293,12 @@ function TrainingBlock() {
   return (
     <section
       aria-labelledby="training-title"
-      className="@container flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
+      className="@container flex flex-col gap-4 rounded-[1.5rem] bg-surface sand p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
       {...(point ? { 'data-unfinished': 'daily' } : {})}
     >
       <div className={BLOCK_ROW}>
-        <span
-          aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
-        >
-          <CalendarCheck className="size-6" />
-        </span>
         <div className="min-w-0">
-          <h2 id="training-title" className="text-xl leading-snug font-bold tracking-tight">
+          <h2 id="training-title" className="text-lg font-semibold">
             {t('daily.title')}
           </h2>
           <p className="mt-0.5 text-sm text-muted">{t('daily.cardIntro')}</p>
@@ -350,7 +334,7 @@ function TrainingBlock() {
         {...(point ? { state: { resume: true } } : {})}
         className={cx(buttonClasses(point ? 'primary' : 'secondary', 'lg'), 'shrink-0')}
       >
-        <Play aria-hidden="true" className={cx('size-5', point ? null : 'text-accent')} />
+        <Play aria-hidden="true" className="size-5" />
         {point?.complete ? t('resume.showResult') : point ? t('resume.go') : t('daily.start')}
       </Link>
     </section>
@@ -373,18 +357,12 @@ function SongRefreshBlock() {
   return (
     <section
       aria-labelledby="song-refresh-title"
-      className="@container flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between sm:py-6"
+      className="@container flex flex-col gap-4 rounded-[1.5rem] bg-surface sand p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5"
       data-song-refresh=""
     >
       <div className={BLOCK_ROW}>
-        <span
-          aria-hidden="true"
-          className="flex size-16 shrink-0 items-center justify-center rounded-full bg-plate text-accent shadow-[inset_0_0_0_1px_var(--plate-edge)]"
-        >
-          <History className="size-6" />
-        </span>
         <div className="min-w-0">
-          <h2 id="song-refresh-title" className="text-xl leading-snug font-bold tracking-tight">
+          <h2 id="song-refresh-title" className="text-lg font-semibold">
             {t('songbook.refresh.startTitle')}
           </h2>
           <p id="song-refresh-due" className="mt-0.5 text-sm text-pretty text-muted">
@@ -410,7 +388,7 @@ function SongRefreshBlock() {
         aria-describedby="song-refresh-due"
         className={cx(buttonClasses('secondary', 'lg'), 'shrink-0')}
       >
-        <Play aria-hidden="true" className="size-5 text-accent" />
+        <Play aria-hidden="true" className="size-5" />
         {t('songbook.refresh.play')}
       </Link>
     </section>
@@ -430,11 +408,14 @@ function TodayPlate() {
   return (
     // Die Platte steht neben dem Tagesziel. Bleibt daneben zu wenig Platz für „Lektionen“ (kleines
     // Handy mit großer Schrift; die Abfrage rechnet in rem), rückt das Ziel unter die Platte.
-    <section aria-labelledby="today-title" className="@container pb-5 sm:pb-6">
+    <section
+      aria-labelledby="today-title"
+      className="@container rounded-[1.5rem] bg-surface sand p-4 sm:p-5"
+    >
       <h2 id="today-title" className="sr-only">
         {t('start.todayTitle')}
       </h2>
-      <div className="grid grid-cols-[minmax(0,min(11.5rem,44vw))_minmax(0,1fr)] items-center gap-x-5 gap-y-5 sm:grid-cols-[14rem_minmax(0,1fr)] sm:gap-x-8 sm:gap-y-4 @max-[15rem]:grid-cols-1">
+      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-x-4 gap-y-4 sm:grid-cols-[12rem_minmax(0,1fr)] sm:gap-x-6 @max-[15rem]:grid-cols-1">
         <div className="relative aspect-square w-full sm:row-span-2 @max-[15rem]:w-[70%]">
           <PlateDial
             value={progress.ratio}
@@ -451,34 +432,26 @@ function TodayPlate() {
           </div>
         </div>
         <div className="min-w-0 sm:self-end">
-          <h3
-            id="goal-title"
-            className="flex items-center gap-1.5 text-sm font-semibold text-muted"
-          >
-            <Target aria-hidden="true" className="size-4 shrink-0 text-accent" />
+          <h3 id="goal-title" className="text-sm font-semibold text-muted">
             {t('start.goalTitle')}
           </h3>
-          <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
+          <p className="mt-0.5 text-xl font-bold tabular-nums">
             {t('start.goalValue', {
               done: Math.min(progress.done, progress.goal),
               goal: progress.goal,
             })}
           </p>
-          <p className={cx('mt-1 text-sm', progress.reached ? 'text-success' : 'text-muted')}>
+          <p className={cx('mt-1 text-xs', progress.reached ? 'text-success' : 'text-muted')}>
             {progress.reached ? t('start.goalReached') : t('start.plateHint')}
           </p>
         </div>
-        <div className="col-span-2 min-w-0 sm:col-span-1 sm:col-start-2 sm:self-start @max-[15rem]:col-span-1">
+        <div className="col-span-2 min-w-0 border-t-[0.5px] border-[var(--separator)] pt-4 sm:col-span-1 sm:col-start-2 sm:self-start @max-[15rem]:col-span-1">
           <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 sm:justify-start">
             <div>
-              <h3
-                id="streak-title"
-                className="flex items-center gap-1.5 text-sm font-semibold text-muted"
-              >
-                <Flame aria-hidden="true" className="size-4 shrink-0 text-accent" />
+              <h3 id="streak-title" className="text-sm font-semibold text-muted">
                 {t('start.streakTitle')}
               </h3>
-              <p className="mt-1 text-xl leading-tight font-bold tracking-tight tabular-nums sm:text-2xl">
+              <p className="mt-0.5 text-xl font-bold tabular-nums">
                 {streak.days === 0
                   ? '0'
                   : streak.days === 1
@@ -489,7 +462,7 @@ function TodayPlate() {
             <WeekPlates week={today.week} className="w-full max-w-56 min-w-44 flex-1" />
           </div>
           {streak.days === 0 || !streak.activeToday ? (
-            <p className="mt-2 text-sm text-muted">
+            <p className="mt-2 text-xs text-muted">
               {streak.days === 0 ? t('start.streakNone') : t('start.streakKeep')}
             </p>
           ) : null}
@@ -525,9 +498,9 @@ function Foldout({
   children: ReactNode;
 }) {
   return (
-    <details open={open} className="group border-t border-border">
-      <summary className="flex min-h-16 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
-        <h2 id={id} className="text-xl font-bold tracking-tight">
+    <details open={open} className="group rounded-[1.5rem] bg-surface sand px-4 sm:px-5">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-3 [&::-webkit-details-marker]:hidden">
+        <h2 id={id} className="text-lg font-semibold">
           {title}
         </h2>
         <ChevronDown
@@ -535,7 +508,7 @@ function Foldout({
           className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
         />
       </summary>
-      <div className="pb-6">{children}</div>
+      <div className="pb-5">{children}</div>
     </details>
   );
 }
@@ -548,83 +521,95 @@ export function StartPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('start.title')}
-        intro={recent && newcomer ? t('start.intro') : undefined}
-        search
-      />
+      <PageHeader title={t('nav.start')} search />
 
-      <TodayPlate />
-      <div className="border-t border-border">
+      <div className="flex flex-col gap-4">
+        <TodayPlate />
         <ContinueBlock />
-      </div>
-      <TrainingBlock />
-      <SongRefreshBlock />
-      <EarDayBlock />
-      <BackupBlock />
-
-      <nav aria-label={t('start.quickLinks')} className="mt-2 mb-10 border-t border-border pt-6">
-        <ul className="flex flex-wrap gap-2">
-          {QUICK_LINKS.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                className="flex min-h-11 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold transition-colors duration-150 hover:border-border-strong hover:bg-surface"
-              >
-                <Icon aria-hidden="true" className="size-4 shrink-0 text-accent" />
-                {t(label)}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
-
-      {recent ? (
-        <div className="mb-8 border-b border-border">
-          <Foldout id="principles-title" title={t('start.principlesTitle')} open={newcomer}>
-            <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
-              {PRINCIPLES.map(({ key }, index) => (
-                <li key={key} className="flex gap-3">
-                  <NodalFigure
-                    mode={pathMode(index * 3 + 1)}
-                    className="mt-0.5 size-9 shrink-0 text-accent"
-                  />
-                  <div className="min-w-0">
-                    <h3 className="font-semibold">
-                      {t(`start.principles.${key}.title` as StringKey)}
-                    </h3>
-                    <p className="mt-1 text-sm text-muted">
-                      {t(`start.principles.${key}.text` as StringKey)}
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Foldout>
-
-          {standalone ? (
-            <Notice tone="success" className="mb-6">
-              {t('start.installedHint')}
-            </Notice>
-          ) : (
-            <Foldout id="install-title" title={t('start.installTitle')} open={newcomer}>
-              <p className="text-sm text-muted">{t('start.installIntro')}</p>
-              <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm">
-                <li>{t('start.installIphone')}</li>
-                <li>{t('start.installMac')}</li>
-              </ul>
-              <Notice tone="warning" className="mt-4">
-                {t('start.installNote')}
-              </Notice>
-            </Foldout>
-          )}
+        <TrainingBlock />
+        <SongRefreshBlock />
+        <div className="rounded-[1.5rem] bg-surface sand px-4 empty:hidden sm:px-5 [&>section]:border-t-0">
+          <EarDayBlock />
         </div>
-      ) : null}
+        <div className="rounded-[1.5rem] bg-surface sand px-4 empty:hidden sm:px-5 [&>section]:border-t-0">
+          <BackupBlock />
+        </div>
 
-      <Link to="/einstellungen" className={buttonClasses('ghost', 'md')}>
-        {t('start.settingsCta')}
-        <ArrowRight aria-hidden="true" className="size-4" />
-      </Link>
+        <nav aria-label={t('start.quickLinks')}>
+          <ul className="overflow-hidden rounded-[1.5rem] bg-surface sand">
+            {QUICK_LINKS.map(({ to, label, icon: Icon }, i) => (
+              <li key={to}>
+                <Link
+                  to={to}
+                  className="flex min-h-12 items-center gap-3.5 pl-4 transition-colors duration-100 active:bg-surface-2"
+                >
+                  <Icon aria-hidden="true" className="size-[1.375rem] shrink-0 text-accent" />
+                  <span
+                    className={cx(
+                      'flex min-h-12 flex-1 items-center justify-between gap-3 py-2.5 pr-4',
+                      i > 0 && 'border-t-[0.5px] border-[var(--separator)]',
+                    )}
+                  >
+                    {t(label)}
+                    <ChevronRight
+                      aria-hidden="true"
+                      className="size-[1.125rem] shrink-0 text-[var(--tertiary)]"
+                      strokeWidth={2.5}
+                    />
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        {recent ? (
+          <div className="flex flex-col gap-4">
+            <Foldout id="principles-title" title={t('start.principlesTitle')} open={newcomer}>
+              <ul className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
+                {PRINCIPLES.map(({ key }, index) => (
+                  <li key={key} className="flex gap-3">
+                    <NodalFigure
+                      mode={pathMode(index * 3 + 1)}
+                      className="mt-0.5 size-9 shrink-0 text-sand"
+                    />
+                    <div className="min-w-0">
+                      <h3 className="font-semibold">
+                        {t(`start.principles.${key}.title` as StringKey)}
+                      </h3>
+                      <p className="mt-1 text-sm text-muted">
+                        {t(`start.principles.${key}.text` as StringKey)}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </Foldout>
+
+            {standalone ? (
+              <Notice tone="success" className="mb-6">
+                {t('start.installedHint')}
+              </Notice>
+            ) : (
+              <Foldout id="install-title" title={t('start.installTitle')} open={newcomer}>
+                <p className="text-sm text-muted">{t('start.installIntro')}</p>
+                <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-sm">
+                  <li>{t('start.installIphone')}</li>
+                  <li>{t('start.installMac')}</li>
+                </ul>
+                <Notice tone="warning" className="mt-4">
+                  {t('start.installNote')}
+                </Notice>
+              </Foldout>
+            )}
+          </div>
+        ) : null}
+
+        <Link to="/einstellungen" className={buttonClasses('ghost', 'md')}>
+          {t('start.settingsCta')}
+          <ArrowRight aria-hidden="true" className="size-4" />
+        </Link>
+      </div>
     </>
   );
 }

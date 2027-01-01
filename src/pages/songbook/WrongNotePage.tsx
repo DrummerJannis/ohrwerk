@@ -931,7 +931,7 @@ function MelodyPick({
               state('none') === 'target' && 'bg-success-soft text-success',
               state('none') === 'wrong' && 'bg-danger-soft text-danger',
               state('none') === null &&
-                'text-muted shadow-[inset_0_0_0_1px_var(--border)] [@media(hover:hover)]:hover:text-fg',
+                'bg-[var(--fill)] text-fg [@media(hover:hover)]:hover:bg-[var(--fill-hover)]',
             )}
             data-wrong-note-option="none"
             data-state={state('none') ?? undefined}
@@ -1046,7 +1046,7 @@ function DoneView({
         <h2 id={reviewId} className="text-lg font-semibold">
           {t('songbook.wrongNote.review')}
         </h2>
-        <ol className="flex flex-col divide-y divide-border border-y border-border">
+        <ol className="flex flex-col divide-y-[0.5px] divide-[var(--separator)] border-y-[0.5px] border-[var(--separator)]">
           {round.snippets.map((snippet, i) => {
             const right = results[i] ?? false;
             const status = snippet.change

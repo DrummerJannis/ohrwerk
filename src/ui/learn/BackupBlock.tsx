@@ -52,7 +52,7 @@ export function BackupBlock() {
   return (
     <section
       aria-labelledby="backup-title"
-      className="border-t border-border py-5 sm:py-6"
+      className="border-t-[0.5px] border-[var(--separator)] py-5 sm:py-6"
       data-backup-reminder={phase}
     >
       <div className="flex gap-4">

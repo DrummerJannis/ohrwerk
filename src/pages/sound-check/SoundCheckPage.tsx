@@ -99,7 +99,7 @@ function SoundCheckPlaceholder() {
   return (
     <div aria-hidden="true" className="grid gap-4 lg:grid-cols-2">
       {Array.from({ length: 4 }, (_, i) => (
-        <div key={i} className="h-56 rounded-card border border-border bg-surface" />
+        <div key={i} className="h-56 rounded-card bg-surface sand" />
       ))}
     </div>
   );
