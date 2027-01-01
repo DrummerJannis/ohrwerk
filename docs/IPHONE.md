@@ -481,7 +481,7 @@ einen Blick wert.
 - **Größen**: Handy hochkant (390 × 844), iPhone 14 Pro Max hoch und quer (430 × 932 und
   932 × 430). Auf keiner Seite läuft etwas seitlich über den Rand.
 - **Offline**: Nach dem ersten Besuch kommen alle Dateien der App aus dem Speicher (über 40
-  Dateien, auch die Klavier-Samples und die Ersatzschrift für lateinische Schrift). Eine ganze Lektion mit Klavier, Notenbild und
+  Dateien, auch die Klavier-Samples und die Ersatzschrift für Geräte ohne SF Pro). Eine ganze Lektion mit Klavier, Notenbild und
   Statistik läuft ohne Netz (`e2e/offline.spec.ts`).
 - **Start**: Die Startseite steht in unter 2 Sekunden (`e2e/performance.spec.ts`). Gemessen:
   etwa 0,6 s bei iPhone-ähnlichem WLAN, 0,4 s als installierte App.

@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs';
 import type { BrowserContext, Page } from '@playwright/test';
+import { isSkippedInterFile } from '../src/ui/theme/fallback-font';
 import { expect, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
@@ -11,13 +12,13 @@ import {
 
 /**
  * Alles, was der Service Worker vorab speichern soll: Code, Stile, Symbole, Klavier-Samples und
- * die Ersatzschrift Inter für lateinische Schrift. Ihre übrigen Teile (Kyrillisch, Griechisch …)
- * nicht: Die kommen erst beim ersten Abruf in den Speicher (D-180).
+ * die Teile der Ersatzschrift Inter, deren Zeichen die App zeigt. Die übrigen Teile (Kyrillisch …)
+ * nicht: Keine Seite braucht sie (D-180, fallback-font.ts).
  */
 function precachedFiles(): string[] {
   const assets = readdirSync('dist/assets')
     .filter((f) => /\.(js|css|woff2)$/.test(f))
-    .filter((f) => !f.startsWith('inter-') || f.startsWith('inter-latin-opsz-'))
+    .filter((f) => !isSkippedInterFile(f))
     .map((f) => `assets/${f}`);
   const samples = readdirSync('dist/samples/piano')
     .filter((f) => f.endsWith('.mp3'))
@@ -51,7 +52,9 @@ test.describe('Offline (PWA)', () => {
   test('jede Datei der App kommt ohne Netz aus dem Speicher', async ({ page, context }) => {
     await installAndGoOffline(page, context);
     const files = precachedFiles();
-    expect(files.some((f) => f.startsWith('assets/inter-latin-opsz-'))).toBe(true);
+    for (const subset of ['latin', 'extra', 'greek', 'vietnamese']) {
+      expect(files.some((f) => f.startsWith(`assets/inter-${subset}-opsz-`))).toBe(true);
+    }
     expect(files.length).toBeGreaterThan(40);
     const failed = await page.evaluate(async (urls) => {
       const bad: string[] = [];

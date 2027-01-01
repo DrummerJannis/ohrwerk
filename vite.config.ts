@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vite';
+import { INTER_SKIPPED_SUBSETS } from './src/ui/theme/fallback-font';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -63,10 +64,10 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,mp3,woff2}'],
         // Inter ist nur die Ersatzschrift für Geräte ohne Apples Systemschrift (D-180). Vorab
-        // liegt nur der lateinische Teil (75 KB), den jede Seite braucht: So läuft die App schon
-        // nach dem ersten Besuch überall offline. Die übrigen Teile (Kyrillisch, Griechisch …)
-        // kommen erst in den Speicher, wenn ein Gerät sie wirklich anfordert.
-        globIgnores: ['**/inter-{cyrillic,greek,vietnamese,extra,latin-ext}*.woff2'],
+        // liegen die Teile, deren Zeichen die App zeigt, damit sie schon nach dem ersten Besuch
+        // überall offline läuft. Die übrigen (Kyrillisch …) kämen erst beim ersten Abruf in den
+        // Speicher; ein Test hält die Liste aktuell (fallback-font.ts).
+        globIgnores: INTER_SKIPPED_SUBSETS.map((subset) => `**/inter-${subset}-opsz-*.woff2`),
         runtimeCaching: [
           {
             urlPattern: ({ url }) => /\/assets\/inter-[^/]*\.woff2$/.test(url.pathname),

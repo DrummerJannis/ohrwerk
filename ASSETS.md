@@ -17,9 +17,9 @@ Die Oberfläche nutzt die Systemschrift des Geräts: auf iPhone, iPad und Mac is
 
 | Schrift | Wofür | Urheber | Lizenz | Bezug |
 |---|---|---|---|---|
-| Inter (variabel mit optischer Größe, Latein und Latein erweitert) | Oberfläche auf Geräten ohne SF Pro | The Inter Project Authors (2020) | [SIL Open Font License 1.1](https://openfontlicense.org) | npm-Paket `@fontsource-variable/inter`, Quelle https://github.com/rsms/inter |
+| Inter (variabel mit optischer Größe) | Oberfläche auf Geräten ohne SF Pro | The Inter Project Authors (2020) | [SIL Open Font License 1.1](https://openfontlicense.org) | npm-Paket `@fontsource-variable/inter`, Quelle https://github.com/rsms/inter |
 
-Vorab speichert der Service Worker nur den lateinischen Teil von Inter (75 KB), damit die App nach dem ersten Besuch auf jedem Gerät offline läuft. Die übrigen Teile (Latein erweitert, Kyrillisch, Griechisch, Vietnamesisch) legt er erst beim ersten Abruf in seinen Speicher; Apple-Geräte fordern sie nie an. Zeichen, die die Schrift nicht hat (etwa ♯, ♭ und Pfeile), kommen aus der Systemschrift des Geräts.
+Vorab speichert der Service Worker die Teile von Inter, deren Zeichen die App zeigt: Latein, die Extra-Zeichen (Hoch- und Tiefzahlen, Pfeile), Griechisch (Δ) und Vietnamesisch (Đ), zusammen rund 280 KB. So läuft die App nach dem ersten Besuch auf jedem Gerät offline. Die übrigen Teile (Kyrillisch, Griechisch erweitert, Latein erweitert) zeigt keine Seite; ein Unit-Test prüft das. Zeichen, die die Schrift nicht hat (etwa ♯ und ♭), kommen aus der Systemschrift des Geräts.
 
 Für Notenbilder bringt VexFlow zwei Schriften mit. Sie stecken im nachgeladenen Notenteil und werden nur geladen, wenn ein Notenbild gebraucht wird:
 

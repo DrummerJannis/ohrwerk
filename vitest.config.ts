@@ -23,7 +23,8 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'src/**/*.browser.test.ts'],
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
-    // tokens.css wird im Kontrasttest als Text gelesen (?raw).
-    css: { include: [/tokens\.css/] },
+    // Als Text gelesen (?raw): tokens.css im Kontrasttest, die Schriftregeln von Inter im Test der
+    // Ersatzschrift (fallback-font.test.ts).
+    css: { include: [/tokens\.css/, /@fontsource-variable\/inter\/opsz\.css/] },
   },
 });
