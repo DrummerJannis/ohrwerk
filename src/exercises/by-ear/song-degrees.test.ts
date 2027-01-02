@@ -178,7 +178,8 @@ describe('Stufen im Lied: eine Runde', () => {
       if (planRound(NONE, 'triad', createRng(seed)).some((s) => s.songId === 'jingle')) fresh += 1;
     }
     expect(jingle).toBeGreaterThan(fresh);
-  });
+    // 400 geplante Runden: auf GitHub gut drei Sekunden, nah an der Grenze von fünf.
+  }, 15_000);
 
   it('bringt gefragte Töne wieder, die danebenlagen, wenn ihre Stufe dran ist (D-148)', () => {
     const [fifth] = songTargets(requireSong('entchen').def, 'triad').filter((t) => t.step === 4);

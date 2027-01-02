@@ -45,12 +45,19 @@ const sources = import.meta.glob<string>(['/src/**/*.{ts,tsx,css}', '!/src/**/*.
 /** Welche Teile von Inter die Zeichen der App brauchen, mit Beispielen. Kommentare zählen nicht. */
 function neededSubsets(): Map<string, Set<string>> {
   const all = faces();
+  // Jedes Zeichen nur einmal nachschlagen: Die Quelltexte sind lang, die Zeichen wiederholen sich.
+  // Ohne Merker brauchte die Prüfung auf GitHub mehr als fünf Sekunden.
+  const known = new Map<number, string | undefined>();
+  const lookup = (codePoint: number) => {
+    if (!known.has(codePoint)) known.set(codePoint, subsetFor(all, codePoint));
+    return known.get(codePoint);
+  };
   const needed = new Map<string, Set<string>>();
   for (const [file, text] of Object.entries(sources)) {
     for (const line of text.split('\n')) {
       if (/^\s*(\/\/|\/\*|\*|\{\/\*)/.test(line)) continue;
       for (const char of line) {
-        const subset = subsetFor(all, char.codePointAt(0) ?? 0);
+        const subset = lookup(char.codePointAt(0) ?? 0);
         if (!subset) continue;
         const examples = needed.get(subset) ?? new Set<string>();
         if (examples.size < 6) examples.add(`${char} (${file.replace('/src/', '')})`);
