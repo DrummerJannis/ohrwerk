@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { useSettings } from '@/state/settings-store';
 import { isEditableTarget } from '../hooks/useHotkey';
 import { Figures } from './Figures';
 import { KeepNumber } from './KeepNumber';
@@ -84,10 +85,29 @@ describe('Switch', () => {
       <Switch label="Ton an" description="Beschreibung" checked={false} onChange={onChange} />,
     );
     const sw = screen.getByRole('switch', { name: 'Ton an' });
-    expect(sw).toHaveAttribute('aria-checked', 'false');
+    expect(sw).not.toBeChecked();
     expect(sw).toHaveAccessibleDescription('Beschreibung');
     await user.click(sw);
     expect(onChange).toHaveBeenCalledWith(true);
+    // Auch die Beschriftung schaltet um, wie bisher.
+    await user.click(screen.getByText('Ton an'));
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it('ist ein echtes Kontrollkästchen, das Safari als tickenden Schalter zeigt (D-182)', () => {
+    useSettings.setState({ haptics: true });
+    const { rerender } = render(<Switch label="Ton an" checked onChange={() => undefined} />);
+    const sw = screen.getByRole('switch', { name: 'Ton an' });
+    expect(sw).toBeChecked();
+    expect(sw.tagName).toBe('INPUT');
+    expect(sw).toHaveAttribute('switch');
+    // Ohne Vibration ein stilles Kästchen.
+    act(() => {
+      useSettings.setState({ haptics: false });
+    });
+    rerender(<Switch label="Ton an" checked onChange={() => undefined} />);
+    expect(sw).not.toHaveAttribute('switch');
+    useSettings.setState({ haptics: true });
   });
 });
 

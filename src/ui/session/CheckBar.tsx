@@ -2,6 +2,7 @@ import { AudioLines, Play } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { t } from '@/content/i18n';
 import { Button } from '@/ui/components';
+import { TapTick } from '@/ui/feedback/TapTick';
 import { HEAD_GAP, revealBy, stickyHeadBottom } from './reveal';
 
 /** Abspielen in der Daumenzone (D-161): dieselbe Aufgabe wie die Klangplatte oben. */
@@ -31,6 +32,8 @@ export interface CheckBarProps {
  * dass ihr Anfang unter dem Kopf verschwindet (wie das Rückmeldeblatt). Dafür liegt links neben
  * „Prüfen“ ein Abspielknopf: Rollt die Klangplatte aus dem Bild, muss niemand zum Hören nach
  * oben und zum Spielen wieder nach unten (D-161).
+ *
+ * Am iPhone liegt über „Prüfen“ eine Tick-Fläche: Stimmt die Antwort, tickt es fühlbar (D-182).
  */
 export function CheckBar({ disabled, onCheck, revealRef, replay }: CheckBarProps) {
   const barRef = useRef<HTMLDivElement>(null);
@@ -110,9 +113,11 @@ export function CheckBar({ disabled, onCheck, revealRef, replay }: CheckBarProps
             disabled={disabled}
             onClick={onCheck}
             aria-keyshortcuts="Enter"
-            className="w-full min-w-0 sm:w-auto sm:min-w-44"
+            className="relative w-full min-w-0 sm:w-auto sm:min-w-44"
           >
             {t('session.check')}
+            {/* Am iPhone tickt eine richtige Antwort beim Antippen (D-182). */}
+            <TapTick />
           </Button>
         </div>
       </div>

@@ -279,7 +279,7 @@
     z-index: 30;
     padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);
     border-bottom: 0.5px solid var(--separator);
-    background: color-mix(in oklch, var(--canvas) 90%, transparent);
+    background: var(--veil);
     -webkit-backdrop-filter: blur(24px) saturate(1.5);
     backdrop-filter: blur(24px) saturate(1.5);
     opacity: 0;

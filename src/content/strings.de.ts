@@ -213,7 +213,7 @@ export const de = {
     },
     haptics: {
       label: 'Vibration',
-      hint: 'Ein kurzes Antippen am Handy bei richtig, falsch und am Ende einer Lektion. Auf dem iPhone ab iOS 18.',
+      hint: 'Ein kurzes Antippen am Handy bei richtig, falsch und am Ende einer Lektion. Am iPhone (ab iOS 18) tickt es beim Umschalten und bei richtigen Antworten.',
     },
     testSound: 'Klang testen',
     soundCheckLink: 'Zum Sound-Check',

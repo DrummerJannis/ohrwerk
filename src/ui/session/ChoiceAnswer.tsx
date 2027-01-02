@@ -2,6 +2,7 @@ import { Check, X } from 'lucide-react';
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { KeyHint } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { TapTick } from '@/ui/feedback/TapTick';
 import { keyMode, type PlateMode } from '@/ui/figures/chladni';
 import { NodalFigure } from '@/ui/figures/NodalFigure';
 import { fitEm, fitFont } from '@/ui/text-fit';
@@ -194,6 +195,8 @@ export function ChoiceAnswer({
               {choice.label}
             </span>
             {key && !answered ? <KeyHint label={key} /> : null}
+            {/* Am iPhone tickt die richtige Antwort beim Antippen (D-182). */}
+            {answered ? null : <TapTick />}
           </button>
         );
       })}

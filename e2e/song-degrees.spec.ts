@@ -82,10 +82,7 @@ test.describe('Stufen im Lied (D-145)', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).toHaveAttribute(
-      'aria-checked',
-      'true',
-    );
+    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).toBeChecked();
     await level.getByRole('radio', { name: '1–7' }).click();
     await expect(page.locator('[data-song-degrees-level-text]')).toContainText('Leitton 7');
     await level.getByRole('radio', { name: '1 · 3 · 5' }).click();
@@ -216,12 +213,12 @@ test.describe('Stufen im Lied (D-145)', () => {
     await level.getByRole('radio', { name: '1–7' }).click();
     const chords = page.getByRole('switch', { name: 'Mit Begleitung' });
     await chords.click();
-    await expect(chords).toHaveAttribute('aria-checked', 'false');
+    await expect(chords).not.toBeChecked();
 
     await page.reload();
     await unlockAudio(page);
     await expect(level.getByRole('radio', { name: '1–7' })).toHaveAttribute('aria-checked', 'true');
-    await expect(chords).toHaveAttribute('aria-checked', 'false');
+    await expect(chords).not.toBeChecked();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
     await expect(page.locator('[data-song-degrees-option]')).toHaveCount(7);
     // Die Knöpfe nennen die Stufe auch für Screenreader.

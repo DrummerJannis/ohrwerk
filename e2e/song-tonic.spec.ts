@@ -73,10 +73,7 @@ test.describe('Grundton im Lied (D-146)', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).not.toBeChecked();
     await level.getByRole('radio', { name: '5 Töne' }).click();
     await expect(page.locator('[data-song-tonic-level-text]')).toContainText('Fünf Töne');
     await level.getByRole('radio', { name: '3 Töne' }).click();
@@ -208,7 +205,7 @@ test.describe('Grundton im Lied (D-146)', () => {
     await level.getByRole('radio', { name: '5 Töne' }).click();
     const chords = page.getByRole('switch', { name: 'Mit Begleitung' });
     await chords.click();
-    await expect(chords).toHaveAttribute('aria-checked', 'true');
+    await expect(chords).toBeChecked();
 
     await page.reload();
     await unlockAudio(page);
@@ -216,7 +213,7 @@ test.describe('Grundton im Lied (D-146)', () => {
       'aria-checked',
       'true',
     );
-    await expect(chords).toHaveAttribute('aria-checked', 'true');
+    await expect(chords).toBeChecked();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
     await expect(page.locator('[data-song-tonic-option]')).toHaveCount(5);
     // Die Knöpfe nennen Platz und Lage auch für Screenreader.

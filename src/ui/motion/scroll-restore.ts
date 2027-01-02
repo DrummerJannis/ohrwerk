@@ -5,10 +5,11 @@ let cancel: (() => void) | null = null;
 
 /**
  * Scrollt sofort an `y` (D-181). Ist die Seite dafür noch zu kurz, weil Inhalte nachladen, zieht
- * sie nach, sobald sie wächst: bis die Stelle erreicht ist, höchstens 1,5 s lang, und nie gegen
- * den Finger: Wer selbst scrollt, tippt oder eine Taste drückt, hat Vorrang.
+ * sie nach, sobald sie wächst: bis die Stelle erreicht ist, höchstens `followMs` lang (sonst
+ * 1,5 s; beim Start der App länger, weil dann noch die ganze Seite lädt), und nie gegen den
+ * Finger: Wer selbst scrollt, tippt oder eine Taste drückt, hat Vorrang.
  */
-export function restoreScroll(y: number): void {
+export function restoreScroll(y: number, followMs = FOLLOW_MS): void {
   cancel?.();
   cancel = null;
   const apply = () => {
@@ -23,7 +24,7 @@ export function restoreScroll(y: number): void {
   });
   const timer = window.setTimeout(() => {
     stop();
-  }, FOLLOW_MS);
+  }, followMs);
   const interrupt = { passive: true, capture: true } as const;
   function stop() {
     observer.disconnect();

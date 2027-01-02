@@ -335,7 +335,7 @@ test.describe('Liederbuch', () => {
     await page.goto('./#/ueben/lieder/jakob');
     const sheetSwitch = page.getByRole('switch', { name: 'Noten mitlesen' });
     const sheet = page.locator('[data-song-sheet]');
-    await expect(sheetSwitch).toHaveAttribute('aria-checked', 'false');
+    await expect(sheetSwitch).not.toBeChecked();
     await expect(sheet).toHaveCount(0);
     // Bruder Jakob ist ein Kanon über einem Akkord: nur die Melodie, kein Schalter für Stufen.
     await sheetSwitch.click();
@@ -348,7 +348,7 @@ test.describe('Liederbuch', () => {
     // Mit Akkorden: Die Namen stehen über dem Ton, mit dem der Akkord beginnt. Der Schalter gilt
     // für alle Lieder, der Auftakt zählt nicht als Takt.
     await page.goto('./#/ueben/lieder/geburtstag');
-    await expect(sheetSwitch).toHaveAttribute('aria-checked', 'true');
+    await expect(sheetSwitch).toBeChecked();
     await expect(
       sheet.getByRole('img', {
         name: 'Noten von „Zum Geburtstag viel Glück“ in C-Dur mit Akkorden, Auftakt und 8 Takte im 3/4-Takt.',

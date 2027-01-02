@@ -71,7 +71,7 @@ test.describe('Einstellungen', () => {
 
     const motion = page.getByRole('switch', { name: 'Bewegung reduzieren' });
     await motion.click();
-    await expect(motion).toHaveAttribute('aria-checked', 'true');
+    await expect(motion).toBeChecked();
     await expect(html).toHaveAttribute('data-motion', 'reduced');
 
     // Nach dem Neuladen ist alles noch da – und zwar schon vor dem ersten Rendern.

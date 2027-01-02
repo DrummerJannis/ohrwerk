@@ -508,6 +508,24 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Oben oder unten über das Ende einer Seite hinausziehen: Die Seite federt nach, lädt aber
       nicht neu.
 
+## 34. Bedienung wie eine iPhone-App, Teil 2
+
+- [ ] Die installierte App öffnen, einen Kurs öffnen und weit nach unten scrollen. Die App in der
+      App-Übersicht nach oben wegwischen und wieder öffnen: Sie steht im selben Kurs an derselben
+      Stelle, und die anderen Tabs wissen noch, wo sie waren. Nach mehr als 30 Minuten beginnt sie
+      wieder auf der Startseite.
+- [ ] Mitten in einer Lektion die App wegwischen und wieder öffnen: Die Startseite bietet
+      „Weitermachen, wo du warst“ an.
+- [ ] In den Einstellungen einen Schalter umlegen: Es tickt, auch ab iOS 26.5. „Vibration“
+      ausschalten: Danach ticken die anderen Schalter nicht mehr.
+- [ ] In einer Lektion eine richtige Antwort antippen: Es tickt einmal. Eine falsche Antwort:
+      kein Tick. Bei Fragen mit „Prüfen“ (zum Beispiel Grundton im Lied) ebenso.
+- [ ] Einstellungen → Bedienungshilfen → Anzeige & Textgröße → „Kontrast erhöhen“ einschalten:
+      Nebentexte, Linien und Flächen werden kräftiger, die Tab-Leiste deckend, das Korn leiser.
+      Wieder aus: alles wie vorher.
+- [ ] Auf einer Hauptseite ganz oben weiter nach unten ziehen: Die große Überschrift wächst ein
+      wenig mit und geht beim Loslassen zurück. Mit „Bewegung reduzieren“ bleibt sie ruhig.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

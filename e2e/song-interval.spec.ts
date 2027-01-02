@@ -76,10 +76,7 @@ test.describe('Intervall im Lied (D-150)', () => {
       'aria-checked',
       'true',
     );
-    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).toHaveAttribute(
-      'aria-checked',
-      'false',
-    );
+    await expect(page.getByRole('switch', { name: 'Mit Begleitung' })).not.toBeChecked();
     await level.getByRole('radio', { name: 'bis Oktave' }).click();
     await expect(page.locator('[data-song-interval-level-text]')).toContainText('Oktave');
     await level.getByRole('radio', { name: 'bis Terz' }).click();
@@ -222,7 +219,7 @@ test.describe('Intervall im Lied (D-150)', () => {
     await level.getByRole('radio', { name: 'bis Oktave' }).click();
     const chords = page.getByRole('switch', { name: 'Mit Begleitung' });
     await chords.click();
-    await expect(chords).toHaveAttribute('aria-checked', 'true');
+    await expect(chords).toBeChecked();
 
     await page.reload();
     await unlockAudio(page);
@@ -230,7 +227,7 @@ test.describe('Intervall im Lied (D-150)', () => {
       'aria-checked',
       'true',
     );
-    await expect(chords).toHaveAttribute('aria-checked', 'true');
+    await expect(chords).toBeChecked();
     await page.getByRole('button', { name: 'Los geht’s' }).click();
     expect(await options(page)).toEqual([
       'k2',

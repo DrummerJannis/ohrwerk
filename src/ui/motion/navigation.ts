@@ -8,6 +8,7 @@ import {
 } from 'react-router';
 import { isNavActive, NAV_ITEMS } from '../layout/nav-items';
 import type { RouteHandle } from '../layout/route-handle';
+import { isInstalledApp, saveRelaunch, takeRelaunch } from './relaunch';
 
 /**
  * Art eines Seitenwechsels (D-181), als `data-nav` am Wurzelelement für das CSS der Übergänge:
@@ -212,6 +213,8 @@ export function isBackTo(to: string): boolean {
  *   Übergang. Sofort und ohne Übergang geht es dagegen, wenn der Browser den Wechsel schon selbst
  *   gezeigt hat (Wischgeste in Safari, auch als installierte App), und bei einer neuen Adresse
  *   von außen (eingetippt, Lesezeichen): Das ist kein Schritt im Verlauf der App.
+ * - Als installierte App merkt es sich beim Verlassen Seite, Scrollstelle und Tabs und macht dort
+ *   beim nächsten Start weiter, wenn es nicht länger als 30 Minuten her ist (D-182, relaunch.ts).
  */
 export function installNavigation(create: () => DataRouter): {
   router: DataRouter;
@@ -247,6 +250,9 @@ export function installNavigation(create: () => DataRouter): {
   };
   // Vor dem Router angemeldet und in der Einfangphase, damit es sicher zuerst dran ist.
   window.addEventListener('popstate', onPopState, { capture: true });
+  // Neustart der installierten App: die gemerkte Seite in die Adresse, bevor der Router sie liest.
+  const installed = isInstalledApp();
+  const relaunch = installed ? takeRelaunch() : null;
   const router = create();
 
   const root = document.documentElement;
@@ -257,14 +263,20 @@ export function installNavigation(create: () => DataRouter): {
   scrollTarget = null;
   tabMemory.clear();
   const startFocus = hasFocusHandle(router.state.matches);
+  const startPath = `${start.pathname}${start.search}`;
+  // Nach dem Neustart: die Scrollstelle der gemerkten Seite (holt AppLayout beim ersten Zeichnen
+  // ab) und die letzte Seite jedes Tabs.
+  const resumed = relaunch?.path === startPath && !startFocus ? relaunch.scroll : 0;
   entries.set(index, {
     pathname: start.pathname,
-    path: `${start.pathname}${start.search}`,
+    path: startPath,
     focus: startFocus,
     kind: 'none',
-    scroll: window.scrollY,
+    scroll: resumed || window.scrollY,
     stack: stackOf(start.pathname, startFocus, undefined, 'none'),
   });
+  for (const [area, place] of relaunch?.tabs ?? []) tabMemory.set(area, place);
+  if (resumed > 0) scrollTarget = { key: start.key, y: resumed };
   // Die App stellt selbst wieder her; der Browser würde sonst gegen die eigene Stelle arbeiten.
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
 
@@ -294,6 +306,24 @@ export function installNavigation(create: () => DataRouter): {
     entry.scroll = window.scrollY;
     remember(entry);
   };
+  // Beim Verlassen der installierten App (in den Hintergrund, geschlossen): Stelle merken.
+  const save = () => {
+    const here = entries.get(index);
+    const open = here && !here.focus ? here : null;
+    if (open) open.scroll = window.scrollY;
+    saveRelaunch({
+      path: open?.path ?? null,
+      scroll: open ? Math.max(0, Math.round(open.scroll)) : 0,
+      tabs: [...tabMemory],
+    });
+  };
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') save();
+  };
+  if (installed) {
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', save);
+  }
   const passive = { passive: true, capture: true } as const;
   window.addEventListener('touchstart', onTouchStart, passive);
   window.addEventListener('touchmove', onTouchMove, passive);
@@ -418,6 +448,8 @@ export function installNavigation(create: () => DataRouter): {
     window.removeEventListener('wheel', onWheel);
     window.removeEventListener('popstate', onPopState, { capture: true });
     window.removeEventListener('scroll', onScroll);
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', save);
   };
   return { router, uninstall };
 }

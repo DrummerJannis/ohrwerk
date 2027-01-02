@@ -15,9 +15,10 @@ export const PAGE_TITLE_ID = 'page-title';
  * Bei großer Schrift auf schmalen Handys wird der Titel nur so weit kleiner, dass sein längstes
  * Wort in eine Zeile passt (`--title-fit`), statt mitten im Wort zu brechen. Nie kleiner als
  * 1,125rem, damit er über dem Fließtext bleibt; ein Wort, das selbst dann nicht passt, bricht um.
+ * Wächst er beim Herunterziehen (compact-title.ts), dann vom linken Rand aus wie in iOS.
  */
 const TITLE_CLASS =
-  'text-[length:clamp(1.125rem,var(--title-fit),2.125rem)] leading-[1.2] font-bold tracking-[-0.018em] outline-none sm:text-[length:clamp(1.125rem,var(--title-fit),2.5rem)]';
+  'origin-left text-[length:clamp(1.125rem,var(--title-fit),2.125rem)] leading-[1.2] font-bold tracking-[-0.018em] outline-none sm:text-[length:clamp(1.125rem,var(--title-fit),2.5rem)]';
 
 /** Der Suchknopf neben dem Titel: 2,75rem breit, dazu 1rem Abstand. */
 const SEARCH_ROOM = '3.75rem';

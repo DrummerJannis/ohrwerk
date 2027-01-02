@@ -6,6 +6,7 @@ import { Toaster } from '../components';
 import { useHotkey } from '../hooks/useHotkey';
 import { restoreScroll } from '../motion/scroll-restore';
 import { takeScrollTarget } from '../motion/navigation';
+import { RELAUNCH_FOLLOW_MS } from '../motion/relaunch';
 import { UpdatePrompt } from '../pwa/UpdatePrompt';
 import { AppearanceSync } from './AppearanceSync';
 import { CompactTitle } from './CompactTitle';
@@ -57,6 +58,15 @@ export function AppLayout() {
   useEffect(() => {
     if (!useSettings.getState().midiEnabled) return;
     void import('@/ui/midi/midi-store').then((m) => m.connectMidi());
+  }, []);
+
+  // Neustart der installierten App (D-182): einmal beim ersten Zeichnen an die gemerkte Stelle der
+  // Seite, auch wenn ihr Inhalt erst nachlädt. Sonst gibt es beim Start keine Stelle.
+  useLayoutEffect(() => {
+    const y = takeScrollTarget(key);
+    if (y !== null) restoreScroll(y, RELAUNCH_FOLLOW_MS);
+    // Nur beim ersten Zeichnen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Nach einem Seitenwechsel: an die gemerkte Stelle (Zurück, Tab-Wechsel) oder nach oben
