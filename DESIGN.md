@@ -357,6 +357,9 @@ The installed app opens on its own ground (D-185). iOS shows a launch image only
 ### On-screen keyboard
 On iPhone and iPad the magnifier opens search with the keyboard already rising (`keyboard-handoff.ts`, D-186). iOS shows the keyboard only for a field focused within the tap itself, so an invisible field takes the focus at once and hands it, with anything typed, to the search field as soon as the page stands. A finger dragging over the results closes the keyboard, and a suggestion tapped with a finger searches and closes it, as in the searches of iOS. Every text field's return key says what it does and does it (`enterKeyHint`): "Fertig" closes the keyboard or sends the form, "Weiter" moves to the next field, "Suchen" searches.
 
+### Updates
+The installed app never asks to reload (D-187). A waiting version takes over the next time the app is left on an overview page with no sheet open, nothing typed, nothing sounding and no interrupted lesson waiting to be resumed; the reload lands on the same page and scroll position, like any relaunch. Lessons, tools and tests wait for the next quiet moment. In a browser tab the quiet toast with "Neu laden" stays.
+
 ### Nodal Figure glyph
 A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit. After an answer, the correct button traces the same figure in thin bluish-green lines behind its label (`figure-trace`, 1150 ms, in step with the plate).
 

@@ -22,6 +22,7 @@ export const { router } = installNavigation(() =>
           children: [
             {
               index: true,
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
             },
             {
@@ -33,7 +34,7 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'lernen',
-              handle: { wide: true } satisfies RouteHandle,
+              handle: { wide: true, quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/learn/LearnPage')).LearnPage,
               }),
@@ -47,12 +48,14 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'lernen/:courseId',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/learn/CoursePage')).CoursePage,
               }),
             },
             {
               path: 'lernen/:courseId/:unitSlug',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/learn/BookletPage')).BookletPage,
               }),
@@ -66,6 +69,7 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/practice/PracticePage')).PracticePage,
               }),
@@ -121,6 +125,7 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/lieder',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/songbook/SongbookPage')).SongbookPage,
               }),
@@ -169,6 +174,7 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/lieder/:id',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/songbook/SongPage')).SongPage,
               }),
@@ -230,12 +236,14 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/klaenge',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/library/LibraryPage')).LibraryPage,
               }),
             },
             {
               path: 'ueben/klaenge/:bereich',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/library/LibraryAreaPage')).LibraryAreaPage,
               }),
@@ -254,20 +262,24 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/eselsbruecken',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/practice/MnemonicsPage')).MnemonicsPage,
               }),
             },
             {
               path: 'suche',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({ Component: (await import('./pages/SearchPage')).SearchPage }),
             },
             {
               path: 'statistik',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
             },
             {
               path: 'einstellungen',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({
                 Component: (await import('./pages/SettingsPage')).SettingsPage,
               }),
@@ -281,10 +293,12 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueber',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({ Component: (await import('./pages/AboutPage')).AboutPage }),
             },
             {
               path: 'gestaltung',
+              handle: { quiet: true } satisfies RouteHandle,
               lazy: async () => ({ Component: (await import('./pages/DesignPage')).DesignPage }),
             },
             {

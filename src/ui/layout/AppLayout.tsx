@@ -14,7 +14,7 @@ import { AppearanceSync } from './AppearanceSync';
 import { CompactTitle } from './CompactTitle';
 import { useCompactTitle } from './compact-title';
 import { PAGE_TITLE_ID } from './PageHeader';
-import { wantsFocusLayout, wantsWideLayout } from './route-handle';
+import { wantsFocusLayout, wantsQuietUpdate, wantsWideLayout } from './route-handle';
 import { ShortcutHelp } from './ShortcutHelp';
 import { Sidebar } from './Sidebar';
 import { TabBar } from './TabBar';
@@ -29,6 +29,8 @@ export function AppLayout() {
   const matches = useMatches();
   const wide = wantsWideLayout(matches);
   const focus = wantsFocusLayout(matches);
+  // Hier darf eine neue Version leise übernehmen, sobald man die App verlässt (D-187).
+  const quiet = wantsQuietUpdate(matches);
 
   const navigate = useNavigate();
   const compactTitle = useRef<HTMLDivElement>(null);
@@ -136,7 +138,7 @@ export function AppLayout() {
       {focus ? null : <TabBar />}
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <Toaster focus={focus} />
-      <UpdatePrompt paused={focus} />
+      <UpdatePrompt paused={focus} quiet={quiet} />
     </div>
   );
 }

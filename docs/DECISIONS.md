@@ -3410,3 +3410,31 @@ Am iPhone öffnete die Lupe die Suche ohne Tastatur. Das Suchfeld bekam den Foku
 - Unit-Tests: Am iPhone und iPad nimmt ein unsichtbares Feld (ohne Zoom, für Vorlesen und Tabulator verborgen) den Fokus sofort und gibt ihn samt Getipptem ans Suchfeld ab; ohne Suchfeld geht es nach 1,5 Sekunden; zweimal getippt bleibt es eines. Am Mac und unter Android kein Umweg. Textfelder: „Fertig“ schließt die Tastatur (mit dem Finger bedient, am Mac bleibt der Fokus), „Weiter“ springt, das letzte Feld schickt ab, eigene Angaben gehen vor.
 - Browser-Test mit nachgestelltem iPhone und absichtlich langsam geladener Suchseite: Der Fokus geht vom Antippen über das Hilfsfeld direkt ins Suchfeld, nie über die Überschrift, und schon Getipptes steht danach im Feld und in der Adresse. Ein Vorschlag per Finger und ein Wischen über die Treffer schließen die Tastatur, ein Zucken und ein Wischen im Feld nicht. Mit der Maus bleibt das Feld nach einem Vorschlag im Fokus.
 - Danach alles grün: 3080 Unit-Tests, 82 Audio-Tests und der Build; 403 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (19 übersprungen: die 17 bisherigen und die beiden Lupen-Tests in Mac-Größe, wo es die Lupe nicht gibt).
+
+### D-187 · 02.01.2027 · Updates kommen leise
+
+**Anlass:**
+Kam eine neue Version, zeigte die installierte App unten den Hinweis „Eine neue Version ist verfügbar.“ mit „Neu laden“. Das kennt man von Webseiten, nicht von Apps: Eine App auf dem iPhone aktualisiert sich, ohne zu fragen, während man sie nicht benutzt. Tippte man nicht auf „Neu laden“, lief die alte Version weiter, bis iOS die App irgendwann ganz schloss.
+
+**Entscheidung:**
+
+- In der installierten App gibt es den Hinweis nicht mehr. Liegt eine neue Version bereit, übernimmt die App sie, sobald man sie verlässt (Home-Bildschirm, Sperren, andere App), und lädt dabei neu. Beim nächsten Öffnen steht man wie nach jedem Neustart (D-182) auf derselben Seite an derselben Stelle, mit denselben Tabs, nur eben in der neuen Version. Dafür fällt vor dem Neuladen die Seitenadresse weg, und die App springt an die Stelle, die sie sich beim Verlassen gemerkt hat.
+- Das geschieht nur auf Übersichtsseiten: Start, Lernen mit Kurs- und Einheitenseiten, Üben, Liederbuch mit Liedseiten, Klangbibliothek, Eselsbrücken, Suche, Statistik, Einstellungen, Über und Gestaltung. Sie tragen im Router das Merkmal `quiet`. Eine neue Seite ohne das Merkmal bekommt nie ein leises Update statt eines zur falschen Zeit.
+- Auch dort wartet es, solange ein Blatt offen ist, in einem Feld Getipptes steht oder etwas klingt: ein Ton, Gesang, „Nebenbei hören“ oder eine Aufnahme (dieselben Zeichen wie beim Bildschirm-an, D-184). Ebenso, solange eine unterbrochene Lektion oder ein Tagestraining auf „Weitermachen“ wartet: Die neue Version könnte sie nicht fortsetzen (D-163), und die Karte auf der Startseite wäre nach dem Update weg.
+- In Lektionen, im Tagestraining, in Prüfung und Einstufung, in den Lied-Werkzeugen, beim Improvisieren, bei Echo und Heraushören, beim Sound-Check, in Hörschwelle und Stimmumfang, beim Intervalle-Üben und beim Bearbeiten eigener Übungen wartet die neue Version aufs nächste Verlassen an einer ruhigen Stelle. Spätestens der nächste Start der App bringt sie, wie bisher.
+- Im Browser-Tab bleibt der Hinweis mit „Neu laden“. Dort ist Neuladen gewohnt, und ein Tab im Hintergrund soll nicht von selbst neu laden.
+
+**Bewusst nicht:**
+
+- Kein Neuladen, solange man die App sieht, auch nicht auf Übersichtsseiten: Die Seite flackerte, und ein Tippen ginge ins Leere.
+- Kein Hinweis „Neu in dieser Version“: Für kleine Updates zeigen Apps auf dem iPhone auch keinen. Welche Version läuft, steht unter „Über“.
+- Nicht öfter nach Versionen fragen: Die App fragt weiter beim Zurückkommen aus dem Hintergrund, höchstens einmal in der Stunde.
+
+**Zu beachten:**
+Ob iOS beim Verlassen noch neu lädt oder erst beim Zurückkommen, lässt sich nur am iPhone sehen. Im zweiten Fall lädt die App beim Zurückkommen einmal kurz neu, auf derselben Seite an derselben Stelle. Diese Version selbst kommt noch mit dem alten Hinweis, denn die laufende alte Version weiß von alledem nichts. Leise kommen erst die Versionen danach.
+
+**Prüfung:**
+
+- Unit-Tests: Nur Seiten mit `quiet` zählen, und nur die Seite selbst, nie eine Seite im Fokus. Ein offenes Blatt, Getipptes in Feld oder Textbereich (ein Häkchen nicht), ein Ton und Gesang bis 20 Sekunden danach halten das Update zurück. Es kommt beim Verlassen, gleich, wenn die App schon im Hintergrund ist, und nach dem Abmelden nicht mehr. Die echte Prüfung auf unterbrochene Lektionen lädt und übergeht den Stand einer alten Version. In der installierten App fällt vor dem Neuladen die Seitenadresse weg, im Browser bleibt sie. Installiert kein Hinweis und das Update beim Verlassen, im Browser der Hinweis und kein Update beim Verlassen; in der Lektion, auf anderen Seiten, mit offenem Blatt und mit einer unterbrochenen Lektion oder einem Tagestraining erst, wenn es ruhig ist; war die App schon weg, bevor die Prüfung geladen war, gleich danach; ohne neue Version nichts.
+- In Chromium mit echtem Service Worker und zwei Builds nacheinander unter derselben Adresse (nicht in der CI, dort sind Service Worker aus): Die installierte App zeigt keinen Hinweis und lädt beim Verlassen in einer Lektion nicht neu. Auf „Lernen“ verlassen, kommt sie in der neuen Version zurück, auf derselben Seite an derselben Scrollstelle. Mit einer unterbrochenen Lektion lädt die Startseite beim Verlassen nicht neu; ist sie verworfen, kommt beim nächsten Verlassen die neue Version, wieder auf der Startseite. Im Browser-Tab erscheint der Hinweis, beim Verlassen lädt nichts neu, und „Neu laden“ bringt die neue Version unter derselben Adresse.
+- Danach alles grün: 3099 Unit-Tests, 82 Audio-Tests und der Build; 403 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (19 übersprungen wie bisher).

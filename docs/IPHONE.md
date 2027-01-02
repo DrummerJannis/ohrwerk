@@ -573,6 +573,19 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Üben → Eigene Übungen → Neue Übung: Im Namen heißt die Return-Taste „Fertig“ und schließt die
       Tastatur.
 
+## 39. Updates kommen leise
+
+Diese Version kommt noch einmal mit dem Hinweis „Eine neue Version ist verfügbar“. Leise kommen
+erst die Versionen danach.
+
+- [ ] Nach der nächsten neuen Version: die App öffnen, auf „Lernen“ etwas herunterscrollen und zum
+      Home-Bildschirm wechseln. Nach ein paar Sekunden wieder öffnen: dieselbe Seite an derselben
+      Stelle, und kein Hinweis „Neu laden“ erscheint.
+- [ ] Mitten in einer Lektion zum Home-Bildschirm wechseln und zurückkommen: Die Lektion läuft
+      weiter, nichts lädt neu.
+- [ ] Eine Lektion abbrechen, sodass auf „Start“ die Karte „Weitermachen, wo du warst“ steht: Solange
+      sie da ist, wartet eine neue Version, und die Lektion lässt sich immer fortsetzen.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

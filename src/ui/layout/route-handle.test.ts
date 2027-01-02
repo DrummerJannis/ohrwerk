@@ -1,6 +1,6 @@
 import type { UIMatch } from 'react-router';
 import { describe, expect, it } from 'vitest';
-import { wantsFocusLayout, wantsWideLayout } from './route-handle';
+import { wantsFocusLayout, wantsQuietUpdate, wantsWideLayout } from './route-handle';
 
 const match = (handle: unknown): UIMatch => ({
   id: 'r',
@@ -24,5 +24,20 @@ describe('wantsFocusLayout', () => {
     expect(wantsFocusLayout([])).toBe(false);
     expect(wantsFocusLayout([match({ wide: true })])).toBe(false);
     expect(wantsFocusLayout([match(undefined), match({ focus: true })])).toBe(true);
+  });
+});
+
+describe('wantsQuietUpdate', () => {
+  it('erlaubt das leise Update nur auf Seiten, die es ausdrücklich erlauben (D-187)', () => {
+    expect(wantsQuietUpdate([])).toBe(false);
+    expect(wantsQuietUpdate([match(undefined), match({ wide: true })])).toBe(false);
+    expect(wantsQuietUpdate([match(undefined), match({ quiet: false })])).toBe(false);
+    expect(wantsQuietUpdate([match(undefined), match({ wide: true, quiet: true })])).toBe(true);
+  });
+
+  it('zählt nur die Seite selbst und nie eine Übung', () => {
+    expect(wantsQuietUpdate([match({ quiet: true }), match(undefined)])).toBe(false);
+    expect(wantsQuietUpdate([match(undefined), match({ quiet: true, focus: true })])).toBe(false);
+    expect(wantsQuietUpdate([match({ focus: true }), match({ quiet: true })])).toBe(false);
   });
 });
