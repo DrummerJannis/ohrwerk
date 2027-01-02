@@ -1,6 +1,7 @@
 import { liveQuery } from 'dexie';
 import { useMemo, useSyncExternalStore } from 'react';
 import { db, type SongProgressRecord } from '@/data/db';
+import { primedQuery } from '@/data/primed';
 import { dueSongs, nextSongRefresh, songReviewOf } from '@/exercises/by-ear/song-review';
 import { keySlug, originalKey, refreshKey } from '@/exercises/by-ear/songbook';
 import { SONGS, type SongDef } from '@/exercises/by-ear/songs';
@@ -84,6 +85,26 @@ function subscribeSongs(listener: () => void): () => void {
 }
 
 const songsSnapshot = () => latestSongs;
+
+/**
+ * Für den Loader einer Seite (D-189): startet den Vorrat und meldet sich, sobald der erste Stand
+ * da ist (oder sofort, wenn er schon da ist).
+ */
+export const songsQuery = primedQuery(
+  'songs',
+  () =>
+    new Promise<readonly SongProgressRecord[]>((resolve) => {
+      if (latestSongs) {
+        resolve(latestSongs);
+        return;
+      }
+      const stop = subscribeSongs(() => {
+        if (!latestSongs) return;
+        stop();
+        resolve(latestSongs);
+      });
+    }),
+);
 
 /** Fortschritt aller Lieder; undefined nur, bis die allererste Abfrage zurück ist. */
 export function useSongProgress(): readonly SongProgressRecord[] | undefined {

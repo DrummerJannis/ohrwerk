@@ -8,7 +8,8 @@ import type { RouteHandle } from './ui/layout/route-handle';
  * Hash-Routing (D-003): funktioniert auf GitHub Pages, offline und als installierte App.
  * Alle Seiten werden erst bei Bedarf geladen (auch die Startseite: sie braucht Kursdaten
  * und Datenbank). Die pfadlose Zwischenroute zeigt beim allerersten Aufruf einer Seite das
- * Layout samt Platzhalter statt einer leeren Seite.
+ * Layout samt Platzhalter statt einer leeren Seite. Seiten mit Daten oben holen diese vor dem
+ * Wechsel (D-189); der Loader lädt dafür sein eigenes kleines Modul, parallel zur Seite.
  */
 /** Verlauf, Übergänge und Scrollstellen wie in iOS hängen sich vor dem Router ein (D-181). */
 export const { router } = installNavigation(() =>
@@ -23,11 +24,13 @@ export const { router } = installNavigation(() =>
             {
               index: true,
               handle: { quiet: true } satisfies RouteHandle,
+              loader: async (args) => (await import('./pages/start-data')).startLoader(args),
               lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
             },
             {
               path: 'training',
               handle: { focus: true } satisfies RouteHandle,
+              loader: async (args) => (await import('./pages/training-data')).trainingLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/TrainingPage')).TrainingPage,
               }),
@@ -70,6 +73,8 @@ export const { router } = installNavigation(() =>
             {
               path: 'ueben',
               handle: { quiet: true } satisfies RouteHandle,
+              loader: async (args) =>
+                (await import('./pages/practice/practice-data')).practiceLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/practice/PracticePage')).PracticePage,
               }),
@@ -98,6 +103,8 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/eigene/:id',
+              loader: async (args) =>
+                (await import('./pages/practice/practice-data')).customExerciseLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/practice/CustomEditorPage')).CustomEditorPage,
               }),
@@ -105,6 +112,8 @@ export const { router } = installNavigation(() =>
             {
               path: 'ueben/eigene/:id/start',
               handle: { focus: true } satisfies RouteHandle,
+              loader: async (args) =>
+                (await import('./pages/practice/practice-data')).customExerciseLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/practice/CustomSessionPage')).CustomSessionPage,
               }),
@@ -112,6 +121,8 @@ export const { router } = installNavigation(() =>
             {
               path: 'ueben/kontrast',
               handle: { focus: true } satisfies RouteHandle,
+              loader: async (args) =>
+                (await import('./pages/practice/practice-data')).contrastLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/practice/ContrastPage')).ContrastPage,
               }),
@@ -250,6 +261,8 @@ export const { router } = installNavigation(() =>
             },
             {
               path: 'ueben/hoerschwelle',
+              loader: async (args) =>
+                (await import('./pages/practice/threshold-data')).thresholdLoader(args),
               lazy: async () => ({
                 Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,
               }),
@@ -275,6 +288,7 @@ export const { router } = installNavigation(() =>
             {
               path: 'statistik',
               handle: { quiet: true } satisfies RouteHandle,
+              loader: async (args) => (await import('./pages/stats/stats-data')).statsLoader(args),
               lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
             },
             {

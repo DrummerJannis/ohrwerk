@@ -1,10 +1,10 @@
 import { GitCompareArrows } from 'lucide-react';
-import { useEffect, useState } from 'react';
 import { t } from '@/content/i18n';
 import type { ConfusionPair } from '@/learning/confusion';
 import { LinkRow, VisuallyHidden } from '@/ui/components';
-import { loadContrastPairs } from '@/ui/learn/daily-data';
+import { usePrimedValue } from '@/ui/hooks/usePrimedValue';
 import { useLabeler } from '@/ui/session/labels';
+import { contrastQuery } from './practice-data';
 
 function contrastLink(pair: ConfusionPair): string {
   const query = new URLSearchParams({ ex: pair.exercise, a: pair.a, b: pair.b });
@@ -25,21 +25,9 @@ function contrastMeta(pair: ConfusionPair): string {
  */
 export function ContrastRows() {
   const labeler = useLabeler();
-  const [pairs, setPairs] = useState<ConfusionPair[] | null>(null);
+  const pairs = usePrimedValue(contrastQuery);
 
-  useEffect(() => {
-    let cancelled = false;
-    void loadContrastPairs()
-      .catch(() => [])
-      .then((list) => {
-        if (!cancelled) setPairs(list);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  if (pairs === null) return <li aria-hidden="true" className="min-h-16" />;
+  if (pairs === undefined) return <li aria-hidden="true" className="min-h-16" />;
   if (pairs.length === 0) {
     return (
       <li className="group/row flex min-h-14 items-stretch gap-3.5 pl-4">

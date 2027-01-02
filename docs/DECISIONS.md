@@ -3466,3 +3466,35 @@ Wie sich das Entlangfahren neben dem Scrollen auf einem echten iPhone anfühlt, 
 - Unit-Tests: die Säule unter dem Finger, auch neben dem Diagramm; die Lage der Anzeige mittig, an beiden Rändern und breiter als das Diagramm. Antippen wählt und wählt wieder ab, ein Zittern bleibt Antippen, Halten zeigt den Wert vor dem Loslassen, Entlangfahren wandert und bleibt stehen. Senkrecht gewischt und mit übernommenem Finger wird nichts gewählt, andere Finger zählen nicht. Im Diagramm: Anzeige und „–“ ohne Daten, die anderen Säulen treten zurück, Tippen woanders, die Seite scrollt beim Entlangfahren nicht, aber beim senkrechten Wischen, breiter geworden rückt die Anzeige mit, die Maus wie bisher, neue Daten ohne alte Wahl.
 - In Chromium mit echten Touch-Ereignissen in iPhone-Größe: Antippen, noch einmal Antippen, eine andere Säule. Entlangfahren über alle sieben Säulen, ohne dass die Seite scrollt; die Anzeige am rechten Rand ganz im Diagramm. Tippen woanders, Halten, senkrechtes Wischen scrollt ohne Anzeige. Bei 320 px mit 150 % Schrift bricht die Anzeige an der letzten Säule um und bleibt im Diagramm, ohne seitlichen Überlauf. Quer gedreht steht sie weiter genau über ihrer Säule. Am Mac mit der Maus wie bisher.
 - Danach alles grün: 3126 Unit-Tests, 82 Audio-Tests und der Build; 405 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (21 übersprungen: die 19 bisherigen und von den beiden neuen Statistik-Tests je der, der in dieser Größe nicht gilt).
+
+### D-189 · 02.01.2027 · Seiten kommen fertig
+
+**Anlass:**
+Öffnete man die App oder wechselte den Tab, stand die neue Seite zuerst halb leer da und füllte sich dann Stück für Stück: erst die Überschrift, dann das Tagesziel, dann die Karten darunter. Schob sich eine Seite herein, kamen ihre Daten teils erst nach dem Übergang an. Eine App auf dem iPhone zeigt eine Seite gleich fertig. Mit viel Übungsgeschichte (10 000 Antworten) war die Startseite beim Öffnen erst nach 0,67 bis 0,88 s vollständig, ein Tab nach 0,51 bis 0,75 s.
+
+**Entscheidung:**
+
+- Vor dem Wechsel holt der Router, was die neue Seite zuerst zeigt, und wartet darauf höchstens 0,15 s (`primed.ts`, `route-data.ts`). So bleibt die alte Seite einen Augenblick länger stehen, und die neue kommt fertig herein. Die Seite nimmt das Ergebnis als ersten Stand und bleibt danach live wie bisher. Das gilt für Start, Tagestraining, Üben, Statistik, Hörschwelle, Kontrast-Üben und die eigenen Übungen.
+- Beim Öffnen der App steht „Lädt …“ wie bisher, bis die Seite da ist, nun samt ihren Daten.
+- Die schweren Abfragen über die Antworten der letzten 120 Tage starten erst, wenn die leichten fertig sind, damit sie die nicht aufhalten. Sie laufen nur einmal: Start, Tagestraining und Üben nehmen dasselbe Ergebnis mit, statt es selbst noch einmal zu lesen.
+- Was beim Wechsel nicht rechtzeitig fertig wird, gilt als langsam: Auf diese Art Abfrage wartet kein Wechsel mehr, sie füllt sich wie früher nach. Ist sie wieder schnell (unter 75 ms), wartet der Wechsel wieder auf sie. Die App merkt sich das über das Schließen hinaus (`ohrwerk.slowQueries`), sonst wartete jedes Öffnen einmal vergeblich.
+- Die Linse der Tab-Leiste gleitet schon beim Antippen zum neuen Tab, wie in iOS. Für Screenreader (`aria-current`) gilt der neue Tab erst, wenn seine Seite steht.
+- Wischen zurück in Safari wartet auf nichts, denn der Browser zeigt die Seite dabei schon selbst.
+- Jede Änderung in der Datenbank, auch aus einem anderen Fenster, verwirft alles Vorgeladene. Nach einer Minute gilt es als alt, weil manches von der Uhrzeit abhängt (etwa wie viele Karten fällig sind).
+
+**Bewusst nicht:**
+
+- Keine Platzhalter-Gerüste: Sie blitzen genauso auf und zeigen nichts.
+- Nicht länger warten: Ein Antippen soll sofort etwas bewirken. Was länger als 0,15 s braucht, füllt sich nach.
+- Nicht alles schon beim Öffnen der App laden: Das hielte die erste Seite auf.
+- In der Statistik füllen sich „Stärken“ und „Lernkarten“ weiter nach, denn sie lesen alle Antworten.
+
+**Zu beachten:**
+Beim ersten Öffnen mit viel Übungsgeschichte wartet die App einmal vergeblich, bis sie sich die langsame Abfrage gemerkt hat. Wie schnell die Datenbank auf einem echten iPhone antwortet, zeigt erst das iPhone.
+
+**Prüfung:**
+
+- Gemessen in Chromium in iPhone-Größe mit 10 000 Antworten: Beim Öffnen steht die Startseite nach 0,21 s fast fertig da und ist nach 0,47 bis 0,50 s vollständig (beim allerersten Öffnen nach 0,38 und 0,46 s). Die Tabs Üben und Start sind in einem Schritt nach 0,12 bis 0,17 s fertig. Die Statistik steht nach 0,17 s und ist nach 0,56 statt 0,67 s vollständig. Die Linse ist nach 0,09 bis 0,11 s am neuen Tab. Mit wenig Daten steht die Startseite nach 0,17 bis 0,21 s in einem Schritt fertig (bisher halb nach 0,11 bis 0,15 s, vollständig nach 0,24 bis 0,35 s).
+- Unit-Tests: Vorgeladenes wird gemerkt und im ersten Bild gezeichnet, ohne es noch einmal zu lesen. Eine Änderung der Datenbank verwirft es, auch während einer laufenden Abfrage. Nach einer Minute ist es alt, dieselbe Abfrage läuft nie doppelt. Gewartet wird höchstens kurz, die Abfrage läuft weiter, Fehler bleiben still. Langsame Arten werden nicht mehr abgewartet, schnelle wieder, auch über einen Neustart hinweg, und ein kaputter Eintrag im Speicher schadet nicht. Schwere Abfragen starten nach den leichten, langsame schwere sofort, ohne dass jemand wartet. Der Router lädt mit Adresse, Suche und Pfadteilen und nach dem Wischen zurück nichts. Tagestraining mit denselben Einstellungen wie die Seite, „Im Alltag“ nur eingeschaltet, eigene Übungen aus der Adresse, Kontrast mit und ohne Paar, in der Statistik nur der Überblick.
+- In Chromium mit einer Messreihe je Bild (`requestAnimationFrame`) beim Öffnen und bei fünf Tab-Wechseln, vorher und nachher, mit wenig und mit 10 000 Antworten.
+- Danach alles grün: 3162 Unit-Tests, 82 Audio-Tests und der Build; 405 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (21 übersprungen wie bisher).

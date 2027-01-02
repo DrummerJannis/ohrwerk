@@ -7,18 +7,12 @@ import { CardsTab } from './stats/CardsTab';
 import { CoursesTab } from './stats/CoursesTab';
 import { DetailsTab } from './stats/DetailsTab';
 import { OverviewTab } from './stats/OverviewTab';
-
-const VIEWS = ['ueberblick', 'kurse', 'details', 'karten'] as const;
-type View = (typeof VIEWS)[number];
-
-const isView = (value: string | null): value is View =>
-  value !== null && (VIEWS as readonly string[]).includes(value);
+import { statsView } from './stats/stats-data';
 
 /** Statistik mit Dashboard: Überblick, Kurse, Details (Diagramme) und Lernkarten. */
 export function StatsPage() {
   const [params, setParams] = useSearchParams();
-  const raw = params.get('ansicht');
-  const view: View = isView(raw) ? raw : 'ueberblick';
+  const view = statsView(params.get('ansicht'));
   const options = [
     { value: 'ueberblick', label: t('stats.tabOverview'), icon: <Gauge /> },
     { value: 'kurse', label: t('stats.tabCourses'), icon: <BookOpen /> },

@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
+import { loadPrimed, peekPrimed } from '@/data/primed';
 import { recordDailyTraining } from '@/data/repos';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
@@ -11,7 +12,7 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Notice } from '@/ui/components';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
-import { buildDailyTraining, loadDailySource, type DailySource } from '@/ui/learn/daily-data';
+import { buildDailyTraining, dailySourceQuery, type DailySource } from '@/ui/learn/daily-data';
 import { DailyStart } from '@/ui/learn/DailyStart';
 import { refreshGold } from '@/ui/learn/gold';
 import { DayMomentGate } from '@/ui/learn/DayMoment';
@@ -63,7 +64,11 @@ export function TrainingPage() {
   const setDailyCourse = useSettings((s) => s.setDailyCourse);
   const setDailyTopic = useSettings((s) => s.setDailyTopic);
   const [round, setRound] = useState(0);
-  const [source, setSource] = useState<LoadedSource | null>(null);
+  // Vom Start aus (oder vom Loader) schon gelesen (D-189): Das Training steht gleich da.
+  const [primed] = useState(() => peekPrimed(dailySourceQuery));
+  const [source, setSource] = useState<LoadedSource | null>(() =>
+    primed ? { round: 0, data: primed.data, now: primed.now, seed: newSeed(Math.random) } : null,
+  );
   // Ein heute unterbrochenes Training (D-163): Von der Startseite aus geht es gleich weiter,
   // sonst wird erst gefragt.
   const [saved] = useState(() => readUnfinished('daily'));
@@ -77,10 +82,10 @@ export function TrainingPage() {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (round === 0 && primed) return;
     let cancelled = false;
-    const now = Date.now();
-    loadDailySource(now)
-      .then((data) => {
+    loadPrimed(dailySourceQuery)
+      .then(({ data, now }) => {
         if (!cancelled) setSource({ round, data, now, seed: newSeed(Math.random) });
       })
       .catch(() => {
@@ -89,7 +94,7 @@ export function TrainingPage() {
     return () => {
       cancelled = true;
     };
-  }, [round]);
+  }, [round, primed]);
 
   const training = useMemo(
     () =>

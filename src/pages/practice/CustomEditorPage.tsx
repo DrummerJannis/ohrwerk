@@ -1,10 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { ChevronDown, Play, Save, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { PITCHED_VOICES, type PitchedVoice } from '@/audio/types';
 import { t } from '@/content/i18n';
-import { db, type CustomExerciseRecord } from '@/data/db';
+import type { CustomExerciseRecord } from '@/data/db';
 import { deleteCustomExercise, saveCustomExercise } from '@/data/repos';
 import { exerciseLogic } from '@/exercises/registry';
 import type { ItemKey, Register } from '@/exercises/types';
@@ -33,6 +32,7 @@ import {
   ToggleChips,
 } from '@/ui/components';
 import { TextField } from '@/ui/components/TextField';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
@@ -41,6 +41,7 @@ import { sectionName } from '@/ui/learn/sections';
 import { useLabeler } from '@/ui/session/labels';
 import { REGISTERS } from '@/exercises/practice';
 import { VOICE_LABEL } from '../sound-check/shared';
+import { customExerciseQuery } from './practice-data';
 
 /** Alle Bausteine, nach Kursen in der Reihenfolge der Kursübersicht. */
 function allCustomUnits(): { courseTitle: string; courseId: string; units: CustomUnit[] }[] {
@@ -333,13 +334,8 @@ export function CustomEditorPage() {
   const { id = 'neu' } = useParams();
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const editId = id === 'neu' ? null : Number(id);
-  const record = useLiveQuery(
-    async () =>
-      editId === null || !Number.isInteger(editId)
-        ? null
-        : ((await db.customExercises.get(editId)) ?? null),
-    [editId],
-  );
+  // Für „neu“ ist die Nummer NaN: Die Abfrage liefert dann null und wird nicht gebraucht.
+  const record = usePrimedQuery(customExerciseQuery(editId ?? Number.NaN));
 
   if (editId === null) {
     const fresh: CustomDraft = {

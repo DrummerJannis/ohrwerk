@@ -54,6 +54,8 @@ let scrollTarget: { key: string; y: number } | null = null;
 const tabMemory = new Map<number, { path: string; scroll: number }>();
 /** Adresse, die die Seite davor beim nächsten Schritt zurück bekommt (siehe `amendBack`). */
 let amend: { pathname: string; path: string } | null = null;
+/** Schritt im Verlauf ohne eigenen Übergang (siehe `installNavigation`), bis er angekommen ist. */
+let instantPop = false;
 
 function readState(value: unknown): NavState {
   if (typeof value !== 'object' || value === null) return {};
@@ -200,6 +202,15 @@ export function isBackTo(to: string): boolean {
 }
 
 /**
+ * Zeigt der Browser den laufenden Seitenwechsel schon selbst (Wischen zurück in Safari, siehe
+ * `installNavigation`)? Dann wartet er auf keine Daten (D-189): Sonst stünde nach der Geste kurz
+ * noch die alte Seite da.
+ */
+export function browserShowsNavigation(): boolean {
+  return instantPop;
+}
+
+/**
  * Verlauf, Übergänge und Scrollpositionen der App (D-181). Legt den Router an (`create`) und hängt
  * sich davor ein, damit es Schritte im Verlauf vor ihm sieht:
  *
@@ -220,8 +231,7 @@ export function installNavigation(create: () => DataRouter): {
   router: DataRouter;
   uninstall: () => void;
 } {
-  /** Schritt im Verlauf ohne eigenen Übergang (siehe oben), für `navKind` als „schon gezeigt“. */
-  let instantPop = false;
+  instantPop = false;
   let gestureAt = Number.NEGATIVE_INFINITY;
   let edge: number | null = null;
   let replaying = false;

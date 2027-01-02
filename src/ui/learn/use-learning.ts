@@ -1,11 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo } from 'react';
 import { db, type DailyRecord, type LessonResultRecord } from '@/data/db';
+import { primedQuery, type PrimedQuery } from '@/data/primed';
 import { courseState, type CourseState, type ProgressMap } from '@/learning/courses/progress';
 import { recommend, type Recommendation } from '@/learning/courses/recommend';
 import type { CourseDef, UnitProgressData } from '@/learning/courses/types';
 import { computeStreak, lastWeek, type Streak, type WeekDay } from '@/learning/streak';
 import { useDayKey } from '@/ui/hooks/useDayKey';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
 import { availableUnits, courseById, unitLessons, visibleCourses } from './catalog';
 
 /**
@@ -20,6 +22,9 @@ async function loadProgressRows(): Promise<UnitProgressData[]> {
   lastRows = rows;
   return rows;
 }
+
+/** Für den Loader (D-189): frischt den letzten bekannten Stand vor dem Seitenwechsel auf. */
+export const progressQuery = primedQuery('unit-progress', loadProgressRows);
 
 /** Fortschritt aller Einheiten (live aus der Datenbank); undefined, solange er lädt. */
 export function useProgress(): ProgressMap | undefined {
@@ -61,17 +66,20 @@ export function useCourseStates(): CourseState[] | undefined {
   );
 }
 
+/** Wann in jedem Kurs zuletzt eine Lektion war. */
+export const lastActivityQuery = primedQuery('last-activity', async () => {
+  const map = new Map<string, number>();
+  await db.lessonResults.orderBy('at').each((r) => {
+    map.set(r.courseId, r.at);
+  });
+  return map;
+});
+
 /** Empfehlung „Weiter lernen“ (undefined während des Ladens, null wenn alles geschafft). */
 export function useRecommendation():
   { recommendation: Recommendation | null; states: CourseState[] } | undefined {
   const progress = useProgress();
-  const last = useLiveQuery(async () => {
-    const map = new Map<string, number>();
-    await db.lessonResults.orderBy('at').each((r) => {
-      map.set(r.courseId, r.at);
-    });
-    return map;
-  }, []);
+  const last = usePrimedQuery(lastActivityQuery);
   return useMemo(() => {
     if (!progress || !last) return undefined;
     const states = visibleCourses().map((c) => buildCourseState(c, progress));
@@ -89,9 +97,12 @@ export interface TodayInfo {
   week: WeekDay[];
 }
 
+/** Alle Tage mit Übungszeit: für Tagesziel, Streak und die Erinnerung ans Sichern. */
+export const practiceDaysQuery = primedQuery('practice-days', () => db.daily.toArray());
+
 /** Heutige Statistik und Streak (Tage mit mindestens einer Lektion). */
 export function useToday(): TodayInfo | undefined {
-  const days = useLiveQuery(() => db.daily.toArray(), []);
+  const days = usePrimedQuery(practiceDaysQuery);
   // Neu rechnen, sobald ein neuer Tag beginnt – auch wenn die App über Nacht offen blieb.
   const key = useDayKey();
   return useMemo(() => {
@@ -109,11 +120,15 @@ export function useToday(): TodayInfo | undefined {
   }, [days, key]);
 }
 
-export function useRecentLessons(limit: number): LessonResultRecord[] | undefined {
-  return useLiveQuery(
-    () => db.lessonResults.orderBy('at').reverse().limit(limit).toArray(),
-    [limit],
+/** Die letzten Lektionen, neueste zuerst. */
+export function recentLessonsQuery(limit: number): PrimedQuery<LessonResultRecord[]> {
+  return primedQuery(`recent-lessons:${String(limit)}`, () =>
+    db.lessonResults.orderBy('at').reverse().limit(limit).toArray(),
   );
+}
+
+export function useRecentLessons(limit: number): LessonResultRecord[] | undefined {
+  return usePrimedQuery(recentLessonsQuery(limit));
 }
 
 export { courseById };

@@ -1,21 +1,22 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
-import { db, type CustomExerciseRecord } from '@/data/db';
+import type { CustomExerciseRecord } from '@/data/db';
 import { markCustomExerciseUsed } from '@/data/repos';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
 import { customSessionSpec } from '@/learning/custom';
 import { AudioGate } from '@/ui/audio/AudioGate';
 import { Button, buttonClasses, Notice } from '@/ui/components';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
 import { PageFallback } from '@/ui/layout/PageFallback';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
 import { useLeaveFocus } from '@/ui/motion/use-navigation';
+import { customExerciseQuery } from './practice-data';
 
 function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
   const leave = useLeaveFocus('/ueben');
@@ -94,10 +95,7 @@ export function CustomSessionPage() {
   const key = Number(id);
   // Einmal laden: Änderungen (z. B. „zuletzt benutzt“) sollen die laufende Sitzung nicht stören.
   const [record, setRecord] = useState<(CustomExerciseRecord & { id: number }) | null>();
-  const loaded = useLiveQuery(
-    async () => (Number.isInteger(key) ? ((await db.customExercises.get(key)) ?? null) : null),
-    [key],
-  );
+  const loaded = usePrimedQuery(customExerciseQuery(key));
   if (record === undefined && loaded !== undefined) {
     setRecord(loaded?.id === undefined ? null : { ...loaded, id: loaded.id });
   }

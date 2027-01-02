@@ -12,6 +12,8 @@ import { cx } from '@/ui/cx';
 import { courseById } from '@/ui/learn/catalog';
 import { cardOverview } from '@/ui/learn/gold';
 import { useRecentLessons, useToday } from '@/ui/learn/use-learning';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
+import { thresholdsQuery } from '@/pages/practice/threshold-data';
 import { useLabeler } from '@/ui/session/labels';
 import { useSettings } from '@/state/settings-store';
 import { lastDays, totals } from '@/ui/stats/aggregate';
@@ -28,6 +30,7 @@ import { dateTime, percent, percentDown, shortDate, weekdayShort } from '@/ui/st
 import { StatGrid } from '@/ui/stats/StatGrid';
 import { StatTile } from '@/ui/stats/StatTile';
 import { wordBasis } from '@/ui/text-fit';
+import { latestExamsQuery, overviewQuery, STATS_RECENT_LESSONS } from './stats-data';
 
 const MIN_ATTEMPTS = 5;
 
@@ -109,16 +112,7 @@ function reviewMessage(current: PeriodSummary, previous: PeriodSummary, first: s
 
 function WeekCard() {
   const todayKey = dayKey(new Date());
-  const data = useLiveQuery(async () => {
-    const [days, results, cards, exams, progress] = await Promise.all([
-      db.daily.toArray(),
-      db.lessonResults.toArray(),
-      db.cards.toArray(),
-      db.exams.toArray(),
-      db.unitProgress.toArray(),
-    ]);
-    return { days, results, cards, exams, progress };
-  }, []);
+  const data = usePrimedQuery(overviewQuery);
   const review = useMemo(() => (data ? weekReview(data, todayKey) : null), [data, todayKey]);
   const week = useMemo(() => (data ? lastDays(data.days, todayKey) : null), [data, todayKey]);
   const sum = useMemo(() => (data ? totals(data.days) : null), [data]);
@@ -284,14 +278,7 @@ function StrengthsCard() {
 }
 
 function AchievementsCard() {
-  const data = useLiveQuery(async () => {
-    const [progress, results, exams] = await Promise.all([
-      db.unitProgress.toArray(),
-      db.lessonResults.toArray(),
-      db.exams.toArray(),
-    ]);
-    return { progress, results, exams };
-  }, []);
+  const data = usePrimedQuery(overviewQuery);
   if (!data) return null;
   // Je Einheit zählt der erste bestandene Meilenstein.
   const firstPass = new Map<string, (typeof data.results)[number]>();
@@ -340,10 +327,7 @@ function AchievementsCard() {
 
 function CardsTiles() {
   const cards = useLiveQuery(() => cardOverview(), []);
-  const thresholds = useLiveQuery(
-    () => db.measurements.where('kind').equals('pitchThreshold').sortBy('at'),
-    [],
-  );
+  const thresholds = usePrimedQuery(thresholdsQuery);
   if (!cards || cards.total === 0) return null;
   const last = thresholds?.at(-1);
   const first = thresholds?.[0];
@@ -374,7 +358,7 @@ function CardsTiles() {
 }
 
 function ExamsCard() {
-  const exams = useLiveQuery(() => db.exams.orderBy('at').reverse().limit(5).toArray(), []);
+  const exams = usePrimedQuery(latestExamsQuery);
   if (!exams || exams.length === 0) return null;
   return (
     <Card
@@ -420,7 +404,7 @@ function ExamsCard() {
 }
 
 function RecentLessons() {
-  const recent = useRecentLessons(10);
+  const recent = useRecentLessons(STATS_RECENT_LESSONS);
   return (
     <Card title={t('stats.recent')}>
       {recent && recent.length > 0 ? (

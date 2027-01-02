@@ -1,9 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import { ListChecks, Pencil, Play, Plus } from 'lucide-react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
-import { db } from '@/data/db';
 import { buttonClasses, LinkRow } from '@/ui/components';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
+import { customExercisesQuery } from './practice-data';
 
 const date = new Intl.DateTimeFormat('de-DE', {
   day: 'numeric',
@@ -16,7 +16,7 @@ const date = new Intl.DateTimeFormat('de-DE', {
  * die Zeile für eine neue Übung.
  */
 export function CustomExerciseRows() {
-  const list = useLiveQuery(() => db.customExercises.orderBy('updatedAt').reverse().toArray(), []);
+  const list = usePrimedQuery(customExercisesQuery);
   if (!list) return <li aria-hidden="true" className="min-h-16" />;
   return (
     <>

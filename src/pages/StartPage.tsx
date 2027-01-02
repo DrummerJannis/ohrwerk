@@ -11,11 +11,9 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { useLiveQuery } from 'dexie-react-hooks';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { SEP, t, type StringKey } from '@/content/i18n';
-import { plannedMinutes } from '@/learning/daily';
 import { JUMP_ID } from '@/learning/courses/jump';
 import type { CourseState } from '@/learning/courses/progress';
 import type { CourseDef, UnitDef } from '@/learning/courses/types';
@@ -32,11 +30,12 @@ import { PlateDial } from '@/ui/figures/PlateDial';
 import { SoundPlate } from '@/ui/figures/SoundPlate';
 import { useDayKey } from '@/ui/hooks/useDayKey';
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
+import { usePrimedValue } from '@/ui/hooks/usePrimedValue';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { BackupBlock } from '@/ui/learn/BackupBlock';
 import { availableUnits, courseById, unitLessons } from '@/ui/learn/catalog';
 import { CourseBadge } from '@/ui/learn/CourseBadge';
-import { buildDailyTraining, loadDailySource } from '@/ui/learn/daily-data';
+import { dailyOverviewQuery } from '@/ui/learn/daily-data';
 import { EarDayBlock } from '@/ui/learn/EarDayBlock';
 import { courseIcon } from '@/ui/learn/course-icons';
 import { LessonDots } from '@/ui/learn/LessonDots';
@@ -44,6 +43,7 @@ import { lessonPath, unitPath } from '@/ui/learn/paths';
 import { useRecentLessons, useRecommendation, useToday } from '@/ui/learn/use-learning';
 import { WeekPlates } from '@/ui/learn/WeekPlates';
 import { relativeDay } from '@/ui/stats/format';
+import { START_RECENT_LESSONS } from './start-data';
 import type { LessonLocationState } from '@/pages/learn/LessonPage';
 import { resumePoint, type UnfinishedPlace, type UnfinishedSession } from '@/ui/session/unfinished';
 import { useUnfinished } from '@/ui/session/use-unfinished';
@@ -270,24 +270,9 @@ function TrainingBlock() {
   const day = useDayKey();
   // Dieselbe Planung wie im Tagestraining: Fragen und Dauer stimmen mit dem Training überein,
   // auch wenn es noch zu wenige Karten für die eingestellte Länge gibt (D-138).
-  const stats = useLiveQuery(async () => {
-    const now = Date.now();
-    const training = buildDailyTraining(await loadDailySource(now), {
-      minutes,
-      defaultVoice,
-      singing,
-      now,
-      seed: 1,
-      excludedCourses,
-      excludedTopics,
-    });
-    return {
-      total: training.cards,
-      due: training.plan.dueTotal,
-      questions: training.plan.questions,
-      minutes: plannedMinutes(training.plan),
-    };
-  }, [day, minutes, defaultVoice, singing, excludedCourses, excludedTopics]);
+  const stats = usePrimedValue(
+    dailyOverviewQuery({ day, minutes, defaultVoice, singing, excludedCourses, excludedTopics }),
+  );
   if (!stats) return <div className="min-h-24" aria-hidden="true" />;
   if (stats.total === 0 && !point) return null;
   return (
@@ -516,7 +501,7 @@ function Foldout({
 export function StartPage() {
   const standalone = isStandalone(useMediaQuery('(display-mode: standalone)'));
   // Wer schon ein paar Lektionen gemacht hat, kennt die Erklärungen: dann eingeklappt.
-  const recent = useRecentLessons(3);
+  const recent = useRecentLessons(START_RECENT_LESSONS);
   const newcomer = (recent?.length ?? 0) < 3;
 
   return (

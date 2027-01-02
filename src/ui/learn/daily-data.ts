@@ -1,6 +1,7 @@
 import type { PitchedVoice } from '@/audio/types';
 import { COURSES } from '@/content/courses';
 import { db, type AttemptRecord, type CardRecord } from '@/data/db';
+import { loadPrimed, primedQuery, type PrimedQuery } from '@/data/primed';
 import type { SessionSpec } from '@/exercises/runner/session';
 import { exerciseLogic, hasExercise } from '@/exercises/registry';
 import type { ExerciseId, ItemKey } from '@/exercises/types';
@@ -10,6 +11,7 @@ import { unitItems } from '@/learning/courses/lessons';
 import type { UnitDef } from '@/learning/courses/types';
 import {
   planDaily,
+  plannedMinutes,
   secondsPerQuestion,
   WEAK_WINDOW,
   type DailyPlan,
@@ -118,6 +120,86 @@ export interface DailySource {
 export async function loadDailySource(now: number): Promise<DailySource> {
   const [cards, attempts] = await Promise.all([db.cards.toArray(), recentAttempts(now)]);
   return { cards, attempts };
+}
+
+/** Die Quelle fürs Tagestraining samt dem Zeitpunkt, zu dem sie gelesen wurde. */
+export interface TimedDailySource {
+  now: number;
+  data: DailySource;
+}
+
+/**
+ * Karten und Versuche fürs Tagestraining, vorladbar (D-189): Der Überblick auf der Startseite
+ * liest sie ohnehin, das Training nimmt sie beim Öffnen gleich mit, statt erst „Lädt …“ zu zeigen,
+ * und die Verwechslungen unter „Üben“ kommen aus denselben Versuchen. Schwer: Bei fleißigem Üben
+ * sind das viele Tausend Antworten, gelesen wird sie deshalb nur einmal für alle drei.
+ */
+export const dailySourceQuery = primedQuery(
+  'daily-source',
+  async (): Promise<TimedDailySource> => {
+    const now = Date.now();
+    return { now, data: await loadDailySource(now) };
+  },
+  { heavy: true },
+);
+
+/** Die häufigsten Verwechslungen aus der Quelle fürs Tagestraining. */
+export function contrastPairsOf(source: TimedDailySource, limit = 5): ConfusionPair[] {
+  return contrastPairs(confusionEvents(source.data.attempts), source.now, limit);
+}
+
+/** Was die Startseite zum Tagestraining zeigt (dieselbe Planung wie im Training, D-138). */
+export interface DailyOverview {
+  /** Lernkarten im heutigen Training. */
+  total: number;
+  due: number;
+  questions: number;
+  minutes: number;
+}
+
+export interface DailyOverviewInput {
+  /** Heutiger Tag: Am neuen Tag zählt neu, was fällig ist. */
+  day: string;
+  minutes: number;
+  defaultVoice: PitchedVoice;
+  singing: boolean;
+  excludedCourses: readonly string[];
+  excludedTopics: readonly ExerciseId[];
+}
+
+/** Überblick übers Tagestraining als vorladbare, schwere Abfrage (D-189, mit `usePrimedValue`). */
+export function dailyOverviewQuery(input: DailyOverviewInput): PrimedQuery<DailyOverview> {
+  const { day, minutes, defaultVoice, singing, excludedCourses, excludedTopics } = input;
+  const key = JSON.stringify([
+    day,
+    minutes,
+    defaultVoice,
+    singing,
+    excludedCourses,
+    excludedTopics,
+  ]);
+  return primedQuery(
+    `daily-overview:${key}`,
+    async () => {
+      const { now, data } = await loadPrimed(dailySourceQuery);
+      const training = buildDailyTraining(data, {
+        minutes,
+        defaultVoice,
+        singing,
+        now,
+        seed: 1,
+        excludedCourses,
+        excludedTopics,
+      });
+      return {
+        total: training.cards,
+        due: training.plan.dueTotal,
+        questions: training.plan.questions,
+        minutes: plannedMinutes(training.plan),
+      };
+    },
+    { heavy: true },
+  );
 }
 
 export interface DailyOptions {

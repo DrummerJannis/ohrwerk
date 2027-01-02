@@ -1,10 +1,11 @@
 import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { cx } from '../cx';
 import { useTabNavigation } from '../motion/use-navigation';
 import { fitFont } from '../text-fit';
-import { isNavActive, NAV_ITEMS } from './nav-items';
+import { NAV_ITEMS } from './nav-items';
+import { useNavSelection } from './use-nav-selection';
 import { useGlide } from './use-glide';
 
 /**
@@ -43,13 +44,12 @@ function useBottomScrollPadding(bar: RefObject<HTMLElement | null>) {
  * seine letzte Seite, noch einmal angetippt geht es zum Anfang (D-181).
  */
 export function TabBar() {
-  const { pathname } = useLocation();
   const openTab = useTabNavigation();
-  const active = NAV_ITEMS.findIndex((item) => isNavActive(item, pathname));
+  const { current: active, shown } = useNavSelection();
   const slots = useRef<(HTMLElement | null)[]>([]);
   const marker = useRef<HTMLSpanElement>(null);
   const bar = useRef<HTMLElement>(null);
-  useGlide(active, slots, marker);
+  useGlide(shown, slots, marker);
   useBottomScrollPadding(bar);
   return (
     <nav
@@ -70,7 +70,7 @@ export function TabBar() {
         }
       >
         {NAV_ITEMS.map((item, i) => {
-          const current = i === active;
+          const selected = i === shown;
           const Icon = item.icon;
           return (
             <li key={item.to} className="min-w-0 flex-1">
@@ -82,13 +82,13 @@ export function TabBar() {
                 onClick={(event) => {
                   openTab(i, event);
                 }}
-                aria-current={current ? 'page' : undefined}
+                aria-current={i === active ? 'page' : undefined}
                 className={cx(
                   'relative isolate flex h-[min(3.375rem,60px)] flex-col items-center justify-center gap-[3px] rounded-full px-[3px] text-center text-[length:min(0.625rem,var(--tab-fit))] leading-none font-medium whitespace-nowrap transition-colors duration-150',
-                  current ? 'text-accent' : 'text-fg hover:text-accent',
+                  selected ? 'text-accent' : 'text-fg hover:text-accent',
                 )}
               >
-                {current ? (
+                {selected ? (
                   <span
                     ref={marker}
                     aria-hidden="true"

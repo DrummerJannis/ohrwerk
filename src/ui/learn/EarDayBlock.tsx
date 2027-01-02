@@ -1,4 +1,3 @@
-import { useLiveQuery } from 'dexie-react-hooks';
 import {
   AudioLines,
   CalendarClock,
@@ -13,18 +12,17 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { EVERYDAY_TASKS } from '@/content/everyday-tasks';
 import { t } from '@/content/i18n';
-import { db } from '@/data/db';
 import { absoluteItem } from '@/exercises/pitch/absolute';
 import { weekdayIndex } from '@/learning/calendar';
 import { everydayTask, isEvening, toneOfDay, toneOfDayMidi } from '@/learning/everyday';
-import { canListen } from '@/learning/listen';
-import { dayKey } from '@/learning/streak';
 import { useSettings } from '@/state/settings-store';
 import { Button, buttonClasses } from '@/ui/components';
 import { cx } from '@/ui/cx';
 import { useDayKey } from '@/ui/hooks/useDayKey';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
 import { useLabeler } from '@/ui/session/labels';
 import { usePlayer } from '@/ui/session/use-player';
+import { earDayQuery } from './ear-day-data';
 
 const STORE_KEY = 'ohrwerk.earDay';
 
@@ -89,17 +87,7 @@ function EarDay() {
   const practiceDays = useSettings((s) => s.practiceDays);
   const labeler = useLabeler();
   const player = usePlayer();
-  const info = useLiveQuery(async () => {
-    const cards = await db.cards.toArray();
-    const started = new Set(cards.flatMap((c) => (c.courseId ? [c.courseId] : [])));
-    const today = cards.some(
-      (c) =>
-        !c.paused &&
-        canListen(c.exercise) &&
-        (c.lastReviewDay === day || dayKey(new Date(c.introducedAt)) === day),
-    );
-    return { started, today };
-  }, [day]);
+  const info = usePrimedQuery(earDayQuery(day));
   const [stored, setStored] = useState(() => readTaskState(day));
   const task = stored.day === day ? stored : fresh(day);
   const pinned = task.id ? EVERYDAY_TASKS.find((entry) => entry.id === task.id) : undefined;

@@ -1,8 +1,6 @@
 import { AudioLines, ArrowDown, ArrowUp, Play, RotateCcw, X } from 'lucide-react';
-import { useLiveQuery } from 'dexie-react-hooks';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
-import { db } from '@/data/db';
 import { addMeasurement } from '@/data/repos';
 import { twoTones } from '@/exercises/pitch/shared';
 import { createRng, type Rng } from '@/generators/rng';
@@ -21,10 +19,12 @@ import { AudioGate } from '@/ui/audio/AudioGate';
 import { useEngine } from '@/ui/audio/use-audio';
 import { Button, Card, Kbd, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
+import { usePrimedQuery } from '@/ui/hooks/usePrimedQuery';
 import { BackLink } from '@/ui/layout/BackLink';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { isDebug, isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
+import { thresholdsQuery } from './threshold-data';
 
 type Answer = 'lower' | 'higher';
 
@@ -51,10 +51,8 @@ function levelOf(cents: number): 'fine' | 'good' | 'average' | 'coarse' {
 }
 
 function History() {
-  const rows = useLiveQuery(
-    () => db.measurements.where('kind').equals('pitchThreshold').reverse().sortBy('at'),
-    [],
-  );
+  const all = usePrimedQuery(thresholdsQuery);
+  const rows = useMemo(() => (all ? [...all].reverse() : undefined), [all]);
   return (
     <Card title={t('threshold.history')}>
       {rows && rows.length > 0 ? (

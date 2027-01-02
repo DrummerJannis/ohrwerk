@@ -594,6 +594,16 @@ erst die Versionen danach.
       mit, die Seite bleibt stehen.
 - [ ] Über dem Diagramm senkrecht wischen: Die Seite scrollt wie immer, und nichts erscheint.
 
+## 41. Seiten kommen fertig
+
+- [ ] Die installierte App schließen (aus der App-Übersicht wegwischen) und neu öffnen: Die
+      Startseite erscheint mit Tagesziel, Streak und „Weiter lernen“ auf einmal, nicht Stück für
+      Stück.
+- [ ] Zwischen Start, Üben und Statistik hin und her tippen: Die Linse gleitet sofort zum neuen
+      Tab, und jede Seite kommt fertig herein. Nach dem Antippen vergeht kaum merklich Zeit.
+- [ ] Eine Lektion beenden und zurück auf die Startseite: Tagesziel und Wochenplatten zeigen
+      gleich den neuen Stand.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

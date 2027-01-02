@@ -2,6 +2,7 @@ import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { t } from '@/content/i18n';
+import { loadPrimed, peekPrimed } from '@/data/primed';
 import type { SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
 import { useSettings } from '@/state/settings-store';
@@ -20,6 +21,7 @@ import { SessionSummaryView } from '@/ui/session/SessionSummary';
 import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
 import { useLeaveFocus } from '@/ui/motion/use-navigation';
 import { ContrastRows } from './ContrastRows';
+import { contrastDrillQuery } from './practice-data';
 
 interface Loaded {
   round: number;
@@ -36,13 +38,23 @@ export function ContrastPage() {
   const a = params.get('a') ?? '';
   const b = params.get('b') ?? '';
   const [round, setRound] = useState(0);
-  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  // Vom Loader schon ausgewürfelt (D-189): Das Blatt gleitet mit der ersten Runde herein.
+  const query = contrastDrillQuery({ exercise, a, b, defaultVoice });
+  const [primed] = useState(() => ({ key: query.key, drill: peekPrimed(query) }));
+  const [loaded, setLoaded] = useState<Loaded | null>(() =>
+    primed.drill === undefined ? null : { round: 0, drill: primed.drill },
+  );
   const [summary, setSummary] = useState<SessionSummary | null>(null);
   const [extras, captureExtras] = useSummaryExtras();
 
   useEffect(() => {
+    if (round === 0 && primed.drill !== undefined && primed.key === query.key) return;
     let cancelled = false;
-    void loadContrastDrill({ exercise, a, b, defaultVoice, seed: newSeed(Math.random) })
+    const drill =
+      round === 0
+        ? loadPrimed(query)
+        : loadContrastDrill({ exercise, a, b, defaultVoice, seed: newSeed(Math.random) });
+    void drill
       .catch(() => null)
       .then((drill) => {
         if (!cancelled) setLoaded({ round, drill });
