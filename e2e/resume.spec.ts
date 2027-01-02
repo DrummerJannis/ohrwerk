@@ -3,6 +3,7 @@ import { expect, expectNoA11yViolations, mainNav, test } from './fixtures';
 import {
   answerAllCorrectly,
   answerCurrent,
+  expectStartCard,
   skipHearing,
   summaryHeading,
   unlockAudio,
@@ -82,6 +83,7 @@ test.describe('Weitermachen, wo du warst (D-163)', () => {
     await expect(block).toBeVisible();
     await expect(block.getByText(`3 von ${String(total)} Fragen beantwortet`)).toBeVisible();
     await expect(block.getByText('Lektion: Kennenlernen')).toBeVisible();
+    await expectStartCard(page, block);
     await expectNoA11yViolations(page);
     await block.getByRole('link', { name: 'Weitermachen' }).click();
 

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
+import { expectStartCard } from './helpers';
 
 const DAY = 24 * 60 * 60 * 1000;
 
@@ -79,6 +80,7 @@ test.describe('Fortschritt sichern (D-149)', () => {
       block.getByRole('heading', { level: 2, name: 'Fortschritt sichern' }),
     ).toBeVisible();
     await expect(block).toContainText('5 Übungstage liegen bisher nur in diesem Browser.');
+    await expectStartCard(page, block);
     await expectNoA11yViolations(page);
 
     const downloadPromise = page.waitForEvent('download');

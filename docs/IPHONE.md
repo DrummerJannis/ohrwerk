@@ -469,6 +469,8 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       darüber (etwa „‹ Üben“). Er führt dorthin zurück.
 - [ ] Die Schalter in den Einstellungen sind so groß wie die in der Einstellungen-App des
       iPhones und lassen sich gut treffen.
+- [ ] Eine Lektion nach ein paar Fragen verlassen und die App neu öffnen: Auf der Startseite
+      liegt „Weitermachen, wo du warst“ auf einer Karte wie die anderen Blöcke.
 - [ ] Einstellungen → Textgröße auf 150 %: Der Seitenrand bleibt so schmal wie vorher, und kein
       Wort bricht mitten im Wort ohne Trennstrich, auch nicht „Einstellungen“ neben der Lupe,
       „Meilenstein“ im Kurspfad oder lange Namen in der Klangbibliothek.

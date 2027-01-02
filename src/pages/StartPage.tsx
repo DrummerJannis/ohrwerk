@@ -78,11 +78,7 @@ const QUICK_LINKS: { to: string; label: StringKey; icon: LucideIcon }[] = [
 function NothingNext({ states }: { states: readonly CourseState[] }) {
   const why = whyNoRecommendation(states);
   if (why.kind === 'allDone') {
-    return (
-      <Notice tone="success" className="my-5">
-        {t('start.allDone')}
-      </Notice>
-    );
+    return <Notice tone="success">{t('start.allDone')}</Notice>;
   }
   const text =
     why.kind === 'coreDone'
@@ -93,7 +89,7 @@ function NothingNext({ states }: { states: readonly CourseState[] }) {
         })
       : t('start.blockedNext');
   return (
-    <Notice tone={why.kind === 'coreDone' ? 'success' : 'info'} className="my-5">
+    <Notice tone={why.kind === 'coreDone' ? 'success' : 'info'}>
       <p>{text}</p>
       <Link to="/lernen" className="mt-2 inline-block font-medium text-accent hover:underline">
         {t('start.toCourses')}
@@ -141,7 +137,11 @@ function UnfinishedLessonBlock({
   const state: LessonLocationState = { resume: true };
 
   return (
-    <section aria-labelledby="continue-title" className="py-5 sm:py-6" data-unfinished="lesson">
+    <section
+      aria-labelledby="continue-title"
+      className="rounded-[1.5rem] bg-surface sand p-4 sm:p-5"
+      data-unfinished="lesson"
+    >
       <div className="flex items-start gap-4">
         <CourseBadge courseId={course.id} size="lg" />
         <div className="min-w-0 flex-1">
@@ -528,12 +528,8 @@ export function StartPage() {
         <ContinueBlock />
         <TrainingBlock />
         <SongRefreshBlock />
-        <div className="rounded-[1.5rem] bg-surface sand px-4 empty:hidden sm:px-5 [&>section]:border-t-0">
-          <EarDayBlock />
-        </div>
-        <div className="rounded-[1.5rem] bg-surface sand px-4 empty:hidden sm:px-5 [&>section]:border-t-0">
-          <BackupBlock />
-        </div>
+        <EarDayBlock />
+        <BackupBlock />
 
         <nav aria-label={t('start.quickLinks')}>
           <ul className="overflow-hidden rounded-[1.5rem] bg-surface sand">
@@ -587,9 +583,7 @@ export function StartPage() {
             </Foldout>
 
             {standalone ? (
-              <Notice tone="success" className="mb-6">
-                {t('start.installedHint')}
-              </Notice>
+              <Notice tone="success">{t('start.installedHint')}</Notice>
             ) : (
               <Foldout id="install-title" title={t('start.installTitle')} open={newcomer}>
                 <p className="text-sm text-muted">{t('start.installIntro')}</p>

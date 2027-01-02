@@ -52,7 +52,7 @@ export function BackupBlock() {
   return (
     <section
       aria-labelledby="backup-title"
-      className="border-t-[0.5px] border-[var(--separator)] py-5 sm:py-6"
+      className="rounded-[1.5rem] bg-surface sand p-4 sm:p-5"
       data-backup-reminder={phase}
     >
       <div className="flex gap-4">
@@ -66,7 +66,7 @@ export function BackupBlock() {
           <Icon className="size-5" />
         </span>
         <div className="min-w-0">
-          <h2 id="backup-title" className="text-xl leading-snug font-bold tracking-tight">
+          <h2 id="backup-title" className="text-lg font-semibold">
             {t('start.backup.title')}
           </h2>
           {phase === 'due' && reminder ? (

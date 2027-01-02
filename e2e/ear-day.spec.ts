@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
-import { unlockAudio } from './helpers';
+import { expectStartCard, unlockAudio } from './helpers';
 
 // Tage, Abend und Übungszeit in deutscher Ortszeit.
 test.use({ timezoneId: 'Europe/Berlin' });
@@ -68,6 +68,7 @@ test.describe('Heute fürs Ohr', () => {
     await page.goto('./');
     await expect(page.getByRole('heading', { level: 2, name: 'Heute fürs Ohr' })).toBeVisible();
     await expect(block(page).getByText('Deine Übungszeit heute: 19:00 Uhr')).toBeVisible();
+    await expectStartCard(page, block(page));
 
     // Ton des Tages: am 23.12.2026 ist es D (wechselt täglich, alle 12 Tage jeder Ton einmal).
     await expect(page.getByRole('heading', { level: 3, name: 'Ton des Tages: D' })).toBeVisible();

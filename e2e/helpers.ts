@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 /**
@@ -102,6 +102,20 @@ export async function completeUnits(page: Page, units: readonly string[]) {
     [...units],
   );
   await page.reload();
+}
+
+/**
+ * Ein Block der Startseite liegt wie alle anderen auf einer eigenen Karte (D-180): gleiche Fläche
+ * und gleiche Rundung wie das Tagesziel. Blöcke, die nur in bestimmten Lagen erscheinen (etwa nach
+ * einer unterbrochenen Lektion), fehlen sonst leicht auf den Prüfbildern.
+ */
+export async function expectStartCard(page: Page, block: Locator) {
+  const look = (el: Element) => {
+    const style = getComputedStyle(el);
+    return `${style.backgroundColor} ${style.borderTopLeftRadius}`;
+  };
+  const reference = await page.locator('section[aria-labelledby="today-title"]').evaluate(look);
+  expect(await block.evaluate(look)).toBe(reference);
 }
 
 export async function unlockAudio(page: Page) {
