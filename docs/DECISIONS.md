@@ -3353,3 +3353,34 @@ Sperrt das iPhone den Bildschirm, verstummt eine Web-App: Begleitung, liegender 
 - Audio-Tests im echten Chromium: Die Engine meldet jeden Klangbeginn und weiß, ob noch etwas von selbst klingt. Beim Rendern meldet sie nichts.
 - Browser-Test mit nachgestelltem Wake Lock und Zeitraffer: im Improvisieren an, nach drei stillen Minuten aus, mit einer Taste wieder an, zurück in „Üben“ aus; im Sound-Check nur, solange das Metronom läuft.
 - Danach alles grün: 3054 Unit-Tests, 82 Audio-Tests und der Build; 397 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen wie bisher).
+
+### D-185 · 02.01.2027 · Startbild wie eine App
+
+**Anlass:**
+Vom Home-Bildschirm geöffnet, zeigt iOS ohne eigenes Startbild zuerst eine weiße Fläche, bis die Seite steht. Im dunklen Grund von Ohrwerk blitzte es so bei jedem Start hell auf, gerade abends. iOS macht für Web-Apps kein Startbild aus dem Manifest, wie es Android tut. Es nimmt nur eigene Bilder (`apple-touch-startup-image`), und nur, wenn sie aufs Pixel zum Bildschirm passen.
+
+**Entscheidung:**
+
+- Für jede Bildschirmgröße ein Startbild, hochkant und quer: 13 iPhone-Größen vom ersten SE bis zum 17 Pro Max und 9 iPad-Größen. Quer auch am iPhone, denn die App dreht sich mit, und für die Klaviatur hält man es gern quer.
+- Es zeigt nur den leeren Grund in seiner Farbe (`THEME_COLORS`, gleich `--canvas`). So verlangt Apple es für Startbilder: Sie sollen aussehen wie die App, bevor ihr Inhalt steht.
+- Die Bilder entstehen beim Bauen aus einer Liste (`launch-screens.ts`). Ein Bild hat eine Farbe und ein Bit je Pixel und wiegt 0,2 bis 0,8 KB, alle 88 zusammen 45 KB. Keines liegt als Datei im Projekt, und der Offline-Speicher bleibt ohne sie: iOS holt sie selbst, wenn man die App zum Home-Bildschirm hinzufügt.
+- Dunkel ist die Voreinstellung. Bei heller Darstellung nimmt das Skript im Kopf von index.html vor dem ersten Zeichnen die hellen Bilder, beim Umschalten in den Einstellungen `applyAppearance`.
+- Das Sandkorn legt sich beim Öffnen in knapp einer halben Sekunde auf den Grund, bei reduzierter Bewegung sofort. So springt nichts, wenn das glatte Startbild der Seite weicht.
+- Die Farben des Grunds stehen jetzt an einer Stelle ohne Abhängigkeiten (`theme-colors.ts`), die auch der Build liest. Die Kopie in vite.config.ts fällt weg.
+
+**Bewusst nicht:**
+
+- Kein Sandkorn im Startbild: Es müsste aufs Pixel so liegen wie auf der Seite und wöge je Bild rund 300 KB als JPEG, 1,5 MB als PNG, statt unter einem Kilobyte.
+- Keine Tab-Leiste im Startbild: Läge sie nur ein wenig anders als die echte, spränge sie beim Start.
+- Kein Logo und kein Text: Apple rät davon ab, das Startbild sei keine Werbefläche.
+- Kein eigenes Startbild je Darstellung des iPhones (`prefers-color-scheme`): Ohrwerk ist dunkel, auch wenn das iPhone hell ist. Das Startbild folgt der Darstellung der App.
+
+**Zu beachten:**
+iOS übernimmt die Startbilder beim Hinzufügen zum Home-Bildschirm. Eine schon installierte App startet weiter weiß, bis man sie neu hinzufügt. Das Entfernen vom Home-Bildschirm kann ihren Lernstand und die Aufnahmen aus „Heraushören“ löschen: Die installierte App hat ihren eigenen Speicher. Deshalb vorher „Backup speichern“ und danach „Backup laden“; die Aufnahmen sind nicht im Backup.
+
+**Prüfung:**
+
+- Unit-Tests: Die Geräteliste enthält auch das iPhone 14 Pro Max, hochkant und quer. Jede Abfrage passt aufs Pixel zu ihrem Bild und trifft nur eines. Dateinamen und Tausch stimmen. Das echte Skript aus index.html nimmt bei „Hell“ und „System“ (hell) die hellen Bilder, bei „Dunkel“ und ohne Einstellung die dunklen, dazu die passende Leistenfarbe. `applyAppearance` tauscht beim Umschalten.
+- Tests des Builds: Jedes Bild ist ein gültiges PNG (Prüfsummen, Größe, eine Farbe), auch das größte unter einem Kilobyte. Der Build setzt die Links an den Platzhalter, bricht ab, wenn er fehlt, und legt je Größe ein dunkles und ein helles Bild ab.
+- Browser-Test gegen den Build: Alle Links sind da, alle Bilder abrufbar und nicht im Offline-Speicher. Bei heller Darstellung kommen die hellen, nach „Dunkel“ in den Einstellungen sofort wieder die dunklen. Das Korn blendet ein und steht danach bei 0,24.
+- Danach alles grün: 3069 Unit-Tests, 82 Audio-Tests und der Build; 401 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen wie bisher).

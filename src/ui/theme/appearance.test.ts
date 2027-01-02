@@ -38,4 +38,20 @@ describe('Darstellung', () => {
     expect(root.dataset.motion).toBe('reduced');
     meta.remove();
   });
+
+  it('nimmt die Startbilder der installierten App in der Farbe der Darstellung (D-185)', () => {
+    document.head.insertAdjacentHTML(
+      'beforeend',
+      '<link rel="apple-touch-startup-image" href="./launch/dark-1290x2796.png" />',
+    );
+    const link = document.head.querySelector('link[rel="apple-touch-startup-image"]');
+    const root = document.documentElement;
+    const system = { prefersDark: false, prefersReducedMotion: false };
+
+    applyAppearance(root, { theme: 'light', fontScale: 1, reduceMotion: false }, system);
+    expect(link?.getAttribute('href')).toBe('./launch/light-1290x2796.png');
+    applyAppearance(root, { theme: 'dark', fontScale: 1, reduceMotion: false }, system);
+    expect(link?.getAttribute('href')).toBe('./launch/dark-1290x2796.png');
+    link?.remove();
+  });
 });

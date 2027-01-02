@@ -351,6 +351,9 @@ On iPhones every answer and "Prüfen" carry an invisible tap surface (`TapTick`,
 
 The screen stays on while someone practises (`keep-awake.ts`, D-184), because a web app falls silent the moment the device locks: on every page while something sounds or the microphone hears someone sing (metronome, drone, voice range, a recording), and on focus pages until three minutes after the last touch, key or sound. After that the device's own auto-lock takes over again, as Apple asks of apps that hold the screen.
 
+### Launch screen
+The installed app opens on its own ground (D-185). iOS shows a launch image only when it matches the screen to the pixel, so the build makes one per iPhone and iPad size, upright and sideways, dark by default and light when the light theme is on (`launch-screens.ts`). Each shows only the empty ground in `--canvas`, as Apple asks: the app as it looks before its content arrives. A drawn tab bar or a logo would jump when the real page takes over. The grain then settles onto the ground in 450 ms (instantly with reduced motion), so nothing jumps when the plain image gives way to the page.
+
 ### Nodal Figure glyph
 A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit. After an answer, the correct button traces the same figure in thin bluish-green lines behind its label (`figure-trace`, 1150 ms, in step with the plate).
 

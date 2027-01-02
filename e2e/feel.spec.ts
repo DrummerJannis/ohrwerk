@@ -507,3 +507,58 @@ test.describe('Bildschirm bleibt an, solange geübt wird (D-184)', () => {
     await expect.poll(() => held(page)).toBe(0);
   });
 });
+
+test.describe('Startbild wie eine App (D-185)', () => {
+  const launchLinks = (page: Page) =>
+    page
+      .locator('link[rel="apple-touch-startup-image"]')
+      .evaluateAll((links) => links.map((link) => (link as HTMLLinkElement).href));
+
+  test('die installierte App öffnet im Grund statt weiß, und das Korn legt sich weich darauf', async ({
+    page,
+  }) => {
+    await page.goto('./');
+    const hrefs = await launchLinks(page);
+    // Alle iPhones und iPads, hochkant und quer, zunächst dunkel wie die Voreinstellung.
+    expect(hrefs.length).toBeGreaterThanOrEqual(60);
+    expect(hrefs.filter((href) => !/\/launch\/dark-\d+x\d+\.png$/.test(href))).toEqual([]);
+    for (const href of new Set(hrefs)) {
+      const response = await page.request.get(href);
+      expect(response.status(), href).toBe(200);
+      expect(response.headers()['content-type'], href).toContain('image/png');
+    }
+    // iOS holt die Bilder selbst: Im Offline-Speicher belegen sie keinen Platz.
+    expect(await (await page.request.get('sw.js')).text()).not.toContain('launch/');
+    // Das Sandkorn blendet beim Öffnen ein und steht danach in gewohnter Stärke.
+    const grain = () =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.body, '::after');
+        return { name: style.animationName, opacity: style.opacity };
+      });
+    expect((await grain()).name).toBe('grain-settle');
+    await expect.poll(async () => (await grain()).opacity).toBe('0.24');
+  });
+
+  test('bei heller Darstellung nimmt sie die hellen Startbilder', async ({ page }) => {
+    await page.addInitScript(() => {
+      localStorage.setItem(
+        'ohrwerk.settings',
+        JSON.stringify({ state: { theme: 'light' }, version: 14 }),
+      );
+    });
+    await page.goto('./');
+    const hrefs = await launchLinks(page);
+    expect(hrefs.filter((href) => !/\/launch\/light-\d+x\d+\.png$/.test(href))).toEqual([]);
+    const first = hrefs[0] ?? '';
+    expect((await page.request.get(first)).status()).toBe(200);
+    // Zurück auf dunkel in den Einstellungen: Die Links folgen sofort.
+    await page.goto('./#/einstellungen');
+    await page
+      .getByRole('radiogroup', { name: 'Farbschema' })
+      .getByRole('radio', { name: 'Dunkel' })
+      .click();
+    await expect
+      .poll(async () => (await launchLinks(page)).every((href) => href.includes('/launch/dark-')))
+      .toBe(true);
+  });
+});

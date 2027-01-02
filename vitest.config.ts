@@ -18,7 +18,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
-    include: ['src/**/*.test.{ts,tsx}'],
+    // Dazu die Bausteine des Builds (scripts/), z. B. die Startbilder (D-185).
+    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts'],
     // Audio-Tests laufen im echten Browser (vitest.browser.config.ts).
     exclude: [...configDefaults.exclude, 'src/**/*.browser.test.ts'],
     setupFiles: ['./src/test/setup.ts'],

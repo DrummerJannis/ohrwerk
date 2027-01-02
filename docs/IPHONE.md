@@ -550,6 +550,18 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Auf der Startseite oder im Lernheft, ohne dass etwas klingt: Das iPhone sperrt nach seiner
       eigenen Zeit, wie bei jeder App.
 
+## 37. Startbild wie eine App
+
+- [ ] Zuerst sichern: Einstellungen → Daten → „Backup speichern“, etwa in iCloud Drive. Das
+      Entfernen vom Home-Bildschirm kann den Lernstand der installierten App und die Aufnahmen aus
+      „Heraushören“ löschen (die sind nicht im Backup).
+- [ ] Ohrwerk vom Home-Bildschirm entfernen, in Safari öffnen und wieder „Zum Home-Bildschirm“
+      hinzufügen. iOS übernimmt die Startbilder nur beim Hinzufügen. Danach in der App „Backup
+      laden“.
+- [ ] Die App in der App-Übersicht nach oben wegwischen und neu öffnen: Sie startet im dunklen
+      Grund statt weiß. Das Sandkorn legt sich danach weich darauf, nichts springt.
+- [ ] Das iPhone quer halten und die App öffnen, am iPad hochkant und quer: jedes Mal dunkel.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

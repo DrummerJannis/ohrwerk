@@ -4,7 +4,9 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vite';
+import { launchScreens } from './scripts/launch-screens';
 import { INTER_SKIPPED_SUBSETS } from './src/ui/theme/fallback-font';
+import { THEME_COLORS } from './src/ui/theme/theme-colors';
 
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
   version: string;
@@ -13,8 +15,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // Auf GitHub Pages liegt die App unter /<repo-name>/. Der Workflow setzt BASE_PATH.
 const base = process.env.BASE_PATH ?? '/';
 
-// Grund im dunklen Design (--canvas, siehe THEME_COLORS in src/ui/theme/appearance.ts).
-const THEME_COLOR = '#041b1d';
+// Grund im dunklen Design (--canvas): Leiste und Startbildschirm unter Android.
+const THEME_COLOR = THEME_COLORS.dark;
 
 export default defineConfig({
   base,
@@ -32,6 +34,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    // Startbilder der installierten App am iPhone und iPad (D-185).
+    launchScreens(THEME_COLORS),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -67,8 +71,12 @@ export default defineConfig({
         // Inter ist nur die Ersatzschrift für Geräte ohne Apples Systemschrift (D-180). Vorab
         // liegen die Teile, deren Zeichen die App zeigt, damit sie schon nach dem ersten Besuch
         // überall offline läuft. Die übrigen (Kyrillisch …) kämen erst beim ersten Abruf in den
-        // Speicher; ein Test hält die Liste aktuell (fallback-font.ts).
-        globIgnores: INTER_SKIPPED_SUBSETS.map((subset) => `**/inter-${subset}-opsz-*.woff2`),
+        // Speicher; ein Test hält die Liste aktuell (fallback-font.ts). Die Startbilder (D-185)
+        // holt iOS selbst beim Hinzufügen zum Home-Bildschirm, sie brauchen keinen Platz darin.
+        globIgnores: [
+          ...INTER_SKIPPED_SUBSETS.map((subset) => `**/inter-${subset}-opsz-*.woff2`),
+          'launch/**',
+        ],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => /\/assets\/inter-[^/]*\.woff2$/.test(url.pathname),

@@ -17,6 +17,8 @@
     <link rel="icon" href="./favicon.ico" sizes="48x48" />
     <link rel="icon" href="./favicon.svg" sizes="any" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="./apple-touch-icon-180x180.png" />
+    <!-- Startbilder der installierten App (D-185): Der Build setzt hier je Bildschirm einen Link. -->
+    <!-- launch-screens -->
     <title>Ohrwerk</title>
     <script>
       // Darstellung vor dem ersten Zeichnen setzen (kein Aufblitzen). Spiegelt src/ui/theme/appearance.ts.
@@ -64,6 +66,14 @@
         if (scale !== 1) root.style.setProperty('--font-scale', String(scale));
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'light' ? '#ebf7f5' : '#041b1d');
+        // Die Startbilder sind dunkel; bei heller Darstellung die hellen (D-185).
+        if (theme === 'light') {
+          var launch = document.querySelectorAll('link[rel="apple-touch-startup-image"]');
+          for (var i = 0; i < launch.length; i++) {
+            var href = launch[i].getAttribute('href') || '';
+            launch[i].setAttribute('href', href.replace('launch/dark-', 'launch/light-'));
+          }
+        }
       })();
     </script>
   </head>

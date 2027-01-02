@@ -116,7 +116,8 @@
   }
 
   /* Feines Sandkorn im Grund (D-180, ohne das frühere Lampenlicht). Liegt fest hinter allem und
-     kostet beim Scrollen nichts. */
+     kostet beim Scrollen nichts. Beim Öffnen legt es sich weich auf den Grund: Das Startbild der
+     installierten App zeigt ihn glatt, ohne Korn (D-185), so springt nichts. */
   body::after {
     content: '';
     position: fixed;
@@ -126,6 +127,13 @@
     background-image: var(--grain);
     background-size: 180px 180px;
     opacity: var(--grain-opacity);
+    animation: grain-settle 450ms ease-out;
+  }
+
+  @keyframes grain-settle {
+    from {
+      opacity: 0;
+    }
   }
 
   :focus-visible {

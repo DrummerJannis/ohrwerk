@@ -1,16 +1,8 @@
 import type { Settings, ThemePreference } from '@/state/settings-store';
+import { launchHref } from './launch-screens';
+import { THEME_COLORS, type ResolvedTheme } from './theme-colors';
 
-export type ResolvedTheme = 'dark' | 'light';
-
-/**
- * Farbe der Browser-/Statusleiste je Theme: genau --canvas (D-181), damit Safari, die Leiste der
- * installierten App am Mac und der Startbildschirm unter Android nahtlos in den Grund übergehen.
- * Ein Test hält sie mit tokens.css gleich; index.html und vite.config.ts tragen dieselben Werte.
- */
-export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  dark: '#041b1d',
-  light: '#ebf7f5',
-};
+export { THEME_COLORS, type ResolvedTheme };
 
 export function resolveTheme(
   preference: ThemePreference,
@@ -38,5 +30,12 @@ export function applyAppearance(
 
   const meta = root.ownerDocument.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = THEME_COLORS[theme];
+  // Startbilder der installierten App in derselben Farbe (D-185), wie im Skript in index.html.
+  for (const link of root.ownerDocument.querySelectorAll<HTMLLinkElement>(
+    'link[rel="apple-touch-startup-image"]',
+  )) {
+    const href = link.getAttribute('href');
+    if (href) link.setAttribute('href', launchHref(href, theme));
+  }
   return theme;
 }
