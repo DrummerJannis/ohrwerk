@@ -51,8 +51,10 @@
   --tertiary: oklch(0.8 0.032 100 / 0.45);
   --glass: oklch(0.27 0.034 202 / 0.86);
   --glass-edge: oklch(1 0 0 / 0.12);
-  /* Mattes Glas in der Farbe des Grunds: kleiner Titel oben und Kopf der Lektion. */
-  --veil: color-mix(in oklch, var(--canvas) 90%, transparent);
+  /* Mattes Glas in der Farbe des Grunds: kleiner Titel oben und Kopf der Lektion. Gemischt wird in
+     OKLab (D-190): Der Build schreibt die Farben als lab(), und in OKLCH ginge dem blassen Mint
+     des Tages der Farbton verloren – das Glas würde rosa. */
+  --veil: color-mix(in oklab, var(--canvas) 90%, transparent);
   --glass-shadow: 0 10px 30px oklch(0.1 0.03 210 / 0.6);
   --lens: oklch(1 0 0 / 0.1);
   --key-press: 0 0 1px oklch(0.1 0.03 210 / 0.5);
@@ -96,7 +98,7 @@
   --tertiary: oklch(0.3 0.03 210 / 0.32);
   --glass: oklch(0.99 0.006 190 / 0.84);
   --glass-edge: oklch(0.3 0.03 210 / 0.1);
-  --veil: color-mix(in oklch, var(--canvas) 90%, transparent);
+  --veil: color-mix(in oklab, var(--canvas) 90%, transparent);
   --glass-shadow: 0 8px 26px oklch(0.3 0.03 210 / 0.16);
   --lens: oklch(0.3 0.03 210 / 0.08);
   --key-lift: 0 1px 1px oklch(0.3 0.03 210 / 0.14), 0 7px 14px -9px oklch(0.3 0.03 210 / 0.32);

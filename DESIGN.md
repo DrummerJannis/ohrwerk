@@ -212,6 +212,8 @@ A patinated bronze plate: cool blue-green grounds at hue ~200, warm sand ink at 
 
 **The Increased Contrast Rule.** With "Increase Contrast" on (iPhone and Mac, `prefers-contrast: more`) the same world speaks louder, as Apple's apps do (D-182): muted text, separators, chevrons, hairlines and fills get stronger, brass, green and vermilion get darker by day and brighter by night, bars turn opaque instead of glass, and the grain drops to 10%. The test holds these themes to stricter floors: 7:1 for text (also muted text on glass), 5.5:1 for brass, 3:1 for separators and chevrons. "Reduce Transparency" makes the bars opaque where the browser reports it (Chrome and Edge; Safari does not yet). The frosted ground of the compact title and the lesson header is one token, `--veil`.
 
+**The OKLab Mix Rule.** Colours are mixed in OKLab, never in a space with a hue (OKLCH, LCH, HSL, HWB). The build writes the tokens as `lab()`, and converting a very pale one into a hue space can drop its hue, which Chrome then paints as red: the frosted header of a lesson turned pink by day (D-190). Mixed with transparent, white or black, OKLab gives exactly the colour OKLCH would have given. `src/ui/theme/color-mix.test.ts` holds every stylesheet and component to it.
+
 ## Typography
 
 **Font:** the system font. iPhone, iPad and Mac show SF Pro through `-apple-system` (never bundled). Other devices get Inter Variable with its optical-size axis (OFL-1.1, self-hosted via @fontsource), the closest free match; the service worker caches it only when a device asks for it, so Apple devices never download it.

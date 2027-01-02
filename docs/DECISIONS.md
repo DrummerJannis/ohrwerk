@@ -3498,3 +3498,26 @@ Beim ersten Öffnen mit viel Übungsgeschichte wartet die App einmal vergeblich,
 - Unit-Tests: Vorgeladenes wird gemerkt und im ersten Bild gezeichnet, ohne es noch einmal zu lesen. Eine Änderung der Datenbank verwirft es, auch während einer laufenden Abfrage. Nach einer Minute ist es alt, dieselbe Abfrage läuft nie doppelt. Gewartet wird höchstens kurz, die Abfrage läuft weiter, Fehler bleiben still. Langsame Arten werden nicht mehr abgewartet, schnelle wieder, auch über einen Neustart hinweg, und ein kaputter Eintrag im Speicher schadet nicht. Schwere Abfragen starten nach den leichten, langsame schwere sofort, ohne dass jemand wartet. Der Router lädt mit Adresse, Suche und Pfadteilen und nach dem Wischen zurück nichts. Tagestraining mit denselben Einstellungen wie die Seite, „Im Alltag“ nur eingeschaltet, eigene Übungen aus der Adresse, Kontrast mit und ohne Paar, in der Statistik nur der Überblick.
 - In Chromium mit einer Messreihe je Bild (`requestAnimationFrame`) beim Öffnen und bei fünf Tab-Wechseln, vorher und nachher, mit wenig und mit 10 000 Antworten.
 - Danach alles grün: 3162 Unit-Tests, 82 Audio-Tests und der Build; 405 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (21 übersprungen wie bisher).
+
+### D-190 · 02.01.2027 · Das matte Glas bleibt bei Tag mint
+
+**Anlass:**
+Beim Fotografieren der Formentwürfe fiel auf: Im hellen Erscheinungsbild war der Kopf der Lektion rosa statt mint, ebenso der kleine Titel, der beim Rollen oben erscheint, und der Grund beim Schieben zwischen zwei Seiten. Alle drei sind mattes Glas in der Farbe des Grunds (`--veil`, `--paper-veil`), gemischt aus dem Grund und Durchsichtig in OKLCH. Der Build schreibt die Farben als `lab()`. Beim Umrechnen nach OKLCH verwirft Chrome den Farbton des sehr blassen Mints (Buntheit 0,012) und setzt ihn auf „none“, gezeichnet wird das als Farbton 0, also Rot. Bei Nacht ist der Grund kräftiger (0,03), dort blieb der Farbton erhalten.
+
+**Entscheidung:**
+
+- Alle Farbmischungen laufen in OKLab, das keinen Farbton hat und ihn deshalb nicht verlieren kann: das matte Glas, der Grund beim Seitenwechsel, die Textauswahl, der Messingknopf, die Skala um die Tagesplatte und der mitleuchtende Takt im Notenbild.
+- Sonst ändert sich nichts am Aussehen: Mit Durchsichtig, Weiß oder Schwarz gemischt ergibt OKLab genau die Farbe, die OKLCH ergeben hätte.
+- Ein Unit-Test (`color-mix.test.ts`) liest alle Stylesheets und Komponenten und schlägt an, sobald irgendwo in einem Raum mit Farbton gemischt wird (OKLCH, LCH, HSL, HWB), auch in Tailwind-Klassen. DESIGN.md hält das als Regel fest.
+
+**Bewusst nicht:**
+
+- Den Build nicht dazu bringen, die Farben weiter als `oklch()` zu schreiben: Dann hinge die Farbe am Werkzeug und an der Rechengenauigkeit des Browsers. OKLab ist in jedem Browser sicher.
+
+**Zu beachten:**
+Ob Safari auf dem iPhone den Farbton ebenso verwarf, ließ sich hier nicht prüfen. Mit OKLab kann es dort nicht mehr passieren.
+
+**Prüfung:**
+
+- In Chromium in iPhone-Größe, hell und dunkel, alter und neuer Build nebeneinander: Der Kopf der Lektion und der kleine Titel der Lernen-Seite haben nun die Farbe des Grunds (bei Tag `oklab(0.966 −0.012 −0.002 / 0.9)` statt `oklch(0.966 0.012 none / 0.9)`), bei Nacht dieselbe Farbe wie vorher.
+- Danach alles grün: Typen, Lint, Format, 3164 Unit-Tests und der Build, dazu die Browser-Tests zu Barrierefreiheit (hell und dunkel) und Bedienung in Mac- und iPhone-Größe.
