@@ -82,6 +82,8 @@ function EditDialog({ editing, onClose }: { editing: EditState | null; onClose: 
             value={current.title}
             maxLength={120}
             required
+            // Return heißt „Weiter“ und springt zur Notiz (D-186).
+            enterKeyHint="next"
             onChange={(title) => setDraft({ ...current, title })}
           />
           <TextField

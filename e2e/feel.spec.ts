@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 import { expect, expectNoA11yViolations, test } from './fixtures';
 import { answerWrong, skipHearing, unlockAudio, useDebugMode } from './helpers';
 
@@ -560,5 +560,93 @@ test.describe('Startbild wie eine App (D-185)', () => {
     await expect
       .poll(async () => (await launchLinks(page)).every((href) => href.includes('/launch/dark-')))
       .toBe(true);
+  });
+});
+
+test.describe('Tastatur wie am iPhone (D-186)', () => {
+  test.use({ userAgent: IPHONE });
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'Die Lupe oben rechts gibt es nur am Handy.');
+    // Welche Felder und Überschriften der Reihe nach den Fokus bekommen.
+    await page.addInitScript(() => {
+      const w = window as unknown as { focusTrail: string[] };
+      w.focusTrail = [];
+      document.addEventListener('focusin', (event) => {
+        const element = event.target as HTMLElement;
+        if (element.dataset.keyboardHandoff !== undefined) w.focusTrail.push('übergabe');
+        else if (element instanceof HTMLInputElement) w.focusTrail.push(element.type);
+        else if (element.tagName === 'H1') w.focusTrail.push('überschrift');
+      });
+    });
+  });
+
+  const focusTrail = (page: Page) =>
+    page.evaluate(() => (window as unknown as { focusTrail: string[] }).focusTrail.splice(0));
+
+  /** Ein Finger wischt über das Element nach oben (wie beim Scrollen). */
+  const drag = (target: Locator, distance: number) =>
+    target.evaluate((element, dy) => {
+      const box = element.getBoundingClientRect();
+      const x = box.left + box.width / 2;
+      const y = box.top + box.height / 2;
+      const at = (clientY: number) =>
+        new Touch({ identifier: 1, target: element, clientX: x, clientY });
+      const send = (type: string, touches: Touch[], changed: Touch) =>
+        element.dispatchEvent(
+          new TouchEvent(type, { bubbles: true, touches, changedTouches: [changed] }),
+        );
+      send('touchstart', [at(y)], at(y));
+      send('touchmove', [at(y - dy)], at(y - dy));
+      send('touchend', [], at(y - dy));
+    }, distance);
+
+  test('die Lupe öffnet die Suche mit offener Tastatur, und schon Getipptes kommt mit', async ({
+    page,
+  }) => {
+    await page.goto('./#/lernen');
+    await expect(title(page, 'Lernen')).toBeVisible();
+    await focusTrail(page);
+    // Die Suchseite lädt hier absichtlich langsam. So lange hält ein unsichtbares Feld die Tastatur.
+    await page.route(/SearchPage-[\w-]+\.js$/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      await route.continue();
+    });
+    await page.getByRole('link', { name: 'Suchen', exact: true }).tap();
+    const handoff = page.locator('[data-keyboard-handoff]');
+    await expect(handoff).toBeFocused();
+    await page.keyboard.type('quin');
+
+    const field = page.getByRole('searchbox', { name: 'Suchbegriff' });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('quin');
+    await expect(page).toHaveURL(/#\/suche\?q=quin$/);
+    await expect(handoff).toHaveCount(0);
+    // Vom Antippen direkt ins Suchfeld, nie über die Überschrift: Dort ginge die Tastatur zu.
+    expect(await focusTrail(page)).toEqual(['übergabe', 'search']);
+  });
+
+  test('ein Vorschlag mit dem Finger und Wischen über die Treffer schließen die Tastatur', async ({
+    page,
+  }) => {
+    await page.goto('./#/suche');
+    const field = page.getByRole('searchbox', { name: 'Suchbegriff' });
+    await expect(field).toBeFocused();
+    await page.getByRole('button', { name: 'Metronom' }).tap();
+    await expect(field).toHaveValue('Metronom');
+    await expect(field).not.toBeFocused();
+    const hit = page.getByRole('link', { name: /^Sound-Check/ });
+    await expect(hit).toBeVisible();
+
+    await field.tap();
+    await expect(field).toBeFocused();
+    // Ein kurzes Zucken schließt nichts, ein Wischen über die Treffer schon.
+    await drag(hit, 4);
+    await expect(field).toBeFocused();
+    await drag(hit, 40);
+    await expect(field).not.toBeFocused();
+    // Im Feld selbst (etwa um den Cursor zu setzen) bleibt die Tastatur.
+    await field.tap();
+    await drag(field, 40);
+    await expect(field).toBeFocused();
   });
 });

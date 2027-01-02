@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router';
 import { COURSES } from '@/content/courses';
 import { t, type StringKey } from '@/content/i18n';
 import { chipClasses, LinkList, LinkRow, ListSection } from '@/ui/components';
+import { takeKeyboard } from '@/ui/hooks/keyboard-handoff';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { allSearchEntries, pageEntries, SEARCH_OVERVIEW } from '@/ui/search/entries';
 import {
@@ -17,6 +18,9 @@ import {
 
 /** Höchstens so viele Einheiten zeigen; bei mehr hilft ein genaueres Wort. */
 const MAX_UNITS = 30;
+
+/** So weit wandert der Finger über die Treffer, bevor die Tastatur zugeht (D-186). */
+const DRAG_PX = 10;
 
 const GROUPS: { kind: SearchKind; title: StringKey }[] = [
   { kind: 'page', title: 'search.groups.pages' },
@@ -57,8 +61,10 @@ function Rows({ entries }: { entries: SearchEntry[] }) {
   );
 }
 
-function Overview({ onSuggest }: { onSuggest: (query: string) => void }) {
+function Overview({ onSuggest }: { onSuggest: (query: string, byTouch: boolean) => void }) {
   const pages = useMemo(() => pageEntries(), []);
+  // Womit der Vorschlag gewählt wird: Finger, Maus oder Stift. Die Tastatur meldet nichts.
+  const pointer = useRef('');
   return (
     <div className="flex flex-col gap-8">
       <section aria-labelledby="search-suggestions">
@@ -68,7 +74,17 @@ function Overview({ onSuggest }: { onSuggest: (query: string) => void }) {
         <ul className="flex flex-wrap gap-2">
           {SUGGESTIONS.map((word) => (
             <li key={word}>
-              <button type="button" onClick={() => onSuggest(word)} className={chipClasses()}>
+              <button
+                type="button"
+                onPointerDown={(event) => {
+                  pointer.current = event.pointerType;
+                }}
+                onClick={(event) => {
+                  onSuggest(word, event.detail > 0 && pointer.current === 'touch');
+                  pointer.current = '';
+                }}
+                className={chipClasses()}
+              >
                 {word}
               </button>
             </li>
@@ -100,10 +116,40 @@ export function SearchPage() {
   const hits = useMemo(() => search(index, query), [index, query]);
   const typed = normalize(query).replace(/\s+/g, '').length;
 
-  // Nach dem Seitenwechsel (der den Fokus auf die Überschrift legt) gleich ins Suchfeld.
+  // Nach dem Seitenwechsel (der den Fokus auf die Überschrift legt) gleich ins Suchfeld. Kam die
+  // Tastatur am iPhone schon beim Antippen der Lupe, übernimmt das Feld sie (D-186).
   useEffect(() => {
-    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    const frame = requestAnimationFrame(() => {
+      if (inputRef.current) takeKeyboard(inputRef.current);
+    });
     return () => cancelAnimationFrame(frame);
+  }, []);
+
+  // Wischt der Finger über die Treffer, geht die Tastatur zu, wie in der Suche am iPhone (D-186).
+  // Nicht, wenn er im Feld selbst beginnt, etwa um den Cursor zu setzen.
+  useEffect(() => {
+    let start: { x: number; y: number } | undefined;
+    const onStart = (event: TouchEvent) => {
+      const touch = event.touches[0];
+      start =
+        touch && event.target !== inputRef.current
+          ? { x: touch.clientX, y: touch.clientY }
+          : undefined;
+    };
+    const onMove = (event: TouchEvent) => {
+      const input = inputRef.current;
+      const touch = event.touches[0];
+      if (!start || !touch || !input || document.activeElement !== input) return;
+      if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) < DRAG_PX) return;
+      start = undefined;
+      input.blur();
+    };
+    window.addEventListener('touchstart', onStart, { passive: true });
+    window.addEventListener('touchmove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('touchstart', onStart);
+      window.removeEventListener('touchmove', onMove);
+    };
   }, []);
 
   useEffect(() => {
@@ -171,9 +217,12 @@ export function SearchPage() {
 
       {typed === 0 ? (
         <Overview
-          onSuggest={(word) => {
+          onSuggest={(word, byTouch) => {
             update(word);
-            inputRef.current?.focus();
+            // Mit dem Finger geht die Tastatur zu, und die Treffer liegen frei wie am iPhone. Mit
+            // Maus oder Tastatur geht es im Feld weiter (D-186).
+            if (byTouch) inputRef.current?.blur();
+            else inputRef.current?.focus();
           }}
         />
       ) : (

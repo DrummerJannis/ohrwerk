@@ -3384,3 +3384,29 @@ iOS übernimmt die Startbilder beim Hinzufügen zum Home-Bildschirm. Eine schon 
 - Tests des Builds: Jedes Bild ist ein gültiges PNG (Prüfsummen, Größe, eine Farbe), auch das größte unter einem Kilobyte. Der Build setzt die Links an den Platzhalter, bricht ab, wenn er fehlt, und legt je Größe ein dunkles und ein helles Bild ab.
 - Browser-Test gegen den Build: Alle Links sind da, alle Bilder abrufbar und nicht im Offline-Speicher. Bei heller Darstellung kommen die hellen, nach „Dunkel“ in den Einstellungen sofort wieder die dunklen. Das Korn blendet ein und steht danach bei 0,24.
 - Danach alles grün: 3069 Unit-Tests, 82 Audio-Tests und der Build; 401 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen wie bisher).
+
+
+### D-186 · 02.01.2027 · Tastatur wie am iPhone
+
+**Anlass:**
+Am iPhone öffnete die Lupe die Suche ohne Tastatur. Das Suchfeld bekam den Fokus erst nach dem Seitenwechsel, und iOS zeigt die Tastatur nur für ein Feld, das noch im Antippen selbst den Fokus bekommt: Man musste ein zweites Mal ins Feld tippen. Ein Vorschlag wie „Metronom“ öffnete die Tastatur dagegen und verdeckte die Treffer, und beim Wischen durch die Treffer blieb sie stehen. In den Textfeldern tat die Return-Taste außerhalb eines Formulars nichts.
+
+**Entscheidung:**
+
+- Die Lupe öffnet die Suche mit offener Tastatur, am iPhone und am iPad (`keyboard-handoff.ts`). Im Antippen nimmt ein unsichtbares Feld den Fokus. Die Tastatur fährt mit dem Seitenwechsel hoch, und das Suchfeld übernimmt sie, sobald es steht, samt dem, was bis dahin getippt ist. Kommt nach 1,5 Sekunden kein Suchfeld, geht die Tastatur wieder zu.
+- Solange ein Feld die Tastatur hält, legt der Seitenwechsel den Fokus nicht auf die Überschrift: Dort ginge sie zu.
+- Ein Vorschlag, mit dem Finger gewählt, sucht und schließt die Tastatur, die Treffer liegen frei. Mit Maus oder Tastatur bleibt man im Feld und kann weitertippen.
+- Wischt der Finger mehr als 10 Pixel über die Seite, geht die Tastatur zu, wie in den Suchen von iOS. Beginnt er im Feld selbst, etwa um den Cursor zu setzen, bleibt sie.
+- Die Return-Taste der Textfelder sagt, was sie tut, und tut es: „Fertig“ schließt die Tastatur, in einem Formular schickt sie es ab. „Weiter“ springt ins nächste Feld, bei den Eselsbrücken vom Liedtitel zur Notiz. Namen und Titel bitten nicht mehr ums automatische Ausfüllen.
+- Am Mac und unter Android bleibt die Suche, wie sie war: Android öffnet die Tastatur auch kurz nach dem Antippen noch von selbst. Am Mac bleibt ein Feld nach Return im Fokus, dort gibt es keine Tastatur, die zugehen müsste.
+
+**Bewusst nicht:**
+
+- Kein „Abbrechen“ neben dem Suchfeld wie in iOS: Das wäre ein neues Bedienelement, und zurück geht es wie überall.
+- Keine offene Tastatur, wenn die Suche über einen Link, die Taste „/“ oder den Neustart aufgeht: Das erlaubt iOS nur im Antippen, und am Mac schreibt man ohnehin gleich los.
+
+**Prüfung:**
+
+- Unit-Tests: Am iPhone und iPad nimmt ein unsichtbares Feld (ohne Zoom, für Vorlesen und Tabulator verborgen) den Fokus sofort und gibt ihn samt Getipptem ans Suchfeld ab; ohne Suchfeld geht es nach 1,5 Sekunden; zweimal getippt bleibt es eines. Am Mac und unter Android kein Umweg. Textfelder: „Fertig“ schließt die Tastatur (mit dem Finger bedient, am Mac bleibt der Fokus), „Weiter“ springt, das letzte Feld schickt ab, eigene Angaben gehen vor.
+- Browser-Test mit nachgestelltem iPhone und absichtlich langsam geladener Suchseite: Der Fokus geht vom Antippen über das Hilfsfeld direkt ins Suchfeld, nie über die Überschrift, und schon Getipptes steht danach im Feld und in der Adresse. Ein Vorschlag per Finger und ein Wischen über die Treffer schließen die Tastatur, ein Zucken und ein Wischen im Feld nicht. Mit der Maus bleibt das Feld nach einem Vorschlag im Fokus.
+- Danach alles grün: 3080 Unit-Tests, 82 Audio-Tests und der Build; 403 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (19 übersprungen: die 17 bisherigen und die beiden Lupen-Tests in Mac-Größe, wo es die Lupe nicht gibt).

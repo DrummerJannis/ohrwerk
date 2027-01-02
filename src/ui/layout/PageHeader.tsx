@@ -5,6 +5,7 @@ import { t } from '@/content/i18n';
 import { PageFigure } from '../figures/PageFigure';
 import type { Area } from '../figures/page-figures';
 import { cx } from '../cx';
+import { holdKeyboard } from '../hooks/keyboard-handoff';
 import { fitFont } from '../text-fit';
 import { windowTitle } from './window-title';
 import { Morph } from '../motion/Morph';
@@ -104,6 +105,8 @@ export function PageHeader({
         <Link
           to="/suche"
           aria-label={t('nav.search')}
+          // Am iPhone kommt die Tastatur gleich mit der Suche (D-186).
+          onClick={holdKeyboard}
           className="col-start-2 row-start-1 flex size-11 shrink-0 items-center justify-center self-center rounded-full bg-[var(--fill)] text-fg transition-colors duration-150 hover:bg-[var(--fill-hover)] lg:hidden"
         >
           <Search aria-hidden="true" className="size-[1.3rem]" strokeWidth={2.4} />

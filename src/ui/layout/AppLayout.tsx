@@ -4,6 +4,7 @@ import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
 import { Toaster } from '../components';
 import { useHotkey } from '../hooks/useHotkey';
+import { keyboardHeld } from '../hooks/keyboard-handoff';
 import { useKeepAwake } from '../hooks/keep-awake';
 import { restoreScroll } from '../motion/scroll-restore';
 import { takeScrollTarget } from '../motion/navigation';
@@ -81,7 +82,9 @@ export function AppLayout() {
     restoreScroll(takeScrollTarget(key) ?? 0);
     // Für den Grund der neuen Seite im Übergang (siehe --nav-old-y in navigation.ts).
     document.documentElement.style.setProperty('--nav-new-y', `${String(window.scrollY)}px`);
-    document.getElementById(PAGE_TITLE_ID)?.focus({ preventScroll: true });
+    // Hält schon ein Feld die Tastatur für das Suchfeld (iPhone, D-186), bleibt der Fokus dort:
+    // Auf der Überschrift ginge die Tastatur wieder zu.
+    if (!keyboardHeld()) document.getElementById(PAGE_TITLE_ID)?.focus({ preventScroll: true });
   }, [pathname, key]);
   // Danach, an der neuen Stelle: der kleine Titel oben (D-181).
   useCompactTitle(compactTitle, pathname);

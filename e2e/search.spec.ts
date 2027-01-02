@@ -47,6 +47,8 @@ test.describe('Suche', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Oft gesucht' })).toBeVisible();
     await page.getByRole('button', { name: 'Metronom' }).click();
     await expect(page.getByRole('searchbox', { name: 'Suchbegriff' })).toHaveValue('Metronom');
+    // Mit der Maus geht es im Feld weiter (mit dem Finger geht die Tastatur zu, D-186).
+    await expect(page.getByRole('searchbox', { name: 'Suchbegriff' })).toBeFocused();
     await expect(page.getByRole('link', { name: /^Sound-Check/ })).toBeVisible();
 
     await page.getByRole('searchbox', { name: 'Suchbegriff' }).fill('xyzq');

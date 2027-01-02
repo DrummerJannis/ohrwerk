@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router';
 import { t } from '@/content/i18n';
 import { Kbd } from '../components';
 import { cx } from '../cx';
+import { holdKeyboard } from '../hooks/keyboard-handoff';
 import { useTabNavigation } from '../motion/use-navigation';
 import { LogoMark } from './LogoMark';
 import { isNavActive, NAV_ITEMS } from './nav-items';
@@ -27,6 +28,8 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
           to="/suche"
           aria-keyshortcuts="/"
           aria-current={pathname === '/suche' ? 'page' : undefined}
+          // Am iPad kommt die Tastatur gleich mit der Suche (D-186).
+          onClick={pathname === '/suche' ? undefined : holdKeyboard}
           className={cx(
             'flex min-h-11 items-center gap-3 rounded-full px-4 text-sm transition-colors duration-150',
             pathname === '/suche'

@@ -562,6 +562,17 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       Grund statt weiß. Das Sandkorn legt sich danach weich darauf, nichts springt.
 - [ ] Das iPhone quer halten und die App öffnen, am iPad hochkant und quer: jedes Mal dunkel.
 
+## 38. Tastatur wie am iPhone
+
+- [ ] Auf „Lernen“ oben rechts die Lupe antippen: Die Suche öffnet mit offener Tastatur, ohne
+      zweites Antippen. Gleich lostippen: Die Buchstaben landen im Suchfeld.
+- [ ] Einen Vorschlag wie „Metronom“ antippen: Die Tastatur geht zu, die Treffer liegen frei.
+- [ ] Wieder ins Suchfeld tippen und über die Treffer wischen: Die Tastatur geht zu.
+- [ ] Üben → Eselsbrücken, bei einem Intervall ein Lied hinzufügen: Im Liedtitel heißt die
+      Return-Taste „Weiter“ und springt zur Notiz, dort heißt sie „Fertig“ und speichert.
+- [ ] Üben → Eigene Übungen → Neue Übung: Im Namen heißt die Return-Taste „Fertig“ und schließt die
+      Tastatur.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
