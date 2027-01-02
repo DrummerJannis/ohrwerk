@@ -3300,3 +3300,28 @@ Weiter mit dem Wunsch, dass sich die Benutzung anfühlt, als hätte Apple die Ap
 - Browser-Tests (`e2e/feel.spec.ts`): Am iPhone (Safari ohne Vibration API) legt bei einer richtigen Antwort der Finger den Schalter um, bei einer falschen nicht, ebenso mit „Prüfen“ in „Grundton im Lied“. Schalter ticken nur mit „Vibration“ an. Die installierte App startet nach dem Neustart im Kurs an derselben Scrollstelle, im Browser-Tab vorne. Die Überschrift wächst beim Herunterziehen und bleibt bei reduzierter Bewegung ruhig. Die übrigen Tests lesen Schalter jetzt über ihren echten Zustand.
 - Beim Prüfen gefunden und behoben: Nach einer richtigen Antwort baute React die Antwortknöpfe noch im selben Klick um, bevor der Browser das Antippen an den Schalter weiterreichte. Die entfernte Tick-Fläche fand ihren Schalter nicht mehr, und es tickte nicht; jetzt bleibt sie bis zum Ende des Klicks in der Seite. Ein gesperrter Schalter hätte beim Drücken seinen Knopf verschoben.
 - Danach alles grün: 3039 Unit-Tests, 80 Audio-Tests und der Build; 392 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (16 übersprungen: die neun wie bisher und sieben, die es nur am Handy gibt); die Tiefenprüfung aller Seiten (hell und dunkel, hoch und quer, leer und mit Daten) mit normaler und mit 150 % Schrift.
+
+### D-183 · 02.01.2027 · Textgröße wie am iPhone
+
+**Anlass:**
+Die Apps von Apple folgen der Textgröße, die man am iPhone einstellt (Anzeige & Helligkeit → Textgröße, in den Bedienungshilfen „Größerer Text“). Ohrwerk kannte nur seine eigene Einstellung „Textgröße“: Wer am iPhone größere Schrift gewählt hat, bekam in Ohrwerk trotzdem die Standardgröße.
+
+**Entscheidung:**
+
+- Am iPhone und iPad misst Ohrwerk die Textgröße des Systems an der Systemschrift von Safari (`-apple-system-body`, 17 px bei der Standardgröße) und nimmt sie mit: eigene Einstellung mal Textgröße des iPhones, zusammen höchstens 150 %, dem geprüften Bereich (D-151). Eine kleinere Systemschrift macht die App nie kleiner als bisher (`system-text.ts`).
+- Gemessen wird an einer unsichtbaren Sonde, schon vor dem ersten Zeichnen im Kopf von `index.html` (kein Sprung beim Start) und wieder, wenn die App sichtbar wird oder die Sonde ihre Größe ändert.
+- Der Regler „Textgröße“ bleibt, wie er ist, und wirkt zusätzlich. Vergrößert das iPhone mit, steht darunter: „Vergrößert alle Texte und Bedienelemente, zusätzlich zur Textgröße deines iPhones. Zusammen gerade 124 %.“ Bei normaler iPhone-Schrift bleibt der bisherige Hinweis.
+- Akkordsymbole im Notenbild wachsen mit der wirksamen Größe.
+- Am Mac und in anderen Browsern bleibt alles, wie es war: Dort fehlt die Systemschrift, oder sie meint etwas anderes (am Mac 13 px).
+
+**Bewusst nicht:**
+
+- Kein eigener Schalter „Wie am iPhone“: Bei normaler iPhone-Schrift ändert sich nichts, und wer größere Schrift eingestellt hat, will sie überall.
+- Nicht kleiner als 100 %: Dafür ist die App weder gebaut noch geprüft.
+- Nicht über 150 %, auch bei den ganz großen Stufen der Bedienungshilfen: Bis dahin ist jede Seite geprüft.
+
+**Prüfung:**
+
+- Unit-Tests: Faktor aus der gemessenen Größe, Zusammenrechnen mit beiden Grenzen, Messung nur auf iPhone und iPad mit Systemschrift (nicht am Mac, nicht in anderen Browsern), eine einzige Sonde, neue Messung beim Zurückkehren in die App und keine mehr nach dem Abmelden.
+- Browser-Test (`e2e/feel.spec.ts`) mit nachgestelltem Safari: 21 px Systemschrift geben 124 % schon vor dem ersten Bild, der Hinweis erscheint, der Regler wirkt zusätzlich bis 150 %, die Standardgröße und eine kleinere Schrift lassen alles wie bisher.
+- Danach alles grün: 3044 Unit-Tests, 80 Audio-Tests und der Build; 393 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen: die neun wie bisher und acht, die es nur am Handy gibt); die Tiefenprüfung über alle Seiten mit normaler und mit 150 % Schrift.

@@ -526,6 +526,17 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Auf einer Hauptseite ganz oben weiter nach unten ziehen: Die große Überschrift wächst ein
       wenig mit und geht beim Loslassen zurück. Mit „Bewegung reduzieren“ bleibt sie ruhig.
 
+## 35. Textgröße wie am iPhone
+
+- [ ] Einstellungen → Anzeige & Helligkeit → Textgröße zwei Stufen größer stellen, dann Ohrwerk
+      öffnen (oder zurück in die App): Alle Texte und Knöpfe sind größer, ohne Sprung beim Start.
+      In den Einstellungen von Ohrwerk steht unter „Textgröße“: „… zusätzlich zur Textgröße deines
+      iPhones. Zusammen gerade …“.
+- [ ] Die Textgröße im iPhone zurück auf die Mitte: Ohrwerk sieht aus wie vorher, der Zusatz ist
+      weg. Eine kleinere Textgröße im iPhone macht Ohrwerk nicht kleiner.
+- [ ] Bedienungshilfen → Anzeige & Textgröße → Größerer Text mit ganz großer Schrift: Ohrwerk wird
+      höchstens 150 % groß, nichts ragt aus Seite oder Kasten.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

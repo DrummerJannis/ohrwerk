@@ -235,6 +235,8 @@ Apple's text styles at their default size are mapped onto Tailwind's scale in `@
 
 **The Tabular Rule.** Numbers that change while you watch (timers, live counts, live measurements) and table columns use tabular figures so they do not jitter. Prose, meta lines, dates, versions and stat values stay proportional: in some fonts tabular figures also widen the colon, comma and full stop to figure width, which reads as "Abschnitt 1 : …" or "0 . 1 . 0". Where tabular figures are needed and the text holds such punctuation (clocks like "4:05", decimals like "1,9 s", dates in table cells), wrap it in `Figures`: the digits stay tabular, the punctuation narrow.
 
+**The System Text Size Rule.** The whole interface is set in rem, so one factor scales it: the in-app "Textgröße" (100–150%) times, on iPhone and iPad, the text size chosen in the system settings, as in Apple's apps (D-183, `system-text.ts`). Safari reveals that size through the system font `-apple-system-body` (17px at the standard size), measured on an invisible probe before the first paint (`index.html`) and again when the app becomes visible or the probe changes size. A smaller system size never shrinks the app, and together the factor stays within the tested 100–150%. The Mac and other browsers keep the in-app setting alone. Under the slider a line names the combined size whenever the system adds to it.
+
 **The Separator Rule.** Meta lines join facts with `SEP` (a no-break space, "·", a space), so a wrapped line never starts with "·". A number that belongs to a name ("Üben 2", "Mischen 3") and a direction arrow after an interval ("große Terz ↑") are bound to it with a no-break space.
 
 ## Layout

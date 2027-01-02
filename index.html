@@ -37,9 +37,31 @@
           'data-motion',
           s.reduceMotion === true || mq('(prefers-reduced-motion: reduce)') ? 'reduced' : 'full',
         );
-        if (typeof s.fontScale === 'number' && s.fontScale >= 1 && s.fontScale <= 1.5) {
-          root.style.setProperty('--font-scale', String(s.fontScale));
-        }
+        var scale =
+          typeof s.fontScale === 'number' && s.fontScale >= 1 && s.fontScale <= 1.5
+            ? s.fontScale
+            : 1;
+        // Am iPhone und iPad dazu die Textgröße des Systems (D-183, system-text.ts): Die
+        // Systemschrift misst 17 px bei der Standardgröße.
+        var ua = navigator.userAgent;
+        var appleTouch =
+          /iPhone|iPad|iPod/.test(ua) ||
+          (ua.indexOf('Macintosh') >= 0 && navigator.maxTouchPoints > 1);
+        try {
+          if (appleTouch && window.CSS && CSS.supports('font', '-apple-system-body')) {
+            var probe = document.createElement('span');
+            probe.setAttribute('data-system-text', '');
+            probe.style.cssText = 'position:absolute;visibility:hidden;font:-apple-system-body';
+            root.appendChild(probe);
+            var px = parseFloat(getComputedStyle(probe).fontSize);
+            root.removeChild(probe);
+            if (px > 0) {
+              var device = Math.min(1.5, Math.max(1, Math.round((px / 17) * 1000) / 1000));
+              scale = Math.min(1.5, Math.round(scale * device * 1000) / 1000);
+            }
+          }
+        } catch (e) {}
+        if (scale !== 1) root.style.setProperty('--font-scale', String(scale));
         var meta = document.querySelector('meta[name="theme-color"]');
         if (meta) meta.setAttribute('content', theme === 'light' ? '#ebf7f5' : '#041b1d');
       })();

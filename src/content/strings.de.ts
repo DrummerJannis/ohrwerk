@@ -145,6 +145,11 @@ export const de = {
     fontScale: {
       label: 'Textgröße',
       hint: 'Vergrößert alle Texte und Bedienelemente.',
+      /** Am iPhone mit größerer Systemschrift (D-183). */
+      device:
+        'Vergrößert alle Texte und Bedienelemente, zusätzlich zur Textgröße deines {device}. Zusammen gerade {value} %.',
+      iPhone: 'iPhones',
+      iPad: 'iPads',
     },
     reduceMotion: {
       label: 'Bewegung reduzieren',

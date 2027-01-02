@@ -333,3 +333,94 @@ test.describe('Installierte App (D-182)', () => {
     expect(await page.evaluate(() => localStorage.getItem('ohrwerk.relaunch'))).toBeNull();
   });
 });
+
+test.describe('Textgröße wie am iPhone (D-183)', () => {
+  test.use({ userAgent: IPHONE });
+  test.beforeEach(async ({ page }, testInfo) => {
+    test.skip(testInfo.project.name !== 'mobile', 'Die Textgröße des Systems gibt es am iPhone.');
+    // Safari am iPhone nachstellen: Die Systemschrift (`-apple-system-body`) misst so viele Pixel,
+    // wie die Textgröße in den iPhone-Einstellungen vorgibt (17 px ist die Standardgröße).
+    await page.addInitScript(() => {
+      const w = window as unknown as { systemBodyPx: number; earlyScale: string };
+      w.systemBodyPx = 21;
+      const supports = CSS.supports.bind(CSS);
+      CSS.supports = (property: string, value?: string) =>
+        property === 'font' && value === '-apple-system-body'
+          ? true
+          : value === undefined
+            ? supports(property)
+            : supports(property, value);
+      const computed = window.getComputedStyle.bind(window);
+      window.getComputedStyle = (element: Element, pseudo?: string | null) => {
+        const style = computed(element, pseudo);
+        // Die Sonde in der Systemschrift (im Kopf der Seite und in der App).
+        if (!element.hasAttribute('data-system-text')) return style;
+        return new Proxy(style, {
+          get: (target, key) => {
+            if (key === 'fontSize') return `${w.systemBodyPx}px`;
+            const value: unknown = Reflect.get(target, key);
+            return typeof value === 'function' ? (value as () => unknown).bind(target) : value;
+          },
+        });
+      };
+      // Was das Skript im Kopf vor dem ersten Zeichnen setzt, noch bevor die App läuft.
+      document.addEventListener('readystatechange', () => {
+        if (document.readyState === 'interactive') {
+          w.earlyScale = document.documentElement.style.getPropertyValue('--font-scale');
+        }
+      });
+    });
+  });
+
+  const rootPx = (page: Page) =>
+    page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).fontSize));
+  const setSystemPx = (page: Page, px: number) =>
+    page.evaluate((value) => {
+      (window as unknown as { systemBodyPx: number }).systemBodyPx = value;
+      // Zurück aus den Einstellungen des iPhones: Die App wird wieder sichtbar.
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, px);
+
+  test('größere Schrift am iPhone macht die App größer, schon vor dem ersten Bild', async ({
+    page,
+  }) => {
+    await page.goto('./#/einstellungen');
+    await expect(title(page, 'Einstellungen')).toBeVisible();
+    // 21 px statt 17 px: 124 %, schon bevor die App läuft (kein Sprung beim Start).
+    expect(
+      await page.evaluate(() => (window as unknown as { earlyScale: string }).earlyScale),
+    ).toBe('1.235');
+    await expect.poll(() => rootPx(page)).toBeCloseTo(16 * 1.235, 1);
+    const size = page.getByRole('slider', { name: 'Textgröße' });
+    await expect(size).toHaveValue('1');
+    await expect(
+      page.getByText('zusätzlich zur Textgröße deines iPhones. Zusammen gerade 124 %.'),
+    ).toBeVisible();
+
+    // Die eigene Einstellung kommt dazu, höchstens bis 150 %.
+    await size.focus();
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await expect(size).toHaveValue('1.2');
+    await expect.poll(() => rootPx(page)).toBeCloseTo(16 * 1.482, 1);
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => rootPx(page)).toBeCloseTo(16 * 1.5, 1);
+    await expect(page.getByText('Zusammen gerade 150 %.', { exact: false })).toBeVisible();
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('ArrowLeft');
+    await expect(size).toHaveValue('1');
+
+    // Am iPhone wieder die Standardgröße eingestellt: alles wie bisher.
+    await setSystemPx(page, 17);
+    await expect.poll(() => rootPx(page)).toBeCloseTo(16, 1);
+    await expect(page.getByText('Vergrößert alle Texte und Bedienelemente.')).toBeVisible();
+    await expect(page.getByText('zusätzlich zur Textgröße deines iPhones')).toHaveCount(0);
+
+    // Kleinere Schrift am iPhone macht die App nicht kleiner als bisher.
+    await setSystemPx(page, 14);
+    await expect.poll(() => rootPx(page)).toBeCloseTo(16, 1);
+    await expect(page.locator('[data-system-text]')).toHaveCount(1);
+    await expect(page.locator('[data-system-text]')).toHaveAttribute('aria-hidden', 'true');
+  });
+});

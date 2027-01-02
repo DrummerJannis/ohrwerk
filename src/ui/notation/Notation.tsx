@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { t } from '@/content/i18n';
-import { useSettings } from '@/state/settings-store';
 import type { Score } from '@/theory/notation';
 import { cx } from '@/ui/cx';
+import { useFontScale } from '@/ui/theme/system-text';
 import { SCORE_TEXT_SIZE, scoreFrame } from './layout';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -56,8 +56,8 @@ export function Notation({
   // Zählt fertige Bilder: Nach jedem neuen Bild wird der leuchtende Takt neu gesetzt.
   const [drawn, setDrawn] = useState(0);
   const width = fixedWidth ?? measured;
-  // Akkordsymbole wachsen mit der eingestellten Textgröße (D-151).
-  const fontScale = useSettings((s) => s.fontScale);
+  // Akkordsymbole wachsen mit der Textgröße (D-151), am iPhone auch mit der des Systems (D-183).
+  const fontScale = useFontScale();
   const textSize = Math.round(SCORE_TEXT_SIZE * fontScale);
   const highlight = activeBar !== undefined;
 

@@ -37,6 +37,7 @@ import {
 import { useMediaQuery } from '@/ui/hooks/useMediaQuery';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { PageHeader } from '@/ui/layout/PageHeader';
+import { useFontScale, useSystemTextScale } from '@/ui/theme/system-text';
 import { DataCard } from './settings/DataCard';
 import { PracticeTimeSetting } from './settings/PracticeTimeSetting';
 import { SETTINGS_SECTIONS, settingsSectionAnchor } from './settings/sections';
@@ -57,6 +58,8 @@ const VOLUME_LABELS = {
 function AppearanceCard() {
   const theme = useSettings((s) => s.theme);
   const fontScale = useSettings((s) => s.fontScale);
+  const shownScale = useFontScale();
+  const systemScale = useSystemTextScale();
   const reduceMotion = useSettings((s) => s.reduceMotion);
   const { setTheme, setFontScale, setReduceMotion, resetAppearance } = useSettings.getState();
   const systemReducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
@@ -72,7 +75,17 @@ function AppearanceCard() {
         />
         <Slider
           label={t('settings.fontScale.label')}
-          description={t('settings.fontScale.hint')}
+          description={
+            // Am iPhone mit größerer Systemschrift: sagen, warum es größer ist (D-183).
+            systemScale !== null && systemScale > 1.004
+              ? t('settings.fontScale.device', {
+                  device: /iPad|Macintosh/.test(navigator.userAgent)
+                    ? t('settings.fontScale.iPad')
+                    : t('settings.fontScale.iPhone'),
+                  value: Math.round(shownScale * 100),
+                })
+              : t('settings.fontScale.hint')
+          }
           value={fontScale}
           min={FONT_SCALE.min}
           max={FONT_SCALE.max}
