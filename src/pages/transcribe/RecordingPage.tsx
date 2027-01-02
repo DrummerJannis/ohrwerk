@@ -34,7 +34,7 @@ import {
 import { Button, buttonClasses, Card, Dialog, Notice, Slider, toast } from '@/ui/components';
 import { TextField } from '@/ui/components/TextField';
 import { cx } from '@/ui/cx';
-import { useWakeLock } from '@/ui/hooks/useWakeLock';
+import { useActivityHold } from '@/ui/hooks/keep-awake';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
@@ -199,7 +199,7 @@ function RecordingView({ record }: { record: StoredRecording }) {
     };
   }, [blob, ready, peaks, duration, save]);
 
-  useWakeLock(player.active);
+  useActivityHold(player.active);
   const touched = useActiveTime('transcribe', player.active);
 
   // Kopf oben und Bedienleiste unten verdecken sonst Elemente, zu denen man mit Tab springt

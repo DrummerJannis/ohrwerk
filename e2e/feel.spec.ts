@@ -424,3 +424,86 @@ test.describe('Textgröße wie am iPhone (D-183)', () => {
     await expect(page.locator('[data-system-text]')).toHaveAttribute('aria-hidden', 'true');
   });
 });
+
+test.describe('Bildschirm bleibt an, solange geübt wird (D-184)', () => {
+  test.beforeEach(async ({ page }) => {
+    // Screen Wake Lock zum Mitzählen: Anfragen und gerade gehaltene Sperren.
+    await page.addInitScript(() => {
+      const w = window as unknown as { screenLock: { requests: number; held: number } };
+      w.screenLock = { requests: 0, held: 0 };
+      const wakeLock = {
+        request: () => {
+          w.screenLock.requests++;
+          w.screenLock.held++;
+          const sentinel = new EventTarget() as EventTarget & {
+            released: boolean;
+            type: 'screen';
+            release: () => Promise<void>;
+          };
+          sentinel.released = false;
+          sentinel.type = 'screen';
+          sentinel.release = () => {
+            if (!sentinel.released) {
+              sentinel.released = true;
+              w.screenLock.held--;
+              sentinel.dispatchEvent(new Event('release'));
+            }
+            return Promise.resolve();
+          };
+          return Promise.resolve(sentinel);
+        },
+      };
+      Object.defineProperty(Navigator.prototype, 'wakeLock', {
+        configurable: true,
+        get: () => wakeLock,
+      });
+    });
+  });
+
+  const held = (page: Page) =>
+    page.evaluate(() => (window as unknown as { screenLock: { held: number } }).screenLock.held);
+
+  test('in Übungen an, bis drei Minuten lang nichts passiert, draußen beim iPhone', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto('./#/ueben');
+    await expect(title(page, 'Üben')).toBeVisible();
+    expect(await held(page)).toBe(0);
+
+    await page.goto('./#/ueben/improvisieren');
+    await expect(page.getByRole('dialog', { name: 'Ton einschalten' })).toBeVisible();
+    await expect.poll(() => held(page)).toBe(1);
+    await page.clock.fastForward('02:50');
+    expect(await held(page)).toBe(1);
+    await page.clock.fastForward('00:20');
+    await expect.poll(() => held(page)).toBe(0);
+    // Eine Taste oder Berührung, und er bleibt wieder an.
+    await page.keyboard.press('Shift');
+    await expect.poll(() => held(page)).toBe(1);
+
+    await page.goto('./#/ueben');
+    await expect(title(page, 'Üben')).toBeVisible();
+    await expect.poll(() => held(page)).toBe(0);
+  });
+
+  test('auf anderen Seiten nur, solange etwas klingt: Metronom im Sound-Check', async ({
+    page,
+  }) => {
+    await page.clock.install();
+    await page.goto('./#/sound-check');
+    const gate = page.getByRole('dialog', { name: 'Ton einschalten' });
+    await gate.getByRole('button', { name: 'Tippe zum Starten' }).click();
+    await expect(gate).toBeHidden();
+    await page.clock.fastForward('00:20');
+    expect(await held(page)).toBe(0);
+
+    await page.getByRole('button', { name: 'Metronom starten' }).click();
+    await expect.poll(() => held(page)).toBe(1);
+    await page.clock.fastForward('05:00');
+    expect(await held(page)).toBe(1);
+    await page.getByRole('button', { name: 'Metronom stoppen' }).click();
+    await page.clock.fastForward('00:16');
+    await expect.poll(() => held(page)).toBe(0);
+  });
+});

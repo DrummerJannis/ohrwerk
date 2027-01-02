@@ -203,7 +203,7 @@ Was Tone.js sonst liefern würde (Sampler, Synths, Hüllkurven, Metronom), ist i
 
 ### D-038 · 14.12.2026 · Konzentrationsmodus in Lektionen
 
-**Entscheidung:** Während einer Lektion oder Übungsrunde sind Seitenleiste und Tab-Leiste ausgeblendet (Routen mit `focus: true`). Oben bleibt eine Leiste mit Schließen-Knopf, Titel, Zeit und Fortschrittsbalken. Wer abbricht, wird gefragt. Fragen, die bis dahin beantwortet wurden, bleiben gespeichert. Während der Lektion verhindert ein Screen Wake Lock, dass das Display ausgeht.
+**Entscheidung:** Während einer Lektion oder Übungsrunde sind Seitenleiste und Tab-Leiste ausgeblendet (Routen mit `focus: true`). Oben bleibt eine Leiste mit Schließen-Knopf, Titel, Zeit und Fortschrittsbalken. Wer abbricht, wird gefragt. Fragen, die bis dahin beantwortet wurden, bleiben gespeichert. Während der Lektion verhindert ein Screen Wake Lock, dass das Display ausgeht (seit D-184 in allen Übungen, bis drei Minuten nach der letzten Berührung oder dem letzten Klang).
 **Begründung:** Auf dem iPhone braucht die Antwort-Fläche den Platz. Ein versehentlicher Tipp auf einen Tab würde sonst mitten in der Lektion die Seite wechseln.
 
 ### D-039 · 14.12.2026 · Startseite wird nachgeladen, Sound-Check und „Über“ wandern in die Einstellungen
@@ -3325,3 +3325,31 @@ Die Apps von Apple folgen der Textgröße, die man am iPhone einstellt (Anzeige 
 - Unit-Tests: Faktor aus der gemessenen Größe, Zusammenrechnen mit beiden Grenzen, Messung nur auf iPhone und iPad mit Systemschrift (nicht am Mac, nicht in anderen Browsern), eine einzige Sonde, neue Messung beim Zurückkehren in die App und keine mehr nach dem Abmelden.
 - Browser-Test (`e2e/feel.spec.ts`) mit nachgestelltem Safari: 21 px Systemschrift geben 124 % schon vor dem ersten Bild, der Hinweis erscheint, der Regler wirkt zusätzlich bis 150 %, die Standardgröße und eine kleinere Schrift lassen alles wie bisher.
 - Danach alles grün: 3044 Unit-Tests, 80 Audio-Tests und der Build; 393 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen: die neun wie bisher und acht, die es nur am Handy gibt); die Tiefenprüfung über alle Seiten mit normaler und mit 150 % Schrift.
+
+### D-184 · 02.01.2027 · Bildschirm bleibt an, solange geübt wird
+
+**Anlass:**
+Sperrt das iPhone den Bildschirm, verstummt eine Web-App: Begleitung, liegender Ton, Metronom und Mikrofon brechen ab, wo eine App aus dem App Store weiterspielen dürfte. Bisher hielten nur Lektionen (die ganze Zeit), „Nebenbei hören“ und der Spieler im Heraushören den Bildschirm an. Beim Singen im Liederbuch, beim Improvisieren, beim Echo, in den Lied-Werkzeugen, im Sound-Check und beim Stimmumfang ging er nach der Automatischen Sperre aus, mitten im Klang. Umgekehrt blieb er in einer Lektion auch dann an, wenn das iPhone längst unbeachtet dalag.
+
+**Entscheidung:**
+
+- Eine Stelle für die ganze App (`keep-awake.ts`, im Layout). Der Bildschirm bleibt an:
+  - solange etwas klingt oder gesungen wird, auf jeder Seite. Abspielpläne, liegende Töne, Metronom und A/B-Vergleiche meldet die Audio-Engine selbst (`isSounding`, `activity.ts`). Hört das Mikrofon einen Ton, zählt das noch 20 Sekunden lang. „Nebenbei hören“ und der Aufnahmespieler halten fest, solange sie laufen.
+  - in Übungen, also auf allen Seiten im Fokus-Layout (Lektion, Tagestraining, Prüfung, Lied-Werkzeuge, Improvisieren, Echo, Heraushören), bis drei Minuten nach der letzten Berührung, Taste oder dem letzten Klang.
+- Danach gibt die App den Bildschirm frei, und das iPhone sperrt nach seiner eigenen Einstellung. Apple rät, die Sperre nur so lange zu verhindern, wie es nötig ist.
+- Zurück in der App oder nach einer abgelehnten Anfrage (etwa im Stromsparmodus) fragt die App noch einmal, spätestens bei der nächsten Berührung.
+- Am Mac gilt dasselbe für den Ruhezustand des Displays.
+
+**Bewusst nicht:**
+
+- Kein Schalter in den Einstellungen: Die Automatische Sperre des iPhones bleibt die eine Stelle dafür. Die App überbrückt nur, was sonst abbräche.
+- Ein offenes Mikrofon allein hält den Bildschirm nicht an: Auf Gesangsseiten ist es für die Live-Anzeige immer offen. Erst ein gehörter Ton zählt.
+- Gehaltene Tasten zählen nicht als Dauerklang: Sie kommen mit einer Berührung, und eine hängende Taste soll den Bildschirm nicht für immer anhalten.
+- Kein Anhalten außerhalb von Übungen, solange nichts klingt: Wer im Lernheft liest oder die Statistik ansieht, bekommt die gewohnte Sperre.
+
+**Prüfung:**
+
+- Unit-Tests mit Zeitraffer: außerhalb von Übungen in Stille nichts; in Übungen bis genau drei Minuten nach der letzten Berührung; eine Übung zu verlassen, gibt sofort frei; Klang hält auf jeder Seite, in Übungen zählen die drei Minuten ab seinem Ende; Hintergrund und zurück; abgelehnte Anfrage; eine Antwort, die zu spät kommt; ohne Wake Lock; nach dem Abbauen. Ein gehörter Ton gilt 20 Sekunden und meldet sich höchstens einmal pro Sekunde.
+- Audio-Tests im echten Chromium: Die Engine meldet jeden Klangbeginn und weiß, ob noch etwas von selbst klingt. Beim Rendern meldet sie nichts.
+- Browser-Test mit nachgestelltem Wake Lock und Zeitraffer: im Improvisieren an, nach drei stillen Minuten aus, mit einer Taste wieder an, zurück in „Üben“ aus; im Sound-Check nur, solange das Metronom läuft.
+- Danach alles grün: 3054 Unit-Tests, 82 Audio-Tests und der Build; 397 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (17 übersprungen wie bisher).

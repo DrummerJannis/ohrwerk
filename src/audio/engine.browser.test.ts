@@ -40,6 +40,7 @@ import {
   rms,
   toDb,
 } from '@/test/audio-analysis';
+import { onActivity } from './activity';
 import { AudioEngine, CEILING, LIMITER_DELAY } from './engine';
 import { PIANO_SAMPLE_NAMES } from './instruments/piano';
 import { SINE_PARTIALS } from './instruments/synths';
@@ -779,5 +780,65 @@ describe('Rhythmus (Phase 7)', () => {
       expect(peak(buffer)).toBeLessThanOrEqual(CEILING + 1e-4);
       expect(toDb(peak(buffer))).toBeGreaterThan(-30);
     }
+  });
+});
+
+describe('Bildschirm an, solange es klingt (D-184)', () => {
+  it('meldet jeden Klangbeginn und weiß, ob noch etwas von selbst weiterklingt', async () => {
+    const ctx = new AudioContext();
+    const engine = new AudioEngine(ctx);
+    let started = 0;
+    const stop = onActivity(() => {
+      started += 1;
+    });
+    try {
+      expect(engine.isSounding()).toBe(false);
+      const drone = engine.startDrone([48]);
+      expect(engine.isSounding()).toBe(true);
+      drone.stop();
+      expect(engine.isSounding()).toBe(false);
+
+      const metronome = engine.startMetronome({
+        tempo: 90,
+        beatsPerBar: 4,
+        subdivision: 1,
+        accent: true,
+      });
+      expect(engine.isSounding()).toBe(true);
+      metronome.stop();
+      expect(engine.isSounding()).toBe(false);
+
+      const chord = engine.play(
+        render(chordMusical([60, 64, 67], 0.5), { voice: 'sine', tempo: 240 }),
+      );
+      expect(engine.isSounding()).toBe(true);
+      await chord.finished;
+      expect(engine.isSounding()).toBe(false);
+
+      // Eine gehaltene Taste kommt mit einer Berührung: Sie meldet sich, klingt aber nicht „von selbst“.
+      const key = engine.noteOn(60, 'sine');
+      expect(engine.isSounding()).toBe(false);
+      key.release();
+      expect(started).toBe(4);
+    } finally {
+      stop();
+      engine.stopAll();
+      await ctx.close();
+    }
+  });
+
+  it('beim Rendern meldet sie nichts', async () => {
+    let started = 0;
+    const stop = onActivity(() => {
+      started += 1;
+    });
+    await renderOffline(0.5, (engine) => {
+      engine.startDrone([48]);
+      engine.play(render(chordMusical([60, 64, 67], 0.5), { voice: 'sine', tempo: 240 }), {
+        at: 0.05,
+      });
+    });
+    stop();
+    expect(started).toBe(0);
   });
 });

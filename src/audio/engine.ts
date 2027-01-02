@@ -1,4 +1,5 @@
 import { midiToFrequency } from '@/theory/pitch';
+import { markSound } from './activity';
 import { eventTimeFor, heardAudioTime } from './clock';
 import {
   AB_CROSSFADE,
@@ -334,6 +335,7 @@ export class AudioEngine {
     });
     const entry: ActivePlayback = { voices, resolve, timer: undefined, done: false };
     this.active.add(entry);
+    this.sounded();
 
     const finish = (reason: 'ended' | 'cancelled') => {
       if (entry.done) return;
@@ -572,6 +574,7 @@ export class AudioEngine {
       },
     };
     this.comparisons.add(handle);
+    this.sounded();
     armTimer();
     return handle;
   }
@@ -585,12 +588,31 @@ export class AudioEngine {
       this.buses.music,
     );
     this.held.add(handle);
+    this.sounded();
     return {
       release: () => {
         if (!this.held.delete(handle)) return;
         handle.cancel(Math.max(this.ctx.currentTime, t + 0.01), RELEASE_FADE[voice]);
       },
     };
+  }
+
+  /**
+   * Klingt gerade etwas, das von selbst weiterläuft (Abspielplan, Drone, Metronom, Vergleich)?
+   * Gehaltene Tasten zählen nicht: Sie kommen mit einer Berührung (D-184).
+   */
+  isSounding(): boolean {
+    return (
+      this.active.size > 0 ||
+      this.drones.size > 0 ||
+      this.metronomes.size > 0 ||
+      this.comparisons.size > 0
+    );
+  }
+
+  /** Meldet einen Klangbeginn, damit der Bildschirm an bleibt (D-184); beim Rendern nicht. */
+  private sounded(): void {
+    if (isRealtime(this.ctx)) markSound();
   }
 
   /** Bricht alles ab, was gerade klingt (Pläne, gehaltene Töne, Drones, Metronome). */
@@ -645,6 +667,7 @@ export class AudioEngine {
       },
     };
     this.drones.add(handle);
+    this.sounded();
     return handle;
   }
 
@@ -701,6 +724,7 @@ export class AudioEngine {
       },
     };
     this.metronomes.add(handle);
+    this.sounded();
     ticker.start();
     return handle;
   }

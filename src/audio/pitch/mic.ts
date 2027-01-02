@@ -4,6 +4,7 @@
  * Sekunde und eine Aufnahme zum Anhören, die nur in der Sitzung lebt.
  */
 
+import { markVoice } from '../activity';
 import { setAudioSessionType } from '../unlock';
 import { hzToMidi, type PitchFrame } from './analysis';
 import { createDetector, FRAME_SIZE, type DetectorOptions } from './detector';
@@ -114,6 +115,8 @@ export function trackMic(
     last = now;
     session.analyser.getFloatTimeDomainData(buffer);
     const found = detector.detect(buffer, session.ctx.sampleRate);
+    // Wer singt, berührt den Bildschirm nicht: Ein gehörter Ton hält ihn an (D-184).
+    if (found) markVoice();
     onFrame({
       t: now,
       midi: found ? hzToMidi(found.hz, options.a4) : null,

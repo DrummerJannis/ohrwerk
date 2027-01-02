@@ -31,7 +31,7 @@ import {
   useGermanVoice,
 } from '@/ui/hooks/useGermanVoice';
 import { useDayKey } from '@/ui/hooks/useDayKey';
-import { useWakeLock } from '@/ui/hooks/useWakeLock';
+import { useActivityHold } from '@/ui/hooks/keep-awake';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { availableUnits, courseById, unitIndex, unitLessons } from '@/ui/learn/catalog';
@@ -169,7 +169,7 @@ function ListenScreen({ source }: { source: Source }) {
 
   const running = phase === 'sound' || phase === 'guess' || phase === 'reveal';
   const durationMs = Number(minutes) * 60_000;
-  useWakeLock(running);
+  useActivityHold(running);
 
   const elapsed = useCallback(
     (at = performance.now()) =>

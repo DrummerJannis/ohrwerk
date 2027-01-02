@@ -35,7 +35,6 @@ import { playCue } from '@/ui/audio/cues';
 import { haptic } from '@/ui/feedback/haptics';
 import { Button, Dialog, Figures, Notice, ProgressBar } from '@/ui/components';
 import { cx } from '@/ui/cx';
-import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { HearingPhase } from './HearingPhase';
@@ -229,8 +228,6 @@ export function SessionScreen({
   const [excluded, setExcluded] = useState<Excluded | null>(null);
   /** Zählt Herausnehmen und Rückgängig: Die Frage an derselben Stelle ist dann eine andere. */
   const [revision, setRevision] = useState(0);
-
-  useWakeLock(true);
 
   useEffect(() => {
     stateRef.current = state;

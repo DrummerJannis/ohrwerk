@@ -4,6 +4,7 @@ import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
 import { Toaster } from '../components';
 import { useHotkey } from '../hooks/useHotkey';
+import { useKeepAwake } from '../hooks/keep-awake';
 import { restoreScroll } from '../motion/scroll-restore';
 import { takeScrollTarget } from '../motion/navigation';
 import { RELAUNCH_FOLLOW_MS } from '../motion/relaunch';
@@ -30,6 +31,8 @@ export function AppLayout() {
 
   const navigate = useNavigate();
   const compactTitle = useRef<HTMLDivElement>(null);
+  // In Übungen und solange etwas klingt, bleibt der Bildschirm an (D-184).
+  useKeepAwake(focus);
 
   useHotkey('?', () => setShortcutsOpen(true));
   // „/“ öffnet die Suche – nicht in Lektionen, dort zählt jede Taste zur Übung.

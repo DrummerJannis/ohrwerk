@@ -537,6 +537,19 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
 - [ ] Bedienungshilfen → Anzeige & Textgröße → Größerer Text mit ganz großer Schrift: Ohrwerk wird
       höchstens 150 % groß, nichts ragt aus Seite oder Kasten.
 
+## 36. Bildschirm bleibt an, solange geübt wird
+
+- [ ] Automatische Sperre auf 30 Sekunden stellen (Einstellungen → Anzeige & Helligkeit →
+      Automatische Sperre). Im Liederbuch „Singen“ starten und eine Minute singen, ohne den
+      Bildschirm zu berühren: Er bleibt an, das Singen läuft weiter.
+- [ ] Improvisieren mit Begleitung oder das Metronom im Sound-Check laufen lassen und das iPhone
+      hinlegen: Der Bildschirm bleibt an, solange es klingt.
+- [ ] In einer Lektion das iPhone drei Minuten liegen lassen, ohne dass etwas klingt: Danach dunkelt
+      es ab und sperrt wie gewohnt. Eine Berührung vorher, und die drei Minuten beginnen neu. Das
+      gilt auch bei einer Gesangsfrage, solange niemand singt.
+- [ ] Auf der Startseite oder im Lernheft, ohne dass etwas klingt: Das iPhone sperrt nach seiner
+      eigenen Zeit, wie bei jeder App.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem
