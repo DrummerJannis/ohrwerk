@@ -2,6 +2,7 @@ import { useEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import { Link, useLocation } from 'react-router';
 import { t } from '@/content/i18n';
 import { cx } from '../cx';
+import { useTabNavigation } from '../motion/use-navigation';
 import { fitFont } from '../text-fit';
 import { isNavActive, NAV_ITEMS } from './nav-items';
 import { useGlide } from './use-glide';
@@ -38,10 +39,12 @@ function useBottomScrollPadding(bar: RefObject<HTMLElement | null>) {
  * iOS 26, mit gefüllten Zeichen. Unter dem gewählten Tab liegt eine helle Linse, die beim
  * Wechsel zum neuen Tab gleitet. Wie die Tab-Leisten von iOS wächst sie mit großer Schrift kaum
  * mit: Die Beschriftung bleibt in einer Zeile und wird nur so groß, dass das längste Wort
- * („Einstellungen“) in seine Spalte passt; Zeichen und Höhe sind gedeckelt.
+ * („Einstellungen“) in seine Spalte passt; Zeichen und Höhe sind gedeckelt. Jeder Tab merkt sich
+ * seine letzte Seite, noch einmal angetippt geht es zum Anfang (D-181).
  */
 export function TabBar() {
   const { pathname } = useLocation();
+  const openTab = useTabNavigation();
   const active = NAV_ITEMS.findIndex((item) => isNavActive(item, pathname));
   const slots = useRef<(HTMLElement | null)[]>([]);
   const marker = useRef<HTMLSpanElement>(null);
@@ -76,6 +79,9 @@ export function TabBar() {
                   slots.current[i] = el;
                 }}
                 to={item.to}
+                onClick={(event) => {
+                  openTab(i, event);
+                }}
                 aria-current={current ? 'page' : undefined}
                 className={cx(
                   'relative isolate flex h-[min(3.375rem,60px)] flex-col items-center justify-center gap-[3px] rounded-full px-[3px] text-center text-[length:min(0.625rem,var(--tab-fit))] leading-none font-medium whitespace-nowrap transition-colors duration-150',

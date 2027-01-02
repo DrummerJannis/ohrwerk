@@ -1,6 +1,5 @@
 import { Play, Square } from 'lucide-react';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router';
 import type { HeldNote } from '@/audio/engine';
 import { velocityGain } from '@/audio/midi/messages';
 import { t } from '@/content/i18n';
@@ -24,6 +23,7 @@ import { PianoKeyboard } from '@/ui/components/PianoKeyboard';
 import { useNoteNames } from '@/ui/hooks/useNoteNames';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 import { BandSettings } from './BandSettings';
 import { JamChart } from './JamChart';
 import { useBand } from './use-band';
@@ -49,7 +49,7 @@ export function ImprovisePage() {
 }
 
 function ImproviseScreen() {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus('/ueben');
   const names = useNoteNames();
   const style = useSettings((s) => s.jamStyle);
   const keyChoice = useSettings((s) => s.jamKey);
@@ -136,7 +136,7 @@ function ImproviseScreen() {
         title={t('improvise.title')}
         subtitle={t('improvise.subtitle', { style: styleName, key: names.key(plan.key) })}
         closeLabel={t('improvise.close')}
-        onClose={() => void navigate('/ueben')}
+        onClose={leave}
       >
         {clock ? (
           <span className="text-muted" data-jam-round="">

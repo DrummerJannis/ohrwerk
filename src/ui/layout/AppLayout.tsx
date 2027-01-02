@@ -4,8 +4,12 @@ import { t } from '@/content/i18n';
 import { useSettings } from '@/state/settings-store';
 import { Toaster } from '../components';
 import { useHotkey } from '../hooks/useHotkey';
+import { restoreScroll } from '../motion/scroll-restore';
+import { takeScrollTarget } from '../motion/navigation';
 import { UpdatePrompt } from '../pwa/UpdatePrompt';
 import { AppearanceSync } from './AppearanceSync';
+import { CompactTitle } from './CompactTitle';
+import { useCompactTitle } from './compact-title';
 import { PAGE_TITLE_ID } from './PageHeader';
 import { wantsFocusLayout, wantsWideLayout } from './route-handle';
 import { ShortcutHelp } from './ShortcutHelp';
@@ -17,13 +21,14 @@ const MAIN_ID = 'inhalt';
 
 export function AppLayout() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
-  const { pathname } = useLocation();
-  const firstRender = useRef(true);
+  const { pathname, key } = useLocation();
+  const shownPath = useRef(pathname);
   const matches = useMatches();
   const wide = wantsWideLayout(matches);
   const focus = wantsFocusLayout(matches);
 
   const navigate = useNavigate();
+  const compactTitle = useRef<HTMLDivElement>(null);
 
   useHotkey('?', () => setShortcutsOpen(true));
   // „/“ öffnet die Suche – nicht in Lektionen, dort zählt jede Taste zur Übung.
@@ -54,16 +59,19 @@ export function AppLayout() {
     void import('@/ui/midi/midi-store').then((m) => m.connectMidi());
   }, []);
 
-  // Nach einem Seitenwechsel: nach oben scrollen und die Überschrift fokussieren. Noch im
-  // selben Zeichnen, damit der Seitenwechsel die neue Seite schon von oben zeigt.
+  // Nach einem Seitenwechsel: an die gemerkte Stelle (Zurück, Tab-Wechsel) oder nach oben
+  // scrollen und die Überschrift fokussieren. Noch im selben Zeichnen, damit der Seitenwechsel die
+  // neue Seite schon an ihrer Stelle zeigt (D-181).
   useLayoutEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
-    window.scrollTo({ top: 0 });
+    if (shownPath.current === pathname) return;
+    shownPath.current = pathname;
+    restoreScroll(takeScrollTarget(key) ?? 0);
+    // Für den Grund der neuen Seite im Übergang (siehe --nav-old-y in navigation.ts).
+    document.documentElement.style.setProperty('--nav-new-y', `${String(window.scrollY)}px`);
     document.getElementById(PAGE_TITLE_ID)?.focus({ preventScroll: true });
-  }, [pathname]);
+  }, [pathname, key]);
+  // Danach, an der neuen Stelle: der kleine Titel oben (D-181).
+  useCompactTitle(compactTitle, pathname);
 
   return (
     <div className="flex min-h-dvh">
@@ -79,35 +87,36 @@ export function AppLayout() {
         {t('app.skipToContent')}
       </a>
       {focus ? null : <Sidebar onOpenShortcuts={() => setShortcutsOpen(true)} />}
-      <main
-        id={MAIN_ID}
-        className={cx(
-          'pt-safe pl-safe pr-safe min-w-0 flex-1 overflow-x-clip',
-          focus
-            ? 'pb-[calc(env(safe-area-inset-bottom)+2rem)]'
-            : 'pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12',
-        )}
-      >
-        {/* Seitenrand am Handy fest 20 px wie bei iOS (D-180): Er wächst mit großer Schrift nicht
-            mit, damit lange Wörter Platz haben. Kopf der Lektion und Sprungleiste der
-            Einstellungen reichen mit demselben Maß bis an den Rand. */}
-        <div
-          className={cx(
-            'mx-auto w-full px-[20px] sm:px-6 lg:px-10',
-            focus ? 'pt-4 lg:pt-8' : 'pt-8 lg:pt-12',
-            wide ? 'max-w-6xl' : 'max-w-3xl',
-          )}
-        >
-          {/* Seitenwechsel (D-133): Die alte Seite weicht, die neue steigt auf (Richtung über
-              data-nav, siehe page-transitions.ts). Änderungen innerhalb einer Seite bleiben
-              ohne Übergang. */}
-          <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
-            <div>
+      <main id={MAIN_ID} className="min-w-0 flex-1 overflow-x-clip">
+        {/* Seitenwechsel (D-181): Die ganze Seite wechselt, mindestens so hoch wie der Bildschirm
+            und samt den Rändern unter Statusleiste und Tab-Leiste, am Handy wie in iOS (Art über
+            data-nav, siehe navigation.ts). Änderungen innerhalb einer Seite bleiben ohne
+            Übergang. */}
+        <ViewTransition key={pathname} enter="page-enter" exit="page-exit" default="none">
+          <div
+            className={cx(
+              'pt-safe pl-safe pr-safe min-h-dvh',
+              focus
+                ? 'pb-[calc(env(safe-area-inset-bottom)+2rem)]'
+                : 'pb-[calc(env(safe-area-inset-bottom)+6rem)] lg:pb-12',
+            )}
+          >
+            {/* Seitenrand am Handy fest 20 px wie bei iOS (D-180): Er wächst mit großer Schrift
+                nicht mit, damit lange Wörter Platz haben. Kopf der Lektion und Sprungleiste der
+                Einstellungen reichen mit demselben Maß bis an den Rand. */}
+            <div
+              className={cx(
+                'mx-auto w-full px-[20px] sm:px-6 lg:px-10',
+                focus ? 'pt-4 lg:pt-8' : 'pt-8 lg:pt-12',
+                wide ? 'max-w-6xl' : 'max-w-3xl',
+              )}
+            >
               <Outlet />
             </div>
-          </ViewTransition>
-        </div>
+          </div>
+        </ViewTransition>
       </main>
+      {focus ? null : <CompactTitle ref={compactTitle} />}
       {focus ? null : <TabBar />}
       <ShortcutHelp open={shortcutsOpen} onClose={() => setShortcutsOpen(false)} />
       <Toaster focus={focus} />

@@ -1,5 +1,5 @@
 import { ArrowRight, BookAudio, ChevronRight, Compass, type LucideIcon } from 'lucide-react';
-import { useId, useMemo, ViewTransition } from 'react';
+import { useId, useMemo } from 'react';
 import { Link } from 'react-router';
 import { SEP, t } from '@/content/i18n';
 import type { CourseState } from '@/learning/courses/progress';
@@ -13,6 +13,7 @@ import { COURSE_GROUPS } from '@/ui/learn/course-groups';
 import { coursePath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseStates } from '@/ui/learn/use-learning';
+import { Morph } from '@/ui/motion/Morph';
 
 /** Eine Kurskarte: die ganze Karte ist der Link, der laufende Kurs ist hervorgehoben. */
 function CourseItem({ state }: { state: CourseState }) {
@@ -43,12 +44,12 @@ function CourseItem({ state }: { state: CourseState }) {
     <li className="group/row group relative flex h-full items-stretch gap-3.5 pl-4 transition-colors duration-150 hover:bg-[var(--fill)] active:bg-[var(--fill)]">
       {/* Öffnet man den Kurs (oder kommt von ihm zurück), fliegen Abzeichen und Titel an ihren
           Platz auf der Kursseite: gleiche Namen dort (CoursePage). */}
-      <ViewTransition name={`kurs-abzeichen-${id}`} share="morph" default="none">
+      <Morph name={`kurs-abzeichen-${id}`}>
         <CourseBadge courseId={id} done={done} className="mt-3.5" />
-      </ViewTransition>
+      </Morph>
       <div className="min-w-0 flex-1 border-t-[0.5px] border-[var(--separator)] py-3.5 pr-4 group-first/row:border-t-0">
         <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
-          <ViewTransition name={`kurs-titel-${id}`} share="morph" default="none">
+          <Morph name={`kurs-titel-${id}`}>
             <h3 className="min-w-0 pt-0.5 font-semibold hyphenate">
               <Link
                 to={coursePath(id)}
@@ -58,7 +59,7 @@ function CourseItem({ state }: { state: CourseState }) {
                 {state.course.title}
               </Link>
             </h3>
-          </ViewTransition>
+          </Morph>
           {active ? (
             <span
               aria-hidden="true"

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Headphones, Pause, Play, RotateCcw } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { musicalLength } from '@/audio/plan';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
@@ -39,6 +39,7 @@ import { unitPath } from '@/ui/learn/paths';
 import { useLabeler } from '@/ui/session/labels';
 import { plateWaves } from '@/ui/session/plate-waves';
 import { usePlayer } from '@/ui/session/use-player';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 /** Stille zum Raten nach dem Klang. */
 const GUESS_MS = 1800;
@@ -465,7 +466,7 @@ function ListenHeader({
   back: string;
   children?: ReactNode;
 }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus(back);
   useEffect(() => {
     document.title = windowTitle(t('listen.title'));
   }, []);
@@ -474,7 +475,7 @@ function ListenHeader({
       title={t('listen.title')}
       subtitle={subtitle}
       closeLabel={t('listen.close')}
-      onClose={() => void navigate(back)}
+      onClose={leave}
     >
       {children}
     </FocusHeader>

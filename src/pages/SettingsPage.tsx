@@ -19,6 +19,7 @@ import {
   type VolumeSettings,
 } from '@/state/settings-store';
 import { ensureEngine } from '@/ui/audio/use-audio';
+import { compactTitleHeight } from '@/ui/layout/compact-title';
 import { MidiCard } from '@/ui/midi/MidiCard';
 import { LatencyCard } from '@/ui/rhythm/LatencyCard';
 import { useLabeler } from '@/ui/session/labels';
@@ -496,10 +497,11 @@ const NAV_ID = 'einstellungen-bereiche';
 /** Abstand zum oberen Rand, damit nichts unter der Sprungleiste landet. */
 function navOffset(): number {
   // Auf breiten Bildschirmen klebt die Sprungleiste oben; ihre Höhe hängt davon ab, wie oft
-  // sie umbricht. Darum den Abstand messen, statt ihn fest zu schätzen.
+  // sie umbricht. Darum den Abstand messen, statt ihn fest zu schätzen. Am Handy liegt dort die
+  // Leiste mit dem kleinen Titel (D-181).
   const nav = document.getElementById(NAV_ID);
   const sticky = nav !== null && getComputedStyle(nav).position === 'sticky';
-  return (sticky ? nav.offsetHeight : 0) + 16;
+  return (sticky ? nav.offsetHeight : 0) + compactTitleHeight() + 16;
 }
 
 /** Springt zu einem Bereich und setzt den Fokus dorthin (für Tastatur und Screenreader). */

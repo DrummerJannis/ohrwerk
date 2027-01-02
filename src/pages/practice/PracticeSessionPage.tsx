@@ -1,6 +1,6 @@
 import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router';
+import { Link, Navigate } from 'react-router';
 import { t } from '@/content/i18n';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
 import { practiceProblem, practiceSessionSpec } from '@/exercises/practice';
@@ -13,6 +13,7 @@ import { EXERCISE_NAMES } from '@/ui/session/exercise-names';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 function buildSpec(defaultVoice: Parameters<typeof practiceSessionSpec>[1]): SessionSpec | null {
   const config = currentPractice();
@@ -22,7 +23,7 @@ function buildSpec(defaultVoice: Parameters<typeof practiceSessionSpec>[1]): Ses
 
 /** Sitzung zum freien Üben mit der zuletzt gewählten Einstellung. */
 export function PracticeSessionPage() {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus('/ueben/intervalle');
   const defaultVoice = useSettings((s) => s.defaultVoice);
   const [run, setRun] = useState(() => ({ count: 0, spec: buildSpec(defaultVoice) }));
   const [summary, setSummary] = useState<SessionSummary | null>(null);
@@ -72,7 +73,7 @@ export function PracticeSessionPage() {
         rules={null}
         meta={{ type: 'practice' }}
         quitText={t('session.quitTextPractice')}
-        onQuit={() => void navigate('/ueben/intervalle')}
+        onQuit={leave}
         onFinish={(finished) => {
           captureExtras(finished, null);
           setSummary(finished.summary);

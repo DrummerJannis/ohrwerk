@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router';
 import { t } from '@/content/i18n';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 /** Kopf der Liederbuch-Trainer: Schließen, Titel, Lied und Tonart, rechts der Stand. */
 export function TrainerHeader({
@@ -15,13 +15,13 @@ export function TrainerHeader({
   back: string;
   children?: ReactNode;
 }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus(back);
   return (
     <FocusHeader
       title={title}
       subtitle={subtitle}
       closeLabel={t('songbook.trainer.close')}
-      onClose={() => void navigate(back)}
+      onClose={leave}
     >
       {children}
     </FocusHeader>

@@ -38,6 +38,7 @@ import { useWakeLock } from '@/ui/hooks/useWakeLock';
 import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { isShortcutEvent, targetHandlesActivation } from '@/ui/session/keys';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 import type { KeyRef } from '@/theory';
 import { savedKey } from './finder-text';
 import { addTap, originalBpm, readTaps, savedBpm, TAP_MIN, TAP_RESET_MS } from './tap-tempo';
@@ -76,7 +77,7 @@ const NOTES_DELAY = 600;
 
 /** Kopf der Seite: Schließen, Name, Länge und Größe. */
 function RecordingHeader({ title, subtitle }: { title: string; subtitle: string }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus(TRANSCRIBE_PATH);
   useEffect(() => {
     document.title = windowTitle(title);
   }, [title]);
@@ -85,7 +86,7 @@ function RecordingHeader({ title, subtitle }: { title: string; subtitle: string 
       title={title}
       subtitle={subtitle}
       closeLabel={t('transcribe.close')}
-      onClose={() => void navigate(TRANSCRIBE_PATH)}
+      onClose={leave}
     />
   );
 }

@@ -1,6 +1,6 @@
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import type { SessionSpec } from '@/exercises/runner/session';
 import { MILESTONE_ID } from '@/learning/courses/lessons';
@@ -25,6 +25,7 @@ import { markJustPassed } from '@/ui/learn/just-passed';
 import { dayMoment, saveLessonOutcome, type DayMoment } from '@/ui/learn/record';
 import { useSettings } from '@/state/settings-store';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 interface Outcome {
   finished: FinishedSession;
@@ -51,7 +52,7 @@ export function ExamLessonRun({
   spec: SessionSpec;
   onRestart: () => void;
 }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus(coursePath(course.id));
   const [startedAt] = useState(() => Date.now());
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const unit = units[index];
@@ -128,7 +129,7 @@ export function ExamLessonRun({
           }}
           {...(trial ? {} : { quitTitle: t('exam.quitTitle') })}
           quitText={t('session.quitText')}
-          onQuit={() => void navigate(coursePath(course.id))}
+          onQuit={leave}
           onFinish={finish}
           mode={{
             feedback: exam.conditions.feedback,

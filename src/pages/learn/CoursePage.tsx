@@ -14,7 +14,7 @@ import {
   Sparkles,
   Star,
 } from 'lucide-react';
-import { useEffect, useState, ViewTransition, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useLocation, useParams } from 'react-router';
 import { SEP, t } from '@/content/i18n';
 import { firstUnitOfSection, type CourseState, type UnitState } from '@/learning/courses/progress';
@@ -34,6 +34,7 @@ import { NodalFigure } from '@/ui/figures/NodalFigure';
 import { lessonPath, unitAnchor, unitPath } from '@/ui/learn/paths';
 import { sectionName } from '@/ui/learn/sections';
 import { useCourseState } from '@/ui/learn/use-learning';
+import { Morph } from '@/ui/motion/Morph';
 import { JUMP_ID } from '@/learning/courses/jump';
 import { areaForCourse, libraryAreaPath } from '@/pages/library/areas';
 import { SONGBOOK_PATH } from '@/pages/songbook/paths';
@@ -510,9 +511,9 @@ export function CoursePage() {
       {state ? (
         <>
           <div className="mb-9 flex flex-wrap items-center gap-4 rounded-card bg-surface sand p-4 sm:p-5">
-            <ViewTransition name={`kurs-abzeichen-${course.id}`} share="morph" default="none">
+            <Morph name={`kurs-abzeichen-${course.id}`}>
               <CourseBadge courseId={course.id} done={state.current === null} size="lg" />
-            </ViewTransition>
+            </Morph>
             {/* Wird es neben dem Abzeichen zu eng (große Schrift), rutscht der Text darunter. */}
             <div className="min-w-0 flex-1 basis-48">
               <p className="font-semibold tabular-nums">

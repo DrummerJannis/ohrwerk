@@ -1,5 +1,5 @@
 import { Search } from 'lucide-react';
-import { useEffect, ViewTransition, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router';
 import { t } from '@/content/i18n';
 import { PageFigure } from '../figures/PageFigure';
@@ -7,6 +7,7 @@ import type { Area } from '../figures/page-figures';
 import { cx } from '../cx';
 import { fitFont } from '../text-fit';
 import { windowTitle } from './window-title';
+import { Morph } from '../motion/Morph';
 
 export const PAGE_TITLE_ID = 'page-title';
 
@@ -78,11 +79,11 @@ export function PageHeader({
       ) : null}
       <div className={cx('max-w-2xl min-w-0', search && 'contents')}>
         {titleTransition ? (
-          <ViewTransition name={titleTransition} share="morph" default="none">
+          <Morph name={titleTransition}>
             <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={cx(TITLE_CLASS, 'w-fit')} style={fit}>
               {title}
             </h1>
-          </ViewTransition>
+          </Morph>
         ) : (
           <h1 id={PAGE_TITLE_ID} tabIndex={-1} className={TITLE_CLASS} style={fit}>
             {title}

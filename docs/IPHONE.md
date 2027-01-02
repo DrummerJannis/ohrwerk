@@ -475,6 +475,39 @@ Einstellungen → Darstellung → Textgröße ganz nach rechts (150 %).
       Wort bricht mitten im Wort ohne Trennstrich, auch nicht „Einstellungen“ neben der Lupe,
       „Meilenstein“ im Kurspfad oder lange Namen in der Klangbibliothek.
 
+## 33. Bedienung wie eine iPhone-App
+
+- [ ] Lernen → einen Kurs öffnen: Die Kursseite schiebt sich von rechts herein, „Lernen“ weicht
+      ein Stück nach links und wird dunkler. „‹ Alle Kurse“ schiebt sie wieder nach rechts weg.
+- [ ] In Safari vom linken Rand nach rechts wischen: Die Seite geht zurück, und danach schiebt
+      oder flackert nichts ein zweites Mal. In der installierten App ebenso: iOS bietet die Geste
+      dort seit Version 12.2 an, Apple dokumentiert es aber nicht. Zurück geht es in jedem Fall
+      mit „‹“ oben links.
+- [ ] Auf „Lernen“ weit nach unten scrollen, einen Kurs öffnen und zurück: Die Liste steht wieder
+      an derselben Stelle.
+- [ ] Eine Lektion starten: Sie kommt als Blatt von unten und deckt die Tab-Leiste zu.
+      „Beenden“ schiebt sie nach unten weg, darunter liegt der Kurs an seiner Stelle.
+- [ ] Zwischen den Tabs wechseln: Die Seite wechselt sofort, ohne Schieben. Lernen → Intervalle,
+      dann Statistik, dann wieder Lernen: Intervalle ist noch offen. Noch einmal auf „Lernen“
+      tippen führt zur Kursliste, dort noch einmal nach oben.
+- [ ] Auf einer langen Seite nach unten scrollen: Sobald der große Titel oben verschwindet,
+      blendet unter der Uhrzeit eine matte Leiste mit dem Titel klein in der Mitte ein, auf
+      Unterseiten mit „‹“ und dem Namen der Seite davor. Die Leiste antippen scrollt nach oben, der
+      Winkel geht zurück.
+- [ ] In einer Lektion „Beenden“ tippen: Das Blatt „Lektion beenden?“ hat oben einen kleinen
+      Griff. Nach unten ziehen: Es folgt dem Finger, der Hintergrund hellt auf. Kurz gezogen
+      federt es zurück, weit gezogen oder kräftig geschnippt geht es zu. Nach oben gibt es nur mit
+      Widerstand nach, und beim Zurückfedern lässt es sich wieder greifen.
+- [ ] Zweimal schnell auf „Nochmal hören“ tippen: Die Seite zoomt nicht. Lange auf einen Knopf
+      drücken: Kein Menü zum Kopieren, nichts wird markiert.
+- [ ] Ein Schalter in den Einstellungen: Beim Drücken wird sein Knopf breiter, beim Umschalten
+      tickt es leicht (ab iOS 18).
+- [ ] Tagesziel in den Einstellungen wechseln: Der Knopf gleitet zur neuen Wahl.
+- [ ] In Safari ohne Installation hat die Leiste oben genau die Farbe des Hintergrunds, hell wie
+      dunkel.
+- [ ] Oben oder unten über das Ende einer Seite hinausziehen: Die Seite federt nach, lädt aber
+      nicht neu.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

@@ -1,6 +1,6 @@
 import { ArrowRight, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router';
+import { Link, useLocation, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { collectMistakes } from '@/exercises/runner/mistakes';
 import type { SessionSpec, SessionSummary } from '@/exercises/runner/session';
@@ -30,6 +30,7 @@ import { useCourseState } from '@/ui/learn/use-learning';
 import { ResumeChoice } from '@/ui/session/ResumeChoice';
 import { SessionScreen, type FinishedSession } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 import {
   discardUnfinished,
   lessonKey,
@@ -138,7 +139,7 @@ function LessonRun({
   from: UnfinishedSession | null;
   onRestart: () => void;
 }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus(coursePath(course.id));
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const unit = units[index];
   if (!unit) return null;
@@ -222,7 +223,7 @@ function LessonRun({
             lessonId: plan.kind === 'jump' ? JUMP_ID : plan.lesson.id,
           }}
           quitText={t('session.quitText')}
-          onQuit={() => void navigate(coursePath(course.id))}
+          onQuit={leave}
           onFinish={finish}
           resume={{ kind: 'lesson', key: lessonKey(place), place, from }}
         />
@@ -309,7 +310,7 @@ export function LessonPage() {
   const index = course ? unitIndex(course, unitSlug) : -1;
   const state = useCourseState(course);
   const defaultVoice = useSettings((s) => s.defaultVoice);
-  const navigate = useNavigate();
+  const leaveLesson = useLeaveFocus(course ? coursePath(course.id) : '/lernen');
   const resumeAsked = (useLocation().state as LessonLocationState | null)?.resume === true;
   const routeKey = lessonKey({ courseId, unitSlug, lessonId });
   const [run, setRun] = useState<{
@@ -384,7 +385,7 @@ export function LessonPage() {
           discardUnfinished('lesson');
           setRun({ ...run, from: null, ask: false });
         }}
-        onClose={() => void navigate(coursePath(course.id))}
+        onClose={leaveLesson}
       />
     );
   }

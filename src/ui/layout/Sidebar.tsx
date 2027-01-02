@@ -4,12 +4,14 @@ import { Link, useLocation } from 'react-router';
 import { t } from '@/content/i18n';
 import { Kbd } from '../components';
 import { cx } from '../cx';
+import { useTabNavigation } from '../motion/use-navigation';
 import { LogoMark } from './LogoMark';
 import { isNavActive, NAV_ITEMS } from './nav-items';
 import { useGlide } from './use-glide';
 
 export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
   const { pathname } = useLocation();
+  const openTab = useTabNavigation();
   const active = NAV_ITEMS.findIndex((item) => isNavActive(item, pathname));
   const slots = useRef<(HTMLElement | null)[]>([]);
   const marker = useRef<HTMLSpanElement>(null);
@@ -51,6 +53,9 @@ export function Sidebar({ onOpenShortcuts }: { onOpenShortcuts: () => void }) {
                     slots.current[i] = el;
                   }}
                   to={item.to}
+                  onClick={(event) => {
+                    openTab(i, event);
+                  }}
                   aria-current={current ? 'page' : undefined}
                   className={cx(
                     'relative isolate flex min-h-12 items-center gap-3 rounded-full px-4 font-medium transition-colors duration-150',

@@ -1,6 +1,6 @@
 import { GraduationCap, House, RotateCcw } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { exerciseTitle } from '@/content/exercise-titles';
 import { t } from '@/content/i18n';
 import { recordDailyTraining } from '@/data/repos';
@@ -26,6 +26,7 @@ import {
   type UnfinishedSession,
 } from '@/ui/session/unfinished';
 import { NO_EXTRAS, summaryExtras, type SummaryExtras } from '@/ui/learn/insights';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 interface LoadedSource {
   round: number;
@@ -52,7 +53,7 @@ function resumed(record: UnfinishedSession): StartedDaily {
  * fällige Karten, Schwächen und Verwechslungen in kurzen Häppchen (D-130).
  */
 export function TrainingPage() {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus('/');
   const resumeAsked = (useLocation().state as { resume?: boolean } | null)?.resume === true;
   const minutes = useSettings((s) => s.dailyMinutes);
   const defaultVoice = useSettings((s) => s.defaultVoice);
@@ -120,7 +121,7 @@ export function TrainingPage() {
           discardUnfinished('daily');
           setPending(null);
         }}
-        onClose={() => void navigate('/')}
+        onClose={leave}
       />
     );
   }
@@ -223,7 +224,7 @@ export function TrainingPage() {
         }}
         quitText={t('daily.quitText')}
         resume={{ kind: 'daily', key: started.key, place: null, from: started.from }}
-        onQuit={() => void navigate('/')}
+        onQuit={leave}
         onFinish={(finished) => {
           // Erst speichern, dann die Zusammenfassung: So steht der Lerntag-Moment schon bereit,
           // wenn die erste Aktion angetippt wird (wie bei den Lektionen).

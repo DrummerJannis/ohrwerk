@@ -1,6 +1,6 @@
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { t } from '@/content/i18n';
 import type { SessionSummary } from '@/exercises/runner/session';
 import { newSeed } from '@/learning/courses/session-spec';
@@ -18,6 +18,7 @@ import { useLabeler } from '@/ui/session/labels';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 import { ContrastRows } from './ContrastRows';
 
 interface Loaded {
@@ -27,7 +28,7 @@ interface Loaded {
 
 /** Kontrast-Drill: zwei oft verwechselte Karten gegeneinander (`?ex=…&a=…&b=…`). */
 export function ContrastPage() {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus('/ueben');
   const [params] = useSearchParams();
   const labeler = useLabeler();
   const defaultVoice = useSettings((s) => s.defaultVoice);
@@ -128,7 +129,7 @@ export function ContrastPage() {
         rules={t('contrast.rules', { count: CONTRAST_DRILL_QUESTIONS })}
         meta={{ type: 'contrast' }}
         quitText={t('contrast.quitText')}
-        onQuit={() => void navigate('/ueben')}
+        onQuit={leave}
         onFinish={(finished) => {
           captureExtras(finished, null);
           setSummary(finished.summary);

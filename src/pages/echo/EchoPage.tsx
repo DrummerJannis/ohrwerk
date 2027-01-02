@@ -63,6 +63,7 @@ import { FocusHeader } from '@/ui/layout/FocusHeader';
 import { windowTitle } from '@/ui/layout/window-title';
 import { isDebug } from '@/ui/session/keys';
 import { usePlayer } from '@/ui/session/use-player';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 /** Klaviatur: zwei Oktaven ab c¹, wie beim Improvisieren; die Melodien liegen in der Mitte. */
 const LOW = 60;
@@ -128,6 +129,7 @@ export function EchoPage() {
 
 function EchoScreen() {
   const navigate = useNavigate();
+  const leave = useLeaveFocus('/ueben');
   const names = useNoteNames();
   const style = useSettings((s) => s.jamStyle);
   const keyChoice = useSettings((s) => s.jamKey);
@@ -340,7 +342,7 @@ function EchoScreen() {
         title={t('echo.title')}
         subtitle={t('echo.subtitle', { style: styleName, key: names.key(plan.key) })}
         closeLabel={t('echo.close')}
-        onClose={() => void navigate('/ueben')}
+        onClose={leave}
       >
         {clock ? (
           <span className="text-muted" data-echo-phrase="">

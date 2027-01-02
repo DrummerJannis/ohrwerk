@@ -2,10 +2,14 @@ import type { Settings, ThemePreference } from '@/state/settings-store';
 
 export type ResolvedTheme = 'dark' | 'light';
 
-/** Farbe der Browser-/Statusleiste je Theme (entspricht --canvas). */
+/**
+ * Farbe der Browser-/Statusleiste je Theme: genau --canvas (D-181), damit Safari, die Leiste der
+ * installierten App am Mac und der Startbildschirm unter Android nahtlos in den Grund übergehen.
+ * Ein Test hält sie mit tokens.css gleich; index.html und vite.config.ts tragen dieselben Werte.
+ */
 export const THEME_COLORS: Record<ResolvedTheme, string> = {
-  dark: '#0f0f15',
-  light: '#f6f6f9',
+  dark: '#041b1d',
+  light: '#ebf7f5',
 };
 
 export function resolveTheme(

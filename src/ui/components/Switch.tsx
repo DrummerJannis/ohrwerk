@@ -1,5 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { cx } from '../cx';
+import { haptic } from '../feedback/haptics';
 import { fitEm } from '../text-fit';
 
 export interface SwitchProps {
@@ -17,6 +18,9 @@ export interface SwitchProps {
  * nicht neben den Schalter (kleines Handy mit großer Schrift), rückt der Schalter unter die
  * Beschriftung, wie am iPhone bei sehr großer Schrift. Vorher blieb neben ihm eine Spalte von
  * Handbreite, und „Bewegung“ brach als „Bewegun-g“ um.
+ *
+ * Wie der Schalter in iOS (D-181): Beim Drücken dehnt sich der Knopf zur Mitte hin, beim Umschalten
+ * tickt es fühlbar (iPhone ab iOS 18, Android mit Vibration).
  */
 export function Switch({
   label,
@@ -46,17 +50,22 @@ export function Switch({
         aria-labelledby={labelId}
         aria-describedby={description ? descriptionId : undefined}
         disabled={disabled}
-        onClick={() => onChange(!checked)}
+        onClick={() => {
+          haptic('select');
+          onChange(!checked);
+        }}
         className={cx(
-          'relative inline-flex h-[1.9375rem] w-[3.1875rem] shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45',
+          'group relative inline-flex h-[1.9375rem] w-[3.1875rem] shrink-0 items-center rounded-full border transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-45',
           checked ? 'border-accent bg-accent' : 'border-border-strong bg-surface-2',
         )}
       >
         <span
           aria-hidden="true"
           className={cx(
-            'inline-block size-[1.6875rem] rounded-full shadow-[0_2px_4px_oklch(0_0_0/0.25)] transition-transform duration-200',
-            checked ? 'translate-x-[1.3125rem] bg-accent-fg' : 'translate-x-[0.0625rem] bg-fg',
+            'switch-knob inline-block h-[1.6875rem] w-[1.6875rem] rounded-full shadow-[0_2px_4px_oklch(0_0_0/0.25)] group-active:w-[2.0625rem]',
+            checked
+              ? 'translate-x-[1.3125rem] bg-accent-fg group-active:translate-x-[0.9375rem]'
+              : 'translate-x-[0.0625rem] bg-fg',
           )}
         />
       </button>

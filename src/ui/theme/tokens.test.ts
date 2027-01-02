@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import css from '../../styles/tokens.css?raw';
-import { composite, contrastRatio, parseOklch, type Rgba } from './color';
+import { THEME_COLORS } from './appearance';
+import { composite, contrastRatio, parseOklch, toHex, type Rgba } from './color';
 
 /** Liest die Token-Blöcke für dunkel und hell aus der CSS-Datei. */
 function readThemes(): Record<'dark' | 'light', Record<string, Rgba>> {
@@ -99,5 +100,9 @@ describe.each(['dark', 'light'] as const)('Design-Tokens (%s)', (theme) => {
 
   it.each(PAIRS)('%s auf %s erreicht mindestens %s:1', (fg, bg, min) => {
     expect(contrastRatio(get(fg), get(bg))).toBeGreaterThanOrEqual(min);
+  });
+
+  it('Statusleiste und Browserleiste tragen die Farbe des Grunds', () => {
+    expect(THEME_COLORS[theme]).toBe(toHex(get('canvas')));
   });
 });

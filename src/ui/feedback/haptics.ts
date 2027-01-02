@@ -1,13 +1,14 @@
 import { useSettings } from '@/state/settings-store';
 
-/** Anlässe für eine fühlbare Rückmeldung. */
-export type HapticKind = 'right' | 'wrong' | 'streak' | 'done';
+/** Anlässe für eine fühlbare Rückmeldung. `select`: ein leiser Tick beim Umschalten (D-181). */
+export type HapticKind = 'select' | 'right' | 'wrong' | 'streak' | 'done';
 
 /**
  * Muster für die Vibration API (Android): an, aus, an … in Millisekunden. Kurz und weich, damit
  * es sich wie ein Antippen anfühlt und nicht wie ein Anruf.
  */
 export const VIBRATION: Record<HapticKind, number | readonly number[]> = {
+  select: 8,
   right: 12,
   wrong: [22, 70, 22],
   streak: [10, 50, 10, 50, 18],
@@ -19,6 +20,7 @@ export const VIBRATION: Record<HapticKind, number | readonly number[]> = {
  * switch>`, ab iOS 18) gibt aber beim Umschalten einen fühlbaren Tick. Abstände der Ticks in ms.
  */
 export const IOS_TICKS: Record<HapticKind, readonly number[]> = {
+  select: [0],
   right: [0],
   wrong: [0, 110],
   streak: [0, 80, 160],

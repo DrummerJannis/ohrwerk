@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { Pencil, RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { t } from '@/content/i18n';
 import { db, type CustomExerciseRecord } from '@/data/db';
 import { markCustomExerciseUsed } from '@/data/repos';
@@ -15,9 +15,10 @@ import { PageHeader } from '@/ui/layout/PageHeader';
 import { SessionScreen } from '@/ui/session/SessionScreen';
 import { SessionSummaryView } from '@/ui/session/SessionSummary';
 import { useSummaryExtras } from '@/ui/learn/use-summary-extras';
+import { useLeaveFocus } from '@/ui/motion/use-navigation';
 
 function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
-  const navigate = useNavigate();
+  const leave = useLeaveFocus('/ueben');
   const [run, setRun] = useState<{ count: number; spec: SessionSpec }>(() => ({
     count: 0,
     spec: customSessionSpec(record, newSeed(Math.random)),
@@ -77,7 +78,7 @@ function Run({ record }: { record: CustomExerciseRecord & { id: number } }) {
         rules={null}
         meta={{ type: 'custom' }}
         quitText={t('session.quitTextPractice')}
-        onQuit={() => void navigate('/ueben')}
+        onQuit={leave}
         onFinish={(finished) => {
           captureExtras(finished, null);
           setSummary(finished.summary);

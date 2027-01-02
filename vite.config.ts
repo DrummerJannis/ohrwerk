@@ -13,7 +13,8 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
 // Auf GitHub Pages liegt die App unter /<repo-name>/. Der Workflow setzt BASE_PATH.
 const base = process.env.BASE_PATH ?? '/';
 
-const THEME_COLOR = '#0f0f15';
+// Grund im dunklen Design (--canvas, siehe THEME_COLORS in src/ui/theme/appearance.ts).
+const THEME_COLOR = '#041b1d';
 
 export default defineConfig({
   base,

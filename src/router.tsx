@@ -1,6 +1,6 @@
 import { createHashRouter } from 'react-router';
 import { AppLayout } from './ui/layout/AppLayout';
-import { trackNavigationDirection } from './ui/motion/page-transitions';
+import { installNavigation } from './ui/motion/navigation';
 import { PageFallback } from './ui/layout/PageFallback';
 import type { RouteHandle } from './ui/layout/route-handle';
 
@@ -10,282 +10,292 @@ import type { RouteHandle } from './ui/layout/route-handle';
  * und Datenbank). Die pfadlose Zwischenroute zeigt beim allerersten Aufruf einer Seite das
  * Layout samt Platzhalter statt einer leeren Seite.
  */
-export const router = createHashRouter([
-  {
-    path: '/',
-    Component: AppLayout,
-    children: [
-      {
-        HydrateFallback: PageFallback,
-        children: [
-          {
-            index: true,
-            lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
-          },
-          {
-            path: 'training',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({ Component: (await import('./pages/TrainingPage')).TrainingPage }),
-          },
-          {
-            path: 'lernen',
-            handle: { wide: true } satisfies RouteHandle,
-            lazy: async () => ({ Component: (await import('./pages/learn/LearnPage')).LearnPage }),
-          },
-          {
-            path: 'lernen/einstufung',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/learn/PlacementPage')).PlacementPage,
-            }),
-          },
-          {
-            path: 'lernen/:courseId',
-            lazy: async () => ({
-              Component: (await import('./pages/learn/CoursePage')).CoursePage,
-            }),
-          },
-          {
-            path: 'lernen/:courseId/:unitSlug',
-            lazy: async () => ({
-              Component: (await import('./pages/learn/BookletPage')).BookletPage,
-            }),
-          },
-          {
-            path: 'lernen/:courseId/:unitSlug/:lessonId',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/learn/LessonPage')).LessonPage,
-            }),
-          },
-          {
-            path: 'ueben',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/PracticePage')).PracticePage,
-            }),
-          },
-          {
-            path: 'ueben/intervalle',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/IntervalPracticePage'))
-                .IntervalPracticePage,
-            }),
-          },
-          {
-            path: 'ueben/sitzung',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/practice/PracticeSessionPage')).PracticeSessionPage,
-            }),
-          },
-          {
-            path: 'ueben/pruefung',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/practice/ExamPage')).ExamPage,
-            }),
-          },
-          {
-            path: 'ueben/eigene/:id',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/CustomEditorPage')).CustomEditorPage,
-            }),
-          },
-          {
-            path: 'ueben/eigene/:id/start',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/practice/CustomSessionPage')).CustomSessionPage,
-            }),
-          },
-          {
-            path: 'ueben/kontrast',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/practice/ContrastPage')).ContrastPage,
-            }),
-          },
-          {
-            path: 'ueben/nebenbei',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/practice/ListenPage')).ListenPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder',
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongbookPage')).SongbookPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/falscher-ton',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/WrongNotePage')).WrongNotePage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/stufen',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongDegreesPage')).SongDegreesPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/grundton',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongTonicPage')).SongTonicPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/intervall',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongIntervalPage')).SongIntervalPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/welches-lied',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongWhichPage')).SongWhichPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/rhythmus',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongRhythmPage')).SongRhythmPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/:id',
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongPage')).SongPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/:id/akkorde/im-takt',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/TimedChordPage')).TimedChordPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/:id/akkorde/:mode',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/ChordTrainerPage')).ChordTrainerPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/:id/singen/:mode',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongSingPage')).SongSingPage,
-            }),
-          },
-          {
-            path: 'ueben/lieder/:id/:mode',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/songbook/SongTrainerPage')).SongTrainerPage,
-            }),
-          },
-          {
-            path: 'ueben/heraushoeren',
-            lazy: async () => ({
-              Component: (await import('./pages/transcribe/TranscribePage')).TranscribePage,
-            }),
-          },
-          {
-            path: 'ueben/heraushoeren/:id',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/transcribe/RecordingPage')).RecordingPage,
-            }),
-          },
-          {
-            path: 'ueben/improvisieren',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/improvise/ImprovisePage')).ImprovisePage,
-            }),
-          },
-          {
-            path: 'ueben/echo',
-            handle: { focus: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/echo/EchoPage')).EchoPage,
-            }),
-          },
-          {
-            path: 'ueben/klaenge',
-            lazy: async () => ({
-              Component: (await import('./pages/library/LibraryPage')).LibraryPage,
-            }),
-          },
-          {
-            path: 'ueben/klaenge/:bereich',
-            lazy: async () => ({
-              Component: (await import('./pages/library/LibraryAreaPage')).LibraryAreaPage,
-            }),
-          },
-          {
-            path: 'ueben/hoerschwelle',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,
-            }),
-          },
-          {
-            path: 'ueben/stimmumfang',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/VoiceRangePage')).VoiceRangePage,
-            }),
-          },
-          {
-            path: 'ueben/eselsbruecken',
-            lazy: async () => ({
-              Component: (await import('./pages/practice/MnemonicsPage')).MnemonicsPage,
-            }),
-          },
-          {
-            path: 'suche',
-            lazy: async () => ({ Component: (await import('./pages/SearchPage')).SearchPage }),
-          },
-          {
-            path: 'statistik',
-            lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
-          },
-          {
-            path: 'einstellungen',
-            lazy: async () => ({ Component: (await import('./pages/SettingsPage')).SettingsPage }),
-          },
-          {
-            path: 'sound-check',
-            handle: { wide: true } satisfies RouteHandle,
-            lazy: async () => ({
-              Component: (await import('./pages/sound-check/SoundCheckPage')).SoundCheckPage,
-            }),
-          },
-          {
-            path: 'ueber',
-            lazy: async () => ({ Component: (await import('./pages/AboutPage')).AboutPage }),
-          },
-          {
-            path: 'gestaltung',
-            lazy: async () => ({ Component: (await import('./pages/DesignPage')).DesignPage }),
-          },
-          {
-            path: '*',
-            lazy: async () => ({ Component: (await import('./pages/NotFoundPage')).NotFoundPage }),
-          },
-        ],
-      },
-    ],
-  },
-]);
-
-trackNavigationDirection(router);
+/** Verlauf, Übergänge und Scrollstellen wie in iOS hängen sich vor dem Router ein (D-181). */
+export const { router } = installNavigation(() =>
+  createHashRouter([
+    {
+      path: '/',
+      Component: AppLayout,
+      children: [
+        {
+          HydrateFallback: PageFallback,
+          children: [
+            {
+              index: true,
+              lazy: async () => ({ Component: (await import('./pages/StartPage')).StartPage }),
+            },
+            {
+              path: 'training',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/TrainingPage')).TrainingPage,
+              }),
+            },
+            {
+              path: 'lernen',
+              handle: { wide: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/learn/LearnPage')).LearnPage,
+              }),
+            },
+            {
+              path: 'lernen/einstufung',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/learn/PlacementPage')).PlacementPage,
+              }),
+            },
+            {
+              path: 'lernen/:courseId',
+              lazy: async () => ({
+                Component: (await import('./pages/learn/CoursePage')).CoursePage,
+              }),
+            },
+            {
+              path: 'lernen/:courseId/:unitSlug',
+              lazy: async () => ({
+                Component: (await import('./pages/learn/BookletPage')).BookletPage,
+              }),
+            },
+            {
+              path: 'lernen/:courseId/:unitSlug/:lessonId',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/learn/LessonPage')).LessonPage,
+              }),
+            },
+            {
+              path: 'ueben',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/PracticePage')).PracticePage,
+              }),
+            },
+            {
+              path: 'ueben/intervalle',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/IntervalPracticePage'))
+                  .IntervalPracticePage,
+              }),
+            },
+            {
+              path: 'ueben/sitzung',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/practice/PracticeSessionPage'))
+                  .PracticeSessionPage,
+              }),
+            },
+            {
+              path: 'ueben/pruefung',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/practice/ExamPage')).ExamPage,
+              }),
+            },
+            {
+              path: 'ueben/eigene/:id',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/CustomEditorPage')).CustomEditorPage,
+              }),
+            },
+            {
+              path: 'ueben/eigene/:id/start',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/practice/CustomSessionPage')).CustomSessionPage,
+              }),
+            },
+            {
+              path: 'ueben/kontrast',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/practice/ContrastPage')).ContrastPage,
+              }),
+            },
+            {
+              path: 'ueben/nebenbei',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/practice/ListenPage')).ListenPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder',
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongbookPage')).SongbookPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/falscher-ton',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/WrongNotePage')).WrongNotePage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/stufen',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongDegreesPage')).SongDegreesPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/grundton',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongTonicPage')).SongTonicPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/intervall',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongIntervalPage')).SongIntervalPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/welches-lied',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongWhichPage')).SongWhichPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/rhythmus',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongRhythmPage')).SongRhythmPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/:id',
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongPage')).SongPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/:id/akkorde/im-takt',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/TimedChordPage')).TimedChordPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/:id/akkorde/:mode',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/ChordTrainerPage')).ChordTrainerPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/:id/singen/:mode',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongSingPage')).SongSingPage,
+              }),
+            },
+            {
+              path: 'ueben/lieder/:id/:mode',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/songbook/SongTrainerPage')).SongTrainerPage,
+              }),
+            },
+            {
+              path: 'ueben/heraushoeren',
+              lazy: async () => ({
+                Component: (await import('./pages/transcribe/TranscribePage')).TranscribePage,
+              }),
+            },
+            {
+              path: 'ueben/heraushoeren/:id',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/transcribe/RecordingPage')).RecordingPage,
+              }),
+            },
+            {
+              path: 'ueben/improvisieren',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/improvise/ImprovisePage')).ImprovisePage,
+              }),
+            },
+            {
+              path: 'ueben/echo',
+              handle: { focus: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/echo/EchoPage')).EchoPage,
+              }),
+            },
+            {
+              path: 'ueben/klaenge',
+              lazy: async () => ({
+                Component: (await import('./pages/library/LibraryPage')).LibraryPage,
+              }),
+            },
+            {
+              path: 'ueben/klaenge/:bereich',
+              lazy: async () => ({
+                Component: (await import('./pages/library/LibraryAreaPage')).LibraryAreaPage,
+              }),
+            },
+            {
+              path: 'ueben/hoerschwelle',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/ThresholdPage')).ThresholdPage,
+              }),
+            },
+            {
+              path: 'ueben/stimmumfang',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/VoiceRangePage')).VoiceRangePage,
+              }),
+            },
+            {
+              path: 'ueben/eselsbruecken',
+              lazy: async () => ({
+                Component: (await import('./pages/practice/MnemonicsPage')).MnemonicsPage,
+              }),
+            },
+            {
+              path: 'suche',
+              lazy: async () => ({ Component: (await import('./pages/SearchPage')).SearchPage }),
+            },
+            {
+              path: 'statistik',
+              lazy: async () => ({ Component: (await import('./pages/StatsPage')).StatsPage }),
+            },
+            {
+              path: 'einstellungen',
+              lazy: async () => ({
+                Component: (await import('./pages/SettingsPage')).SettingsPage,
+              }),
+            },
+            {
+              path: 'sound-check',
+              handle: { wide: true } satisfies RouteHandle,
+              lazy: async () => ({
+                Component: (await import('./pages/sound-check/SoundCheckPage')).SoundCheckPage,
+              }),
+            },
+            {
+              path: 'ueber',
+              lazy: async () => ({ Component: (await import('./pages/AboutPage')).AboutPage }),
+            },
+            {
+              path: 'gestaltung',
+              lazy: async () => ({ Component: (await import('./pages/DesignPage')).DesignPage }),
+            },
+            {
+              path: '*',
+              lazy: async () => ({
+                Component: (await import('./pages/NotFoundPage')).NotFoundPage,
+              }),
+            },
+          ],
+        },
+      ],
+    },
+  ]),
+);
