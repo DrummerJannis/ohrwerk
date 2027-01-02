@@ -586,6 +586,14 @@ erst die Versionen danach.
 - [ ] Eine Lektion abbrechen, sodass auf „Start“ die Karte „Weitermachen, wo du warst“ steht: Solange
       sie da ist, wartet eine neue Version, und die Lektion lässt sich immer fortsetzen.
 
+## 40. Statistik mit dem Finger ablesen
+
+- [ ] Statistik öffnen und unter „Letzte 7 Tage“ auf eine Säule tippen: Über dem Diagramm stehen
+      ihr Tag und ihre Übungszeit, die anderen Säulen werden blasser. Noch einmal tippen: weg.
+- [ ] Den Finger auf eine Säule legen und seitlich am Diagramm entlangfahren: Die Anzeige wandert
+      mit, die Seite bleibt stehen.
+- [ ] Über dem Diagramm senkrecht wischen: Die Seite scrollt wie immer, und nichts erscheint.
+
 ## Schon automatisch geprüft
 
 Diese Punkte prüft die Testreihe bei jedem Push in Chromium. Auf dem iPhone sind sie trotzdem

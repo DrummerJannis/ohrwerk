@@ -360,6 +360,9 @@ On iPhone and iPad the magnifier opens search with the keyboard already rising (
 ### Updates
 The installed app never asks to reload (D-187). A waiting version takes over the next time the app is left on an overview page with no sheet open, nothing typed, nothing sounding and no interrupted lesson waiting to be resumed; the reload lands on the same page and scroll position, like any relaunch. Lessons, tools and tests wait for the next quiet moment. In a browser tab the quiet toast with "Neu laden" stays.
 
+### Charts
+Bar charts read like those in Health and Screen Time (`chart-scrub.ts`, D-188). A finger tapping a bar shows its value in a callout above the chart while the other bars step back to 40%; tapping it again or anywhere else takes it away. A resting finger shows the value before it lifts (280ms), and sliding sideways walks from bar to bar while the page holds still; a vertical swipe scrolls as always and selects nothing. The callout is centred over its bar and indented at the edges so it never leaves the chart; it wraps with large text and follows its bar when the device turns. A mouse shows it on hover. At rest every chart looks as before, and the table under it stays the way to every value for screen readers.
+
 ### Nodal Figure glyph
 A small SVG of a Chladni mode's nodal lines, traced by marching squares and clipped to the circle (`NodalFigure`). Answer buttons show one glyph per choice; choices of one question get distinct, easily told-apart figures, and the same figure reappears on the plate when that answer is correct. Course units show their figure as dotted grains, growing richer from unit to unit. After an answer, the correct button traces the same figure in thin bluish-green lines behind its label (`figure-trace`, 1150 ms, in step with the plate).
 

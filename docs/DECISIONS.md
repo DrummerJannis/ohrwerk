@@ -3438,3 +3438,31 @@ Ob iOS beim Verlassen noch neu lädt oder erst beim Zurückkommen, lässt sich n
 - Unit-Tests: Nur Seiten mit `quiet` zählen, und nur die Seite selbst, nie eine Seite im Fokus. Ein offenes Blatt, Getipptes in Feld oder Textbereich (ein Häkchen nicht), ein Ton und Gesang bis 20 Sekunden danach halten das Update zurück. Es kommt beim Verlassen, gleich, wenn die App schon im Hintergrund ist, und nach dem Abmelden nicht mehr. Die echte Prüfung auf unterbrochene Lektionen lädt und übergeht den Stand einer alten Version. In der installierten App fällt vor dem Neuladen die Seitenadresse weg, im Browser bleibt sie. Installiert kein Hinweis und das Update beim Verlassen, im Browser der Hinweis und kein Update beim Verlassen; in der Lektion, auf anderen Seiten, mit offenem Blatt und mit einer unterbrochenen Lektion oder einem Tagestraining erst, wenn es ruhig ist; war die App schon weg, bevor die Prüfung geladen war, gleich danach; ohne neue Version nichts.
 - In Chromium mit echtem Service Worker und zwei Builds nacheinander unter derselben Adresse (nicht in der CI, dort sind Service Worker aus): Die installierte App zeigt keinen Hinweis und lädt beim Verlassen in einer Lektion nicht neu. Auf „Lernen“ verlassen, kommt sie in der neuen Version zurück, auf derselben Seite an derselben Scrollstelle. Mit einer unterbrochenen Lektion lädt die Startseite beim Verlassen nicht neu; ist sie verworfen, kommt beim nächsten Verlassen die neue Version, wieder auf der Startseite. Im Browser-Tab erscheint der Hinweis, beim Verlassen lädt nichts neu, und „Neu laden“ bringt die neue Version unter derselben Adresse.
 - Danach alles grün: 3099 Unit-Tests, 82 Audio-Tests und der Build; 403 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (19 übersprungen wie bisher).
+
+### D-188 · 02.01.2027 · Statistik mit dem Finger ablesen
+
+**Anlass:**
+Die Säulendiagramme der Statistik beschriften nur die aktuelle und die beste Säule. Die übrigen Werte zeigte eine Anzeige, solange die Maus darüber stand. Am iPhone gibt es keine Maus: Wer wissen wollte, wie lange man am Dienstag geübt hatte, musste „Werte als Tabelle“ aufklappen. In Health und Bildschirmzeit tippt man einfach auf die Säule oder fährt mit dem Finger am Diagramm entlang.
+
+**Entscheidung:**
+
+- Eine angetippte Säule zeigt ihren Wert über dem Diagramm, in derselben Anzeige wie bisher mit der Maus: „Di 29.12.: 12 min“. Die übrigen Säulen werden blasser, damit klar ist, zu welcher Säule der Wert gehört. Noch einmal antippen oder woanders hin tippen, und die Anzeige ist wieder weg.
+- Bleibt der Finger liegen, steht der Wert nach einem Augenblick da, schon vor dem Loslassen. Fährt er seitlich am Diagramm entlang, wandert die Anzeige von Säule zu Säule mit, und die Seite bleibt dabei stehen (`chart-scrub.ts`). Nach dem Loslassen bleibt die zuletzt gezeigte Säule gewählt.
+- Senkrecht über ein Diagramm gewischt, scrollt die Seite wie immer, und nichts wird gewählt.
+- Die Anzeige steht mittig über ihrer Säule und rückt an den Rändern so weit ein, dass sie ganz im Diagramm bleibt. Bei großer Schrift bricht sie um, statt breiter zu werden, und dreht man das Gerät, rückt sie mit ihrer Säule mit. Bisher ragte sie mit der Maus an der ersten und der letzten Säule über das Diagramm hinaus.
+- Das gilt für alle Säulendiagramme der Statistik. Mit der Maus erscheint die Anzeige wie bisher beim Darüberfahren, auch dann treten die anderen Säulen zurück. Ein Klick wählt nichts.
+
+**Bewusst nicht:**
+
+- Kein Tick beim Wandern von Säule zu Säule: Safari lässt ab iOS 26.5 nur noch ticken, wenn ein Finger einen Schalter umschaltet (D-182), beim Entlangfahren also nie.
+- In Ruhe ändert sich nichts: keine Hinweise, keine Linien, keine anderen Farben.
+- Für Screenreader bleibt die Tabelle unter jedem Diagramm der Weg zu allen Werten. Das Diagramm selbst bleibt für sie verborgen, wie bisher.
+
+**Zu beachten:**
+Wie sich das Entlangfahren neben dem Scrollen auf einem echten iPhone anfühlt, zeigt erst das iPhone selbst. Safari und Chromium folgen dabei denselben Regeln: Seitlich gehört der Finger dem Diagramm (`touch-action: pan-y`), und solange er Säulen wählt, hält ein eigener Zuhörer die Seite an.
+
+**Prüfung:**
+
+- Unit-Tests: die Säule unter dem Finger, auch neben dem Diagramm; die Lage der Anzeige mittig, an beiden Rändern und breiter als das Diagramm. Antippen wählt und wählt wieder ab, ein Zittern bleibt Antippen, Halten zeigt den Wert vor dem Loslassen, Entlangfahren wandert und bleibt stehen. Senkrecht gewischt und mit übernommenem Finger wird nichts gewählt, andere Finger zählen nicht. Im Diagramm: Anzeige und „–“ ohne Daten, die anderen Säulen treten zurück, Tippen woanders, die Seite scrollt beim Entlangfahren nicht, aber beim senkrechten Wischen, breiter geworden rückt die Anzeige mit, die Maus wie bisher, neue Daten ohne alte Wahl.
+- In Chromium mit echten Touch-Ereignissen in iPhone-Größe: Antippen, noch einmal Antippen, eine andere Säule. Entlangfahren über alle sieben Säulen, ohne dass die Seite scrollt; die Anzeige am rechten Rand ganz im Diagramm. Tippen woanders, Halten, senkrechtes Wischen scrollt ohne Anzeige. Bei 320 px mit 150 % Schrift bricht die Anzeige an der letzten Säule um und bleibt im Diagramm, ohne seitlichen Überlauf. Quer gedreht steht sie weiter genau über ihrer Säule. Am Mac mit der Maus wie bisher.
+- Danach alles grün: 3126 Unit-Tests, 82 Audio-Tests und der Build; 405 Browser-Tests in Mac- und iPhone-Größe ohne installierte Inter wie auf GitHub (21 übersprungen: die 19 bisherigen und von den beiden neuen Statistik-Tests je der, der in dieser Größe nicht gilt).
